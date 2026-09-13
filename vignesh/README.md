@@ -1,33 +1,39 @@
-# Vignesh — Personal CFO Domain (Finance & Investments)
+# Vignesh — Personal CFO Domain (Finance, Wealth & Debt)
 
 > **Owner**: Vignesh  
-> **Domain**: Personal CFO Engine — Cash Flow, Transaction Ledger, Merchant Recognition, Budgets, Investments, Net Worth & Tax Feeds
+> **Domain**: Personal CFO Engine — Cash Flow, Ledger, Deposits, Loans, Debt Optimization, Net Worth & Recommendations
 
 ---
 
 ## 1. Domain Overview & Mandate
 
-Vignesh owns the **Personal CFO** architecture of FinPilot. His objective is to build an immutable, double-entry financial ledger, an **Intelligent Merchant Recognition & Normalization Engine**, cash flow analytics, wealth tracking, and an AI-first dark fintech dashboard.
+Vignesh owns the **Personal CFO** architecture of FinPilot. His mandate encompasses the user's complete balance sheet: tracking liquid cash flow, bank deposits (FD/RD), multi-asset investments, and outstanding loan liabilities.
 
-Crucially, **Vignesh's finance, merchant, and investment modules serve as the foundational data backbone across the entire platform**:
+Vignesh's engine transforms passive financial reporting into an active **SEE $\rightarrow$ UNDERSTAND $\rightarrow$ ACT** system:
+* Calculating exact reducing-balance loan amortization schedules.
+* Visually segregating wealth creation (Principal) from lender costs (Interest).
+* Simulating capital allocation dilemmas via the **"What If I Prepay?"** engine.
+* Powering the **Unified Net Worth** calculation ($\text{Total Assets} - \text{Total Liabilities}$).
+* Generating data-driven **Personal CFO Recommendations** across 6 core pillars.
 
 ```
 [Vignesh: Personal CFO Engine]
-  • Raw Transaction Ingestion & Ledger
-  • Intelligent Merchant Recognition & Logo Resolver
-  • Subscription & Recurring Payment Detector
-  • Upcoming Payments & Cash Flow Forecaster
-  • Investment Portfolio & Trade Logs
+  • Raw Ledger & Merchant Normalization
+  • Fixed Deposits (FD) & Recurring Deposits (RD)
+  • Loans & Debt Amortization Schedules
+  • Prepayment vs. Invest Simulator
+  • Unified Net Worth Aggregation
+  • Personal CFO Recommendations Engine
                    │
                    ▼
         [Internal API Feeds]
                    │
                    ▼
 [Nidhish: Personal CA & Tax Engine]
-  • Taxable Income Computation
-  • Capital Gains (STCG/LTCG via Broker Trades)
-  • Deductible Expenses (80C/80D/80G)
-  • Contextual AI Financial Insights (Subscription Audit)
+  • FD Interest Taxability (Sec 80TTA/TTB & 194A TDS)
+  • Home Loan Tax Relief (Sec 24b Interest & Sec 80C Principal)
+  • Education Loan Tax Relief (Sec 80E Interest)
+  • Contextual AI Financial Copilot Delivery
 ```
 
 ---
@@ -35,112 +41,128 @@ Crucially, **Vignesh's finance, merchant, and investment modules serve as the fo
 ## 2. Explicit Ownership Boundaries
 
 ### I OWN
-* **Intelligent Merchant Recognition & Normalization**: Canonical merchant resolution (e.g. `NETFLIX.COM`, `NETFLIX INDIA` $\rightarrow$ **Netflix**), merchant entity catalog, brand logo resolution, and fallback badge rendering.
-* **Subscription & Recurring Payment Detection**: Pattern-matching heuristics on transaction histories (detecting cadence, amount consistency, next expected charge date, estimated yearly cost).
-* **Upcoming Payments & Subscriptions Dashboard Widget**: Proactive calendar forecasting card with total expected payments and urgency-colored badges (🔴 Tomorrow, 🟢 15 Sep, 🔵 18 Sep).
-* **Enhanced Transaction UI**: Visual dark fintech transactions table displaying high-resolution merchant logos, category pills, amounts, status badges, and action triggers.
-* **Transaction Management & Ledger**: Immutable double-entry ledger with lifecycle states (`PENDING`, `CLEARED`, `RECONCILED`) and balance invariants.
-* **Categories & Classification Rules**: Hierarchical taxonomy (Needs, Wants, Savings, Debt) and user rule-matching heuristics.
-* **Income & Expense Management**: Salary cycles, split bills, recurring expense tracking, and deductible tagging.
-* **Budget Management**: Envelope budgeting, monthly category spending caps, rollover logic, and budget variance metrics.
-* **Investment Portfolio Tracking**: Tracking holdings in Stocks, Mutual Funds, ETFs, FDs, and Gold; automatic attribution from recognized broker/AMC transactions (e.g. *Zerodha, Groww, HDFC AMC*).
-* **Net Worth Engine**: Asset and liability balance consolidation, historical equity curves, debt amortization, and deducting accrued tax provisions.
-* **Financial Reports**: Cash flow statements, P&L reports, and exportable statements (PDF/CSV).
+* **Bank Deposits Management (FD & RD)**: Tracking principal, quarterly compounding terms, accrued interest, maturity schedules, and cumulative vs. payout options.
+* **Deposits Dashboard & Maturity Alerting**: Cockpit displaying total deposits (e.g. ₹8.5L), interest earned, upcoming maturity alerts, and reinvestment/redirection workflows.
+* **Loan & Debt Management**: Tracking Home Loans, Personal Loans, Car Loans, Education Loans, Gold Loans, and Credit Card debt.
+* **Visual Debt Breakdown**: Visualizing the exact split between Principal (reducing debt) and Interest (paid to lender).
+* **Loan Amortization Engine**: Precise month-by-month reducing-balance amortization schedules based on lender terms.
+* **"What If I Prepay?" Scenario Simulator**: Algorithmic comparison between continuing the loan schedule, making lump-sum/incremental prepayments, or investing in equity index funds.
+* **EMI Optimization & Refinancing Scanner**: Detecting interest rate disparities ($\ge 75\text{ bps}$) against market benchmark repo rates.
+* **Unified Net Worth Engine**: Consolidating Total Assets (Cash, FDs, RDs, Equities, Gold, EPF) minus Total Liabilities (Home, Personal, Car loans, Credit cards).
+* **Personal CFO Recommendations Engine**: Continuous 7-domain analysis producing actionable guidance across:
+  💰 *Save More* | 📈 *Invest Better* | 🏦 *Optimize Deposits* | 💳 *Reduce Debt* | 🧾 *Reduce Tax Legally* | 🎯 *Reach Goals Faster*
+* **Intelligent Merchant Recognition & Logo Engine**: Canonical merchant normalization (`NETFLIX.COM` $\rightarrow$ `Netflix`) and brand logo resolution.
+* **Subscription & Recurring Payment Detection**: Automatic cadence detection and Upcoming Payments dashboard card.
+* **Transaction Management & Double-Entry Ledger**: Ledger state machine (`PENDING`, `CLEARED`, `RECONCILED`) and balance invariants.
 
 ### I DO NOT OWN (Owned by Nidhish)
-* **Official Tax Rules Update Engine**: Official government source monitoring (CBDT, FinMin, ITD), document retrieval, AI parsing with deterministic validation, and rule activation.
-* **Tax Rules Architecture & Versioning**: Versioned tax rule repositories by Financial Year and statutory audit logs.
+* **Official Tax Rules Update Engine**: Official government source monitoring (CBDT, FinMin, ITD), gazette retrieval, AI parsing with deterministic validation, and rule activation.
+* **Tax Rules Architecture & Versioning**: Versioned tax rule repositories by Financial Year (FY 2024-25, FY 2025-26, etc.) and audit logs.
 * **Tax Calculation & Slabs**: Multi-slab income tax computations, surcharge, cess, Section 87A rebate, and Old vs. New Regime comparisons.
-* **TDS Tracking & Form 26AS/AIS**: Deductions at source tracking and tax credit reconciliation.
-* **Capital Gains Tax Engine**: STCG/LTCG tax classification, holding period indexation, and Section 112A calculations (Vignesh provides raw trade logs; Nidhish calculates tax).
-* **Advance Tax Projections**: Quarterly installment forecasting and Sections 234B/C interest calculations.
-* **Tax-Regime Comparison & Tax-Saving Analysis**: Old vs. New comparison simulator and Section 80C/80D optimization engine.
+* **TDS Tracking & Form 26AS/AIS Reconciliation**: Deductions at source tracking and government tax credit reconciliation (including Section 194A on FDs).
+* **Loan Tax Relief Calculations**: Computing exact tax deductions under Section 24(b) (Home loan interest up to ₹2L), Section 80C (Home loan principal up to ₹1.5L), and Section 80E (Education loan interest).
+* **Capital Gains Tax Engine**: STCG/LTCG tax classification, holding period indexation, and Section 112A calculations.
 * **Bank Integrations & Raw Aggregator Sync**: Account Aggregator APIs, bank statement parsers, and raw transaction ingestion workers.
-* **AI Financial Assistant**: LLM integration, prompt engineering, RAG indexing, and conversational chat UI.
-* **Notification Dispatcher**: Multi-channel alert delivery infrastructure.
+* **AI Financial Assistant Conversational Interface**: LLM prompt engineering, RAG indexing, and chat UI.
+* **Notification Dispatcher**: Push/email/SMS notification delivery infrastructure.
 
 ### I DEPEND ON (What Vignesh Needs from Nidhish)
 * **Standardized Ingested Transactions**: Nidhish's sync engine extracts external transactions from bank statements or Account Aggregators and invokes Vignesh's `POST /api/v1/internal/transactions/ingest`.
 * **Tax Calculation Results (`GET /api/v1/internal/ca/tax-summary`)**: Vignesh queries Nidhish to deduct accrued tax liabilities from the Net Worth and cash flow forecasts.
 * **Tax Rule Status (`GET /api/v1/internal/ca/tax-rules/status`)**: Vignesh retrieves active tax rule versions and citations to display in dashboard summaries and financial reports.
 * **Tax Impact Analysis (`POST /api/v1/internal/ca/simulate-impact`)**: Vignesh calls Nidhish's simulator to display estimated tax impact before a user confirms an investment sale or rebalancing trade.
-* **Notification Webhook (`POST /api/v1/internal/notifications/trigger`)**: Vignesh emits budget breach and goal milestone events to Nidhish's notification service for multi-channel dispatch.
+* **Notification Webhook (`POST /api/v1/internal/notifications/trigger`)**: Vignesh emits budget breach, maturity, and goal milestone events to Nidhish's notification service.
 
 ### I PROVIDE (What Vignesh Provides to Nidhish)
-* **Gross Income Data (`GET /api/v1/internal/cfo/income-summary`)**: Detailed gross salary, bonuses, freelance earnings, dividend distributions, and interest credits for a given financial year.
+* **FD & RD Interest Telemetry (`GET /api/v1/internal/cfo/deposits-interest`)**: Provides accrued and paid FD/RD interest for Section 80TTA/80TTB calculation and Section 194A TDS reconciliation.
+* **Loan Repayment & Interest Telemetry (`GET /api/v1/internal/cfo/loans-tax-data`)**: Provides home loan interest paid (for Section 24b), principal repaid (for Section 80C), and education loan interest (for Section 80E).
+* **Gross Income Data (`GET /api/v1/internal/cfo/income-summary`)**: Detailed gross salary, bonuses, freelance earnings, dividend distributions, and interest credits.
 * **Deductible Expense Candidates (`GET /api/v1/internal/cfo/deductible-expenses`)**: Transactions tagged as eligible for statutory deductions (Section 80C, 80D, 80G, HRA rent receipts).
-* **Financial-Year Transaction History (`GET /api/v1/internal/cfo/fy-transactions`)**: Complete, categorized audit stream of all transactions in a financial year for statutory reconciliation and tax audit preparation.
-* **Investment Trade Lots (`GET /api/v1/internal/cfo/investment-trades`)**: Realized buy/sell trade pairs, asset classes (Equity, Debt, Real Estate), transaction dates, purchase prices, sell prices, quantities, and STT flags for STCG/LTCG computation.
-* **Subscription & Recurring Spending Telemetry (`GET /api/v1/internal/cfo/subscriptions-summary`)**: Exposes active subscriptions, monthly subscription burn, and upcoming charges to ground Nidhish's AI Assistant insights.
-* **Aggregated CFO Context for AI (`GET /api/v1/internal/cfo/user-context`)**: Delivers net worth, current month cash flow, burn rate, and top spending categories to ground Nidhish's AI Assistant.
+* **Investment Trade Lots (`GET /api/v1/internal/cfo/investment-trades`)**: Realized buy/sell trade pairs for STCG/LTCG computation.
+* **Full Balance Sheet & CFO Recommendations (`GET /api/v1/internal/cfo/cfo-intelligence`)**: Complete balance sheet state, upcoming payments, debt prepayment scenarios, and 6-pillar recommendations to ground Nidhish's AI Copilot.
 
 ---
 
-## 3. Detailed Functional Areas: Merchant Recognition & CFO Core
+## 3. Detailed Functional Areas: Balance Sheet & CFO Core
 
-### Area 1: Intelligent Merchant Recognition & Normalization
-* **Objective**: Transform messy raw bank descriptions into clean canonical brands with high-resolution logos.
+### Area 1: Bank Deposits Management (FD & RD)
+* **Objective**: Track fixed-income deposits with exact quarterly compounding and maturity forecasting.
 * **Responsibilities**:
-  * Pattern-matching normalizer resolving variants (e.g. `NETFLIX.COM`, `Netflix Mumbai` $\rightarrow$ **Netflix**).
-  * Curated brand asset library (SVGs/icons) with deterministic fallback glyphs.
-  * Mapping merchants to default categories and transaction types (`Subscription`, `Utility`, `Investment`, `Shopping`).
-  * Connecting recognized broker/AMC transactions (*Zerodha, Groww, HDFC AMC*) directly to the investment portfolio.
-  * Connecting recognized utility providers (*BESCOM, Tata Power, Airtel Fiber*) to recurring bills.
-* **Future API Provided**: `GET /api/v1/cfo/merchants/:id`, `POST /api/v1/cfo/merchants/normalize`.
+  * Recording Principal, Bank, Start/End dates, Interest rate, and Compounding frequency (Quarterly).
+  * Supporting Cumulative vs. Periodic Payout structures.
+  * Computing daily accrued interest and estimated maturity amounts.
+  * Tracking Section 194A TDS thresholds (₹40,000 / ₹50,000 limit).
+* **Future API Provided**: `GET /api/v1/cfo/deposits`, `POST /api/v1/cfo/deposits`.
 
-### Area 2: Subscription & Recurring Payment Detection Engine
-* **Objective**: Automatically detect subscriptions and recurring bills based on transaction history without requiring manual setup.
+### Area 2: Loans & Debt Liabilities Management
+* **Objective**: Model all consumer and commercial loans with clear principal vs. interest tracking.
 * **Responsibilities**:
-  * Historical time-series cadence detection ($28\text{--}31$ days for monthly, $88\text{--}92$ days for quarterly, $360\text{--}366$ days for annual).
-  * Amount consistency analysis (fixed subscriptions vs. elastic utility bills $\pm 25\%$).
-  * Computing next expected charge date and estimated annualized cost ($\text{Monthly} \times 12$).
-* **Future API Provided**: `GET /api/v1/cfo/subscriptions`, `GET /api/v1/internal/cfo/subscriptions-summary`.
+  * Tracking Home, Personal, Auto, Education, and Gold loans.
+  * Storing original principal, current balance, interest rate (fixed/floating), tenure, and monthly EMI.
+  * Visualizing the monthly split: Principal (debt reduction) vs. Interest (lender cost).
+  * Tracking cumulative interest paid and remaining future interest liability.
+* **Future API Provided**: `GET /api/v1/cfo/loans`, `POST /api/v1/cfo/loans`.
 
-### Area 3: Dashboard UI/UX & Upcoming Payments Widget
-* **Objective**: Deliver a premium AI-first dark fintech user experience.
+### Area 3: Loan Amortization Engine
+* **Objective**: Generate precise month-by-month reducing-balance amortization schedules.
 * **Responsibilities**:
-  * Implementing the **Upcoming Payments / Subscriptions Card** displaying expected debits, total monthly commitment, and urgency indicators (🔴 Tomorrow, 🟢 15 Sep, 🔵 18 Sep).
-  * Implementing the **Recent Transactions Table** with 40x40px merchant logos, category pills, amount styling, status badges, and action triggers.
-  * Enforcing dark fintech design tokens: Deep obsidian green-black (`#0B0F0E`), clean cards (`#131B18`), and emerald accents (`#10B981`).
+  * Implementing reducing-balance formulas: $\text{Interest} = \text{Balance} \times \frac{r}{1200}$, $\text{Principal} = \text{EMI} - \text{Interest}$.
+  * Generating schedules showing Month, EMI, Principal, Interest, Balance, and Cumulative Interest.
+* **Future API Provided**: `GET /api/v1/cfo/loans/:id/amortization`.
 
-### Area 4: Transaction Ledger & Balance Invariants
-* **Objective**: Maintain an immutable, double-entry financial ledger.
-* **Responsibilities**: Account balance updates, transaction state machine (`PENDING`, `CLEARED`, `RECONCILED`), and balance invariance checks ($\sum \text{Debits} - \sum \text{Credits} = \text{Balance}$).
+### Area 4: "What If I Prepay?" Scenario Simulator
+* **Objective**: Provide objective mathematical comparisons for debt prepayment vs. equity investing.
+* **Responsibilities**:
+  * Simulating Option A (Continue schedule), Option B (Prepay lump-sum or incremental amount), and Option C (Invest surplus in equity index fund).
+  * Calculating guaranteed interest saved vs. projected investment returns with explicit volatility and risk disclosures.
+* **Future API Provided**: `POST /api/v1/cfo/loans/simulate-prepayment`.
 
-### Area 5: Investment Portfolio & Capital Gains Data Feed
-* **Objective**: Track multi-asset wealth accumulation and provide trade logs to Nidhish's Capital Gains Engine.
-* **Responsibilities**: Ingesting broker trade feeds, tracking holding positions, calculating portfolio returns (XIRR, CAGR), and exposing trade lots to Nidhish via `GET /api/v1/internal/cfo/investment-trades`.
+### Area 5: Unified Net Worth Engine
+* **Objective**: Maintain an accurate, real-time balance sheet: $\text{Assets} - \text{Liabilities}$.
+* **Responsibilities**:
+  * Aggregating Liquid Cash, FDs, RDs, Equities, Mutual Funds, Gold, and Retirement accounts.
+  * Deducting Home Loans, Personal Loans, Car Loans, Education Loans, and Credit Card debt.
+  * Generating historical time-series net worth snapshots.
+* **Future API Provided**: `GET /api/v1/cfo/net-worth`.
+
+### Area 6: Personal CFO Recommendations Engine
+* **Objective**: Continuously synthesize the 7 financial domains into prioritized, actionable guidance.
+* **Responsibilities**:
+  * Analyzing `Income + Expenses + Investments + Deposits + Loans + Taxes + Goals`.
+  * Producing categorized suggestions across the 6 pillars: Save More, Invest Better, Optimize Deposits, Reduce Debt, Reduce Tax Legally, and Reach Goals Faster.
+* **Future API Provided**: `GET /api/v1/internal/cfo/cfo-intelligence`.
 
 ---
 
-## 4. Security & Credential Protection Mandate
+## 4. Security & Compliance Mandate
 
 * **NEVER STORE SENSITIVE CREDENTIALS**: FinPilot must never request, handle, or store UPI PINs, ATM PINs, card CVVs, OTPs, or banking passwords.
-* **Metadata-Only Operations**: Merchant identification operates exclusively on authorized transaction narrations and metadata legitimately provided through statements or Account Aggregators.
-* **Fixed-Point Monetary Precision**: All monetary values must be represented as non-negative integers in the lowest currency unit (paise/cents) or arbitrary-precision decimals. No IEEE-754 floating point numbers.
+* **Integer / Fixed-Point Monetary Precision**: All monetary values are represented as non-negative integers in the lowest currency unit (paise/cents).
+* **Advisory Disclaimer**: All calculations, prepayment simulations, and recommendations are educational financial guidance and do not replace certified financial or tax advice.
 
 ---
 
 ## 5. Suggested Implementation Order
 
-1. **Step 1: Database Schemas & Ledger Core**: Accounts, Transactions, Categories, and Balance invariants.
-2. **Step 2: Merchant Recognition & Asset Resolver**: Merchant catalog, normalization rules, and SVG brand logo resolver.
-3. **Step 3: Subscription Detection Engine**: Interval cadence heuristics, recurring amount consistency, next charge calculation.
-4. **Step 4: Dark Fintech Dashboard Components**: Upcoming Payments card, Recent Transactions row with logos, and cash flow gauges.
-5. **Step 5: Investment Portfolio & Broker Attribution**: Holding positions, trade lot tracking, XIRR engine, and trade feed API for Nidhish.
-6. **Step 6: Net Worth, Reports & CA Handshakes**: Consolidated balance aggregation, deducting tax provisions, and verifying internal API handshakes with Nidhish.
+1. **Step 1: Database Schemas & Balance Sheet Entities**: Accounts, Deposits (FD/RD), Loans, Transactions, and Categories.
+2. **Step 2: Deposits Engine**: Quarterly compounding math, accrued interest tracking, and maturity alerts.
+3. **Step 3: Loan Management & Amortization Engine**: Reducing-balance math, amortization tables, and Principal vs. Interest visual cards.
+4. **Step 4: Prepayment Simulator & Refinancing Scanner**: Scenario comparison engine (Option A, B, C) with transparent risk disclosures.
+5. **Step 6: Unified Net Worth & CFO Recommendations**: Aggregating assets minus liabilities, historical equity curves, and 6-pillar action generator.
+6. **Step 7: CA & AI Handshakes**: Providing deposit interest and loan relief feeds to Nidhish's Tax Engine and AI Copilot.
 
 ---
 
 ## 6. Future Development Checklist
 
-- [ ] Design database migrations for `merchants`, `subscriptions`, `transactions` (with `merchant_id` & `is_recurring`), and `accounts`.
-- [ ] Build merchant normalization engine mapping raw strings (`NETFLIX.COM`, `AMZN Mktp`) to canonical entities.
-- [ ] Create curated SVG brand asset library and fallback lettermark badge renderer.
-- [ ] Implement automated subscription detection heuristics based on historical transaction intervals.
-- [ ] Build Upcoming Payments / Subscriptions card with urgency badges (🔴 Tomorrow, 🟢 15 Sep, 🔵 18 Sep).
-- [ ] Implement Recent Transactions UI component following AI-first dark fintech styling (`#0B0F0E`, `#10B981`).
-- [ ] Implement `GET /api/v1/internal/cfo/subscriptions-summary` to feed Nidhish's AI Assistant.
-- [ ] Implement `POST /api/v1/internal/transactions/ingest` to receive raw narrations from Nidhish's sync engine.
-- [ ] Connect recognized broker/AMC transactions (Zerodha, Groww, Mutual Funds) directly to portfolio tracking.
-- [ ] Connect recognized utility providers (BESCOM, Tata Power, Telecom) to upcoming bill forecasts.
+- [ ] Design database migrations for `deposits_fd`, `deposits_rd`, `loans`, `loan_amortization_cache`, and `cfo_recommendations`.
+- [ ] Implement quarterly compounding formula for Fixed Deposits.
+- [ ] Build Deposits Cockpit UI with upcoming maturity warning badges.
+- [ ] Implement reducing-balance loan amortization calculation engine.
+- [ ] Build visual loan card distinguishing Principal (equity building) vs. Interest (lender expense).
+- [ ] Implement "What If I Prepay?" scenario simulator comparing prepayment vs. index investing.
+- [ ] Build Unified Net Worth aggregator ($\text{Total Assets} - \text{Total Liabilities}$).
+- [ ] Build 6-pillar Personal CFO Recommendations Engine.
+- [ ] Implement `GET /api/v1/internal/cfo/deposits-interest` for Nidhish's Section 194A/80TTA module.
+- [ ] Implement `GET /api/v1/internal/cfo/loans-tax-data` for Nidhish's Section 24b/80C/80E tax deductions.
+- [ ] Implement `GET /api/v1/internal/cfo/cfo-intelligence` to ground Nidhish's AI Financial Copilot.

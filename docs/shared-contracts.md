@@ -18,102 +18,115 @@
 * **Endpoint**: `POST /api/v1/internal/transactions/ingest`
 * **Caller**: Nidhish (Bank Sync / Statement Ingestion Service)
 * **Handler**: Vignesh (Ledger, Merchant Normalization & Auto-Categorization Service)
-* **Purpose**: Feeds raw transaction records parsed from bank statements or Account Aggregator streams into the core ledger for canonical merchant identification, logo resolution, and categorization.
+* **Purpose**: Feeds raw transaction records parsed from bank statements or Account Aggregator streams into the core ledger.
 
-#### Request Schema
+---
+
+### Contract 2: Deposit Interest Telemetry (Nidhish <- Vignesh)
+* **Endpoint**: `GET /api/v1/internal/cfo/deposits-interest`
+* **Caller**: Nidhish (Deposit Interest Tax Engine)
+* **Handler**: Vignesh (Deposits Management Service)
+* **Purpose**: Provides accrued and paid FD/RD interest for Section 80TTA/80TTB calculation and Section 194A TDS reconciliation.
+
+#### Response Schema
 ```json
 {
-  "sync_id": "sync_batch_2026_09_13_001",
-  "source": "ACCOUNT_AGGREGATOR",
   "user_id": "usr_vignesh_01",
-  "transactions": [
+  "financial_year": "2026-2027",
+  "total_fd_interest_earned": 4250000,
+  "total_rd_interest_earned": 118000,
+  "projected_fy_interest": 6120000,
+  "currency": "INR",
+  "deposits": [
     {
-      "external_ref_id": "tx_hdfc_982139120",
-      "account_identifier": "acc_salary_hdfc",
-      "transaction_timestamp": "2026-09-12T10:15:00Z",
-      "amount": 64900,
-      "currency": "INR",
-      "direction": "DEBIT",
-      "raw_narration": "UPI/NETFLIX-MUM-IND/928301/SUB",
-      "raw_merchant_hint": "NETFLIX"
-    },
-    {
-      "external_ref_id": "tx_hdfc_982139121",
-      "account_identifier": "acc_salary_hdfc",
-      "transaction_timestamp": "2026-09-10T14:20:00Z",
-      "amount": 1500000,
-      "currency": "INR",
-      "direction": "DEBIT",
-      "raw_narration": "ACH-ZERODHA-BROKING-88210",
-      "raw_merchant_hint": "ZERODHA"
+      "deposit_id": "fd_hdfc_01",
+      "bank": "HDFC Bank",
+      "principal": 50000000,
+      "interest_rate_pct": 7.10,
+      "accrued_interest": 1528000,
+      "tds_deducted_so_far": 0,
+      "estimated_tds_sec194a": 364500
     }
   ]
 }
 ```
 
+---
+
+### Contract 3: Loan Repayment & Interest Telemetry (Nidhish <- Vignesh)
+* **Endpoint**: `GET /api/v1/internal/cfo/loans-tax-data`
+* **Caller**: Nidhish (Loan Tax Relief Engine)
+* **Handler**: Vignesh (Loan Management Service)
+* **Purpose**: Provides exact home loan interest paid (Section 24b), principal repaid (Section 80C), and education loan interest (Section 80E).
+
 #### Response Schema
 ```json
 {
-  "status": "SUCCESS",
-  "processed_count": 2,
-  "duplicate_count": 0,
-  "transaction_ids": ["tx_ledger_001", "tx_ledger_002"]
+  "user_id": "usr_vignesh_01",
+  "financial_year": "2026-2027",
+  "home_loan": {
+    "has_active_loan": true,
+    "annual_interest_projected": 21800000,
+    "eligible_sec24b_interest": 20000000,
+    "annual_principal_projected": 11760000,
+    "eligible_sec80c_principal": 11760000
+  },
+  "education_loan": {
+    "has_active_loan": false,
+    "eligible_sec80e_interest": 0
+  }
 }
 ```
 
 ---
 
-### Contract 2: Subscription & Recurring Telemetry for AI (Nidhish <- Vignesh)
+### Contract 4: Full Balance Sheet & CFO Recommendations (Nidhish <- Vignesh)
+* **Endpoint**: `GET /api/v1/internal/cfo/cfo-intelligence`
+* **Caller**: Nidhish (Conversational AI Financial Assistant)
+* **Handler**: Vignesh (Personal CFO Recommendations Engine)
+* **Purpose**: Provides the unified balance sheet state, debt prepayment scenarios, and 6-pillar recommendations to ground conversational AI answers.
+
+#### Response Schema
+```json
+{
+  "user_id": "usr_vignesh_01",
+  "net_worth": {
+    "total_assets": 482000000,
+    "total_liabilities": 341500000,
+    "net_worth_value": 140500000
+  },
+  "cash_flow": {
+    "monthly_surplus": 4500000,
+    "monthly_burn": 11500000
+  },
+  "top_recommendations": [
+    {
+      "pillar": "REDUCE_DEBT",
+      "title": "High-Interest Personal Loan Payoff",
+      "message": "Paying ₹50,000 on your 12.5% personal loan yields an estimated ₹6,250 in annual interest savings.",
+      "priority": "HIGH"
+    },
+    {
+      "pillar": "OPTIMIZE_DEPOSITS",
+      "title": "Upcoming SBI FD Maturity",
+      "message": "₹2,00,000 SBI FD matures on 12 Nov. Review reallocation options before default renewal.",
+      "priority": "MEDIUM"
+    }
+  ]
+}
+```
+
+---
+
+### Contract 5: Subscription & Recurring Telemetry for AI (Nidhish <- Vignesh)
 * **Endpoint**: `GET /api/v1/internal/cfo/subscriptions-summary`
 * **Caller**: Nidhish (AI Financial Assistant / Insights Engine)
 * **Handler**: Vignesh (Subscription & Recurring Payment Engine)
-* **Purpose**: Provides detected active subscriptions, monthly cadence, and upcoming charges to ground AI insights in verified transaction history.
-
-#### Response Schema
-```json
-{
-  "user_id": "usr_vignesh_01",
-  "total_monthly_subscription_spend": 124800,
-  "total_annualized_cost": 1497600,
-  "currency": "INR",
-  "active_subscriptions": [
-    {
-      "subscription_id": "sub_netflix_01",
-      "merchant_name": "Netflix",
-      "category": "Entertainment",
-      "monthly_amount": 64900,
-      "billing_cadence": "MONTHLY",
-      "consecutive_months_billed": 6,
-      "next_expected_date": "2026-09-14",
-      "estimated_yearly_cost": 778800
-    },
-    {
-      "subscription_id": "sub_spotify_02",
-      "merchant_name": "Spotify",
-      "category": "Entertainment",
-      "monthly_amount": 11900,
-      "billing_cadence": "MONTHLY",
-      "consecutive_months_billed": 12,
-      "next_expected_date": "2026-09-15",
-      "estimated_yearly_cost": 142800
-    },
-    {
-      "subscription_id": "sub_google_03",
-      "merchant_name": "Google One",
-      "category": "Digital Services",
-      "monthly_amount": 13000,
-      "billing_cadence": "MONTHLY",
-      "consecutive_months_billed": 8,
-      "next_expected_date": "2026-09-18",
-      "estimated_yearly_cost": 156000
-    }
-  ]
-}
-```
+* **Purpose**: Provides detected active subscriptions, monthly cadence, and upcoming charges.
 
 ---
 
-### Contract 3: Gross Income Query (Nidhish <- Vignesh)
+### Contract 6: Gross Income Query (Nidhish <- Vignesh)
 * **Endpoint**: `GET /api/v1/internal/cfo/income-summary`
 * **Caller**: Nidhish (Tax Engine)
 * **Handler**: Vignesh (Income & Ledger Service)
@@ -121,7 +134,7 @@
 
 ---
 
-### Contract 4: Investment Trade History (Nidhish <- Vignesh)
+### Contract 7: Investment Trade History (Nidhish <- Vignesh)
 * **Endpoint**: `GET /api/v1/internal/cfo/investment-trades`
 * **Caller**: Nidhish (Capital Gains Engine)
 * **Handler**: Vignesh (Portfolio Service)
@@ -129,7 +142,7 @@
 
 ---
 
-### Contract 5: Deductible Expense Candidates (Nidhish <- Vignesh)
+### Contract 8: Deductible Expense Candidates (Nidhish <- Vignesh)
 * **Endpoint**: `GET /api/v1/internal/cfo/deductible-expenses`
 * **Caller**: Nidhish (Tax Optimization Engine)
 * **Handler**: Vignesh (Expense Service)
@@ -137,24 +150,8 @@
 
 ---
 
-### Contract 6: Full FY Transaction Audit History (Nidhish <- Vignesh)
-* **Endpoint**: `GET /api/v1/internal/cfo/fy-transactions`
-* **Caller**: Nidhish (Tax Reconciliation & Audit Service)
-* **Handler**: Vignesh (Ledger Service)
-* **Purpose**: Delivers the complete categorized ledger stream for a financial year for tax audit preparation.
-
----
-
-### Contract 7: Tax Rule Status & Attribution (Vignesh <- Nidhish)
+### Contract 9: Tax Rule Status & Attribution (Vignesh <- Nidhish)
 * **Endpoint**: `GET /api/v1/internal/ca/tax-rules/status`
 * **Caller**: Vignesh (Dashboard & Reporting Service)
 * **Handler**: Nidhish (Official Tax Rules Update Engine)
 * **Purpose**: Retrieves active tax rule versions and official government citations for attribution badges.
-
----
-
-### Contract 8: Financial Telemetry for AI (Nidhish <- Vignesh)
-* **Endpoint**: `GET /api/v1/internal/cfo/user-context`
-* **Caller**: Nidhish (AI Financial Assistant)
-* **Handler**: Vignesh (CFO Aggregation Service)
-* **Purpose**: Delivers aggregated cash flow metrics and top expenses to ground AI responses without passing raw PII.
