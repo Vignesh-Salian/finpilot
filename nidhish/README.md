@@ -1,6 +1,6 @@
-# Nidhish — Personal CA, Intelligence & Tax Regulatory Domain
+﻿# Nidhish — Personal CA, Intelligence & Tax Regulatory Domain
 
-> **Owner**: Nidhish (Nidhidh)  
+> **Owner**: Nidhish  
 > **Domain**: Personal CA Engine — Tax Computation, Official Tax Rules Update Engine, TDS, Capital Gains, Bank Sync & AI Copilot
 
 ---

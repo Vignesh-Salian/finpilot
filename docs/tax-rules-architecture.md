@@ -1,4 +1,4 @@
-# Official Tax Rules Update Engine Architecture
+﻿# Official Tax Rules Update Engine Architecture
 
 > **Authoritative, Validated & Versioned Tax Rule Intelligence for FinPilot**
 

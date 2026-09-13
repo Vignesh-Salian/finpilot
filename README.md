@@ -1,4 +1,4 @@
-# FinPilot — Your Personal Finance, Investment & Tax Assistant
+﻿# FinPilot — Your Personal Finance, Investment & Tax Assistant
 
 > **The all-in-one financial cockpit designed to function as your Personal CFO + CA Assistant.**
 
@@ -31,7 +31,7 @@ finpilot/
 ├── vignesh/                           # VIGNESH: Personal CFO Domain (Finance & Investments)
 │   └── README.md                      # Responsibilities, Data Provided to Tax, Interfaces & Checklist
 │
-└── nidhidh/                           # NIDHIDH: Personal CA Domain (Tax, Sync, AI & Regulatory Engine)
+└── nidhish/                           # NIDHISH: Personal CA Domain (Tax, Sync, AI & Regulatory Engine)
     └── README.md                      # Responsibilities, Tax Rules Architecture, Interfaces & Checklist
 ```
 
@@ -40,7 +40,7 @@ finpilot/
 | Team Member | Domain | Primary Areas of Ownership |
 | :--- | :--- | :--- |
 | **Vignesh** | **Personal CFO Engine** *(Finance & Investments)* | Income Tracking, Daily Expense Management, Transaction Ledger, Auto-Categorization & Rules, Cash Flow Summaries, Budgeting, Financial Goals, Investment Portfolio (Stocks, MFs, ETFs, FDs, Gold), Net Worth, Financial Reports |
-| **Nidhidh** | **Personal CA & Intelligence Engine** *(Tax, Sync & AI)* | Official Tax Rules Update Engine, Tax-Rule Versioning & Audit Logs, Taxable Income Tracking, TDS & Form 26AS/AIS, Capital Gains (STCG/LTCG), Tax Estimation, Tax-Regime Comparison, Tax-Saving Analysis, Bank Data Sync, AI Assistant, Tax Notifications |
+| **Nidhish** | **Personal CA & Intelligence Engine** *(Tax, Sync & AI)* | Official Tax Rules Update Engine, Tax-Rule Versioning & Audit Logs, Taxable Income Tracking, TDS & Form 26AS/AIS, Capital Gains (STCG/LTCG), Tax Estimation, Tax-Regime Comparison, Tax-Saving Analysis, Bank Data Sync, AI Assistant, Tax Notifications |
 
 *Shared directories and architectural contracts are documented centrally under [`docs/`](./docs/).*
 
@@ -284,8 +284,8 @@ Users receive clear, actionable notifications when official rules change:
 
 ## 7. Development Guidelines & Team Agreement
 
-1. **Strict Interface Decoupling**: Vignesh and Nidhidh build their respective modules behind versioned API endpoints documented in [`docs/shared-contracts.md`](./docs/shared-contracts.md).
+1. **Strict Interface Decoupling**: Vignesh and Nidhish build their respective modules behind versioned API endpoints documented in [`docs/shared-contracts.md`](./docs/shared-contracts.md).
 2. **No Cross-Domain Direct DB Writes**: 
-   * Nidhidh's sync engine pushes transactions to Vignesh's Ingestion API; it never writes directly to the core ledger.
-   * Nidhidh's tax engine queries Vignesh's income and investment endpoints; it never mutates financial ledger records.
+   * Nidhish's sync engine pushes transactions to Vignesh's Ingestion API; it never writes directly to the core ledger.
+   * Nidhish's tax engine queries Vignesh's income and investment endpoints; it never mutates financial ledger records.
 3. **Integer / Fixed-Point Monetary Precision**: All monetary values are represented as non-negative integers in the lowest currency unit (paise/cents) to eliminate floating-point drift.
