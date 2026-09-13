@@ -44,12 +44,24 @@ export interface Budget {
 }
 
 export interface BudgetProgress {
+  id: string;
+  categoryId: string;
+  month: string;
   budget: Budget;
   categoryName: string;
   budgetedPaise: number;
   actualSpentPaise: number;
   remainingPaise: number;
   utilizationPercentage: number; // e.g. 62.5 for 62.5%
+}
+
+export interface BudgetCapacity {
+  month: string;
+  monthlyIncomePaise: number;
+  availableCashPaise: number;
+  alreadyPlannedPaise: number;
+  maximumAllowedPaise: number;
+  remainingCapacityPaise: number;
 }
 
 export interface CashFlowSummary {

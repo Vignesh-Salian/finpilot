@@ -1,4 +1,4 @@
-﻿import { Budget } from '../domain/types';
+import { Budget } from '../domain/types';
 import { ValidationError, NotFoundError } from '../domain/errors';
 
 export interface IBudgetRepository {
@@ -7,6 +7,8 @@ export interface IBudgetRepository {
   findByCategoryAndMonth(categoryId: string, month: string): Budget | undefined;
   findAll(): Budget[];
   findByMonth(month: string): Budget[];
+  update(id: string, updates: { amountPaise?: number; month?: string; categoryId?: string }): Budget;
+  delete(id: string): boolean;
   clear(): void;
 }
 
@@ -67,6 +69,50 @@ export class InMemoryBudgetRepository implements IBudgetRepository {
     return Array.from(this.budgets.values())
       .filter(b => b.month === month)
       .map(b => ({ ...b }));
+  }
+
+  update(id: string, updates: { amountPaise?: number; month?: string; categoryId?: string }): Budget {
+    const budget = this.budgets.get(id);
+    if (!budget) {
+      throw new NotFoundError(`Budget not found: ${id}`);
+    }
+
+    const targetCategoryId = updates.categoryId !== undefined ? updates.categoryId.trim() : budget.categoryId;
+    const targetMonth = updates.month !== undefined ? updates.month.trim() : budget.month;
+
+    if (updates.categoryId !== undefined && !targetCategoryId) {
+      throw new ValidationError('Category ID cannot be empty.');
+    }
+
+    if (updates.amountPaise !== undefined) {
+      if (!Number.isInteger(updates.amountPaise) || updates.amountPaise <= 0) {
+        throw new ValidationError('Budget amount must be a strictly positive integer in paise.');
+      }
+      budget.amountPaise = updates.amountPaise;
+    }
+
+    if (updates.month !== undefined) {
+      if (!/^\d{4}-(?:0[1-9]|1[0-2])$/.test(targetMonth)) {
+        throw new ValidationError('Budget month must be in YYYY-MM format.');
+      }
+    }
+
+    if (targetCategoryId !== budget.categoryId || targetMonth !== budget.month) {
+      const existing = this.findByCategoryAndMonth(targetCategoryId, targetMonth);
+      if (existing && existing.id !== id) {
+        throw new ValidationError(`A budget for this category and month (${targetMonth}) already exists.`);
+      }
+    }
+
+    budget.categoryId = targetCategoryId;
+    budget.month = targetMonth;
+    budget.updatedAt = new Date().toISOString();
+    this.budgets.set(id, budget);
+    return { ...budget };
+  }
+
+  delete(id: string): boolean {
+    return this.budgets.delete(id);
   }
 
   clear(): void {

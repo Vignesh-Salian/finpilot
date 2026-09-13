@@ -1,4 +1,4 @@
-﻿import { Account, AccountType } from '../domain/types';
+import { Account, AccountType } from '../domain/types';
 import { ValidationError, NotFoundError } from '../domain/errors';
 
 export interface IAccountRepository {
@@ -6,6 +6,8 @@ export interface IAccountRepository {
   findById(id: string): Account | undefined;
   findAll(): Account[];
   updateBalance(id: string, deltaPaise: number): Account;
+  update(id: string, updates: { name?: string; type?: AccountType; currency?: string }): Account;
+  delete(id: string): boolean;
   clear(): void;
 }
 
@@ -62,6 +64,42 @@ export class InMemoryAccountRepository implements IAccountRepository {
     acc.updatedAt = new Date().toISOString();
     this.accounts.set(id, acc);
     return { ...acc };
+  }
+
+  update(id: string, updates: { name?: string; type?: AccountType; currency?: string }): Account {
+    const acc = this.accounts.get(id);
+    if (!acc) {
+      throw new NotFoundError(`Account not found: ${id}`);
+    }
+
+    if (updates.name !== undefined) {
+      if (!updates.name || updates.name.trim() === '') {
+        throw new ValidationError('Account name cannot be empty.');
+      }
+      acc.name = updates.name.trim();
+    }
+
+    if (updates.type !== undefined) {
+      if (!Object.values(AccountType).includes(updates.type)) {
+        throw new ValidationError(`Invalid account type: ${updates.type}`);
+      }
+      acc.type = updates.type;
+    }
+
+    if (updates.currency !== undefined) {
+      if (!updates.currency || updates.currency.trim() === '') {
+        throw new ValidationError('Currency cannot be empty.');
+      }
+      acc.currency = updates.currency.trim();
+    }
+
+    acc.updatedAt = new Date().toISOString();
+    this.accounts.set(id, acc);
+    return { ...acc };
+  }
+
+  delete(id: string): boolean {
+    return this.accounts.delete(id);
   }
 
   clear(): void {

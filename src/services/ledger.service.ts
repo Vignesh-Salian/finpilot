@@ -7,11 +7,17 @@ import {
   TransactionType,
   Budget,
   BudgetProgress,
+  BudgetCapacity,
   CashFlowSummary,
   CategorySummary,
   CategorySummaryItem
 } from '../domain/types';
-import { ValidationError, NotFoundError, InsufficientFundsError } from '../domain/errors';
+import {
+  ValidationError,
+  NotFoundError,
+  InsufficientFundsError,
+  BudgetCapacityExceededError
+} from '../domain/errors';
 import { IAccountRepository } from '../repositories/account.repository';
 import { ICategoryRepository } from '../repositories/category.repository';
 import { ITransactionRepository } from '../repositories/transaction.repository';
@@ -47,6 +53,44 @@ export interface CreateBudgetDTO {
   month: string; // YYYY-MM
 }
 
+export interface UpdateAccountDTO {
+  name?: string;
+  type?: AccountType;
+  currency?: string;
+  balancePaise?: any; // For rejecting direct balance edit
+}
+
+export interface UpdateCategoryDTO {
+  name?: string;
+  type?: CategoryType;
+  parentId?: string | null;
+}
+
+export interface UpdateTransactionDTO {
+  accountId?: string;
+  toAccountId?: string;
+  type?: TransactionType;
+  amountPaise?: number;
+  date?: string;
+  description?: string;
+  categoryId?: string;
+  notes?: string;
+}
+
+export interface UpdateBudgetDTO {
+  categoryId?: string;
+  amountPaise?: number;
+  month?: string;
+}
+
+function isStandardAssetAccount(account: Account): boolean {
+  return (
+    account.type === AccountType.SAVINGS ||
+    account.type === AccountType.CHECKING ||
+    account.type === AccountType.CASH_WALLET
+  );
+}
+
 export class LedgerService {
   constructor(
     private accountRepo: IAccountRepository,
@@ -74,6 +118,33 @@ export class LedgerService {
       throw new NotFoundError(`Account not found: ${id}`);
     }
     return acc;
+  }
+
+  updateAccount(id: string, dto: UpdateAccountDTO): Account {
+    if (dto.balancePaise !== undefined) {
+      throw new ValidationError('Account balance cannot be edited directly. Balances are derived from transactions.');
+    }
+    const acc = this.accountRepo.findById(id);
+    if (!acc) {
+      throw new NotFoundError(`Account not found: ${id}`);
+    }
+    return this.accountRepo.update(id, {
+      name: dto.name,
+      type: dto.type,
+      currency: dto.currency
+    });
+  }
+
+  deleteAccount(id: string): boolean {
+    const acc = this.accountRepo.findById(id);
+    if (!acc) {
+      throw new NotFoundError(`Account not found: ${id}`);
+    }
+    const txs = this.transactionRepo.findByAccountId(id);
+    if (txs.length > 0) {
+      throw new ValidationError(`Cannot delete account '${acc.name}' with existing transaction history (${txs.length} transactions).`);
+    }
+    return this.accountRepo.delete(id);
   }
 
   createCategory(dto: CreateCategoryDTO): Category {
@@ -114,6 +185,79 @@ export class LedgerService {
       return this.categoryRepo.updateParent(id, parentId);
     }
     throw new Error('updateParent not supported by category repository.');
+  }
+
+  updateCategory(id: string, dto: UpdateCategoryDTO): Category {
+    const cat = this.categoryRepo.findById(id);
+    if (!cat) {
+      throw new NotFoundError(`Category not found: ${id}`);
+    }
+
+    if (dto.type !== undefined && dto.type !== cat.type) {
+      // Check if transactions exist
+      const txs = this.transactionRepo.findAll().filter(t => t.categoryId === id);
+      if (txs.length > 0) {
+        throw new ValidationError(
+          `Cannot change type of category '${cat.name}' because it is referenced by ${txs.length} transaction(s).`
+        );
+      }
+      // Check if budgets exist
+      if (this.budgetRepo) {
+        const budgets = this.budgetRepo.findAll().filter(b => b.categoryId === id);
+        if (budgets.length > 0) {
+          throw new ValidationError(
+            `Cannot change type of category '${cat.name}' because it is referenced by ${budgets.length} budget(s).`
+          );
+        }
+      }
+      // Check if child categories exist
+      const children = this.categoryRepo.findAll().filter(c => c.parentId === id);
+      if (children.length > 0) {
+        throw new ValidationError(
+          `Cannot change type of category '${cat.name}' because child categories depend on it.`
+        );
+      }
+    }
+
+    if (this.categoryRepo.update) {
+      return this.categoryRepo.update(id, dto);
+    }
+    throw new Error('update not supported by category repository.');
+  }
+
+  deleteCategory(id: string): boolean {
+    const cat = this.categoryRepo.findById(id);
+    if (!cat) {
+      throw new NotFoundError(`Category not found: ${id}`);
+    }
+
+    // Reject if referenced by transactions
+    const txs = this.transactionRepo.findAll().filter(t => t.categoryId === id);
+    if (txs.length > 0) {
+      throw new ValidationError(
+        `Cannot delete category '${cat.name}' because it is referenced by ${txs.length} transaction(s).`
+      );
+    }
+
+    // Reject if referenced by budgets
+    if (this.budgetRepo) {
+      const budgets = this.budgetRepo.findAll().filter(b => b.categoryId === id);
+      if (budgets.length > 0) {
+        throw new ValidationError(
+          `Cannot delete category '${cat.name}' because it is referenced by ${budgets.length} budget(s).`
+        );
+      }
+    }
+
+    // Reject if has subcategories
+    const children = this.categoryRepo.findAll().filter(c => c.parentId === id);
+    if (children.length > 0) {
+      throw new ValidationError(
+        `Cannot delete category '${cat.name}' because it has ${children.length} subcategory/subcategories.`
+      );
+    }
+
+    return this.categoryRepo.delete(id);
   }
 
   recordTransaction(dto: CreateTransactionDTO): Transaction {
@@ -224,6 +368,204 @@ export class LedgerService {
     return accountId
       ? this.transactionRepo.findByAccountId(accountId)
       : this.transactionRepo.findAll();
+  }
+
+  updateTransaction(id: string, dto: UpdateTransactionDTO): Transaction {
+    const oldTx = this.transactionRepo.findById(id);
+    if (!oldTx) {
+      throw new NotFoundError(`Transaction not found: ${id}`);
+    }
+
+    const newAccountId = dto.accountId !== undefined ? dto.accountId : oldTx.accountId;
+    const newType = dto.type !== undefined ? dto.type : oldTx.type;
+    const newToAccountId = newType === TransactionType.TRANSFER
+      ? (dto.toAccountId !== undefined ? dto.toAccountId : oldTx.toAccountId)
+      : undefined;
+    const newAmountPaise = dto.amountPaise !== undefined ? dto.amountPaise : oldTx.amountPaise;
+    const newDate = dto.date !== undefined ? dto.date : oldTx.date;
+    const newDescription = dto.description !== undefined ? dto.description : oldTx.description;
+    const newCategoryId = dto.categoryId !== undefined ? (dto.categoryId || undefined) : oldTx.categoryId;
+    const newNotes = dto.notes !== undefined ? (dto.notes || undefined) : oldTx.notes;
+
+    // 1. Pre-validate fields
+    if (!Number.isInteger(newAmountPaise) || newAmountPaise <= 0) {
+      throw new ValidationError('Amount must be a strictly positive integer in paise.');
+    }
+    if (!newDate || isNaN(Date.parse(newDate))) {
+      throw new ValidationError('Valid transaction date (YYYY-MM-DD) is required.');
+    }
+    if (!newDescription || newDescription.trim() === '') {
+      throw new ValidationError('Transaction description is required.');
+    }
+
+    // 2. Validate accounts existence
+    const newAccount = this.accountRepo.findById(newAccountId);
+    if (!newAccount) {
+      throw new NotFoundError(`Source account not found: ${newAccountId}`);
+    }
+
+    if (newType === TransactionType.TRANSFER) {
+      if (!newToAccountId || newToAccountId.trim() === '') {
+        throw new ValidationError('Transfer requires a destination account (toAccountId).');
+      }
+      if (newAccountId === newToAccountId) {
+        throw new ValidationError('Source and destination accounts must be distinct.');
+      }
+      const newToAccount = this.accountRepo.findById(newToAccountId);
+      if (!newToAccount) {
+        throw new NotFoundError(`Destination account not found: ${newToAccountId}`);
+      }
+    }
+
+    // 3. Validate category if provided
+    if (newCategoryId) {
+      const cat = this.categoryRepo.findById(newCategoryId);
+      if (!cat) {
+        throw new NotFoundError(`Category not found: ${newCategoryId}`);
+      }
+      if (newType === TransactionType.INCOME && cat.type !== CategoryType.INCOME) {
+        throw new ValidationError(`Category '${cat.name}' is an EXPENSE category, but transaction is INCOME.`);
+      }
+      if (newType === TransactionType.EXPENSE && cat.type !== CategoryType.EXPENSE) {
+        throw new ValidationError(`Category '${cat.name}' is an INCOME category, but transaction is EXPENSE.`);
+      }
+    }
+
+    // 4. Snapshot current balances of all involved accounts for rollback guarantee
+    const involvedAccountIds = new Set<string>([oldTx.accountId, newAccountId]);
+    if (oldTx.toAccountId) involvedAccountIds.add(oldTx.toAccountId);
+    if (newToAccountId) involvedAccountIds.add(newToAccountId);
+
+    const initialBalances = new Map<string, number>();
+    for (const accId of involvedAccountIds) {
+      const acc = this.accountRepo.findById(accId);
+      if (acc) initialBalances.set(accId, acc.balancePaise);
+    }
+
+    const rollbackBalances = () => {
+      for (const [accId, bal] of initialBalances.entries()) {
+        const current = this.accountRepo.findById(accId);
+        if (current) {
+          this.accountRepo.updateBalance(accId, bal - current.balancePaise);
+        }
+      }
+    };
+
+    try {
+      // Step A: Reverse old transaction balance effect
+      if (oldTx.type === TransactionType.INCOME) {
+        const oldAcc = this.accountRepo.findById(oldTx.accountId)!;
+        if (isStandardAssetAccount(oldAcc) && !(newAccountId === oldTx.accountId && newType === TransactionType.INCOME)) {
+          if (oldAcc.balancePaise < oldTx.amountPaise) {
+            throw new InsufficientFundsError(oldAcc.balancePaise, oldTx.amountPaise);
+          }
+        }
+        this.accountRepo.updateBalance(oldTx.accountId, -oldTx.amountPaise);
+      } else if (oldTx.type === TransactionType.EXPENSE) {
+        this.accountRepo.updateBalance(oldTx.accountId, oldTx.amountPaise);
+      } else if (oldTx.type === TransactionType.TRANSFER) {
+        const oldDest = this.accountRepo.findById(oldTx.toAccountId!)!;
+        if (isStandardAssetAccount(oldDest) && !(newToAccountId === oldTx.toAccountId && newType === TransactionType.TRANSFER)) {
+          if (oldDest.balancePaise < oldTx.amountPaise) {
+            throw new InsufficientFundsError(oldDest.balancePaise, oldTx.amountPaise);
+          }
+        }
+        this.accountRepo.updateBalance(oldTx.toAccountId!, -oldTx.amountPaise);
+        this.accountRepo.updateBalance(oldTx.accountId, oldTx.amountPaise);
+      }
+
+      // Step B: Apply new transaction balance effect with fund validation
+      const postRevAccount = this.accountRepo.findById(newAccountId)!;
+      const isStandard = isStandardAssetAccount(postRevAccount);
+
+      if (newType === TransactionType.EXPENSE) {
+        if (isStandard && postRevAccount.balancePaise < newAmountPaise) {
+          throw new InsufficientFundsError(postRevAccount.balancePaise, newAmountPaise);
+        }
+        this.accountRepo.updateBalance(newAccountId, -newAmountPaise);
+      } else if (newType === TransactionType.TRANSFER) {
+        if (isStandard && postRevAccount.balancePaise < newAmountPaise) {
+          throw new InsufficientFundsError(postRevAccount.balancePaise, newAmountPaise);
+        }
+        this.accountRepo.updateBalance(newAccountId, -newAmountPaise);
+        this.accountRepo.updateBalance(newToAccountId!, newAmountPaise);
+      } else if (newType === TransactionType.INCOME) {
+        this.accountRepo.updateBalance(newAccountId, newAmountPaise);
+      }
+
+      // Check all involved accounts to ensure no standard account ended up negative
+      for (const accId of involvedAccountIds) {
+        const a = this.accountRepo.findById(accId)!;
+        if (isStandardAssetAccount(a) && a.balancePaise < 0) {
+          throw new InsufficientFundsError(initialBalances.get(accId) || 0, Math.abs(a.balancePaise));
+        }
+      }
+
+      // Step C: Persist updated transaction record
+      return this.transactionRepo.update(id, {
+        accountId: newAccountId,
+        toAccountId: newToAccountId,
+        type: newType,
+        amountPaise: newAmountPaise,
+        date: newDate,
+        description: newDescription,
+        categoryId: newCategoryId,
+        notes: newNotes,
+        currency: newAccount.currency
+      });
+    } catch (err) {
+      rollbackBalances();
+      throw err;
+    }
+  }
+
+  deleteTransaction(id: string): boolean {
+    const tx = this.transactionRepo.findById(id);
+    if (!tx) {
+      throw new NotFoundError(`Transaction not found: ${id}`);
+    }
+
+    const involvedAccountIds = new Set<string>([tx.accountId]);
+    if (tx.toAccountId) involvedAccountIds.add(tx.toAccountId);
+
+    const initialBalances = new Map<string, number>();
+    for (const accId of involvedAccountIds) {
+      const acc = this.accountRepo.findById(accId);
+      if (acc) initialBalances.set(accId, acc.balancePaise);
+    }
+
+    const rollbackBalances = () => {
+      for (const [accId, bal] of initialBalances.entries()) {
+        const current = this.accountRepo.findById(accId);
+        if (current) {
+          this.accountRepo.updateBalance(accId, bal - current.balancePaise);
+        }
+      }
+    };
+
+    try {
+      if (tx.type === TransactionType.INCOME) {
+        const acc = this.accountRepo.findById(tx.accountId)!;
+        if (isStandardAssetAccount(acc) && acc.balancePaise < tx.amountPaise) {
+          throw new InsufficientFundsError(acc.balancePaise, tx.amountPaise);
+        }
+        this.accountRepo.updateBalance(tx.accountId, -tx.amountPaise);
+      } else if (tx.type === TransactionType.EXPENSE) {
+        this.accountRepo.updateBalance(tx.accountId, tx.amountPaise);
+      } else if (tx.type === TransactionType.TRANSFER) {
+        const dest = this.accountRepo.findById(tx.toAccountId!)!;
+        if (isStandardAssetAccount(dest) && dest.balancePaise < tx.amountPaise) {
+          throw new InsufficientFundsError(dest.balancePaise, tx.amountPaise);
+        }
+        this.accountRepo.updateBalance(tx.toAccountId!, -tx.amountPaise);
+        this.accountRepo.updateBalance(tx.accountId, tx.amountPaise);
+      }
+
+      return this.transactionRepo.delete(id);
+    } catch (err) {
+      rollbackBalances();
+      throw err;
+    }
   }
 
   /**
@@ -339,6 +681,61 @@ export class LedgerService {
   }
 
   /**
+   * Available owned cash across SAVINGS, CHECKING, and CASH_WALLET accounts.
+   * CREDIT_CARD accounts are strictly excluded.
+   */
+  getAvailableCashPaise(): number {
+    const eligibleTypes = new Set([AccountType.SAVINGS, AccountType.CHECKING, AccountType.CASH_WALLET]);
+    return this.accountRepo
+      .findAll()
+      .filter(acc => eligibleTypes.has(acc.type))
+      .reduce((sum, acc) => sum + acc.balancePaise, 0);
+  }
+
+  /**
+   * Monthly operating income strictly sums only TransactionType.INCOME for that month,
+   * excluding transfers and transactions in other months.
+   */
+  getMonthlyOperatingIncomePaise(month: string): number {
+    if (!month || !/^\d{4}-(?:0[1-9]|1[0-2])$/.test(month)) {
+      return 0;
+    }
+    const [yearStr, monthStr] = month.split('-');
+    const year = parseInt(yearStr, 10);
+    const monthNum = parseInt(monthStr, 10);
+    const lastDay = new Date(year, monthNum, 0).getDate();
+    const startDate = `${month}-01`;
+    const endDate = `${month}-${lastDay.toString().padStart(2, '0')}`;
+
+    return this.transactionRepo
+      .findAll()
+      .filter(t => t.date >= startDate && t.date <= endDate && t.type === TransactionType.INCOME)
+      .reduce((sum, t) => sum + t.amountPaise, 0);
+  }
+
+  /**
+   * Retrieves budget capacity details for a selected month
+   */
+  getBudgetCapacity(month: string): BudgetCapacity {
+    const monthlyIncomePaise = this.getMonthlyOperatingIncomePaise(month);
+    const availableCashPaise = this.getAvailableCashPaise();
+    const alreadyPlannedPaise = this.budgetRepo
+      ? this.budgetRepo.findByMonth(month).reduce((sum, b) => sum + b.amountPaise, 0)
+      : 0;
+    const maximumAllowedPaise = Math.max(0, Math.min(monthlyIncomePaise, availableCashPaise));
+    const remainingCapacityPaise = Math.max(0, maximumAllowedPaise - alreadyPlannedPaise);
+
+    return {
+      month,
+      monthlyIncomePaise,
+      availableCashPaise,
+      alreadyPlannedPaise,
+      maximumAllowedPaise,
+      remainingCapacityPaise
+    };
+  }
+
+  /**
    * Budget Envelope Management (Milestone 2)
    */
   createBudget(dto: CreateBudgetDTO): Budget {
@@ -358,6 +755,44 @@ export class LedgerService {
       );
     }
 
+    if (!dto.month || !/^\d{4}-(?:0[1-9]|1[0-2])$/.test(dto.month)) {
+      throw new ValidationError('Budget month must be in YYYY-MM format.');
+    }
+    if (!Number.isInteger(dto.amountPaise) || dto.amountPaise <= 0) {
+      throw new ValidationError('Budget amount must be a strictly positive integer in paise.');
+    }
+
+    // Hard Budget Affordability Rule:
+    // Total planned budgets for the month <= monthly income AND <= available cash
+    const monthlyIncomePaise = this.getMonthlyOperatingIncomePaise(dto.month);
+    const availableCashPaise = this.getAvailableCashPaise();
+    const existingBudgets = this.budgetRepo.findByMonth(dto.month);
+    const existingBudgetedPaise = existingBudgets.reduce((sum, b) => sum + b.amountPaise, 0);
+    const totalPlannedBudgetPaise = existingBudgetedPaise + dto.amountPaise;
+
+    const incomeFailed = totalPlannedBudgetPaise > monthlyIncomePaise;
+    const cashFailed = totalPlannedBudgetPaise > availableCashPaise;
+
+    if (incomeFailed || cashFailed) {
+      const reasons: ('MONTHLY_INCOME' | 'AVAILABLE_CASH')[] = [];
+      if (incomeFailed) reasons.push('MONTHLY_INCOME');
+      if (cashFailed) reasons.push('AVAILABLE_CASH');
+
+      const maximumAllowedPaise = Math.max(0, Math.min(monthlyIncomePaise, availableCashPaise));
+      const shortfallPaise = totalPlannedBudgetPaise - maximumAllowedPaise;
+
+      throw new BudgetCapacityExceededError({
+        reasons,
+        monthlyIncomePaise,
+        availableCashPaise,
+        existingBudgetedPaise,
+        proposedBudgetPaise: dto.amountPaise,
+        totalPlannedBudgetPaise,
+        maximumAllowedPaise,
+        shortfallPaise
+      });
+    }
+
     return this.budgetRepo.create({
       categoryId: dto.categoryId,
       amountPaise: dto.amountPaise,
@@ -368,6 +803,84 @@ export class LedgerService {
   getBudgets(month?: string): Budget[] {
     if (!this.budgetRepo) return [];
     return month ? this.budgetRepo.findByMonth(month) : this.budgetRepo.findAll();
+  }
+
+  updateBudget(id: string, dto: UpdateBudgetDTO): Budget {
+    if (!this.budgetRepo) {
+      throw new Error('Budget repository not configured.');
+    }
+    const budget = this.budgetRepo.findById(id);
+    if (!budget) {
+      throw new NotFoundError(`Budget not found: ${id}`);
+    }
+
+    if (dto.categoryId !== undefined) {
+      const cat = this.categoryRepo.findById(dto.categoryId);
+      if (!cat) {
+        throw new NotFoundError(`Category not found: ${dto.categoryId}`);
+      }
+      if (cat.type !== CategoryType.EXPENSE) {
+        throw new ValidationError(
+          `Budget can only be created for EXPENSE categories. '${cat.name}' is an ${cat.type} category.`
+        );
+      }
+    }
+
+    const targetMonth = dto.month !== undefined ? dto.month.trim() : budget.month;
+    const newAmountPaise = dto.amountPaise !== undefined ? dto.amountPaise : budget.amountPaise;
+
+    if (dto.month !== undefined && !/^\d{4}-(?:0[1-9]|1[0-2])$/.test(targetMonth)) {
+      throw new ValidationError('Budget month must be in YYYY-MM format.');
+    }
+    if (dto.amountPaise !== undefined && (!Number.isInteger(newAmountPaise) || newAmountPaise <= 0)) {
+      throw new ValidationError('Budget amount must be a strictly positive integer in paise.');
+    }
+
+    // Hard Budget Affordability Rule for updates:
+    // NEW TOTAL = CURRENT TOTAL - OLD BUDGET AMOUNT + NEW BUDGET AMOUNT (never double-count)
+    const monthlyIncomePaise = this.getMonthlyOperatingIncomePaise(targetMonth);
+    const availableCashPaise = this.getAvailableCashPaise();
+    const existingBudgets = this.budgetRepo.findByMonth(targetMonth);
+    const existingBudgetedPaise = existingBudgets
+      .filter(b => b.id !== id)
+      .reduce((sum, b) => sum + b.amountPaise, 0);
+    const totalPlannedBudgetPaise = existingBudgetedPaise + newAmountPaise;
+
+    const incomeFailed = totalPlannedBudgetPaise > monthlyIncomePaise;
+    const cashFailed = totalPlannedBudgetPaise > availableCashPaise;
+
+    if (incomeFailed || cashFailed) {
+      const reasons: ('MONTHLY_INCOME' | 'AVAILABLE_CASH')[] = [];
+      if (incomeFailed) reasons.push('MONTHLY_INCOME');
+      if (cashFailed) reasons.push('AVAILABLE_CASH');
+
+      const maximumAllowedPaise = Math.max(0, Math.min(monthlyIncomePaise, availableCashPaise));
+      const shortfallPaise = totalPlannedBudgetPaise - maximumAllowedPaise;
+
+      throw new BudgetCapacityExceededError({
+        reasons,
+        monthlyIncomePaise,
+        availableCashPaise,
+        existingBudgetedPaise,
+        proposedBudgetPaise: newAmountPaise,
+        totalPlannedBudgetPaise,
+        maximumAllowedPaise,
+        shortfallPaise
+      });
+    }
+
+    return this.budgetRepo.update(id, dto);
+  }
+
+  deleteBudget(id: string): boolean {
+    if (!this.budgetRepo) {
+      throw new Error('Budget repository not configured.');
+    }
+    const budget = this.budgetRepo.findById(id);
+    if (!budget) {
+      throw new NotFoundError(`Budget not found: ${id}`);
+    }
+    return this.budgetRepo.delete(id);
   }
 
   getBudgetProgress(month: string): BudgetProgress[] {
@@ -415,6 +928,9 @@ export class LedgerService {
       const utilization = (actualSpentPaise / budget.amountPaise) * 100;
 
       return {
+        id: budget.id,
+        categoryId: budget.categoryId,
+        month: budget.month,
         budget,
         categoryName,
         budgetedPaise: budget.amountPaise,

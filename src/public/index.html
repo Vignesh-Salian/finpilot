@@ -3,640 +3,3459 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FinPilot — Milestone 2: Income, Expenses & Budgets</title>
+  <title>FinPilot — Modern Financial Operating System</title>
+  <!-- Instant Theme Bootstrapping to prevent Flash of Unstyled Content (FOUC) -->
+  <script>
+    (function() {
+      const savedTheme = localStorage.getItem('finpilot-theme') || 'dark';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+    })();
+  </script>
   <style>
-    :root {
-      --bg: #0d1117;
-      --card-bg: #161b22;
-      --border: #30363d;
-      --text: #c9d1d9;
-      --text-dim: #8b949e;
-      --text-bright: #f0f6fc;
-      --accent: #58a6ff;
-      --income: #3fb950;
-      --expense: #f85149;
-      --transfer: #d29922;
-      --warning: #d29922;
+    /* ==========================================================================
+       DESIGN TOKENS & DUAL-THEME SYSTEM
+       ========================================================================== */
+    :root, [data-theme="dark"] {
+      --bg: #060b08;
+      --bg-radial: radial-gradient(circle at 10% 20%, rgba(16, 185, 129, 0.08) 0%, transparent 40%), radial-gradient(circle at 90% 80%, rgba(5, 150, 105, 0.05) 0%, transparent 40%);
+      --bg-surface: #0a130f;
+      --sidebar-bg: #08110c;
+      --ai-panel-bg: #08110c;
+      --card-bg: #0e1b15;
+      --card-hover: #12221b;
+      --card-gradient: linear-gradient(180deg, rgba(16, 31, 24, 0.85) 0%, rgba(10, 19, 15, 0.95) 100%);
+      --card-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+      --border: #182e22;
+      --border-subtle: #13241b;
+      --border-focus: #10b981;
+      
+      --emerald-50: #ecfdf5;
+      --emerald-100: #d1fae5;
+      --emerald-400: #34d399;
+      --emerald-500: #10b981;
+      --emerald-600: #059669;
+      --emerald-glow: rgba(16, 185, 129, 0.25);
+      
+      --text-bright: #f0fdf4;
+      --text-main: #e2e8f0;
+      --text-muted: #849a8d;
+      --text-dim: #4d6657;
+      
+      --income: #10b981;
+      --expense: #ef4444;
+      --expense-glow: rgba(239, 68, 68, 0.25);
+      --transfer: #38bdf8;
+      --warning: #f59e0b;
+
+      --btn-emerald-bg: linear-gradient(135deg, var(--emerald-500) 0%, var(--emerald-600) 100%);
+      --btn-emerald-text: #04120a;
+      --btn-emerald-shadow: 0 4px 14px rgba(16, 185, 129, 0.28);
+      --btn-emerald-shadow-hover: 0 6px 18px rgba(16, 185, 129, 0.35);
+
+      --nav-hover-bg: rgba(16, 185, 129, 0.08);
+      --nav-active-bg: linear-gradient(90deg, rgba(16, 185, 129, 0.22) 0%, rgba(16, 185, 129, 0.08) 100%);
+      --nav-active-text: #f0fdf4;
+      --nav-active-border: rgba(16, 185, 129, 0.35);
+      --nav-active-shadow: 0 0 16px rgba(16, 185, 129, 0.12);
+
+      --promo-bg: linear-gradient(180deg, #0f221a 0%, #091510 100%);
+      --promo-border: #182e22;
+
+      --pill-bg: #0e1b15;
+      --pill-text: #f0fdf4;
+      --pill-green-bg: rgba(16, 185, 129, 0.15);
+      --pill-amber-bg: rgba(245, 158, 11, 0.15);
+      --pill-red-bg: rgba(239, 68, 68, 0.2);
+
+      --row-bg: rgba(14, 27, 21, 0.6);
+      --row-hover-bg: rgba(18, 34, 27, 0.8);
+      --over-budget-bg: rgba(239, 68, 68, 0.05);
+      --over-budget-border: rgba(239, 68, 68, 0.4);
+
+      --progress-track-bg: #09130e;
+      --donut-track-bg: #13241b;
+      --donut-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+      --donut-hole-bg: #0e1b15;
+      --donut-hole-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.4);
+
+      --ai-card-bg: rgba(14, 27, 21, 0.8);
+      --ai-brain-glow: drop-shadow(0 0 20px rgba(16, 185, 129, 0.4));
+      --ai-cta-bg: linear-gradient(135deg, var(--emerald-500) 0%, var(--emerald-600) 100%);
+      --ai-cta-text: #04120a;
+
+      --modal-overlay-bg: rgba(0, 0, 0, 0.75);
+      --modal-box-bg: #0d1a14;
+      --modal-shadow: 0 12px 36px rgba(0, 0, 0, 0.6);
+      --input-bg: #07100b;
+      --input-border: #182e22;
+
+      --action-btn-bg: rgba(255, 255, 255, 0.04);
+      --action-btn-hover-bg: rgba(16, 185, 129, 0.15);
+      --category-chip-bg: rgba(255, 255, 255, 0.03);
+      --tag-bg: rgba(255, 255, 255, 0.04);
+
+      --icon-box-balance-bg: rgba(16, 185, 129, 0.15);
+      --icon-box-balance-color: #34d399;
+      --icon-box-income-bg: rgba(16, 185, 129, 0.15);
+      --icon-box-income-color: #34d399;
+      --icon-box-expense-bg: rgba(239, 68, 68, 0.15);
+      --icon-box-expense-color: #ef4444;
+      --icon-box-flow-bg: rgba(56, 189, 248, 0.15);
+      --icon-box-flow-color: #38bdf8;
+      --budget-icon-bg: rgba(16, 185, 129, 0.12);
+      --budget-icon-color: #34d399;
+
+      --toast-bg: #0f241a;
+      --toast-border: #10b981;
+      --toast-text: #ecfdf5;
+      --toast-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+      --toast-err-bg: #251011;
+      --toast-err-text: #fca5a5;
+
+      --sidebar-width: 240px;
+      --ai-panel-width: 330px;
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
     }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
+
+    /* Light Theme (Fintech Light Design) */
+    [data-theme="light"] {
+      --bg: #f4f8f6;
+      --bg-radial: radial-gradient(circle at 12% 16%, rgba(5, 150, 105, 0.07) 0%, transparent 45%), radial-gradient(circle at 88% 82%, rgba(16, 185, 129, 0.05) 0%, transparent 45%);
+      --bg-surface: #ffffff;
+      --sidebar-bg: #f9fbf9;
+      --ai-panel-bg: #f9fbf9;
+      --card-bg: #ffffff;
+      --card-hover: #f3f8f5;
+      --card-gradient: linear-gradient(180deg, #ffffff 0%, #fafcfb 100%);
+      --card-shadow: 0 1px 3px rgba(12, 36, 24, 0.03), 0 4px 14px rgba(12, 36, 24, 0.04);
+      --border: #d7e4dc;
+      --border-subtle: #e5eee8;
+      --border-focus: #059669;
+      
+      --emerald-50: #ecfdf5;
+      --emerald-100: #d1fae5;
+      --emerald-400: #059669;
+      --emerald-500: #059669;
+      --emerald-600: #047857;
+      --emerald-glow: rgba(5, 150, 105, 0.18);
+      
+      --text-bright: #0c1712;
+      --text-main: #1e2e25;
+      --text-muted: #51685c;
+      --text-dim: #799184;
+      
+      --income: #059669;
+      --expense: #dc2626;
+      --expense-glow: rgba(220, 38, 38, 0.15);
+      --transfer: #0284c7;
+      --warning: #d97706;
+
+      --btn-emerald-bg: linear-gradient(135deg, #059669 0%, #047857 100%);
+      --btn-emerald-text: #ffffff;
+      --btn-emerald-shadow: 0 4px 14px rgba(5, 150, 105, 0.22);
+      --btn-emerald-shadow-hover: 0 6px 18px rgba(5, 150, 105, 0.3);
+
+      --nav-hover-bg: rgba(5, 150, 105, 0.05);
+      --nav-active-bg: rgba(5, 150, 105, 0.1);
+      --nav-active-text: #047857;
+      --nav-active-border: rgba(5, 150, 105, 0.25);
+      --nav-active-shadow: 0 2px 8px rgba(5, 150, 105, 0.08);
+
+      --promo-bg: linear-gradient(180deg, #ecfdf5 0%, #e6f7ef 100%);
+      --promo-border: #c2e2d0;
+
+      --pill-bg: #ffffff;
+      --pill-text: #0c1712;
+      --pill-green-bg: #e6f7ef;
+      --pill-amber-bg: #fef3c7;
+      --pill-red-bg: #fee2e2;
+
+      --row-bg: #ffffff;
+      --row-hover-bg: #f5f9f7;
+      --over-budget-bg: #fdf5f5;
+      --over-budget-border: #f8b4b4;
+
+      --progress-track-bg: #e2ede6;
+      --donut-track-bg: #e6efe9;
+      --donut-shadow: 0 2px 10px rgba(12, 36, 24, 0.04);
+      --donut-hole-bg: #ffffff;
+      --donut-hole-shadow: inset 0 1px 4px rgba(12, 36, 24, 0.05);
+
+      --ai-card-bg: #ffffff;
+      --ai-brain-glow: drop-shadow(0 0 16px rgba(5, 150, 105, 0.25));
+      --ai-cta-bg: linear-gradient(135deg, #059669 0%, #047857 100%);
+      --ai-cta-text: #ffffff;
+
+      --modal-overlay-bg: rgba(12, 24, 18, 0.45);
+      --modal-box-bg: #ffffff;
+      --modal-shadow: 0 20px 48px rgba(12, 28, 20, 0.12), 0 4px 12px rgba(12, 28, 20, 0.04);
+      --input-bg: #f8faf9;
+      --input-border: #cddad2;
+
+      --action-btn-bg: #f3f7f5;
+      --action-btn-hover-bg: #e6f5ee;
+      --category-chip-bg: #f8faf9;
+      --tag-bg: #f1f5f3;
+
+      --icon-box-balance-bg: #e6f7ef;
+      --icon-box-balance-color: #059669;
+      --icon-box-income-bg: #e6f7ef;
+      --icon-box-income-color: #059669;
+      --icon-box-expense-bg: #fee2e2;
+      --icon-box-expense-color: #dc2626;
+      --icon-box-flow-bg: #e0f2fe;
+      --icon-box-flow-color: #0284c7;
+      --budget-icon-bg: #e6f7ef;
+      --budget-icon-color: #059669;
+
+      --toast-bg: #ffffff;
+      --toast-border: #059669;
+      --toast-text: #064e3b;
+      --toast-shadow: 0 8px 24px rgba(5, 150, 105, 0.16), 0 2px 6px rgba(0, 0, 0, 0.06);
+      --toast-err-bg: #fef2f2;
+      --toast-err-text: #991b1b;
+    }
+
+    * {
+      box-sizing: border-box;
       margin: 0;
-      padding: 24px;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      background-image: var(--bg-radial);
+      color: var(--text-main);
       line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.25s ease, color 0.25s ease;
     }
-    .container { max-width: 1100px; margin: 0 auto; }
-    header { border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 24px; }
-    h1 { margin: 0; color: var(--text-bright); font-size: 24px; }
-    .subtitle { color: var(--text-dim); font-size: 14px; margin-top: 4px; }
-    
-    .metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
-    .metric-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 16px; text-align: center; }
-    .metric-title { font-size: 12px; text-transform: uppercase; color: var(--text-dim); margin-bottom: 6px; }
-    .metric-value { font-size: 20px; font-weight: 700; font-family: monospace; }
-    .metric-sub { font-size: 11px; color: var(--text-dim); margin-top: 4px; }
 
-    .filter-bar {
-      display: flex; gap: 12px; align-items: flex-end; background: var(--card-bg);
-      border: 1px solid var(--border); border-radius: 8px; padding: 14px 18px; margin-bottom: 24px;
+    /* Layout Shell */
+    .app-shell {
+      display: flex;
+      min-height: 100vh;
+      width: 100%;
     }
-    .filter-group { display: flex; flex-direction: column; }
-    .filter-group label { font-size: 11px; text-transform: uppercase; color: var(--text-dim); margin-bottom: 4px; }
-    .filter-bar input { width: 140px; }
-    .btn-filter { width: auto; padding: 8px 16px; margin-top: auto; }
-    .btn-reset { width: auto; padding: 8px 16px; background: transparent; border: 1px solid var(--border); color: var(--text-dim); }
-    .btn-reset:hover { color: var(--text-bright); }
 
-    .grid-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
-    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin-bottom: 24px; }
-    .card h2 { margin-top: 0; font-size: 18px; color: var(--text-bright); border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 16px; }
-
-    .account-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
-    .account-item:last-child { border-bottom: none; }
-    .account-name { font-weight: 600; color: var(--text-bright); }
-    .account-type { font-size: 12px; color: var(--text-dim); }
-    .account-balance { font-family: monospace; font-size: 15px; font-weight: 600; }
-
-    form .field { margin-bottom: 14px; }
-    label { display: block; font-size: 13px; color: var(--text-dim); margin-bottom: 4px; }
-    input, select, textarea {
-      width: 100%; box-sizing: border-box; background: #0d1117; border: 1px solid var(--border);
-      color: var(--text); padding: 8px 10px; border-radius: 6px; font-size: 14px;
+    /* ==========================================================================
+       1. LEFT SIDEBAR
+       ========================================================================== */
+    .sidebar {
+      width: var(--sidebar-width);
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 28px 18px 24px 18px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      flex-shrink: 0;
+      transition: background 0.25s ease, border-color 0.25s ease;
     }
-    input:focus, select:focus, textarea:focus { border-color: var(--accent); outline: none; }
-    button {
-      background: var(--accent); color: #0d1117; font-weight: 600; border: none; padding: 10px 16px;
-      border-radius: 6px; cursor: pointer; width: 100%; font-size: 14px;
+
+    .brand {
+      padding: 0 8px 24px 8px;
     }
-    button:hover { opacity: 0.9; }
-
-    /* Progress bar */
-    .progress-track { background: #0d1117; border-radius: 6px; height: 10px; width: 100%; overflow: hidden; margin-top: 8px; }
-    .progress-fill { height: 100%; transition: width 0.3s ease; }
-    .fill-ok { background: var(--income); }
-    .fill-warn { background: var(--warning); }
-    .fill-danger { background: var(--expense); }
-
-    .budget-item { padding: 12px 0; border-bottom: 1px solid var(--border); }
-    .budget-item:last-child { border-bottom: none; }
-    .budget-header { display: flex; justify-content: space-between; align-items: baseline; }
-    .budget-cat { font-weight: 600; color: var(--text-bright); }
-    .budget-nums { font-family: monospace; font-size: 13px; }
-
-    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px; }
-    th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); }
-    th { color: var(--text-dim); font-size: 12px; text-transform: uppercase; }
-    .badge {
-      display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;
+    .brand-title {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--text-bright);
+      display: flex;
+      align-items: center;
+      gap: 2px;
     }
-    .badge-INCOME { background: rgba(63, 185, 80, 0.15); color: var(--income); }
-    .badge-EXPENSE { background: rgba(248, 81, 73, 0.15); color: var(--expense); }
-    .badge-TRANSFER { background: rgba(210, 153, 34, 0.15); color: var(--transfer); }
-    .badge-overbudget {
-      background: rgba(248, 81, 73, 0.2);
+    .brand-title .brand-accent {
+      color: var(--emerald-500);
+    }
+    .brand-tagline {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      letter-spacing: 0.2px;
+    }
+
+    .nav-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 11px 14px;
+      color: var(--text-muted);
+      font-size: 14px;
+      font-weight: 500;
+      border-radius: var(--radius-sm);
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .nav-item:hover {
+      background: var(--nav-hover-bg);
+      color: var(--text-bright);
+    }
+    .nav-item.active {
+      background: var(--nav-active-bg);
+      color: var(--nav-active-text);
+      font-weight: 600;
+      border: 1px solid var(--nav-active-border);
+      box-shadow: var(--nav-active-shadow);
+    }
+    .nav-item.active svg {
+      color: var(--emerald-500);
+    }
+    .nav-divider {
+      height: 1px;
+      background: var(--border-subtle);
+      margin: 14px 4px;
+    }
+
+    /* Sidebar Promo Card */
+    .sidebar-promo {
+      background: var(--promo-bg);
+      border: 1px solid var(--promo-border);
+      border-radius: var(--radius-md);
+      padding: 16px 14px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .promo-graphic {
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: center;
+    }
+    .promo-title-small {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .promo-title-bold {
+      font-size: 13px;
+      color: var(--emerald-500);
+      font-weight: 700;
+      margin-top: 2px;
+    }
+    .promo-sub {
+      font-size: 10px;
+      color: var(--text-dim);
+      margin-top: 6px;
+    }
+
+    /* ==========================================================================
+       2. MAIN DASHBOARD CONTENT
+       ========================================================================== */
+    .main-content {
+      flex: 1;
+      padding: 28px 32px;
+      overflow-y: auto;
+      max-width: 1240px;
+    }
+
+    /* Header */
+    .dashboard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .header-greeting h1 {
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--text-bright);
+      letter-spacing: -0.4px;
+    }
+    .header-greeting .subtitle {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    /* Controls & Buttons */
+    .month-picker-pill {
+      background: var(--pill-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 7px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--text-bright);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .month-picker-pill select {
+      background: transparent;
+      border: none;
+      color: var(--text-bright);
+      font-size: 13px;
+      font-weight: 500;
+      outline: none;
+      cursor: pointer;
+    }
+
+    /* Compact Theme Toggle Pill (In Header) */
+    .theme-toggle-pill {
+      display: inline-flex;
+      align-items: center;
+      background: var(--pill-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 3px;
+      cursor: pointer;
+      gap: 3px;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+    .theme-toggle-pill:hover {
+      border-color: var(--border-focus);
+    }
+    .theme-toggle-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s ease;
+    }
+    [data-theme="light"] .theme-toggle-btn.btn-sun {
+      background: var(--emerald-500);
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(16, 185, 129, 0.35);
+    }
+    [data-theme="light"] .theme-toggle-btn.btn-moon {
+      color: var(--text-dim);
+    }
+    [data-theme="dark"] .theme-toggle-btn.btn-moon {
+      background: var(--emerald-500);
+      color: #04120a;
+      box-shadow: 0 2px 6px rgba(16, 185, 129, 0.35);
+    }
+    [data-theme="dark"] .theme-toggle-btn.btn-sun {
+      color: var(--text-dim);
+    }
+
+    /* User Profile Pill */
+    .user-profile-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--pill-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 4px 12px 4px 5px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-bright);
+    }
+    .user-avatar-circle {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: var(--emerald-500);
+      color: var(--btn-emerald-text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    .btn-emerald {
+      background: var(--btn-emerald-bg);
+      color: var(--btn-emerald-text);
+      font-weight: 700;
+      font-size: 13px;
+      border: none;
+      border-radius: 20px;
+      padding: 8px 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+      box-shadow: var(--btn-emerald-shadow);
+    }
+    .btn-emerald:hover {
+      opacity: 0.95;
+      transform: translateY(-1px);
+      box-shadow: var(--btn-emerald-shadow-hover);
+    }
+    .btn-subtle {
+      background: var(--pill-bg);
+      color: var(--text-main);
+      font-weight: 600;
+      font-size: 13px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 8px 16px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-subtle:hover {
+      background: var(--card-hover);
+      border-color: var(--emerald-500);
+      color: var(--emerald-500);
+    }
+
+    /* Cards Base */
+    .glass-card {
+      background: var(--card-gradient);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--card-shadow);
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    /* 3. Four Financial Summary Cards */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+    .summary-card {
+      background: var(--card-gradient);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 118px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: var(--card-shadow);
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.25s ease;
+    }
+    .summary-card:hover {
+      border-color: var(--emerald-500);
+      transform: translateY(-2px);
+    }
+    [data-theme="dark"] .summary-card:hover {
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+    .summary-card-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .summary-icon-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .icon-box-balance { background: var(--icon-box-balance-bg); color: var(--icon-box-balance-color); }
+    .icon-box-income { background: var(--icon-box-income-bg); color: var(--icon-box-income-color); }
+    .icon-box-expense { background: var(--icon-box-expense-bg); color: var(--icon-box-expense-color); }
+    .icon-box-flow { background: var(--icon-box-flow-bg); color: var(--icon-box-flow-color); }
+
+    .summary-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.2px;
+    }
+    .summary-amount {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text-bright);
+      margin: 8px 0 2px 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
+      letter-spacing: -0.4px;
+    }
+    .summary-sub {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--emerald-500);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* 4. Expense & Income Breakdowns */
+    .breakdowns-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+    .card-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-bright);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-tag {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--tag-bg);
+      padding: 3px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+    }
+    .breakdown-body {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    /* Donut Chart Container */
+    .donut-container {
+      position: relative;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--donut-track-bg);
+      box-shadow: var(--donut-shadow);
+      transition: background 0.25s ease;
+    }
+    .donut-hole {
+      position: absolute;
+      width: 92px;
+      height: 92px;
+      background: var(--donut-hole-bg);
+      border-radius: 50%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      box-shadow: var(--donut-hole-shadow);
+      transition: background 0.25s ease;
+    }
+    .donut-total-text {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-bright);
+      font-family: monospace;
+    }
+    .donut-sub-text {
+      font-size: 10px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    /* Donut Legend List */
+    .breakdown-legend {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12px;
+    }
+    .legend-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .legend-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .legend-name {
+      color: var(--text-main);
+      font-weight: 500;
+    }
+    .legend-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: monospace;
+    }
+    .legend-percent {
+      color: var(--text-muted);
+      font-size: 11px;
+      width: 32px;
+      text-align: right;
+    }
+    .legend-amount {
+      color: var(--text-bright);
+      font-weight: 600;
+    }
+
+    /* 5. Budget Status Card */
+    .budget-section {
+      margin-bottom: 24px;
+    }
+    .budget-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .budget-row {
+      display: grid;
+      grid-template-columns: 180px 1fr 130px 65px 130px 70px;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 16px;
+      background: var(--row-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .row-actions {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .btn-action-icon {
+      background: var(--action-btn-bg);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 6px;
+      padding: 5px 8px;
+      font-size: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s ease;
+    }
+    .btn-action-icon:hover {
+      background: var(--action-btn-hover-bg);
+      border-color: var(--emerald-500);
+      color: var(--emerald-500);
+    }
+    .btn-action-delete:hover {
+      background: var(--over-budget-bg);
+      border-color: var(--expense);
       color: var(--expense);
-      border: 1px solid rgba(248, 81, 73, 0.4);
-      padding: 2px 8px;
-      border-radius: 4px;
+    }
+    .modal-btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .btn-cancel {
+      flex: 1;
+      background: var(--pill-bg);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .btn-cancel:hover {
+      background: var(--row-hover-bg);
+      color: var(--text-bright);
+    }
+    .btn-danger {
+      flex: 1;
+      background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+      border: none;
+      color: #fff;
+      padding: 10px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+    }
+    .btn-danger:hover {
+      opacity: 0.9;
+    }
+    .category-chip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 12px;
+      background: var(--category-chip-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 6px;
+      margin-bottom: 6px;
+    }
+    .budget-row:hover {
+      background: var(--row-hover-bg);
+    }
+    .budget-row.over-budget {
+      border-color: var(--over-budget-border);
+      background: var(--over-budget-bg);
+    }
+    .budget-cat-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .budget-icon-circle {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--budget-icon-bg);
+      color: var(--budget-icon-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .budget-cat-names {
+      display: flex;
+      flex-direction: column;
+    }
+    .budget-primary-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-bright);
+    }
+    .budget-sub-name {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    /* Progress Capsule */
+    .progress-bar-capsule {
+      height: 7px;
+      background: var(--progress-track-bg);
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: 10px;
+      transition: width 0.3s ease;
+    }
+    .fill-emerald {
+      background: linear-gradient(90deg, #059669 0%, #10b981 100%);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.4);
+    }
+    .fill-amber {
+      background: linear-gradient(90deg, #d97706 0%, #f59e0b 100%);
+    }
+    .fill-red {
+      background: linear-gradient(90deg, #dc2626 0%, #ef4444 100%);
+      box-shadow: 0 0 8px rgba(239, 68, 68, 0.4);
+    }
+
+    .budget-spent-total {
+      font-size: 12px;
+      font-family: monospace;
+      color: var(--text-muted);
+      text-align: right;
+    }
+    .budget-spent-total strong {
+      color: var(--text-bright);
+    }
+
+    .budget-pill {
       font-size: 11px;
       font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 12px;
+      text-align: center;
     }
-    .amt-INCOME { color: var(--income); font-weight: 600; font-family: monospace; }
-    .amt-EXPENSE { color: var(--expense); font-weight: 600; font-family: monospace; }
-    .amt-TRANSFER { color: var(--transfer); font-weight: 600; font-family: monospace; }
+    .pill-green { background: var(--pill-green-bg); color: var(--income); }
+    .pill-amber { background: var(--pill-amber-bg); color: var(--warning); }
+    .pill-red { background: var(--pill-red-bg); color: var(--expense); }
 
-    #error-msg {
-      display: none; background: rgba(248, 81, 73, 0.15); color: var(--expense);
-      border: 1px solid var(--expense); padding: 12px; border-radius: 6px; margin-bottom: 20px; font-size: 13px;
+    .budget-remaining-col {
+      text-align: right;
+      font-size: 12px;
+      font-weight: 600;
     }
-    #success-msg {
-      display: none; background: rgba(63, 185, 80, 0.15); color: var(--income);
-      border: 1px solid var(--income); padding: 12px; border-radius: 6px; margin-bottom: 20px; font-size: 13px;
+    .rem-positive {
+      color: var(--income);
+    }
+    .rem-negative {
+      color: var(--expense);
+      display: flex;
+      flex-direction: column;
+      font-size: 11px;
+    }
+    .rem-negative .alert-badge {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--expense);
+    }
+
+    /* 6. Recent Transactions */
+    .transactions-card {
+      margin-bottom: 24px;
+    }
+    .tx-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .tx-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--row-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      transition: background 0.15s ease;
+    }
+    .tx-item:hover {
+      background: var(--row-hover-bg);
+    }
+    .tx-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .tx-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .avatar-income { background: var(--icon-box-income-bg); color: var(--icon-box-income-color); }
+    .avatar-expense { background: var(--icon-box-expense-bg); color: var(--icon-box-expense-color); }
+    .avatar-transfer { background: var(--icon-box-flow-bg); color: var(--icon-box-flow-color); }
+
+    .tx-desc {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-bright);
+    }
+    .tx-cat-badge {
+      font-size: 11px;
+      color: var(--text-muted);
+      background: var(--tag-bg);
+      padding: 2px 8px;
+      border-radius: 4px;
+      margin-left: 8px;
+    }
+    .tx-right {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    .tx-date {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .tx-amount {
+      font-family: monospace;
+      font-size: 14px;
+      font-weight: 700;
+      width: 110px;
+      text-align: right;
+    }
+    .tx-amt-income { color: var(--income); }
+    .tx-amt-expense { color: var(--expense); }
+    .tx-amt-transfer { color: var(--transfer); }
+
+    /* Account Card */
+    .account-card {
+      background: var(--row-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: all 0.2s ease;
+      box-shadow: 0 1px 3px rgba(12, 36, 24, 0.02);
+    }
+    .account-card:hover {
+      background: var(--card-hover);
+      border-color: var(--border-focus);
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(12, 36, 24, 0.05);
+    }
+
+    /* ==========================================================================
+       7. RIGHT AI / CFO PANEL
+       ========================================================================== */
+    .ai-panel {
+      width: var(--ai-panel-width);
+      background: var(--ai-panel-bg);
+      border-left: 1px solid var(--border);
+      padding: 28px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      flex-shrink: 0;
+      overflow-y: auto;
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+
+    .ai-brain-graphic {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 20px;
+      position: relative;
+    }
+    .ai-brain-graphic svg {
+      filter: var(--ai-brain-glow);
+      animation: pulseGlow 4s ease-in-out infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { filter: drop-shadow(0 0 16px rgba(16, 185, 129, 0.35)); }
+      50% { filter: drop-shadow(0 0 28px rgba(16, 185, 129, 0.6)); }
+    }
+
+    .ai-header-title {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-bright);
+      line-height: 1.3;
+      letter-spacing: -0.3px;
+    }
+    .ai-header-title .highlight {
+      color: var(--emerald-500);
+    }
+    .ai-header-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+
+    .ai-cards-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 22px 0;
+    }
+    .ai-feature-card {
+      background: var(--ai-card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: all 0.2s ease;
+    }
+    .ai-feature-card:hover {
+      border-color: rgba(16, 185, 129, 0.4);
+      transform: translateX(2px);
+    }
+    .ai-card-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--budget-icon-bg);
+      color: var(--budget-icon-color);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .ai-card-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-bright);
+    }
+    .ai-card-desc {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+
+    .ai-cta-btn {
+      background: var(--ai-cta-bg);
+      color: var(--ai-cta-text);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 13px 18px;
+      border-radius: 12px;
+      border: none;
+      width: 100%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 18px rgba(16, 185, 129, 0.3);
+      transition: all 0.2s ease;
+    }
+    .ai-cta-btn:hover {
+      opacity: 0.95;
+      transform: translateY(-1px);
+      box-shadow: 0 6px 22px rgba(16, 185, 129, 0.4);
+    }
+
+    /* ==========================================================================
+       MODAL DIALOGS (Interactive Operations)
+       ========================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: var(--modal-overlay-bg);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+    .modal-box {
+      background: var(--modal-box-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 24px;
+      width: 90%;
+      max-width: 480px;
+      box-shadow: var(--modal-shadow);
+      color: var(--text-main);
+      transition: background 0.2s ease;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+    }
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-bright);
+    }
+    .modal-close {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .modal-close:hover {
+      color: var(--text-bright);
+    }
+    .form-group {
+      margin-bottom: 14px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 11px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+      letter-spacing: 0.5px;
+    }
+    .form-group input, .form-group select {
+      width: 100%;
+      background: var(--input-bg);
+      border: 1px solid var(--input-border);
+      color: var(--text-bright);
+      padding: 9px 12px;
+      border-radius: 6px;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .form-group input:focus, .form-group select:focus {
+      border-color: var(--border-focus);
+    }
+    .form-group select option,
+    .month-picker-pill select option {
+      background: var(--bg-surface);
+      color: var(--text-main);
+    }
+    .form-submit-btn {
+      width: 100%;
+      background: var(--btn-emerald-bg);
+      color: var(--btn-emerald-text);
+      font-weight: 700;
+      padding: 10px;
+      border-radius: 6px;
+      border: none;
+      cursor: pointer;
+      margin-top: 6px;
+      font-size: 13px;
+      box-shadow: var(--btn-emerald-shadow);
+      transition: all 0.15s ease;
+    }
+    .form-submit-btn:hover {
+      opacity: 0.95;
+      transform: translateY(-1px);
+    }
+    .form-submit-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none !important;
+      box-shadow: none !important;
+      filter: grayscale(0.5);
+    }
+
+    /* Settings Theme Cards */
+    .theme-card-option {
+      background: var(--row-bg);
+      border: 2px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .theme-card-option:hover {
+      border-color: var(--border-focus);
+    }
+    .theme-card-option.selected {
+      border-color: var(--emerald-500);
+      background: var(--nav-hover-bg);
+    }
+
+    /* Toast Notifications */
+    #toast-msg {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: var(--toast-bg);
+      border: 1px solid var(--toast-border);
+      color: var(--toast-text);
+      padding: 12px 20px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      box-shadow: var(--toast-shadow);
+      display: none;
+      z-index: 1100;
+      transition: all 0.2s ease;
+    }
+    #toast-msg.error {
+      background: var(--toast-err-bg);
+      border-color: var(--expense);
+      color: var(--toast-err-text);
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1280px) {
+      .ai-panel { display: none; }
+      .main-content { max-width: 100%; }
+    }
+    @media (max-width: 980px) {
+      .sidebar { width: 72px; padding: 20px 10px; }
+      .brand-title span, .brand-tagline, .nav-item span, .sidebar-promo { display: none; }
+      .summary-grid { grid-template-columns: repeat(2, 1fr); }
+      .breakdowns-grid { grid-template-columns: 1fr; }
+      .budget-row { grid-template-columns: 140px 1fr 100px 90px; }
+      .budget-row .budget-spent-total { display: none; }
+    }
+    @media (max-width: 640px) {
+      .app-shell { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: static; flex-direction: row; align-items: center; border-right: none; border-bottom: 1px solid var(--border); overflow-x: auto; }
+      .nav-menu { flex-direction: row; }
+      .summary-grid { grid-template-columns: 1fr; }
+      .breakdown-body { flex-direction: column; align-items: flex-start; }
+      .budget-row { grid-template-columns: 1fr; gap: 8px; }
+      .tx-item { flex-direction: column; align-items: flex-start; gap: 8px; }
+      .tx-right { width: 100%; justify-content: space-between; }
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <header>
-      <h1>FinPilot — Milestone 2: Income, Expenses & Budget Envelopes</h1>
-      <div class="subtitle">Financial Foundation — Integer Paise Monetary Precision (₹1.00 = 100 paise)</div>
+
+<div class="app-shell">
+  <!-- ========================================================================
+       1. LEFT SIDEBAR
+       ======================================================================== -->
+  <aside class="sidebar">
+    <div>
+      <div class="brand">
+        <div class="brand-title">Fin<span class="brand-accent">Pilot</span></div>
+        <div class="brand-tagline">Your Money. A Brighter Tomorrow.</div>
+      </div>
+
+      <nav class="nav-menu">
+        <a class="nav-item active" id="nav-dashboard">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          </svg>
+          <span>Dashboard</span>
+        </a>
+
+        <a class="nav-item" id="nav-accounts" onclick="openAccountsModal()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+            <line x1="2" y1="10" x2="22" y2="10"></line>
+          </svg>
+          <span>Accounts</span>
+        </a>
+
+        <a class="nav-item" id="nav-transactions" onclick="document.querySelector('.transactions-card').scrollIntoView({ behavior: 'smooth' })">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="17 1 21 5 17 9"></polyline>
+            <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+            <polyline points="7 23 3 19 7 15"></polyline>
+            <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+          </svg>
+          <span>Transactions</span>
+        </a>
+
+        <a class="nav-item" id="nav-categories" onclick="openCategoriesModal()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="7"></rect>
+            <rect x="14" y="3" width="7" height="7"></rect>
+            <rect x="14" y="14" width="7" height="7"></rect>
+            <rect x="3" y="14" width="7" height="7"></rect>
+          </svg>
+          <span>Categories</span>
+        </a>
+
+        <a class="nav-item" id="nav-budgets" onclick="document.querySelector('.budget-section').scrollIntoView({ behavior: 'smooth' })">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path>
+            <path d="M22 12A10 10 0 0 0 12 2v10z"></path>
+          </svg>
+          <span>Budgets</span>
+        </a>
+
+        <div class="nav-divider"></div>
+
+        <a class="nav-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+          <span>Reports</span>
+        </a>
+
+        <a class="nav-item" id="nav-settings" onclick="openSettingsModal()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>Settings</span>
+        </a>
+      </nav>
+    </div>
+
+    <!-- Sidebar Bottom Promo -->
+    <div class="sidebar-promo">
+      <div class="promo-graphic">
+        <svg width="70" height="52" viewBox="0 0 80 60" fill="none">
+          <!-- 3D Gold Coin -->
+          <circle cx="28" cy="38" r="18" fill="url(#coinGrad)" stroke="#f59e0b" stroke-width="1.5"/>
+          <circle cx="28" cy="38" r="13" fill="none" stroke="#d97706" stroke-width="1" stroke-dasharray="2 2"/>
+          <text x="28" y="44" font-family="monospace" font-size="16" font-weight="bold" fill="#78350f" text-anchor="middle">₹</text>
+          
+          <!-- Rising Emerald 3D Bars -->
+          <rect x="42" y="32" width="8" height="20" rx="2" fill="#059669"/>
+          <rect x="53" y="24" width="8" height="28" rx="2" fill="#10b981"/>
+          <rect x="64" y="14" width="8" height="38" rx="2" fill="#34d399"/>
+
+          <!-- Growth Arrow -->
+          <path d="M40 26 L68 8 M68 8 L58 8 M68 8 L68 18" stroke="#6ee7b7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+
+          <defs>
+            <linearGradient id="coinGrad" x1="10" y1="20" x2="46" y2="56" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#fef08a"/>
+              <stop offset="0.5" stop-color="#fbbf24"/>
+              <stop offset="1" stop-color="#d97706"/>
+            </linearGradient>
+          </defs>
+        </svg>
+      </div>
+      <div class="promo-title-small">Small Steps</div>
+      <div class="promo-title-bold">Big Financial Freedom</div>
+      <div class="promo-sub">Track. Plan. Grow.<br>All in one place.</div>
+    </div>
+  </aside>
+
+  <!-- ========================================================================
+       2. MAIN DASHBOARD CONTENT
+       ======================================================================== -->
+  <main class="main-content">
+    <!-- Header Row -->
+    <header class="dashboard-header">
+      <div class="header-greeting">
+        <h1>Hello! ☀️</h1>
+        <div class="subtitle">Here's your financial snapshot for today.</div>
+      </div>
+
+      <div class="header-actions">
+        <!-- Month Picker Dropdown -->
+        <div class="month-picker-pill">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          <select id="month-select" onchange="onMonthChange()">
+            <option value="2026-09" selected>Sep 2026</option>
+            <option value="2026-08">Aug 2026</option>
+            <option value="2026-07">Jul 2026</option>
+            <option value="2026-10">Oct 2026</option>
+          </select>
+        </div>
+
+        <!-- Theme Toggle Switcher Pill (Compact) -->
+        <div class="theme-toggle-pill" id="header-theme-toggle" onclick="toggleTheme()" title="Toggle Theme (Dark / Light)">
+          <div class="theme-toggle-btn btn-sun" id="header-sun-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="5"></circle>
+              <line x1="12" y1="1" x2="12" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="23"></line>
+              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+              <line x1="1" y1="12" x2="3" y2="12"></line>
+              <line x1="21" y1="12" x2="23" y2="12"></line>
+              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+            </svg>
+          </div>
+          <div class="theme-toggle-btn btn-moon" id="header-moon-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Profile Pill -->
+        <div class="user-profile-pill">
+          <span class="user-avatar-circle">FP</span>
+          <span class="user-name">FinPilot</span>
+        </div>
+
+        <button class="btn-subtle" onclick="openBudgetModal()">+ Set Budget</button>
+        <button class="btn-emerald" onclick="openTxModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          Record Transaction
+        </button>
+      </div>
     </header>
 
-    <div id="error-msg"></div>
-    <div id="success-msg"></div>
-
-    <!-- Date Range Filter -->
-    <div class="filter-bar">
-      <div class="filter-group">
-        <label for="filter-start">Start Date</label>
-        <input type="date" id="filter-start">
-      </div>
-      <div class="filter-group">
-        <label for="filter-end">End Date</label>
-        <input type="date" id="filter-end">
-      </div>
-      <button class="btn-filter" id="btn-apply-filter">Apply Filter</button>
-      <button class="btn-reset" id="btn-reset-filter">Reset</button>
-    </div>
-
-    <!-- Cash Flow Summary Cards -->
-    <div class="metrics-grid">
-      <div class="metric-card">
-        <div class="metric-title">Gross Income</div>
-        <div class="metric-value" id="gross-income" style="color: var(--income);">₹0.00</div>
-        <div class="metric-sub">Operating inflows only</div>
-      </div>
-      <div class="metric-card">
-        <div class="metric-title">Total Expenses</div>
-        <div class="metric-value" id="total-expenses" style="color: var(--expense);">₹0.00</div>
-        <div class="metric-sub">Operating outflows only</div>
-      </div>
-      <div class="metric-card">
-        <div class="metric-title">Net Cash Flow</div>
-        <div class="metric-value" id="net-cash-flow">₹0.00</div>
-        <div class="metric-sub">Gross Income − Expenses</div>
-      </div>
-      <div class="metric-card">
-        <div class="metric-title">Transfers (Excluded)</div>
-        <div class="metric-value" id="total-transfers" style="color: var(--transfer);">₹0.00</div>
-        <div class="metric-sub">Asset reallocation only</div>
-      </div>
-    </div>
-
-    <!-- Accounts & Record Transaction -->
-    <div class="grid-2col">
-      <!-- Accounts Panel -->
-      <div class="card" style="margin-bottom: 0;">
-        <h2>Accounts & Balances</h2>
-        <div id="accounts-list">Loading accounts...</div>
-      </div>
-
-      <!-- Add Transaction Panel -->
-      <div class="card" style="margin-bottom: 0;">
-        <h2>Record Transaction</h2>
-        <form id="tx-form">
-          <div class="field">
-            <label for="tx-type">Transaction Type</label>
-            <select id="tx-type" required>
-              <option value="EXPENSE">Expense (Debit)</option>
-              <option value="INCOME">Income (Credit)</option>
-              <option value="TRANSFER">Transfer (Between Accounts)</option>
-            </select>
+    <!-- 3. Four Financial Summary Cards -->
+    <section class="summary-grid">
+      <!-- Total Balance -->
+      <div class="summary-card">
+        <div class="summary-card-header">
+          <div class="summary-icon-box icon-box-balance">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+              <line x1="2" y1="10" x2="22" y2="10"></line>
+            </svg>
           </div>
-
-          <div class="field">
-            <label for="tx-account">Source Account</label>
-            <select id="tx-account" required></select>
-          </div>
-
-          <div class="field" id="dest-account-field" style="display: none;">
-            <label for="tx-to-account">Destination Account (Transfer Only)</label>
-            <select id="tx-to-account"></select>
-          </div>
-
-          <div class="field" id="category-field">
-            <label for="tx-category">Category</label>
-            <select id="tx-category"></select>
-          </div>
-
-          <div class="field">
-            <label for="tx-amount">Amount in Rupees (e.g. 5000 or 15000.50)</label>
-            <input type="number" id="tx-amount" step="0.01" min="0.01" placeholder="₹ Amount" required>
-          </div>
-
-          <div class="field">
-            <label for="tx-date">Date</label>
-            <input type="date" id="tx-date" required>
-          </div>
-
-          <div class="field">
-            <label for="tx-desc">Description</label>
-            <input type="text" id="tx-desc" placeholder="e.g. Salary, Rent, Groceries" required>
-          </div>
-
-          <button type="submit">Record Transaction</button>
-        </form>
-      </div>
-    </div>
-
-    <!-- Category Summaries: Income & Expense Breakdowns -->
-    <div class="grid-2col" style="margin-top: 24px;">
-      <div class="card" style="margin-bottom: 0;">
-        <h2>Spending by Category (Expenses)</h2>
-        <div id="expense-categories-list">Loading expenses by category...</div>
-      </div>
-      <div class="card" style="margin-bottom: 0;">
-        <h2>Income by Category</h2>
-        <div id="income-categories-list">Loading income by category...</div>
-      </div>
-    </div>
-
-    <!-- Monthly Budget Envelopes -->
-    <div class="card" style="margin-top: 24px;">
-      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 16px;">
-        <h2 style="margin: 0; border: none; padding: 0;">Monthly Budget Envelopes</h2>
-        <div style="display: flex; align-items: center; gap: 8px;">
-          <label for="budget-month-picker" style="margin: 0; font-size: 12px;">Month:</label>
-          <input type="month" id="budget-month-picker" style="width: auto; padding: 4px 8px;">
+          <span class="summary-label">Total Balance</span>
         </div>
-      </div>
-
-      <div class="grid-2col" style="margin-bottom: 0;">
-        <!-- Budget Form -->
         <div>
-          <h3 style="font-size: 14px; margin-top: 0; color: var(--text-dim); text-transform: uppercase;">Set Category Budget</h3>
-          <form id="budget-form">
-            <div class="field">
-              <label for="budget-category">Expense Category</label>
-              <select id="budget-category" required></select>
-            </div>
-            <div class="field">
-              <label for="budget-amount">Monthly Budget Limit (₹)</label>
-              <input type="number" id="budget-amount" step="0.01" min="0.01" placeholder="e.g. 15000" required>
-            </div>
-            <button type="submit">Save Budget Envelope</button>
-          </form>
+          <div class="summary-amount" id="card-total-balance">₹ 0.00</div>
+          <div class="summary-sub" id="card-accounts-count">Across active accounts</div>
+        </div>
+      </div>
+
+      <!-- Total Income -->
+      <div class="summary-card">
+        <div class="summary-card-header">
+          <div class="summary-icon-box icon-box-income">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="7" y1="17" x2="17" y2="7"></line>
+              <polyline points="7 7 17 7 17 17"></polyline>
+            </svg>
+          </div>
+          <span class="summary-label">Total Income</span>
+        </div>
+        <div>
+          <div class="summary-amount" id="card-total-income" style="color: var(--income);">₹ 0.00</div>
+          <div class="summary-sub">Operating inflows</div>
+        </div>
+      </div>
+
+      <!-- Total Expenses -->
+      <div class="summary-card">
+        <div class="summary-card-header">
+          <div class="summary-icon-box icon-box-expense">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="17" y1="7" x2="7" y2="17"></line>
+              <polyline points="17 17 7 17 7 7"></polyline>
+            </svg>
+          </div>
+          <span class="summary-label">Total Expenses</span>
+        </div>
+        <div>
+          <div class="summary-amount" id="card-total-expense" style="color: var(--expense);">₹ 0.00</div>
+          <div class="summary-sub" style="color: var(--text-dim);">Operating outflows</div>
+        </div>
+      </div>
+
+      <!-- Net Cash Flow -->
+      <div class="summary-card">
+        <div class="summary-card-header">
+          <div class="summary-icon-box icon-box-flow">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+              <polyline points="17 6 23 6 23 12"></polyline>
+            </svg>
+          </div>
+          <span class="summary-label">Net Cash Flow</span>
+        </div>
+        <div>
+          <div class="summary-amount" id="card-net-cashflow">₹ 0.00</div>
+          <div class="summary-sub" id="card-transfers-note">Transfers excluded</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. Accounts & Wallets (Source Data) -->
+    <section class="accounts-section glass-card" style="margin-bottom: 24px;">
+      <div class="card-header-row">
+        <div class="card-title">
+          <span>Accounts & Wallets</span>
+          <span class="card-tag" id="accounts-count-badge">Active</span>
+        </div>
+        <div style="display: flex; gap: 10px; align-items: center;">
+          <button class="btn-subtle" style="padding: 4px 12px; font-size: 11px;" onclick="openCategoriesModal()">Manage Categories</button>
+          <button class="btn-subtle" style="padding: 4px 12px; font-size: 11px;" onclick="openAccountsModal()">+ Add Account</button>
+        </div>
+      </div>
+      <div class="accounts-grid" id="accounts-grid-container" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 14px;">
+        <div style="font-size: 12px; color: var(--text-muted); padding: 12px 0;">Loading accounts...</div>
+      </div>
+    </section>
+
+    <!-- 4. Expense & Income Breakdowns -->
+    <section class="breakdowns-grid">
+      <!-- Expense Breakdown -->
+      <div class="glass-card">
+        <div class="card-header-row">
+          <div class="card-title">
+            <span>Expense Breakdown</span>
+          </div>
+          <span class="card-tag">This Month</span>
         </div>
 
-        <!-- Budget Progress List -->
-        <div>
-          <h3 style="font-size: 14px; margin-top: 0; color: var(--text-dim); text-transform: uppercase;">Envelope Status</h3>
-          <div id="budget-progress-list">No budgets configured for this month.</div>
+        <div class="breakdown-body">
+          <div class="donut-container" id="expense-donut">
+            <div class="donut-hole">
+              <span class="donut-total-text" id="expense-donut-total">₹ 0</span>
+              <span class="donut-sub-text">Total</span>
+            </div>
+          </div>
+          <div class="breakdown-legend" id="expense-legend-list">
+            <div style="font-size: 12px; color: var(--text-muted); padding: 8px 0;">No expense data for this period.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Income Breakdown -->
+      <div class="glass-card">
+        <div class="card-header-row">
+          <div class="card-title">
+            <span>Income Breakdown</span>
+          </div>
+          <span class="card-tag">This Month</span>
+        </div>
+
+        <div class="breakdown-body">
+          <div class="donut-container" id="income-donut">
+            <div class="donut-hole">
+              <span class="donut-total-text" id="income-donut-total">₹ 0</span>
+              <span class="donut-sub-text">Total</span>
+            </div>
+          </div>
+          <div class="breakdown-legend" id="income-legend-list">
+            <div style="font-size: 12px; color: var(--text-muted); padding: 8px 0;">No income data for this period.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Budget Status -->
+    <section class="budget-section glass-card">
+      <div class="card-header-row">
+        <div class="card-title">
+          <span>Budget Status</span>
+        </div>
+        <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+          <span class="card-tag" id="budget-capacity-pill" style="font-weight: 600;">Planned: ₹0 / ₹0 available</span>
+          <span class="card-tag" id="budget-month-tag">This Month</span>
+          <button class="btn-subtle" style="padding: 4px 12px; font-size: 11px;" onclick="openBudgetModal()">+ Add Budget</button>
+        </div>
+      </div>
+
+      <div class="budget-list" id="budget-rows-container">
+        <div style="font-size: 12px; color: var(--text-muted); padding: 12px 0;">No budget envelopes set for this month.</div>
+      </div>
+    </section>
+
+    <!-- 6. Recent Transactions -->
+    <section class="transactions-card glass-card">
+      <div class="card-header-row">
+        <div class="card-title">
+          <span>Recent Transactions</span>
+        </div>
+        <button class="btn-subtle" style="padding: 4px 12px; font-size: 11px;" onclick="openTxModal()">+ Record New</button>
+      </div>
+
+      <div class="tx-list" id="transactions-list-container">
+        <div style="font-size: 12px; color: var(--text-muted); padding: 12px 0;">Loading transactions...</div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       7. RIGHT AI / CFO PANEL
+       ======================================================================== -->
+  <aside class="ai-panel">
+    <div>
+      <!-- AI Brain Illustration (Vector SVG with Glowing Circuits) -->
+      <div class="ai-brain-graphic">
+        <svg width="180" height="150" viewBox="0 0 200 170" fill="none">
+          <defs>
+            <radialGradient id="brainGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#34d399" stop-opacity="0.8"/>
+              <stop offset="60%" stop-color="#10b981" stop-opacity="0.4"/>
+              <stop offset="100%" stop-color="#059669" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="neuralGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#6ee7b7"/>
+              <stop offset="50%" stop-color="#10b981"/>
+              <stop offset="100%" stop-color="#047857"/>
+            </linearGradient>
+          </defs>
+
+          <!-- Outer Glow Circle -->
+          <circle cx="100" cy="85" r="75" fill="url(#brainGlow)"/>
+
+          <!-- Left Hemisphere Curves -->
+          <path d="M96 35 C70 35, 45 52, 45 80 C45 98, 55 110, 68 120 C76 126, 85 138, 96 142" 
+                stroke="url(#neuralGrad)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <path d="M96 50 C80 50, 60 62, 60 82 C60 95, 70 105, 80 114 C86 120, 92 128, 96 132" 
+                stroke="#34d399" stroke-width="1.8" fill="none" stroke-dasharray="3 3"/>
+          <path d="M75 65 C68 75, 68 90, 78 98 C86 104, 94 100, 96 90" 
+                stroke="#10b981" stroke-width="1.8" fill="none"/>
+
+          <!-- Right Hemisphere Curves -->
+          <path d="M104 35 C130 35, 155 52, 155 80 C155 98, 145 110, 132 120 C124 126, 115 138, 104 142" 
+                stroke="url(#neuralGrad)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <path d="M104 50 C120 50, 140 62, 140 82 C140 95, 130 105, 120 114 C114 120, 108 128, 104 132" 
+                stroke="#34d399" stroke-width="1.8" fill="none" stroke-dasharray="3 3"/>
+          <path d="M125 65 C132 75, 132 90, 122 98 C114 104, 106 100, 104 90" 
+                stroke="#10b981" stroke-width="1.8" fill="none"/>
+
+          <!-- Neural Synapse Nodes -->
+          <circle cx="68" cy="58" r="3.5" fill="#a7f3d0"/>
+          <circle cx="132" cy="58" r="3.5" fill="#a7f3d0"/>
+          <circle cx="50" cy="85" r="3.5" fill="#6ee7b7"/>
+          <circle cx="150" cy="85" r="3.5" fill="#6ee7b7"/>
+          <circle cx="75" cy="118" r="3" fill="#34d399"/>
+          <circle cx="125" cy="118" r="3" fill="#34d399"/>
+          <circle cx="100" cy="40" r="3" fill="#a7f3d0"/>
+          <circle cx="100" cy="138" r="3" fill="#10b981"/>
+
+          <!-- Interconnectors -->
+          <line x1="68" y1="58" x2="80" y2="78" stroke="#34d399" stroke-width="1"/>
+          <line x1="132" y1="58" x2="120" y2="78" stroke="#34d399" stroke-width="1"/>
+          <line x1="50" y1="85" x2="75" y2="98" stroke="#10b981" stroke-width="1"/>
+          <line x1="150" y1="85" x2="125" y2="98" stroke="#10b981" stroke-width="1"/>
+          <line x1="96" y1="75" x2="104" y2="75" stroke="#a7f3d0" stroke-width="1.5"/>
+          <line x1="96" y1="105" x2="104" y2="105" stroke="#a7f3d0" stroke-width="1.5"/>
+        </svg>
+      </div>
+
+      <div class="ai-header-title">
+        Smarter Financial Decisions with <span class="highlight">FinPilot</span>
+      </div>
+      <div class="ai-header-sub">
+        Track your money, understand your habits, and achieve your goals — all in one place.
+      </div>
+
+      <!-- 3 Product Conceptual Cards -->
+      <div class="ai-cards-stack">
+        <!-- Card 1 -->
+        <div class="ai-feature-card">
+          <div class="ai-card-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="20" x2="18" y2="10"></line>
+              <line x1="12" y1="20" x2="12" y2="4"></line>
+              <line x1="6" y1="20" x2="6" y2="14"></line>
+            </svg>
+          </div>
+          <div>
+            <div class="ai-card-title">Understand your spending</div>
+            <div class="ai-card-desc">Clear insights into where your money goes.</div>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="ai-feature-card">
+          <div class="ai-card-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <circle cx="12" cy="12" r="6"></circle>
+              <circle cx="12" cy="12" r="2"></circle>
+            </svg>
+          </div>
+          <div>
+            <div class="ai-card-title">Stay on budget</div>
+            <div class="ai-card-desc">Set limits and track progress in real time.</div>
+          </div>
+        </div>
+
+        <!-- Card 3 -->
+        <div class="ai-feature-card">
+          <div class="ai-card-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
+              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="ai-card-title">Build a better tomorrow</div>
+            <div class="ai-card-desc">Make informed decisions for long-term growth.</div>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- Transaction Ledger -->
-    <div class="card">
-      <h2>Transaction Ledger</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Date</th>
-            <th>Type</th>
-            <th>Account</th>
-            <th>Category</th>
-            <th>Description</th>
-            <th>Amount (₹)</th>
-          </tr>
-        </thead>
-        <tbody id="tx-table-body">
-          <tr><td colspan="6">Loading transactions...</td></tr>
-        </tbody>
-      </table>
+    <!-- Bottom CTA Button -->
+    <div>
+      <button class="ai-cta-btn" onclick="openTxModal()">
+        <span>Let's Build Your Financial Future</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+          <polyline points="12 5 19 12 12 19"></polyline>
+        </svg>
+      </button>
+    </div>
+  </aside>
+</div>
+
+<!-- ========================================================================
+     MODALS FOR INTERACTIVE WORKFLOWS
+     ======================================================================== -->
+
+<!-- Modal 1: Record Transaction -->
+<div class="modal-overlay" id="tx-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">Record Transaction</div>
+      <button class="modal-close" onclick="closeModals()">&times;</button>
+    </div>
+    <form id="tx-form">
+      <div class="form-group">
+        <label>Type</label>
+        <select id="modal-tx-type" onchange="onTxTypeChange()" required>
+          <option value="EXPENSE">Expense (Debit)</option>
+          <option value="INCOME">Income (Credit)</option>
+          <option value="TRANSFER">Transfer (Between Accounts)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Account</label>
+        <select id="modal-tx-account" required></select>
+      </div>
+
+      <div class="form-group" id="dest-account-group" style="display: none;">
+        <label>Destination Account (Transfer)</label>
+        <select id="modal-tx-to-account"></select>
+      </div>
+
+      <div class="form-group" id="category-group">
+        <label>Category</label>
+        <select id="modal-tx-category"></select>
+      </div>
+
+      <div class="form-group">
+        <label>Amount in Rupees (₹)</label>
+        <input type="number" id="modal-tx-amount" step="0.01" min="0.01" placeholder="e.g. 1500 or 50000" required>
+      </div>
+
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" id="modal-tx-date" required>
+      </div>
+
+      <div class="form-group">
+        <label>Description / Merchant</label>
+        <input type="text" id="modal-tx-desc" placeholder="e.g. Zomato, Rent, Salary" required>
+      </div>
+
+      <button type="submit" class="form-submit-btn">Save Transaction</button>
+    </form>
+  </div>
+</div>
+
+<!-- Modal 2: Set Budget -->
+<div class="modal-overlay" id="budget-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">Set Category Budget</div>
+      <button class="modal-close" onclick="closeModals()">&times;</button>
+    </div>
+    <form id="budget-form">
+      <div class="form-group">
+        <label>Expense Category</label>
+        <select id="modal-budget-category" required></select>
+      </div>
+
+      <div class="form-group">
+        <label>Month</label>
+        <input type="month" id="modal-budget-month" required onchange="onBudgetModalMonthChange()">
+      </div>
+
+      <div class="form-group">
+        <label>Monthly Spending Limit (₹)</label>
+        <input type="number" id="modal-budget-amount" step="0.01" min="0.01" placeholder="e.g. 15000" required oninput="recalcCreateBudgetCapacity()">
+      </div>
+
+      <!-- Capacity & Affordability Breakdown Card -->
+      <div id="create-budget-capacity-card" style="background: var(--action-btn-bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 16px; font-size: 11px;">
+        <div style="font-weight: 700; color: var(--text-bright); margin-bottom: 8px; display: flex; justify-content: space-between;">
+          <span>Monthly Affordability Check</span>
+          <span id="create-cap-month-tag" style="color: var(--text-muted);"></span>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; color: var(--text-muted);">
+          <div>Monthly Income: <strong id="create-cap-income" style="color: var(--text-bright);">₹0</strong></div>
+          <div>Available Bank/Cash: <strong id="create-cap-cash" style="color: var(--text-bright);">₹0</strong></div>
+          <div>Max Allowed: <strong id="create-cap-max" style="color: var(--text-bright);">₹0</strong></div>
+          <div>Already Planned: <strong id="create-cap-planned" style="color: var(--text-bright);">₹0</strong></div>
+        </div>
+        <div style="border-top: 1px dashed var(--border); padding-top: 6px; margin-bottom: 8px; display: flex; justify-content: space-between; font-weight: 600;">
+          <span style="color: var(--text-muted);">Proposed Total Planned:</span>
+          <span id="create-cap-proposed-total" style="color: var(--text-bright);">₹0</span>
+        </div>
+        <div id="create-cap-status" style="padding: 6px 10px; border-radius: 6px; font-size: 11px; font-weight: 600; text-align: center;">
+          Checking capacity...
+        </div>
+      </div>
+
+      <button type="submit" id="create-budget-submit-btn" class="form-submit-btn">Save Budget</button>
+    </form>
+  </div>
+</div>
+
+<!-- Modal 3: Add Account -->
+<div class="modal-overlay" id="account-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">Create Account</div>
+      <button class="modal-close" onclick="closeModals()">&times;</button>
+    </div>
+    <form id="account-form">
+      <div class="form-group">
+        <label>Account Name</label>
+        <input type="text" id="modal-acc-name" placeholder="e.g. HDFC Savings, SBI, Cash Wallet" required>
+      </div>
+
+      <div class="form-group">
+        <label>Account Type</label>
+        <select id="modal-acc-type" required>
+          <option value="SAVINGS">Savings Account</option>
+          <option value="CHECKING">Checking Account</option>
+          <option value="CASH_WALLET">Cash Wallet</option>
+          <option value="CREDIT_CARD">Credit Card</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Initial Balance in Rupees (₹)</label>
+        <input type="number" id="modal-acc-balance" step="0.01" min="0" placeholder="0.00" value="0">
+      </div>
+
+      <button type="submit" class="form-submit-btn">Create Account</button>
+    </form>
+  </div>
+</div>
+
+<!-- Modal 4: Edit Transaction -->
+<div class="modal-overlay" id="edit-tx-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">Edit Transaction</div>
+      <button class="modal-close" onclick="closeModals()">&times;</button>
+    </div>
+    <form id="edit-tx-form">
+      <input type="hidden" id="edit-tx-id">
+      <div class="form-group">
+        <label>Type</label>
+        <select id="edit-tx-type" onchange="onEditTxTypeChange()" required>
+          <option value="EXPENSE">Expense (Debit)</option>
+          <option value="INCOME">Income (Credit)</option>
+          <option value="TRANSFER">Transfer (Between Accounts)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Source Account</label>
+        <select id="edit-tx-account" required></select>
+      </div>
+
+      <div class="form-group" id="edit-dest-account-group" style="display: none;">
+        <label>Destination Account (Transfer)</label>
+        <select id="edit-tx-to-account"></select>
+      </div>
+
+      <div class="form-group" id="edit-category-group">
+        <label>Category</label>
+        <select id="edit-tx-category"></select>
+      </div>
+
+      <div class="form-group">
+        <label>Amount in Rupees (₹)</label>
+        <input type="number" id="edit-tx-amount" step="0.01" min="0.01" required>
+      </div>
+
+      <div class="form-group">
+        <label>Date</label>
+        <input type="date" id="edit-tx-date" required>
+      </div>
+
+      <div class="form-group">
+        <label>Description</label>
+        <input type="text" id="edit-tx-desc" required>
+      </div>
+
+      <div class="modal-btn-row">
+        <button type="button" class="btn-cancel" onclick="closeModals()">Cancel</button>
+        <button type="submit" class="form-submit-btn" style="flex: 1; margin-top: 0;">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal 5: Edit Account -->
+<div class="modal-overlay" id="edit-account-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">Edit Account</div>
+      <button class="modal-close" onclick="closeModals()">&times;</button>
+    </div>
+    <form id="edit-account-form">
+      <input type="hidden" id="edit-acc-id">
+      <div class="form-group">
+        <label>Account Name</label>
+        <input type="text" id="edit-acc-name" required>
+      </div>
+
+      <div class="form-group">
+        <label>Account Type</label>
+        <select id="edit-acc-type" required>
+          <option value="SAVINGS">Savings Account</option>
+          <option value="CHECKING">Checking Account</option>
+          <option value="CASH_WALLET">Cash Wallet</option>
+          <option value="CREDIT_CARD">Credit Card</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Currency</label>
+        <input type="text" id="edit-acc-currency" required>
+      </div>
+
+      <div class="form-group">
+        <label>Account Balance (Derived)</label>
+        <input type="text" id="edit-acc-balance-display" disabled style="opacity: 0.6; cursor: not-allowed;">
+        <div style="font-size: 11px; color: var(--emerald-400); margin-top: 4px;">✓ Balance is derived from transaction history and cannot be edited directly.</div>
+      </div>
+
+      <div class="modal-btn-row">
+        <button type="button" class="btn-cancel" onclick="closeModals()">Cancel</button>
+        <button type="submit" class="form-submit-btn" style="flex: 1; margin-top: 0;">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal 6: Edit Budget -->
+<div class="modal-overlay" id="edit-budget-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">Edit Budget Envelope</div>
+      <button class="modal-close" onclick="closeModals()">&times;</button>
+    </div>
+    <form id="edit-budget-form">
+      <input type="hidden" id="edit-budget-id">
+      <div class="form-group">
+        <label>Expense Category</label>
+        <select id="edit-budget-category" required></select>
+      </div>
+
+      <div class="form-group">
+        <label>Month</label>
+        <input type="month" id="edit-budget-month" required onchange="onEditBudgetModalMonthChange()">
+      </div>
+
+      <div class="form-group">
+        <label>Monthly Spending Limit (₹)</label>
+        <input type="number" id="edit-budget-amount" step="0.01" min="0.01" required oninput="recalcEditBudgetCapacity()">
+      </div>
+
+      <!-- Capacity & Affordability Breakdown Card -->
+      <div id="edit-budget-capacity-card" style="background: var(--action-btn-bg); border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 16px; font-size: 11px;">
+        <div style="font-weight: 700; color: var(--text-bright); margin-bottom: 8px; display: flex; justify-content: space-between;">
+          <span>Monthly Affordability Check</span>
+          <span id="edit-cap-month-tag" style="color: var(--text-muted);"></span>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 8px; color: var(--text-muted);">
+          <div>Monthly Income: <strong id="edit-cap-income" style="color: var(--text-bright);">₹0</strong></div>
+          <div>Available Bank/Cash: <strong id="edit-cap-cash" style="color: var(--text-bright);">₹0</strong></div>
+          <div>Max Allowed: <strong id="edit-cap-max" style="color: var(--text-bright);">₹0</strong></div>
+          <div>Other Planned: <strong id="edit-cap-planned" style="color: var(--text-bright);">₹0</strong></div>
+        </div>
+        <div style="border-top: 1px dashed var(--border); padding-top: 6px; margin-bottom: 8px; display: flex; justify-content: space-between; font-weight: 600;">
+          <span style="color: var(--text-muted);">Proposed Total Planned:</span>
+          <span id="edit-cap-proposed-total" style="color: var(--text-bright);">₹0</span>
+        </div>
+        <div id="edit-cap-status" style="padding: 6px 10px; border-radius: 6px; font-size: 11px; font-weight: 600; text-align: center;">
+          Checking capacity...
+        </div>
+      </div>
+
+      <div class="modal-btn-row">
+        <button type="button" class="btn-cancel" onclick="closeModals()">Cancel</button>
+        <button type="submit" id="edit-budget-submit-btn" class="form-submit-btn" style="flex: 1; margin-top: 0;">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal 7: Categories Manager -->
+<div class="modal-overlay" id="categories-modal">
+  <div class="modal-box" style="max-width: 600px; max-height: 85vh; display: flex; flex-direction: column;">
+    <div class="modal-header">
+      <div class="modal-title">Manage Categories</div>
+      <button class="modal-close" onclick="closeModals()">&times;</button>
+    </div>
+
+    <!-- Quick Add Category Form -->
+    <form id="new-category-form" style="background: var(--action-btn-bg); padding: 12px; border-radius: 8px; border: 1px solid var(--border); margin-bottom: 16px;">
+      <div style="font-size: 12px; font-weight: 700; color: var(--text-bright); margin-bottom: 8px;">+ Add New Category</div>
+      <div style="display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 8px; align-items: end;">
+        <div>
+          <label style="font-size: 10px; color: var(--text-muted);">Name</label>
+          <input type="text" id="cat-new-name" placeholder="Category name" required style="padding: 6px 10px; font-size: 12px;">
+        </div>
+        <div>
+          <label style="font-size: 10px; color: var(--text-muted);">Type</label>
+          <select id="cat-new-type" style="padding: 6px 10px; font-size: 12px;" onchange="populateNewCatParents()">
+            <option value="EXPENSE">Expense</option>
+            <option value="INCOME">Income</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size: 10px; color: var(--text-muted);">Parent</label>
+          <select id="cat-new-parent" style="padding: 6px 10px; font-size: 12px;">
+            <option value="">None (Top)</option>
+          </select>
+        </div>
+        <div>
+          <button type="submit" class="btn-emerald" style="padding: 7px 14px; font-size: 11px;">Add</button>
+        </div>
+      </div>
+    </form>
+
+    <!-- Categories List -->
+    <div style="overflow-y: auto; flex: 1; padding-right: 4px;" id="categories-list-container">
+      <div style="font-size: 12px; color: var(--text-muted);">Loading categories...</div>
     </div>
   </div>
+</div>
 
-  <script>
-    let accounts = [];
-    let categories = [];
+<!-- Modal 8: Edit Category -->
+<div class="modal-overlay" id="edit-category-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">Edit Category</div>
+      <button class="modal-close" onclick="closeModals()">&times;</button>
+    </div>
+    <form id="edit-category-form">
+      <input type="hidden" id="edit-cat-id">
+      <div class="form-group">
+        <label>Category Name</label>
+        <input type="text" id="edit-cat-name" required>
+      </div>
 
-    // Format paise to INR currency string
-    function formatPaise(paise) {
-      const sign = paise < 0 ? '-' : '';
-      const abs = Math.abs(paise);
-      const rupees = Math.floor(abs / 100);
-      const remainder = abs % 100;
-      return `${sign}₹${rupees.toLocaleString('en-IN')}.${remainder.toString().padStart(2, '0')}`;
-    }
+      <div class="form-group">
+        <label>Category Type</label>
+        <input type="text" id="edit-cat-type-display" disabled style="opacity: 0.6; cursor: not-allowed;">
+        <div style="font-size: 10px; color: var(--text-dim); margin-top: 2px;">Type changes are restricted if transactions or budgets depend on this category.</div>
+      </div>
 
-    // Parse rupee string to integer paise
-    function parseToPaise(rupeeInput) {
-      const val = parseFloat(rupeeInput);
-      if (isNaN(val) || val <= 0) return 0;
-      return Math.round(val * 100);
-    }
+      <div class="form-group">
+        <label>Parent Category (Hierarchy)</label>
+        <select id="edit-cat-parent"></select>
+      </div>
 
-    function showMsg(msg, isError = false) {
-      const el = document.getElementById(isError ? 'error-msg' : 'success-msg');
-      el.textContent = msg;
-      el.style.display = 'block';
-      setTimeout(() => { el.style.display = 'none'; }, 6000);
-    }
+      <div class="modal-btn-row">
+        <button type="button" class="btn-cancel" onclick="closeModals()">Cancel</button>
+        <button type="submit" class="form-submit-btn" style="flex: 1; margin-top: 0;">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
 
-    async function loadData() {
-      try {
-        const start = document.getElementById('filter-start').value;
-        const end = document.getElementById('filter-end').value;
-        const month = document.getElementById('budget-month-picker').value;
+<!-- Modal 9: Universal Delete Confirmation -->
+<div class="modal-overlay" id="confirm-modal">
+  <div class="modal-box" style="max-width: 420px;">
+    <div class="modal-header">
+      <div class="modal-title" id="confirm-modal-title">Confirm Deletion</div>
+      <button class="modal-close" onclick="closeModals()">&times;</button>
+    </div>
+    <div style="font-size: 13px; color: var(--text-main); margin-bottom: 12px;" id="confirm-modal-msg">
+      Are you sure?
+    </div>
+    <div style="background: var(--over-budget-bg); border: 1px solid var(--over-budget-border); border-radius: 6px; padding: 10px 12px; font-size: 11px; color: var(--expense); margin-bottom: 16px; font-weight: 500;" id="confirm-modal-warn">
+      This action will atomically update the ledger.
+    </div>
+    <div class="modal-btn-row">
+      <button type="button" class="btn-cancel" onclick="closeModals()">Cancel</button>
+      <button type="button" class="btn-danger" id="confirm-modal-action-btn">Delete</button>
+    </div>
+  </div>
+</div>
 
-        const dateQuery = [
-          start ? `startDate=${encodeURIComponent(start)}` : '',
-          end ? `endDate=${encodeURIComponent(end)}` : ''
-        ].filter(Boolean).join('&');
-
-        const queryString = dateQuery ? `?${dateQuery}` : '';
-
-        const [accRes, catRes, txRes, cfRes, csRes, bgRes] = await Promise.all([
-          fetch('/api/accounts'),
-          fetch('/api/categories'),
-          fetch(`/api/transactions`),
-          fetch(`/api/cash-flow${queryString}`),
-          fetch(`/api/category-summary${queryString}`),
-          fetch(`/api/budgets?month=${encodeURIComponent(month)}&progress=true`)
-        ]);
-
-        accounts = await accRes.json();
-        categories = await catRes.json();
-        const transactions = await txRes.json();
-        const cashFlow = await cfRes.json();
-        const catSummary = await csRes.json();
-        const budgetProgress = await bgRes.json();
-
-        renderAccounts();
-        renderCategories();
-        renderTransactions(transactions, start, end);
-        renderCashFlow(cashFlow);
-        renderCategorySummary(catSummary);
-        renderBudgetProgress(budgetProgress);
-      } catch (err) {
-        showMsg('Failed to load data: ' + err.message, true);
-      }
-    }
-
-    function renderAccounts() {
-      const list = document.getElementById('accounts-list');
-      const srcSelect = document.getElementById('tx-account');
-      const destSelect = document.getElementById('tx-to-account');
-
-      list.innerHTML = accounts.map(a => `
-        <div class="account-item">
-          <div>
-            <div class="account-name">${a.name}</div>
-            <div class="account-type">${a.type}</div>
+<!-- Modal 10: Settings & Theme -->
+<div class="modal-overlay" id="settings-modal">
+  <div class="modal-box" style="max-width: 480px;">
+    <div class="modal-header">
+      <div class="modal-title">Preferences & Settings</div>
+      <button class="modal-close" onclick="closeModals()">&times;</button>
+    </div>
+    <div style="margin-bottom: 20px;">
+      <div style="font-size: 11px; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.5px; font-weight: 700; margin-bottom: 10px;">Appearance & Theme</div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div class="theme-card-option" id="opt-theme-dark" onclick="setTheme('dark')">
+          <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--text-bright);">
+            <span style="font-size: 18px;">🌙</span>
+            <span>Dark Mode</span>
           </div>
-          <div class="account-balance">${formatPaise(a.balancePaise)}</div>
+          <div style="font-size: 11px; color: var(--text-muted); margin-top: 6px; line-height: 1.4;">Deep black & emerald fintech aesthetic (Default).</div>
         </div>
-      `).join('');
+        <div class="theme-card-option" id="opt-theme-light" onclick="setTheme('light')">
+          <div style="display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--text-bright);">
+            <span style="font-size: 18px;">☀️</span>
+            <span>Light Mode</span>
+          </div>
+          <div style="font-size: 11px; color: var(--text-muted); margin-top: 6px; line-height: 1.4;">Clean light fintech canvas with subtle green tints.</div>
+        </div>
+      </div>
+    </div>
+    <div style="background: var(--tag-bg); border: 1px solid var(--border-subtle); border-radius: 6px; padding: 12px 14px; margin-bottom: 18px;">
+      <div style="font-size: 12px; font-weight: 700; color: var(--text-bright);">Persistent Preference</div>
+      <div style="font-size: 11px; color: var(--text-muted); margin-top: 2px;">Your selected theme is automatically saved to local storage and restored whenever you return.</div>
+    </div>
+    <div class="modal-btn-row">
+      <button type="button" class="form-submit-btn" onclick="closeModals()" style="margin-top: 0;">Done</button>
+    </div>
+  </div>
+</div>
 
-      const options = accounts.map(a => `<option value="${a.id}">${a.name} (${formatPaise(a.balancePaise)})</option>`).join('');
-      srcSelect.innerHTML = options;
-      destSelect.innerHTML = options;
+<!-- Toast for alerts -->
+<div id="toast-msg"></div>
+
+<!-- ========================================================================
+     JAVASCRIPT: API INTEGRATION & DYNAMIC RENDERING
+     ======================================================================== -->
+<script>
+  let accounts = [];
+  let categories = [];
+  let transactions = [];
+  let budgets = [];
+  let currentMonth = '2026-09';
+  let pendingConfirmAction = null;
+
+  // =========================================================================
+  // THEME SYSTEM & PERSISTENCE
+  // =========================================================================
+  const THEME_KEY = 'finpilot-theme';
+
+  function initTheme() {
+    const savedTheme = localStorage.getItem(THEME_KEY) || 'dark';
+    applyTheme(savedTheme);
+  }
+
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem(THEME_KEY, theme);
+
+    // Update settings modal cards
+    const darkOpt = document.getElementById('opt-theme-dark');
+    const lightOpt = document.getElementById('opt-theme-light');
+    if (darkOpt && lightOpt) {
+      if (theme === 'dark') {
+        darkOpt.classList.add('selected');
+        lightOpt.classList.remove('selected');
+      } else {
+        lightOpt.classList.add('selected');
+        darkOpt.classList.remove('selected');
+      }
+    }
+  }
+
+  function setTheme(theme) {
+    applyTheme(theme);
+    if (typeof loadDashboardData === 'function') {
+      loadDashboardData();
+    }
+  }
+
+  function toggleTheme() {
+    const current = document.documentElement.getAttribute('data-theme') || 'dark';
+    setTheme(current === 'dark' ? 'light' : 'dark');
+  }
+
+  function openSettingsModal() {
+    const current = document.documentElement.getAttribute('data-theme') || 'dark';
+    const darkOpt = document.getElementById('opt-theme-dark');
+    const lightOpt = document.getElementById('opt-theme-light');
+    if (darkOpt && lightOpt) {
+      if (current === 'dark') {
+        darkOpt.classList.add('selected');
+        lightOpt.classList.remove('selected');
+      } else {
+        lightOpt.classList.add('selected');
+        darkOpt.classList.remove('selected');
+      }
+    }
+    document.getElementById('settings-modal').style.display = 'flex';
+  }
+
+  function escapeHtml(str) {
+    if (!str) return '';
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  // Format integer paise into INR formatted rupee string
+  function formatPaise(paise) {
+    const isNegative = paise < 0;
+    const abs = Math.abs(paise);
+    const rupees = Math.floor(abs / 100);
+    const remainder = abs % 100;
+    return `${isNegative ? '− ' : ''}₹ ${rupees.toLocaleString('en-IN')}.${remainder.toString().padStart(2, '0')}`;
+  }
+
+  // Format rupee input to integer paise
+  function parseToPaise(rupeeInput) {
+    const val = parseFloat(rupeeInput);
+    if (isNaN(val) || val <= 0) return 0;
+    return Math.round(val * 100);
+  }
+
+  function showToast(msg, isError = false) {
+    const el = document.getElementById('toast-msg');
+    el.textContent = msg;
+    el.className = isError ? 'error' : '';
+    el.style.display = 'block';
+    setTimeout(() => { el.style.display = 'none'; }, 5000);
+  }
+
+  function closeModals() {
+    document.querySelectorAll('.modal-overlay').forEach(m => m.style.display = 'none');
+    pendingConfirmAction = null;
+  }
+
+  function openConfirmModal(title, msg, warning, onConfirm) {
+    document.getElementById('confirm-modal-title').textContent = title;
+    document.getElementById('confirm-modal-msg').innerHTML = msg;
+    document.getElementById('confirm-modal-warn').textContent = warning;
+    pendingConfirmAction = onConfirm;
+    document.getElementById('confirm-modal').style.display = 'flex';
+  }
+
+  document.getElementById('confirm-modal-action-btn').addEventListener('click', async () => {
+    if (typeof pendingConfirmAction === 'function') {
+      const action = pendingConfirmAction;
+      pendingConfirmAction = null;
+      await action();
+    }
+  });
+
+  function openTxModal() {
+    document.getElementById('modal-tx-date').value = new Date().toISOString().split('T')[0];
+    populateTxDropdowns();
+    document.getElementById('tx-modal').style.display = 'flex';
+  }
+
+  let currentBudgetCapacity = null;
+  let createModalCapacity = null;
+
+  async function openBudgetModal() {
+    const month = currentMonth;
+    document.getElementById('modal-budget-month').value = month;
+    document.getElementById('modal-budget-amount').value = '';
+    populateBudgetDropdown();
+    document.getElementById('budget-modal').style.display = 'flex';
+    await fetchCreateBudgetCapacity(month);
+    recalcCreateBudgetCapacity();
+  }
+
+  async function onBudgetModalMonthChange() {
+    const month = document.getElementById('modal-budget-month').value;
+    if (month) {
+      await fetchCreateBudgetCapacity(month);
+      recalcCreateBudgetCapacity();
+    }
+  }
+
+  async function fetchCreateBudgetCapacity(month) {
+    try {
+      const res = await fetch(`/api/budgets/capacity?month=${month}`);
+      createModalCapacity = await res.json();
+    } catch (e) {
+      createModalCapacity = null;
+    }
+  }
+
+  function recalcCreateBudgetCapacity() {
+    const month = document.getElementById('modal-budget-month').value || currentMonth;
+    const tagEl = document.getElementById('create-cap-month-tag');
+    if (tagEl) tagEl.textContent = `Month: ${month}`;
+    const submitBtn = document.getElementById('create-budget-submit-btn');
+    const statusEl = document.getElementById('create-cap-status');
+
+    if (!createModalCapacity) {
+      if (statusEl) {
+        statusEl.textContent = 'Unable to check capacity';
+        statusEl.style.background = 'rgba(239, 68, 68, 0.15)';
+        statusEl.style.color = 'var(--expense)';
+      }
+      if (submitBtn) submitBtn.disabled = true;
+      return;
     }
 
-    function renderCategories() {
-      const type = document.getElementById('tx-type').value;
-      const catSelect = document.getElementById('tx-category');
-      const catField = document.getElementById('category-field');
+    const income = createModalCapacity.monthlyIncomePaise || 0;
+    const cash = createModalCapacity.availableCashPaise || 0;
+    const maxAllowed = createModalCapacity.maximumAllowedPaise || 0;
+    const alreadyPlanned = createModalCapacity.alreadyPlannedPaise || 0;
 
-      if (type === 'TRANSFER') {
-        catField.style.display = 'none';
-        catSelect.required = false;
+    const incEl = document.getElementById('create-cap-income');
+    const cashEl = document.getElementById('create-cap-cash');
+    const maxEl = document.getElementById('create-cap-max');
+    const planEl = document.getElementById('create-cap-planned');
+    const totalEl = document.getElementById('create-cap-proposed-total');
+
+    if (incEl) incEl.textContent = formatPaise(income);
+    if (cashEl) cashEl.textContent = formatPaise(cash);
+    if (maxEl) maxEl.textContent = formatPaise(maxAllowed);
+    if (planEl) planEl.textContent = formatPaise(alreadyPlanned);
+
+    const amountInput = document.getElementById('modal-budget-amount').value;
+    const proposedAmount = parseToPaise(amountInput);
+    const proposedTotal = alreadyPlanned + proposedAmount;
+
+    if (totalEl) totalEl.textContent = formatPaise(proposedTotal);
+
+    if (proposedAmount <= 0) {
+      if (statusEl) {
+        statusEl.textContent = 'Enter a positive budget amount.';
+        statusEl.style.background = 'var(--badge-bg)';
+        statusEl.style.color = 'var(--text-muted)';
+      }
+      if (submitBtn) submitBtn.disabled = true;
+      return;
+    }
+
+    const incomeShortfall = proposedTotal - income;
+    const cashShortfall = proposedTotal - cash;
+    const incomeFailed = incomeShortfall > 0;
+    const cashFailed = cashShortfall > 0;
+
+    if (incomeFailed && cashFailed) {
+      const maxShortfall = Math.max(incomeShortfall, cashShortfall);
+      if (statusEl) {
+        statusEl.textContent = `❌ Exceeds both monthly income & cash limit by ${formatPaise(maxShortfall)}`;
+        statusEl.style.background = 'rgba(239, 68, 68, 0.18)';
+        statusEl.style.color = 'var(--expense)';
+      }
+      if (submitBtn) submitBtn.disabled = true;
+    } else if (incomeFailed) {
+      if (statusEl) {
+        statusEl.textContent = `❌ Exceeds monthly operating income limit by ${formatPaise(incomeShortfall)}`;
+        statusEl.style.background = 'rgba(239, 68, 68, 0.18)';
+        statusEl.style.color = 'var(--expense)';
+      }
+      if (submitBtn) submitBtn.disabled = true;
+    } else if (cashFailed) {
+      if (statusEl) {
+        statusEl.textContent = `❌ Exceeds available bank/cash limit by ${formatPaise(cashShortfall)}`;
+        statusEl.style.background = 'rgba(239, 68, 68, 0.18)';
+        statusEl.style.color = 'var(--expense)';
+      }
+      if (submitBtn) submitBtn.disabled = true;
+    } else {
+      const remainingAfter = maxAllowed - proposedTotal;
+      if (statusEl) {
+        statusEl.textContent = `✓ Budget within capacity (Remaining: ${formatPaise(remainingAfter)})`;
+        statusEl.style.background = 'rgba(16, 185, 129, 0.18)';
+        statusEl.style.color = 'var(--income)';
+      }
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  }
+
+  function openAccountsModal() {
+    document.getElementById('account-modal').style.display = 'flex';
+  }
+
+  function onMonthChange() {
+    currentMonth = document.getElementById('month-select').value;
+    loadDashboardData();
+  }
+
+  // Calculate start and end date for current selected month (e.g. 2026-09)
+  function getMonthDateRange(monthStr) {
+    const [yearStr, mStr] = monthStr.split('-');
+    const year = parseInt(yearStr, 10);
+    const month = parseInt(mStr, 10);
+    const lastDay = new Date(year, month, 0).getDate();
+    return {
+      startDate: `${monthStr}-01`,
+      endDate: `${monthStr}-${lastDay.toString().padStart(2, '0')}`
+    };
+  }
+
+  // Master Data Loader
+  async function loadDashboardData() {
+    try {
+      const { startDate, endDate } = getMonthDateRange(currentMonth);
+
+      const [accRes, catRes, txRes, cfRes, csRes, bgRes, capRes] = await Promise.all([
+        fetch('/api/accounts'),
+        fetch('/api/categories'),
+        fetch('/api/transactions'),
+        fetch(`/api/cash-flow?startDate=${startDate}&endDate=${endDate}`),
+        fetch(`/api/category-summary?startDate=${startDate}&endDate=${endDate}`),
+        fetch(`/api/budgets?month=${currentMonth}&progress=true`),
+        fetch(`/api/budgets/capacity?month=${currentMonth}`)
+      ]);
+
+      accounts = await accRes.json();
+      categories = await catRes.json();
+      transactions = await txRes.json();
+      const cashFlow = await cfRes.json();
+      const categorySummary = await csRes.json();
+      budgets = await bgRes.json();
+      try {
+        currentBudgetCapacity = await capRes.json();
+      } catch (e) {
+        currentBudgetCapacity = null;
+      }
+
+      renderSummaryCards(cashFlow);
+      renderAccounts();
+      renderBreakdowns(categorySummary);
+      renderBudgetStatus(budgets);
+      renderRecentTransactions();
+    } catch (err) {
+      showToast('Error loading dashboard: ' + err.message, true);
+    }
+  }
+
+  // 1. Render Financial Summary Cards (Read-only derived totals)
+  function renderSummaryCards(cf) {
+    const totalBalancePaise = accounts.reduce((sum, a) => sum + a.balancePaise, 0);
+    document.getElementById('card-total-balance').textContent = formatPaise(totalBalancePaise);
+    document.getElementById('card-accounts-count').textContent = `${accounts.length} active account${accounts.length === 1 ? '' : 's'}`;
+
+    document.getElementById('card-total-income').textContent = formatPaise(cf.grossIncomePaise);
+    document.getElementById('card-total-expense').textContent = formatPaise(cf.totalExpensesPaise);
+
+    const netEl = document.getElementById('card-net-cashflow');
+    netEl.textContent = formatPaise(cf.netCashFlowPaise);
+    netEl.style.color = cf.netCashFlowPaise >= 0 ? 'var(--income)' : 'var(--expense)';
+
+    const transferNote = document.getElementById('card-transfers-note');
+    transferNote.textContent = cf.totalTransfersPaise > 0 
+      ? `Transfers (${formatPaise(cf.totalTransfersPaise)}) excluded` 
+      : 'Transfers excluded';
+  }
+
+  // 2. Render Accounts Grid (Source data with Edit/Delete controls)
+  function renderAccounts() {
+    const container = document.getElementById('accounts-grid-container');
+    const badge = document.getElementById('accounts-count-badge');
+    if (badge) badge.textContent = `${accounts.length} Active`;
+
+    if (!accounts || accounts.length === 0) {
+      container.innerHTML = '<div style="font-size: 12px; color: var(--text-muted); padding: 12px 0;">No accounts found. Click "+ Add Account" to create one.</div>';
+      return;
+    }
+
+    container.innerHTML = accounts.map(a => {
+      return `
+        <div class="account-card">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
+            <div>
+              <div style="font-size: 13px; font-weight: 700; color: var(--text-bright);">${escapeHtml(a.name)}</div>
+              <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px;">${a.type} • ${a.currency}</div>
+            </div>
+            <div class="row-actions">
+              <button class="btn-action-icon" title="Edit Account" onclick="openEditAccountModal('${a.id}')">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+              </button>
+              <button class="btn-action-icon btn-action-delete" title="Delete Account" onclick="openDeleteAccountConfirm('${a.id}')">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+              </button>
+            </div>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-subtle);">
+            <span style="font-size: 10px; color: var(--text-dim);">Derived Balance</span>
+            <span style="font-family: monospace; font-size: 14px; font-weight: 700; color: ${a.balancePaise >= 0 ? 'var(--text-bright)' : 'var(--expense)'};">${formatPaise(a.balancePaise)}</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // 3. Render Expense and Income Breakdowns with Donut charts (Derived read-only)
+  function renderBreakdowns(cs) {
+    const colors = ['#10b981', '#f59e0b', '#38bdf8', '#ec4899', '#8b5cf6', '#14b8a6', '#6366f1'];
+
+    function renderDonutAndList(items, totalPaise, donutElId, totalTextId, listId) {
+      const donutEl = document.getElementById(donutElId);
+      const totalText = document.getElementById(totalTextId);
+      const listEl = document.getElementById(listId);
+
+      totalText.textContent = formatPaise(totalPaise).replace('.00', '');
+
+      if (!items || items.length === 0 || totalPaise === 0) {
+        donutEl.style.background = 'var(--donut-track-bg)';
+        listEl.innerHTML = '<div style="font-size: 12px; color: var(--text-muted); padding: 8px 0;">No records for this month.</div>';
         return;
       }
 
-      catField.style.display = 'block';
-      const filtered = categories.filter(c => c.type === type);
-      catSelect.innerHTML = filtered.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+      let gradientParts = [];
+      let currentAngle = 0;
 
-      // Populate budget category dropdown (EXPENSE only)
-      const budgetCatSelect = document.getElementById('budget-category');
-      const expenseCats = categories.filter(c => c.type === 'EXPENSE');
-      budgetCatSelect.innerHTML = expenseCats.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
-    }
+      const listHtml = items.map((item, idx) => {
+        const color = colors[idx % colors.length];
+        const percent = (item.totalAmountPaise / totalPaise) * 100;
+        const nextAngle = currentAngle + percent;
 
-    function renderCashFlow(cf) {
-      document.getElementById('gross-income').textContent = formatPaise(cf.grossIncomePaise);
-      document.getElementById('total-expenses').textContent = formatPaise(cf.totalExpensesPaise);
-      
-      const netEl = document.getElementById('net-cash-flow');
-      netEl.textContent = formatPaise(cf.netCashFlowPaise);
-      netEl.style.color = cf.netCashFlowPaise >= 0 ? 'var(--income)' : 'var(--expense)';
-
-      document.getElementById('total-transfers').textContent = formatPaise(cf.totalTransfersPaise);
-    }
-
-    function renderCategorySummary(cs) {
-      const expList = document.getElementById('expense-categories-list');
-      if (!cs.expenseCategories || cs.expenseCategories.length === 0) {
-        expList.innerHTML = '<div style="color: var(--text-dim); padding: 8px 0;">No expense records in selected range.</div>';
-      } else {
-        expList.innerHTML = cs.expenseCategories.map(item => `
-          <div class="account-item">
-            <div>
-              <div class="account-name">${item.categoryName} ${item.parentName ? `<span style="font-size:11px; color:var(--text-dim);">(${item.parentName})</span>` : ''}</div>
-              <div class="account-type">${item.transactionCount} transaction${item.transactionCount === 1 ? '' : 's'}</div>
-            </div>
-            <div class="amt-EXPENSE">− ${formatPaise(item.totalAmountPaise).replace('₹', '₹ ')}</div>
-          </div>
-        `).join('');
-      }
-
-      const incList = document.getElementById('income-categories-list');
-      if (!cs.incomeCategories || cs.incomeCategories.length === 0) {
-        incList.innerHTML = '<div style="color: var(--text-dim); padding: 8px 0;">No income records in selected range.</div>';
-      } else {
-        incList.innerHTML = cs.incomeCategories.map(item => `
-          <div class="account-item">
-            <div>
-              <div class="account-name">${item.categoryName}</div>
-              <div class="account-type">${item.transactionCount} transaction${item.transactionCount === 1 ? '' : 's'}</div>
-            </div>
-            <div class="amt-INCOME">+ ${formatPaise(item.totalAmountPaise).replace('₹', '₹ ')}</div>
-          </div>
-        `).join('');
-      }
-    }
-
-    function renderBudgetProgress(items) {
-      const list = document.getElementById('budget-progress-list');
-      if (!items || items.length === 0) {
-        list.innerHTML = '<div style="color: var(--text-dim); padding: 8px 0;">No budgets set for this month.</div>';
-        return;
-      }
-
-      list.innerHTML = items.map(b => {
-        const isOverBudget = b.actualSpentPaise > b.budgetedPaise;
-        const overspentPaise = isOverBudget ? (b.actualSpentPaise - b.budgetedPaise) : 0;
-
-        let fillClass = 'fill-ok';
-        if (isOverBudget) fillClass = 'fill-danger';
-        else if (b.utilizationPercentage >= 80) fillClass = 'fill-warn';
-
-        // Visually cap progress fill at 100%
-        const clampedPercent = Math.min(b.utilizationPercentage, 100);
+        gradientParts.push(`${color} ${currentAngle.toFixed(1)}% ${nextAngle.toFixed(1)}%`);
+        currentAngle = nextAngle;
 
         return `
-          <div class="budget-item">
-            <div class="budget-header">
-              <span class="budget-cat">
-                ${b.categoryName}
-                ${isOverBudget ? `<span class="badge-overbudget" style="margin-left: 8px;">⚠ Budget Exceeded</span>` : ''}
-              </span>
-              <span class="budget-nums">
-                Spent: ${formatPaise(b.actualSpentPaise)} / ${formatPaise(b.budgetedPaise)}
-                <strong style="margin-left: 6px; color: ${isOverBudget ? 'var(--expense)' : 'var(--text-bright)'};">
-                  (${b.utilizationPercentage.toFixed(1)}%)
-                </strong>
-              </span>
+          <div class="legend-item">
+            <div class="legend-left">
+              <span class="legend-dot" style="background: ${color};"></span>
+              <span class="legend-name">${escapeHtml(item.categoryName)}</span>
             </div>
-            <div class="progress-track" style="${isOverBudget ? 'border: 1px solid rgba(248, 81, 73, 0.4);' : ''}">
-              <div class="progress-fill ${fillClass}" style="width: ${clampedPercent}%;"></div>
-            </div>
-            <div style="font-size: 12px; margin-top: 6px; display: flex; justify-content: space-between; align-items: center;">
-              ${isOverBudget ? `
-                <span style="color: var(--expense); font-weight: 600;">
-                  ⚠ Over budget by ${formatPaise(overspentPaise)}
-                </span>
-                <span style="font-size: 11px; color: var(--text-dim); font-family: monospace;">
-                  (Deficit: ${formatPaise(b.remainingPaise)})
-                </span>
-              ` : `
-                <span style="color: var(--text-dim);">
-                  Remaining: <span style="font-family: monospace; font-weight:600; color: var(--income);">${formatPaise(b.remainingPaise)}</span>
-                </span>
-              `}
+            <div class="legend-right">
+              <span class="legend-percent">${Math.round(percent)}%</span>
+              <span class="legend-amount">${formatPaise(item.totalAmountPaise).replace('.00', '')}</span>
             </div>
           </div>
         `;
       }).join('');
+
+      donutEl.style.background = `conic-gradient(${gradientParts.join(', ')})`;
+      listEl.innerHTML = listHtml;
     }
 
-    function renderTransactions(transactions, startDate, endDate) {
-      const body = document.getElementById('tx-table-body');
-      let filtered = transactions;
-      if (startDate) filtered = filtered.filter(t => t.date >= startDate);
-      if (endDate) filtered = filtered.filter(t => t.date <= endDate);
+    renderDonutAndList(cs.expenseCategories, cs.totalExpensePaise, 'expense-donut', 'expense-donut-total', 'expense-legend-list');
+    renderDonutAndList(cs.incomeCategories, cs.totalIncomePaise, 'income-donut', 'income-donut-total', 'income-legend-list');
+  }
 
-      if (filtered.length === 0) {
-        body.innerHTML = '<tr><td colspan="6" style="color: var(--text-dim); text-align:center;">No transactions found.</td></tr>';
+  // 4. Render Budget Status Rows (with Edit & Delete envelope controls)
+  function renderBudgetStatus(items) {
+    const container = document.getElementById('budget-rows-container');
+
+    const capacityPill = document.getElementById('budget-capacity-pill');
+    if (capacityPill && currentBudgetCapacity) {
+      const planned = formatPaise(currentBudgetCapacity.alreadyPlannedPaise).replace('.00', '');
+      const maxAllowed = formatPaise(currentBudgetCapacity.maximumAllowedPaise).replace('.00', '');
+      const remaining = formatPaise(currentBudgetCapacity.remainingCapacityPaise).replace('.00', '');
+      capacityPill.textContent = `Planned: ${planned} / ${maxAllowed} available • Remaining: ${remaining}`;
+      capacityPill.title = `Monthly Income: ${formatPaise(currentBudgetCapacity.monthlyIncomePaise)} | Available Bank/Cash: ${formatPaise(currentBudgetCapacity.availableCashPaise)}`;
+    }
+    const monthTag = document.getElementById('budget-month-tag');
+    if (monthTag) {
+      monthTag.textContent = currentMonth;
+    }
+
+    if (!items || items.length === 0) {
+      container.innerHTML = '<div style="font-size: 12px; color: var(--text-muted); padding: 12px 0;">No budget envelopes set for this month. Click "+ Set Budget" above to create one.</div>';
+      return;
+    }
+
+    container.innerHTML = items.map(b => {
+      const budgetId = b.id || (b.budget && b.budget.id);
+      const isOver = b.actualSpentPaise > b.budgetedPaise;
+      const overspent = isOver ? (b.actualSpentPaise - b.budgetedPaise) : 0;
+      const clampedPercent = Math.min(b.utilizationPercentage, 100);
+
+      let fillClass = 'fill-emerald';
+      let pillClass = 'pill-green';
+      if (isOver) {
+        fillClass = 'fill-red';
+        pillClass = 'pill-red';
+      } else if (b.utilizationPercentage >= 80) {
+        fillClass = 'fill-amber';
+        pillClass = 'pill-amber';
+      }
+
+      let iconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>`;
+      const nameLower = (b.categoryName || '').toLowerCase();
+      if (nameLower.includes('food') || nameLower.includes('dining')) {
+        iconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"></path><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path><line x1="6" y1="1" x2="6" y2="4"></line><line x1="10" y1="1" x2="10" y2="4"></line><line x1="14" y1="1" x2="14" y2="4"></line></svg>`;
+      } else if (nameLower.includes('shop')) {
+        iconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>`;
+      } else if (nameLower.includes('grocer')) {
+        iconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>`;
+      } else if (nameLower.includes('health')) {
+        iconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>`;
+      }
+
+      return `
+        <div class="budget-row ${isOver ? 'over-budget' : ''}">
+          <div class="budget-cat-info">
+            <div class="budget-icon-circle">${iconSvg}</div>
+            <div class="budget-cat-names">
+              <span class="budget-primary-name">${escapeHtml(b.categoryName)}</span>
+              <span class="budget-sub-name">Expense Envelope</span>
+            </div>
+          </div>
+
+          <!-- Progress capsule -->
+          <div class="progress-bar-capsule">
+            <div class="progress-bar-fill ${fillClass}" style="width: ${clampedPercent}%;"></div>
+          </div>
+
+          <!-- Spent / Budget -->
+          <div class="budget-spent-total">
+            <strong>${formatPaise(b.actualSpentPaise).replace('.00', '')}</strong> / ${formatPaise(b.budgetedPaise).replace('.00', '')}
+          </div>
+
+          <!-- Utilization Pill -->
+          <div>
+            <span class="budget-pill ${pillClass}">${b.utilizationPercentage.toFixed(0)}%</span>
+          </div>
+
+          <!-- Remaining or Over Budget -->
+          <div class="budget-remaining-col">
+            ${isOver ? `
+              <div class="rem-negative">
+                <span class="alert-badge">⚠ Budget Exceeded</span>
+                <span>${formatPaise(overspent).replace('.00', '')} over</span>
+              </div>
+            ` : `
+              <div class="rem-positive">
+                ${formatPaise(b.remainingPaise).replace('.00', '')} remaining
+              </div>
+            `}
+          </div>
+
+          <!-- Row Edit/Delete Actions -->
+          <div class="row-actions">
+            <button class="btn-action-icon" title="Edit Budget" onclick="openEditBudgetModal('${budgetId}')">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+            </button>
+            <button class="btn-action-icon btn-action-delete" title="Delete Budget" onclick="openDeleteBudgetConfirm('${budgetId}')">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // 5. Render Recent Transactions List (with Edit & Void/Delete controls)
+  function renderRecentTransactions() {
+    const container = document.getElementById('transactions-list-container');
+    const { startDate, endDate } = getMonthDateRange(currentMonth);
+
+    const monthlyTxs = transactions
+      .filter(t => t.date >= startDate && t.date <= endDate)
+      .sort((a, b) => b.date.localeCompare(a.date));
+
+    if (monthlyTxs.length === 0) {
+      container.innerHTML = '<div style="font-size: 12px; color: var(--text-muted); padding: 12px 0;">No transactions recorded for this month yet. Click "Record Transaction" above.</div>';
+      return;
+    }
+
+    const catMap = new Map(categories.map(c => [c.id, c.name]));
+    const accMap = new Map(accounts.map(a => [a.id, a.name]));
+
+    container.innerHTML = monthlyTxs.slice(0, 10).map(t => {
+      const catName = t.categoryId ? (catMap.get(t.categoryId) || 'General') : 'Transfer';
+      const isIncome = t.type === 'INCOME';
+      const isExpense = t.type === 'EXPENSE';
+
+      let sign = isIncome ? '+ ' : (isExpense ? '− ' : '↔ ');
+      let amtClass = isIncome ? 'tx-amt-income' : (isExpense ? 'tx-amt-expense' : 'tx-amt-transfer');
+      let avatarClass = isIncome ? 'avatar-income' : (isExpense ? 'avatar-expense' : 'avatar-transfer');
+      let avatarLetter = t.description ? t.description.charAt(0).toUpperCase() : 'T';
+
+      const accName = accMap.get(t.accountId) || '';
+      const toAccName = t.toAccountId ? ` → ${accMap.get(t.toAccountId) || ''}` : '';
+
+      return `
+        <div class="tx-item">
+          <div class="tx-left">
+            <div class="tx-avatar ${avatarClass}">${avatarLetter}</div>
+            <div>
+              <div class="tx-desc">
+                ${escapeHtml(t.description)}
+                <span class="tx-cat-badge">${escapeHtml(catName)}</span>
+              </div>
+              <div style="font-size: 11px; color: var(--text-dim); margin-top: 2px;">${escapeHtml(accName)}${escapeHtml(toAccName)}</div>
+            </div>
+          </div>
+          <div class="tx-right">
+            <div class="tx-date">${t.date}</div>
+            <div class="tx-amount ${amtClass}">${sign}${formatPaise(t.amountPaise).replace('₹', '₹ ')}</div>
+            <div class="row-actions">
+              <button class="btn-action-icon" title="Edit Transaction" onclick="openEditTxModal('${t.id}')">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+              </button>
+              <button class="btn-action-icon btn-action-delete" title="Void / Delete Transaction" onclick="openDeleteTxConfirm('${t.id}')">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  // Populate dropdowns for new transaction
+  function populateTxDropdowns() {
+    const accSelect = document.getElementById('modal-tx-account');
+    const toAccSelect = document.getElementById('modal-tx-to-account');
+    const catSelect = document.getElementById('modal-tx-category');
+    const type = document.getElementById('modal-tx-type').value;
+
+    const accOptions = accounts.map(a => `<option value="${a.id}">${escapeHtml(a.name)} (${formatPaise(a.balancePaise)})</option>`).join('');
+    accSelect.innerHTML = accOptions;
+    toAccSelect.innerHTML = accOptions;
+
+    const filteredCats = categories.filter(c => c.type === type);
+    catSelect.innerHTML = filteredCats.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+  }
+
+  function populateBudgetDropdown() {
+    const budgetCat = document.getElementById('modal-budget-category');
+    const expenseCats = categories.filter(c => c.type === 'EXPENSE');
+    budgetCat.innerHTML = expenseCats.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+  }
+
+  function onTxTypeChange() {
+    const type = document.getElementById('modal-tx-type').value;
+    const destGroup = document.getElementById('dest-account-group');
+    const catGroup = document.getElementById('category-group');
+
+    if (type === 'TRANSFER') {
+      destGroup.style.display = 'block';
+      catGroup.style.display = 'none';
+      document.getElementById('modal-tx-to-account').required = true;
+    } else {
+      destGroup.style.display = 'none';
+      catGroup.style.display = 'block';
+      document.getElementById('modal-tx-to-account').required = false;
+      populateTxDropdowns();
+    }
+  }
+
+  // =========================================================================
+  // TRANSACTION EDIT & DELETE WORKFLOWS
+  // =========================================================================
+  function openEditTxModal(id) {
+    const tx = transactions.find(t => t.id === id);
+    if (!tx) {
+      showToast('Transaction not found', true);
+      return;
+    }
+
+    document.getElementById('edit-tx-id').value = tx.id;
+    document.getElementById('edit-tx-type').value = tx.type;
+
+    // Populate accounts
+    const accOptions = accounts.map(a => `<option value="${a.id}">${escapeHtml(a.name)} (${formatPaise(a.balancePaise)})</option>`).join('');
+    document.getElementById('edit-tx-account').innerHTML = accOptions;
+    document.getElementById('edit-tx-account').value = tx.accountId;
+
+    document.getElementById('edit-tx-to-account').innerHTML = accOptions;
+    if (tx.toAccountId) {
+      document.getElementById('edit-tx-to-account').value = tx.toAccountId;
+    }
+
+    // Populate categories
+    const catOptions = categories.filter(c => c.type === tx.type).map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+    document.getElementById('edit-tx-category').innerHTML = catOptions;
+    if (tx.categoryId) {
+      document.getElementById('edit-tx-category').value = tx.categoryId;
+    }
+
+    document.getElementById('edit-tx-amount').value = (tx.amountPaise / 100).toFixed(2);
+    document.getElementById('edit-tx-date').value = tx.date;
+    document.getElementById('edit-tx-desc').value = tx.description;
+
+    onEditTxTypeChange();
+    document.getElementById('edit-tx-modal').style.display = 'flex';
+  }
+
+  function onEditTxTypeChange() {
+    const type = document.getElementById('edit-tx-type').value;
+    const destGroup = document.getElementById('edit-dest-account-group');
+    const catGroup = document.getElementById('edit-category-group');
+
+    if (type === 'TRANSFER') {
+      destGroup.style.display = 'block';
+      catGroup.style.display = 'none';
+      document.getElementById('edit-tx-to-account').required = true;
+    } else {
+      destGroup.style.display = 'none';
+      catGroup.style.display = 'block';
+      document.getElementById('edit-tx-to-account').required = false;
+
+      const currentCatVal = document.getElementById('edit-tx-category').value;
+      const catOptions = categories.filter(c => c.type === type).map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+      document.getElementById('edit-tx-category').innerHTML = catOptions;
+      if (categories.some(c => c.id === currentCatVal && c.type === type)) {
+        document.getElementById('edit-tx-category').value = currentCatVal;
+      }
+    }
+  }
+
+  document.getElementById('edit-tx-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const id = document.getElementById('edit-tx-id').value;
+    const type = document.getElementById('edit-tx-type').value;
+    const accountId = document.getElementById('edit-tx-account').value;
+    const toAccountId = type === 'TRANSFER' ? document.getElementById('edit-tx-to-account').value : undefined;
+    const categoryId = type !== 'TRANSFER' ? document.getElementById('edit-tx-category').value : undefined;
+    const amountPaise = parseToPaise(document.getElementById('edit-tx-amount').value);
+    const date = document.getElementById('edit-tx-date').value;
+    const description = document.getElementById('edit-tx-desc').value;
+
+    if (type === 'TRANSFER' && accountId === toAccountId) {
+      showToast('Source and destination accounts must be distinct.', true);
+      return;
+    }
+
+    try {
+      const res = await fetch(`/api/transactions/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type, accountId, toAccountId, categoryId, amountPaise, date, description })
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || 'Failed to update transaction', true);
         return;
       }
 
-      const accMap = new Map(accounts.map(a => [a.id, a.name]));
-      const catMap = new Map(categories.map(c => [c.id, c.name]));
+      closeModals();
+      showToast('Transaction updated successfully.');
+      await loadDashboardData();
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
 
-      body.innerHTML = filtered.map(t => {
-        const accName = accMap.get(t.accountId) || t.accountId;
-        const toAccName = t.toAccountId ? ` → ${accMap.get(t.toAccountId) || t.toAccountId}` : '';
-        const catName = t.categoryId ? (catMap.get(t.categoryId) || 'Other') : '—';
-        const sign = t.type === 'INCOME' ? '+' : (t.type === 'EXPENSE' ? '−' : '↔');
+  function openDeleteTxConfirm(id) {
+    const tx = transactions.find(t => t.id === id);
+    if (!tx) return;
 
-        return `
-          <tr>
-            <td>${t.date}</td>
-            <td><span class="badge badge-${t.type}">${t.type}</span></td>
-            <td>${accName}${toAccName}</td>
-            <td>${catName}</td>
-            <td>${t.description}</td>
-            <td class="amt-${t.type}">${sign} ${formatPaise(t.amountPaise).replace('₹', '₹ ')}</td>
-          </tr>
-        `;
-      }).join('');
+    openConfirmModal(
+      'Void / Delete Transaction',
+      `Are you sure you want to void the <strong>${tx.type}</strong> of <strong>${formatPaise(tx.amountPaise)}</strong> ("${escapeHtml(tx.description)}")?`,
+      'This will atomically reverse the balance changes on affected accounts.',
+      async () => {
+        try {
+          const res = await fetch(`/api/transactions/${id}`, { method: 'DELETE' });
+          const data = await res.json();
+          if (!res.ok) {
+            showToast(data.error || 'Failed to delete transaction', true);
+            return;
+          }
+          closeModals();
+          showToast('Transaction voided and ledger updated.');
+          await loadDashboardData();
+        } catch (err) {
+          showToast(err.message, true);
+        }
+      }
+    );
+  }
+
+  // =========================================================================
+  // ACCOUNT EDIT & DELETE WORKFLOWS
+  // =========================================================================
+  function openEditAccountModal(id) {
+    const acc = accounts.find(a => a.id === id);
+    if (!acc) {
+      showToast('Account not found', true);
+      return;
     }
 
-    // Toggle fields based on type
-    document.getElementById('tx-type').addEventListener('change', (e) => {
-      const type = e.target.value;
-      const destField = document.getElementById('dest-account-field');
-      if (type === 'TRANSFER') {
-        destField.style.display = 'block';
-        document.getElementById('tx-to-account').required = true;
-      } else {
-        destField.style.display = 'none';
-        document.getElementById('tx-to-account').required = false;
-      }
-      renderCategories();
-    });
+    document.getElementById('edit-acc-id').value = acc.id;
+    document.getElementById('edit-acc-name').value = acc.name;
+    document.getElementById('edit-acc-type').value = acc.type;
+    document.getElementById('edit-acc-currency').value = acc.currency || 'INR';
+    document.getElementById('edit-acc-balance-display').value = formatPaise(acc.balancePaise);
 
-    // Form submission: Transaction
-    document.getElementById('tx-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const type = document.getElementById('tx-type').value;
-      const accountId = document.getElementById('tx-account').value;
-      const toAccountId = type === 'TRANSFER' ? document.getElementById('tx-to-account').value : undefined;
-      const categoryId = type !== 'TRANSFER' ? document.getElementById('tx-category').value : undefined;
-      const amountPaise = parseToPaise(document.getElementById('tx-amount').value);
-      const date = document.getElementById('tx-date').value;
-      const description = document.getElementById('tx-desc').value;
+    document.getElementById('edit-account-modal').style.display = 'flex';
+  }
 
-      if (type === 'TRANSFER' && accountId === toAccountId) {
-        showMsg('Cannot transfer to the same account. Please choose distinct source and destination accounts.', true);
+  document.getElementById('edit-account-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const id = document.getElementById('edit-acc-id').value;
+    const name = document.getElementById('edit-acc-name').value;
+    const type = document.getElementById('edit-acc-type').value;
+    const currency = document.getElementById('edit-acc-currency').value;
+
+    try {
+      const res = await fetch(`/api/accounts/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, type, currency })
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || 'Failed to update account', true);
         return;
       }
 
-      try {
-        const res = await fetch('/api/transactions', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            type,
-            accountId,
-            toAccountId,
-            categoryId,
-            amountPaise,
-            date,
-            description
-          })
-        });
+      closeModals();
+      showToast('Account metadata updated.');
+      await loadDashboardData();
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
 
-        const data = await res.json();
-        if (!res.ok) {
-          showMsg(data.error || 'Failed to record transaction', true);
-          return;
+  function openDeleteAccountConfirm(id) {
+    const acc = accounts.find(a => a.id === id);
+    if (!acc) return;
+
+    openConfirmModal(
+      'Delete Account',
+      `Are you sure you want to delete account "<strong>${escapeHtml(acc.name)}</strong>"?`,
+      'Accounts with existing transaction history cannot be deleted. Void all related transactions first.',
+      async () => {
+        try {
+          const res = await fetch(`/api/accounts/${id}`, { method: 'DELETE' });
+          const data = await res.json();
+          if (!res.ok) {
+            showToast(data.error || 'Failed to delete account', true);
+            return;
+          }
+          closeModals();
+          showToast('Account deleted.');
+          await loadDashboardData();
+        } catch (err) {
+          showToast(err.message, true);
         }
-
-        document.getElementById('tx-amount').value = '';
-        document.getElementById('tx-desc').value = '';
-        showMsg('Transaction recorded successfully.');
-        await loadData();
-      } catch (err) {
-        showMsg(err.message, true);
       }
-    });
+    );
+  }
 
-    // Form submission: Budget Envelope
-    document.getElementById('budget-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const categoryId = document.getElementById('budget-category').value;
-      const month = document.getElementById('budget-month-picker').value;
-      const amountPaise = parseToPaise(document.getElementById('budget-amount').value);
+  // =========================================================================
+  // BUDGET EDIT & DELETE WORKFLOWS
+  // =========================================================================
+  let editModalCapacity = null;
+  let editOriginalBudgetAmountPaise = 0;
+  let editOriginalBudgetMonth = '';
 
-      try {
-        const res = await fetch('/api/budgets', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ categoryId, month, amountPaise })
-        });
+  async function openEditBudgetModal(id) {
+    const b = budgets.find(item => item.id === id || (item.budget && item.budget.id === id));
+    if (!b) {
+      showToast('Budget not found', true);
+      return;
+    }
 
-        const data = await res.json();
-        if (!res.ok) {
-          showMsg(data.error || 'Failed to save budget envelope', true);
-          return;
+    const budgetId = b.id || (b.budget && b.budget.id);
+    const catId = b.categoryId || (b.budget && b.budget.categoryId);
+    const month = b.month || (b.budget && b.budget.month);
+    const amountPaise = b.budgetedPaise !== undefined ? b.budgetedPaise : (b.budget ? b.budget.amountPaise : 0);
+
+    editOriginalBudgetAmountPaise = amountPaise;
+    editOriginalBudgetMonth = month;
+
+    document.getElementById('edit-budget-id').value = budgetId;
+    const expenseCats = categories.filter(c => c.type === 'EXPENSE');
+    document.getElementById('edit-budget-category').innerHTML = expenseCats.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+    document.getElementById('edit-budget-category').value = catId;
+    document.getElementById('edit-budget-month').value = month;
+    document.getElementById('edit-budget-amount').value = (amountPaise / 100).toFixed(2);
+
+    document.getElementById('edit-budget-modal').style.display = 'flex';
+    await fetchEditBudgetCapacity(month);
+    recalcEditBudgetCapacity();
+  }
+
+  async function onEditBudgetModalMonthChange() {
+    const month = document.getElementById('edit-budget-month').value;
+    if (month) {
+      await fetchEditBudgetCapacity(month);
+      recalcEditBudgetCapacity();
+    }
+  }
+
+  async function fetchEditBudgetCapacity(month) {
+    try {
+      const res = await fetch(`/api/budgets/capacity?month=${month}`);
+      editModalCapacity = await res.json();
+    } catch (e) {
+      editModalCapacity = null;
+    }
+  }
+
+  function recalcEditBudgetCapacity() {
+    const month = document.getElementById('edit-budget-month').value || editOriginalBudgetMonth;
+    const tagEl = document.getElementById('edit-cap-month-tag');
+    if (tagEl) tagEl.textContent = `Month: ${month}`;
+    const submitBtn = document.getElementById('edit-budget-submit-btn');
+    const statusEl = document.getElementById('edit-cap-status');
+
+    if (!editModalCapacity) {
+      if (statusEl) {
+        statusEl.textContent = 'Unable to check capacity';
+        statusEl.style.background = 'rgba(239, 68, 68, 0.15)';
+        statusEl.style.color = 'var(--expense)';
+      }
+      if (submitBtn) submitBtn.disabled = true;
+      return;
+    }
+
+    const income = editModalCapacity.monthlyIncomePaise || 0;
+    const cash = editModalCapacity.availableCashPaise || 0;
+    const maxAllowed = editModalCapacity.maximumAllowedPaise || 0;
+
+    // Crucial rule: Never double-count budget being edited when calculating for the same month
+    const originalDeduction = (month === editOriginalBudgetMonth) ? editOriginalBudgetAmountPaise : 0;
+    const otherPlanned = Math.max(0, (editModalCapacity.alreadyPlannedPaise || 0) - originalDeduction);
+
+    const incEl = document.getElementById('edit-cap-income');
+    const cashEl = document.getElementById('edit-cap-cash');
+    const maxEl = document.getElementById('edit-cap-max');
+    const planEl = document.getElementById('edit-cap-planned');
+    const totalEl = document.getElementById('edit-cap-proposed-total');
+
+    if (incEl) incEl.textContent = formatPaise(income);
+    if (cashEl) cashEl.textContent = formatPaise(cash);
+    if (maxEl) maxEl.textContent = formatPaise(maxAllowed);
+    if (planEl) planEl.textContent = formatPaise(otherPlanned);
+
+    const amountInput = document.getElementById('edit-budget-amount').value;
+    const proposedAmount = parseToPaise(amountInput);
+    const proposedTotal = otherPlanned + proposedAmount;
+
+    if (totalEl) totalEl.textContent = formatPaise(proposedTotal);
+
+    if (proposedAmount <= 0) {
+      if (statusEl) {
+        statusEl.textContent = 'Enter a positive budget amount.';
+        statusEl.style.background = 'var(--badge-bg)';
+        statusEl.style.color = 'var(--text-muted)';
+      }
+      if (submitBtn) submitBtn.disabled = true;
+      return;
+    }
+
+    const incomeShortfall = proposedTotal - income;
+    const cashShortfall = proposedTotal - cash;
+    const incomeFailed = incomeShortfall > 0;
+    const cashFailed = cashShortfall > 0;
+
+    if (incomeFailed && cashFailed) {
+      const maxShortfall = Math.max(incomeShortfall, cashShortfall);
+      if (statusEl) {
+        statusEl.textContent = `❌ Exceeds both monthly income & cash limit by ${formatPaise(maxShortfall)}`;
+        statusEl.style.background = 'rgba(239, 68, 68, 0.18)';
+        statusEl.style.color = 'var(--expense)';
+      }
+      if (submitBtn) submitBtn.disabled = true;
+    } else if (incomeFailed) {
+      if (statusEl) {
+        statusEl.textContent = `❌ Exceeds monthly operating income limit by ${formatPaise(incomeShortfall)}`;
+        statusEl.style.background = 'rgba(239, 68, 68, 0.18)';
+        statusEl.style.color = 'var(--expense)';
+      }
+      if (submitBtn) submitBtn.disabled = true;
+    } else if (cashFailed) {
+      if (statusEl) {
+        statusEl.textContent = `❌ Exceeds available bank/cash limit by ${formatPaise(cashShortfall)}`;
+        statusEl.style.background = 'rgba(239, 68, 68, 0.18)';
+        statusEl.style.color = 'var(--expense)';
+      }
+      if (submitBtn) submitBtn.disabled = true;
+    } else {
+      const remainingAfter = maxAllowed - proposedTotal;
+      if (statusEl) {
+        statusEl.textContent = `✓ Budget within capacity (Remaining: ${formatPaise(remainingAfter)})`;
+        statusEl.style.background = 'rgba(16, 185, 129, 0.18)';
+        statusEl.style.color = 'var(--income)';
+      }
+      if (submitBtn) submitBtn.disabled = false;
+    }
+  }
+
+  document.getElementById('edit-budget-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const id = document.getElementById('edit-budget-id').value;
+    const categoryId = document.getElementById('edit-budget-category').value;
+    const month = document.getElementById('edit-budget-month').value;
+    const amountPaise = parseToPaise(document.getElementById('edit-budget-amount').value);
+
+    try {
+      const res = await fetch(`/api/budgets/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ categoryId, month, amountPaise })
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || 'Failed to update budget', true);
+        return;
+      }
+
+      closeModals();
+      showToast('Budget envelope updated.');
+      await loadDashboardData();
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
+
+  function openDeleteBudgetConfirm(id) {
+    const b = budgets.find(item => item.id === id || (item.budget && item.budget.id === id));
+    const budgetId = b ? (b.id || (b.budget && b.budget.id)) : id;
+    const catName = b ? b.categoryName : 'category';
+
+    openConfirmModal(
+      'Delete Budget Envelope',
+      `Delete budget envelope for <strong>${escapeHtml(catName)}</strong>?`,
+      'This removes the budget envelope only. Your transactions and ledger balances remain completely intact.',
+      async () => {
+        try {
+          const res = await fetch(`/api/budgets/${budgetId}`, { method: 'DELETE' });
+          const data = await res.json();
+          if (!res.ok) {
+            showToast(data.error || 'Failed to delete budget', true);
+            return;
+          }
+          closeModals();
+          showToast('Budget envelope removed.');
+          await loadDashboardData();
+        } catch (err) {
+          showToast(err.message, true);
         }
-
-        document.getElementById('budget-amount').value = '';
-        showMsg('Budget envelope saved successfully.');
-        await loadData();
-      } catch (err) {
-        showMsg(err.message, true);
       }
-    });
+    );
+  }
 
-    // Month picker change
-    document.getElementById('budget-month-picker').addEventListener('change', () => {
-      loadData();
-    });
+  // =========================================================================
+  // CATEGORIES MANAGER & EDIT/DELETE WORKFLOWS
+  // =========================================================================
+  function openCategoriesModal() {
+    populateNewCatParents();
+    renderCategoriesList();
+    document.getElementById('categories-modal').style.display = 'flex';
+  }
 
-    // Filters
-    document.getElementById('btn-apply-filter').addEventListener('click', () => {
-      loadData();
-    });
+  function populateNewCatParents() {
+    const type = document.getElementById('cat-new-type').value;
+    const parentSelect = document.getElementById('cat-new-parent');
+    const eligible = categories.filter(c => c.type === type && !c.parentCategoryId);
+    parentSelect.innerHTML = '<option value="">None (Top Level)</option>' +
+      eligible.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+  }
 
-    document.getElementById('btn-reset-filter').addEventListener('click', () => {
-      document.getElementById('filter-start').value = '';
-      document.getElementById('filter-end').value = '';
-      loadData();
-    });
+  function renderCategoriesList() {
+    const container = document.getElementById('categories-list-container');
+    if (!categories || categories.length === 0) {
+      container.innerHTML = '<div style="font-size: 12px; color: var(--text-muted);">No categories defined yet.</div>';
+      return;
+    }
 
-    // Initialize defaults
-    const today = new Date();
-    const currentMonth = today.toISOString().slice(0, 7);
-    document.getElementById('budget-month-picker').value = currentMonth;
-    document.getElementById('tx-date').value = today.toISOString().split('T')[0];
+    const catMap = new Map(categories.map(c => [c.id, c.name]));
 
-    loadData();
-  </script>
+    container.innerHTML = categories.map(c => {
+      const parentName = c.parentCategoryId ? catMap.get(c.parentCategoryId) : null;
+      const typeBadge = c.type === 'EXPENSE'
+        ? '<span style="font-size: 10px; font-weight: 700; color: var(--expense); background: var(--over-budget-bg); border: 1px solid var(--over-budget-border); padding: 2px 6px; border-radius: 4px;">EXPENSE</span>'
+        : '<span style="font-size: 10px; font-weight: 700; color: var(--income); background: var(--nav-hover-bg); border: 1px solid var(--nav-active-border); padding: 2px 6px; border-radius: 4px;">INCOME</span>';
+
+      return `
+        <div class="category-chip">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            ${typeBadge}
+            <div>
+              <span style="font-size: 13px; font-weight: 600; color: var(--text-bright);">${escapeHtml(c.name)}</span>
+              ${parentName ? `<span style="font-size: 11px; color: var(--text-dim); margin-left: 6px;">(Child of ${escapeHtml(parentName)})</span>` : ''}
+            </div>
+          </div>
+          <div class="row-actions">
+            <button class="btn-action-icon" title="Edit Category" onclick="openEditCategoryModal('${c.id}')">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+            </button>
+            <button class="btn-action-icon btn-action-delete" title="Delete Category" onclick="openDeleteCategoryConfirm('${c.id}')">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  document.getElementById('new-category-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = document.getElementById('cat-new-name').value;
+    const type = document.getElementById('cat-new-type').value;
+    const parentVal = document.getElementById('cat-new-parent').value;
+    const parentCategoryId = parentVal || undefined;
+
+    try {
+      const res = await fetch('/api/categories', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, type, parentCategoryId })
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || 'Failed to create category', true);
+        return;
+      }
+
+      document.getElementById('cat-new-name').value = '';
+      showToast(`Category "${name}" created.`);
+      await loadDashboardData();
+      populateNewCatParents();
+      renderCategoriesList();
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
+
+  function openEditCategoryModal(id) {
+    const cat = categories.find(c => c.id === id);
+    if (!cat) return;
+
+    document.getElementById('edit-cat-id').value = cat.id;
+    document.getElementById('edit-cat-name').value = cat.name;
+    document.getElementById('edit-cat-type-display').value = cat.type;
+
+    const parentSelect = document.getElementById('edit-cat-parent');
+    const eligible = categories.filter(c => c.id !== cat.id && c.type === cat.type);
+    parentSelect.innerHTML = '<option value="">None (Top Level)</option>' +
+      eligible.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+    parentSelect.value = cat.parentCategoryId || '';
+
+    document.getElementById('edit-category-modal').style.display = 'flex';
+  }
+
+  document.getElementById('edit-category-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const id = document.getElementById('edit-cat-id').value;
+    const name = document.getElementById('edit-cat-name').value;
+    const parentVal = document.getElementById('edit-cat-parent').value;
+    const parentCategoryId = parentVal ? parentVal : null;
+
+    try {
+      const res = await fetch(`/api/categories/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, parentCategoryId })
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || 'Failed to update category', true);
+        return;
+      }
+
+      document.getElementById('edit-category-modal').style.display = 'none';
+      showToast('Category updated.');
+      await loadDashboardData();
+      renderCategoriesList();
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
+
+  function openDeleteCategoryConfirm(id) {
+    const cat = categories.find(c => c.id === id);
+    if (!cat) return;
+
+    openConfirmModal(
+      'Delete Category',
+      `Delete category "<strong>${escapeHtml(cat.name)}</strong>"?`,
+      'Categories with existing transactions, budgets, or child subcategories cannot be deleted.',
+      async () => {
+        try {
+          const res = await fetch(`/api/categories/${id}`, { method: 'DELETE' });
+          const data = await res.json();
+          if (!res.ok) {
+            showToast(data.error || 'Failed to delete category', true);
+            return;
+          }
+          closeModals();
+          showToast('Category deleted.');
+          await loadDashboardData();
+          openCategoriesModal();
+        } catch (err) {
+          showToast(err.message, true);
+        }
+      }
+    );
+  }
+
+  // =========================================================================
+  // CREATION FORMS (Transaction, Budget, Account)
+  // =========================================================================
+  document.getElementById('tx-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const type = document.getElementById('modal-tx-type').value;
+    const accountId = document.getElementById('modal-tx-account').value;
+    const toAccountId = type === 'TRANSFER' ? document.getElementById('modal-tx-to-account').value : undefined;
+    const categoryId = type !== 'TRANSFER' ? document.getElementById('modal-tx-category').value : undefined;
+    const amountPaise = parseToPaise(document.getElementById('modal-tx-amount').value);
+    const date = document.getElementById('modal-tx-date').value;
+    const description = document.getElementById('modal-tx-desc').value;
+
+    if (type === 'TRANSFER' && accountId === toAccountId) {
+      showToast('Source and destination accounts must be distinct.', true);
+      return;
+    }
+
+    try {
+      const res = await fetch('/api/transactions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ type, accountId, toAccountId, categoryId, amountPaise, date, description })
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || 'Transaction rejected', true);
+        return;
+      }
+
+      closeModals();
+      showToast('Transaction recorded successfully.');
+      document.getElementById('modal-tx-amount').value = '';
+      document.getElementById('modal-tx-desc').value = '';
+      await loadDashboardData();
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
+
+  document.getElementById('budget-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const categoryId = document.getElementById('modal-budget-category').value;
+    const month = document.getElementById('modal-budget-month').value;
+    const amountPaise = parseToPaise(document.getElementById('modal-budget-amount').value);
+
+    try {
+      const res = await fetch('/api/budgets', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ categoryId, month, amountPaise })
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || 'Budget creation failed', true);
+        return;
+      }
+
+      closeModals();
+      showToast('Budget envelope saved.');
+      document.getElementById('modal-budget-amount').value = '';
+      await loadDashboardData();
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
+
+  document.getElementById('account-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const name = document.getElementById('modal-acc-name').value;
+    const type = document.getElementById('modal-acc-type').value;
+    const initialBalancePaise = parseToPaise(document.getElementById('modal-acc-balance').value);
+
+    try {
+      const res = await fetch('/api/accounts', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, type, initialBalancePaise })
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || 'Account creation failed', true);
+        return;
+      }
+
+      closeModals();
+      showToast('Account created.');
+      document.getElementById('modal-acc-name').value = '';
+      await loadDashboardData();
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
+
+  // Initial Boot
+  initTheme();
+  loadDashboardData();
+</script>
+
 </body>
 </html>

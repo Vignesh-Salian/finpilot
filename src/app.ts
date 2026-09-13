@@ -5,7 +5,12 @@ import { InMemoryAccountRepository } from './repositories/account.repository';
 import { InMemoryCategoryRepository } from './repositories/category.repository';
 import { InMemoryTransactionRepository } from './repositories/transaction.repository';
 import { InMemoryBudgetRepository } from './repositories/budget.repository';
-import { ValidationError, NotFoundError, InsufficientFundsError } from './domain/errors';
+import {
+  ValidationError,
+  NotFoundError,
+  InsufficientFundsError,
+  BudgetCapacityExceededError
+} from './domain/errors';
 import { AccountType, TransactionType } from './domain/types';
 
 export function createApp() {
@@ -28,12 +33,44 @@ export function createApp() {
     res.json(ledgerService.getAccounts());
   });
 
+  app.get('/api/accounts/:id', (req: Request, res: Response) => {
+    try {
+      const account = ledgerService.getAccountById(req.params.id as string);
+      res.json(account);
+    } catch (err: any) {
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
   app.post('/api/accounts', (req: Request, res: Response) => {
     try {
       const account = ledgerService.createAccount(req.body);
       res.status(201).json(account);
     } catch (err: any) {
       if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.patch('/api/accounts/:id', (req: Request, res: Response) => {
+    try {
+      const updated = ledgerService.updateAccount(req.params.id as string, req.body);
+      res.json(updated);
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.delete('/api/accounts/:id', (req: Request, res: Response) => {
+    try {
+      ledgerService.deleteAccount(req.params.id as string);
+      res.json({ success: true });
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
       res.status(500).json({ error: 'Internal server error' });
     }
   });
@@ -47,6 +84,28 @@ export function createApp() {
     try {
       const category = ledgerService.createCategory(req.body);
       res.status(201).json(category);
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.patch('/api/categories/:id', (req: Request, res: Response) => {
+    try {
+      const updated = ledgerService.updateCategory(req.params.id as string, req.body);
+      res.json(updated);
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.delete('/api/categories/:id', (req: Request, res: Response) => {
+    try {
+      ledgerService.deleteCategory(req.params.id as string);
+      res.json({ success: true });
     } catch (err: any) {
       if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
       if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
@@ -80,6 +139,46 @@ export function createApp() {
     }
   });
 
+  app.patch('/api/transactions/:id', (req: Request, res: Response) => {
+    try {
+      const updated = ledgerService.updateTransaction(req.params.id as string, req.body);
+      res.json(updated);
+    } catch (err: any) {
+      if (err instanceof InsufficientFundsError) {
+        return res.status(400).json({
+          error: err.message,
+          code: 'INSUFFICIENT_FUNDS',
+          availableBalancePaise: err.availableBalancePaise,
+          attemptedAmountPaise: err.attemptedAmountPaise,
+          shortfallPaise: err.shortfallPaise
+        });
+      }
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.delete('/api/transactions/:id', (req: Request, res: Response) => {
+    try {
+      ledgerService.deleteTransaction(req.params.id as string);
+      res.json({ success: true });
+    } catch (err: any) {
+      if (err instanceof InsufficientFundsError) {
+        return res.status(400).json({
+          error: err.message,
+          code: 'INSUFFICIENT_FUNDS',
+          availableBalancePaise: err.availableBalancePaise,
+          attemptedAmountPaise: err.attemptedAmountPaise,
+          shortfallPaise: err.shortfallPaise
+        });
+      }
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
   // 4. Cash Flow Summary API (Milestone 2)
   app.get('/api/cash-flow', (req: Request, res: Response) => {
     const startDate = req.query.startDate as string | undefined;
@@ -94,7 +193,12 @@ export function createApp() {
     res.json(ledgerService.getCategorySummary(startDate, endDate));
   });
 
-  // 6. Budgets API (Milestone 2)
+  // 6. Budgets API (Milestone 2 & Affordability Rules)
+  app.get('/api/budgets/capacity', (req: Request, res: Response) => {
+    const month = (req.query.month as string) || new Date().toISOString().slice(0, 7);
+    res.json(ledgerService.getBudgetCapacity(month));
+  });
+
   app.get('/api/budgets', (req: Request, res: Response) => {
     const month = req.query.month as string | undefined;
     if (month && req.query.progress === 'true') {
@@ -107,6 +211,58 @@ export function createApp() {
     try {
       const budget = ledgerService.createBudget(req.body);
       res.status(201).json(budget);
+    } catch (err: any) {
+      if (err instanceof BudgetCapacityExceededError) {
+        return res.status(400).json({
+          error: err.message,
+          code: err.code,
+          reason: err.reason,
+          reasons: err.reasons,
+          monthlyIncomePaise: err.monthlyIncomePaise,
+          availableCashPaise: err.availableCashPaise,
+          existingBudgetedPaise: err.existingBudgetedPaise,
+          proposedBudgetPaise: err.proposedBudgetPaise,
+          totalPlannedBudgetPaise: err.totalPlannedBudgetPaise,
+          maximumAllowedPaise: err.maximumAllowedPaise,
+          shortfallPaise: err.shortfallPaise
+        });
+      }
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.patch('/api/budgets/:id', (req: Request, res: Response) => {
+    try {
+      const updated = ledgerService.updateBudget(req.params.id as string, req.body);
+      res.json(updated);
+    } catch (err: any) {
+      if (err instanceof BudgetCapacityExceededError) {
+        return res.status(400).json({
+          error: err.message,
+          code: err.code,
+          reason: err.reason,
+          reasons: err.reasons,
+          monthlyIncomePaise: err.monthlyIncomePaise,
+          availableCashPaise: err.availableCashPaise,
+          existingBudgetedPaise: err.existingBudgetedPaise,
+          proposedBudgetPaise: err.proposedBudgetPaise,
+          totalPlannedBudgetPaise: err.totalPlannedBudgetPaise,
+          maximumAllowedPaise: err.maximumAllowedPaise,
+          shortfallPaise: err.shortfallPaise
+        });
+      }
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.delete('/api/budgets/:id', (req: Request, res: Response) => {
+    try {
+      ledgerService.deleteBudget(req.params.id as string);
+      res.json({ success: true });
     } catch (err: any) {
       if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
       if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
