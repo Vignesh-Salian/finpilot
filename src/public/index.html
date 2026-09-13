@@ -1,0 +1,338 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FinPilot — Financial Foundation (Milestone 1)</title>
+  <style>
+    :root {
+      --bg: #0d1117;
+      --card-bg: #161b22;
+      --border: #30363d;
+      --text: #c9d1d9;
+      --text-dim: #8b949e;
+      --text-bright: #f0f6fc;
+      --accent: #58a6ff;
+      --income: #3fb950;
+      --expense: #f85149;
+      --transfer: #d29922;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 24px;
+      line-height: 1.5;
+    }
+    .container { max-width: 1000px; margin: 0 auto; }
+    header { border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 24px; }
+    h1 { margin: 0; color: var(--text-bright); font-size: 24px; }
+    .subtitle { color: var(--text-dim); font-size: 14px; margin-top: 4px; }
+    
+    .grid { display: grid; grid-template-columns: 1fr 2fr; gap: 24px; margin-bottom: 24px; }
+    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 20px; }
+    .card h2 { margin-top: 0; font-size: 18px; color: var(--text-bright); border-bottom: 1px solid var(--border); padding-bottom: 8px; }
+    
+    .account-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .account-item:last-child { border-bottom: none; }
+    .account-name { font-weight: 600; color: var(--text-bright); }
+    .account-type { font-size: 12px; color: var(--text-dim); }
+    .account-balance { font-family: monospace; font-size: 15px; font-weight: 600; }
+
+    form .field { margin-bottom: 14px; }
+    label { display: block; font-size: 13px; color: var(--text-dim); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%; box-sizing: border-box; background: #0d1117; border: 1px solid var(--border);
+      color: var(--text); padding: 8px 10px; border-radius: 6px; font-size: 14px;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--accent); outline: none; }
+    button {
+      background: var(--accent); color: #0d1117; font-weight: 600; border: none; padding: 10px 16px;
+      border-radius: 6px; cursor: pointer; width: 100%; font-size: 14px;
+    }
+    button:hover { opacity: 0.9; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+    th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--text-dim); font-size: 12px; text-transform: uppercase; }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; font-weight: 600;
+    }
+    .badge-INCOME { background: rgba(63, 185, 80, 0.15); color: var(--income); }
+    .badge-EXPENSE { background: rgba(248, 81, 73, 0.15); color: var(--expense); }
+    .badge-TRANSFER { background: rgba(210, 153, 34, 0.15); color: var(--transfer); }
+    .amt-INCOME { color: var(--income); font-weight: 600; font-family: monospace; }
+    .amt-EXPENSE { color: var(--expense); font-weight: 600; font-family: monospace; }
+    .amt-TRANSFER { color: var(--transfer); font-weight: 600; font-family: monospace; }
+
+    #error-msg {
+      display: none; background: rgba(248, 81, 73, 0.15); color: var(--expense);
+      border: 1px solid var(--expense); padding: 10px; border-radius: 6px; margin-bottom: 14px; font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>FinPilot — Milestone 1: Transaction Core Verification</h1>
+      <div class="subtitle">Personal CFO Foundation — Integer Paise Monetary Precision (₹1.00 = 100 paise)</div>
+    </header>
+
+    <div id="error-msg"></div>
+
+    <div class="grid">
+      <!-- Accounts Panel -->
+      <div class="card">
+        <h2>Accounts & Balances</h2>
+        <div id="accounts-list">Loading accounts...</div>
+      </div>
+
+      <!-- Add Transaction Panel -->
+      <div class="card">
+        <h2>Record Transaction</h2>
+        <form id="tx-form">
+          <div class="field">
+            <label for="tx-type">Transaction Type</label>
+            <select id="tx-type" required>
+              <option value="EXPENSE">Expense (Debit)</option>
+              <option value="INCOME">Income (Credit)</option>
+              <option value="TRANSFER">Transfer (Between Accounts)</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="tx-account">Source Account</label>
+            <select id="tx-account" required></select>
+          </div>
+
+          <div class="field" id="dest-account-field" style="display: none;">
+            <label for="tx-to-account">Destination Account (Transfer Only)</label>
+            <select id="tx-to-account"></select>
+          </div>
+
+          <div class="field" id="category-field">
+            <label for="tx-category">Category</label>
+            <select id="tx-category"></select>
+          </div>
+
+          <div class="field">
+            <label for="tx-amount">Amount in Rupees (e.g. 5000 or 15000.50)</label>
+            <input type="number" id="tx-amount" step="0.01" min="0.01" placeholder="₹ Amount" required>
+          </div>
+
+          <div class="field">
+            <label for="tx-date">Date</label>
+            <input type="date" id="tx-date" required>
+          </div>
+
+          <div class="field">
+            <label for="tx-desc">Description</label>
+            <input type="text" id="tx-desc" placeholder="e.g. Salary, Rent, Groceries" required>
+          </div>
+
+          <button type="submit">Record Transaction</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Transactions List -->
+    <div class="card">
+      <h2>Transaction Ledger</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Date</th>
+            <th>Type</th>
+            <th>Account</th>
+            <th>Category</th>
+            <th>Description</th>
+            <th>Amount (₹)</th>
+          </tr>
+        </thead>
+        <tbody id="tx-table-body">
+          <tr><td colspan="6">Loading transactions...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <script>
+    let accounts = [];
+    let categories = [];
+
+    // Helper: format paise to INR string
+    function formatPaise(paise) {
+      const sign = paise < 0 ? '-' : '';
+      const abs = Math.abs(paise);
+      const rupees = Math.floor(abs / 100);
+      const remainder = abs % 100;
+      return `${sign}₹${rupees.toLocaleString('en-IN')}.${remainder.toString().padStart(2, '0')}`;
+    }
+
+    // Helper: parse rupee input into integer paise
+    function parseToPaise(rupeeInput) {
+      const val = parseFloat(rupeeInput);
+      if (isNaN(val) || val <= 0) return 0;
+      return Math.round(val * 100);
+    }
+
+    async function loadData() {
+      try {
+        const [accRes, catRes, txRes] = await Promise.all([
+          fetch('/api/accounts'),
+          fetch('/api/categories'),
+          fetch('/api/transactions')
+        ]);
+        accounts = await accRes.json();
+        categories = await catRes.json();
+        const transactions = await txRes.json();
+
+        renderAccounts();
+        renderCategories();
+        renderTransactions(transactions);
+      } catch (err) {
+        showError('Failed to load data: ' + err.message);
+      }
+    }
+
+    function renderAccounts() {
+      const list = document.getElementById('accounts-list');
+      const srcSelect = document.getElementById('tx-account');
+      const destSelect = document.getElementById('tx-to-account');
+
+      list.innerHTML = accounts.map(a => `
+        <div class="account-item">
+          <div>
+            <div class="account-name">${a.name}</div>
+            <div class="account-type">${a.type}</div>
+          </div>
+          <div class="account-balance">${formatPaise(a.balancePaise)}</div>
+        </div>
+      `).join('');
+
+      const options = accounts.map(a => `<option value="${a.id}">${a.name} (${formatPaise(a.balancePaise)})</option>`).join('');
+      srcSelect.innerHTML = options;
+      destSelect.innerHTML = options;
+    }
+
+    function renderCategories() {
+      const type = document.getElementById('tx-type').value;
+      const catSelect = document.getElementById('tx-category');
+      const catField = document.getElementById('category-field');
+
+      if (type === 'TRANSFER') {
+        catField.style.display = 'none';
+        catSelect.required = false;
+        return;
+      }
+
+      catField.style.display = 'block';
+      const filtered = categories.filter(c => c.type === type);
+      catSelect.innerHTML = filtered.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+    }
+
+    function renderTransactions(transactions) {
+      const body = document.getElementById('tx-table-body');
+      if (transactions.length === 0) {
+        body.innerHTML = '<tr><td colspan="6" style="color: var(--text-dim); text-align:center;">No transactions recorded yet.</td></tr>';
+        return;
+      }
+
+      const accMap = new Map(accounts.map(a => [a.id, a.name]));
+      const catMap = new Map(categories.map(c => [c.id, c.name]));
+
+      body.innerHTML = transactions.map(t => {
+        const accName = accMap.get(t.accountId) || t.accountId;
+        const toAccName = t.toAccountId ? ` → ${accMap.get(t.toAccountId) || t.toAccountId}` : '';
+        const catName = t.categoryId ? (catMap.get(t.categoryId) || 'Other') : '—';
+        const sign = t.type === 'INCOME' ? '+' : (t.type === 'EXPENSE' ? '−' : '↔');
+
+        return `
+          <tr>
+            <td>${t.date}</td>
+            <td><span class="badge badge-${t.type}">${t.type}</span></td>
+            <td>${accName}${toAccName}</td>
+            <td>${catName}</td>
+            <td>${t.description}</td>
+            <td class="amt-${t.type}">${sign} ${formatPaise(t.amountPaise).replace('₹', '₹ ')}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function showError(msg) {
+      const el = document.getElementById('error-msg');
+      el.textContent = msg;
+      el.style.display = 'block';
+      setTimeout(() => { el.style.display = 'none'; }, 6000);
+    }
+
+    // Toggle fields based on type
+    document.getElementById('tx-type').addEventListener('change', (e) => {
+      const type = e.target.value;
+      const destField = document.getElementById('dest-account-field');
+      if (type === 'TRANSFER') {
+        destField.style.display = 'block';
+        document.getElementById('tx-to-account').required = true;
+      } else {
+        destField.style.display = 'none';
+        document.getElementById('tx-to-account').required = false;
+      }
+      renderCategories();
+    });
+
+    // Form submission
+    document.getElementById('tx-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const type = document.getElementById('tx-type').value;
+      const accountId = document.getElementById('tx-account').value;
+      const toAccountId = type === 'TRANSFER' ? document.getElementById('tx-to-account').value : undefined;
+      const categoryId = type !== 'TRANSFER' ? document.getElementById('tx-category').value : undefined;
+      const amountPaise = parseToPaise(document.getElementById('tx-amount').value);
+      const date = document.getElementById('tx-date').value;
+      const description = document.getElementById('tx-desc').value;
+
+      if (type === 'TRANSFER' && accountId === toAccountId) {
+        showError('Cannot transfer to the same account. Please choose distinct source and destination accounts.');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/transactions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            type,
+            accountId,
+            toAccountId,
+            categoryId,
+            amountPaise,
+            date,
+            description
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          showError(data.error || 'Failed to record transaction');
+          return;
+        }
+
+        // Reset form details
+        document.getElementById('tx-amount').value = '';
+        document.getElementById('tx-desc').value = '';
+        await loadData();
+      } catch (err) {
+        showError(err.message);
+      }
+    });
+
+    // Set default date to today
+    document.getElementById('tx-date').value = new Date().toISOString().split('T')[0];
+
+    // Initial load
+    loadData();
+  </script>
+</body>
+</html>

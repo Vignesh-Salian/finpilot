@@ -1,0 +1,34 @@
+{
+  "name": "finpilot",
+  "version": "1.0.0",
+  "description": "> **FinPilot is a serious, large-scale fintech platform engineered to serve as your personal financial operating system — functioning as an interconnected Personal CFO + CA Assistant.**",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs"
+  },
+  "scripts": {
+    "test": "tsx --test tests/**/*.test.ts",
+    "start": "tsx src/server.ts",
+    "build": "tsc"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Vignesh-Salian/finpilot.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/Vignesh-Salian/finpilot/issues"
+  },
+  "homepage": "https://github.com/Vignesh-Salian/finpilot#readme",
+  "dependencies": {
+    "express": "^5.2.1"
+  },
+  "devDependencies": {
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.5.1",
+    "tsx": "^4.23.13",
+    "typescript": "^7.0.2"
+  }
+}
