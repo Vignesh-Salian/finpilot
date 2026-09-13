@@ -1,10 +1,11 @@
-﻿import { Category, CategoryType } from '../domain/types';
+import { Category, CategoryType } from '../domain/types';
 import { ValidationError, NotFoundError } from '../domain/errors';
 
 export interface ICategoryRepository {
   create(category: Omit<Category, 'id' | 'createdAt'>): Category;
   findById(id: string): Category | undefined;
   findAll(): Category[];
+  updateParent?(id: string, parentId?: string): Category;
   clear(): void;
   seedDefaults(): void;
 }
@@ -25,11 +26,36 @@ export class InMemoryCategoryRepository implements ICategoryRepository {
       throw new ValidationError(`Invalid category type: ${data.type}`);
     }
 
+    if (data.parentId) {
+      const parent = this.findById(data.parentId);
+      if (!parent) {
+        throw new NotFoundError(`Parent category not found: ${data.parentId}`);
+      }
+      if (parent.type !== data.type) {
+        throw new ValidationError(
+          `Parent category type mismatch: parent '${parent.name}' is ${parent.type}, child is ${data.type}.`
+        );
+      }
+
+      // Detect cycles in ancestry
+      let currId: string | undefined = data.parentId;
+      const visited = new Set<string>();
+      while (currId) {
+        if (visited.has(currId)) {
+          throw new ValidationError('Cycle detected in category hierarchy.');
+        }
+        visited.add(currId);
+        const p = this.findById(currId);
+        currId = p?.parentId;
+      }
+    }
+
     const id = `cat_${this.idCounter++}`;
     const category: Category = {
       id,
       name: data.name.trim(),
       type: data.type,
+      parentId: data.parentId,
       createdAt: new Date().toISOString()
     };
 
@@ -40,6 +66,47 @@ export class InMemoryCategoryRepository implements ICategoryRepository {
   findById(id: string): Category | undefined {
     const cat = this.categories.get(id);
     return cat ? { ...cat } : undefined;
+  }
+
+  updateParent(id: string, parentId?: string): Category {
+    const cat = this.categories.get(id);
+    if (!cat) {
+      throw new NotFoundError(`Category not found: ${id}`);
+    }
+
+    if (parentId) {
+      if (parentId === id) {
+        throw new ValidationError('Category cannot be its own parent.');
+      }
+      const parent = this.findById(parentId);
+      if (!parent) {
+        throw new NotFoundError(`Parent category not found: ${parentId}`);
+      }
+      if (parent.type !== cat.type) {
+        throw new ValidationError(
+          `Parent category type mismatch: parent '${parent.name}' is ${parent.type}, child is ${cat.type}.`
+        );
+      }
+
+      // Detect cycle: traverse up from parentId
+      let currId: string | undefined = parentId;
+      const visited = new Set<string>();
+      while (currId) {
+        if (currId === id || visited.has(currId)) {
+          throw new ValidationError('Cycle detected in category hierarchy.');
+        }
+        visited.add(currId);
+        const p = this.findById(currId);
+        currId = p?.parentId;
+      }
+    }
+
+    const updated: Category = {
+      ...cat,
+      parentId
+    };
+    this.categories.set(id, updated);
+    return { ...updated };
   }
 
   findAll(): Category[] {

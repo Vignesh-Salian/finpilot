@@ -4,6 +4,7 @@ import { LedgerService } from './services/ledger.service';
 import { InMemoryAccountRepository } from './repositories/account.repository';
 import { InMemoryCategoryRepository } from './repositories/category.repository';
 import { InMemoryTransactionRepository } from './repositories/transaction.repository';
+import { InMemoryBudgetRepository } from './repositories/budget.repository';
 import { ValidationError, NotFoundError, InsufficientFundsError } from './domain/errors';
 import { AccountType, TransactionType } from './domain/types';
 
@@ -15,7 +16,8 @@ export function createApp() {
   const accountRepo = new InMemoryAccountRepository();
   const categoryRepo = new InMemoryCategoryRepository();
   const transactionRepo = new InMemoryTransactionRepository();
-  const ledgerService = new LedgerService(accountRepo, categoryRepo, transactionRepo);
+  const budgetRepo = new InMemoryBudgetRepository();
+  const ledgerService = new LedgerService(accountRepo, categoryRepo, transactionRepo, budgetRepo);
 
   // Seed standard dev accounts
   accountRepo.create({ name: 'HDFC Savings', type: AccountType.SAVINGS, balancePaise: 0, currency: 'INR' });
@@ -47,6 +49,7 @@ export function createApp() {
       res.status(201).json(category);
     } catch (err: any) {
       if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
       res.status(500).json({ error: 'Internal server error' });
     }
   });
@@ -77,10 +80,44 @@ export function createApp() {
     }
   });
 
+  // 4. Cash Flow Summary API (Milestone 2)
+  app.get('/api/cash-flow', (req: Request, res: Response) => {
+    const startDate = req.query.startDate as string | undefined;
+    const endDate = req.query.endDate as string | undefined;
+    res.json(ledgerService.getCashFlowSummary(startDate, endDate));
+  });
+
+  // 5. Category Summary API (Milestone 2)
+  app.get('/api/category-summary', (req: Request, res: Response) => {
+    const startDate = req.query.startDate as string | undefined;
+    const endDate = req.query.endDate as string | undefined;
+    res.json(ledgerService.getCategorySummary(startDate, endDate));
+  });
+
+  // 6. Budgets API (Milestone 2)
+  app.get('/api/budgets', (req: Request, res: Response) => {
+    const month = req.query.month as string | undefined;
+    if (month && req.query.progress === 'true') {
+      return res.json(ledgerService.getBudgetProgress(month));
+    }
+    res.json(ledgerService.getBudgets(month));
+  });
+
+  app.post('/api/budgets', (req: Request, res: Response) => {
+    try {
+      const budget = ledgerService.createBudget(req.body);
+      res.status(201).json(budget);
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
   // Health check
   app.get('/api/health', (req: Request, res: Response) => {
     res.json({ status: 'OK', timestamp: new Date().toISOString() });
   });
 
-  return { app, ledgerService, accountRepo, categoryRepo, transactionRepo };
+  return { app, ledgerService, accountRepo, categoryRepo, transactionRepo, budgetRepo };
 }

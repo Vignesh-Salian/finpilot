@@ -1,4 +1,4 @@
-﻿export enum AccountType {
+export enum AccountType {
   SAVINGS = 'SAVINGS',
   CHECKING = 'CHECKING',
   CASH_WALLET = 'CASH_WALLET',
@@ -30,7 +30,55 @@ export interface Category {
   id: string;
   name: string;
   type: CategoryType;
+  parentId?: string; // Optional parent category for subcategory hierarchies
   createdAt: string;
+}
+
+export interface Budget {
+  id: string;
+  categoryId: string; // Target expense category
+  amountPaise: number; // Budgeted spending limit in paise (strictly positive integer)
+  month: string; // Format: YYYY-MM
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface BudgetProgress {
+  budget: Budget;
+  categoryName: string;
+  budgetedPaise: number;
+  actualSpentPaise: number;
+  remainingPaise: number;
+  utilizationPercentage: number; // e.g. 62.5 for 62.5%
+}
+
+export interface CashFlowSummary {
+  startDate?: string;
+  endDate?: string;
+  grossIncomePaise: number;
+  totalExpensesPaise: number;
+  netCashFlowPaise: number; // grossIncomePaise - totalExpensesPaise
+  totalTransfersPaise: number; // Tracked separately, strictly excluded from net cash flow
+  transactionCount: number;
+}
+
+export interface CategorySummaryItem {
+  categoryId: string;
+  categoryName: string;
+  categoryType: CategoryType;
+  parentId?: string;
+  parentName?: string;
+  totalAmountPaise: number;
+  transactionCount: number;
+}
+
+export interface CategorySummary {
+  startDate?: string;
+  endDate?: string;
+  incomeCategories: CategorySummaryItem[];
+  expenseCategories: CategorySummaryItem[];
+  totalIncomePaise: number;
+  totalExpensePaise: number;
 }
 
 export interface Transaction {

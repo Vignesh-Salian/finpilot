@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>FinPilot — Financial Foundation (Milestone 1)</title>
+  <title>FinPilot — Milestone 2: Income, Expenses & Budgets</title>
   <style>
     :root {
       --bg: #0d1117;
@@ -16,6 +16,7 @@
       --income: #3fb950;
       --expense: #f85149;
       --transfer: #d29922;
+      --warning: #d29922;
     }
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -25,15 +26,32 @@
       padding: 24px;
       line-height: 1.5;
     }
-    .container { max-width: 1000px; margin: 0 auto; }
+    .container { max-width: 1100px; margin: 0 auto; }
     header { border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 24px; }
     h1 { margin: 0; color: var(--text-bright); font-size: 24px; }
     .subtitle { color: var(--text-dim); font-size: 14px; margin-top: 4px; }
     
-    .grid { display: grid; grid-template-columns: 1fr 2fr; gap: 24px; margin-bottom: 24px; }
-    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 20px; }
-    .card h2 { margin-top: 0; font-size: 18px; color: var(--text-bright); border-bottom: 1px solid var(--border); padding-bottom: 8px; }
-    
+    .metrics-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 24px; }
+    .metric-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 16px; text-align: center; }
+    .metric-title { font-size: 12px; text-transform: uppercase; color: var(--text-dim); margin-bottom: 6px; }
+    .metric-value { font-size: 20px; font-weight: 700; font-family: monospace; }
+    .metric-sub { font-size: 11px; color: var(--text-dim); margin-top: 4px; }
+
+    .filter-bar {
+      display: flex; gap: 12px; align-items: flex-end; background: var(--card-bg);
+      border: 1px solid var(--border); border-radius: 8px; padding: 14px 18px; margin-bottom: 24px;
+    }
+    .filter-group { display: flex; flex-direction: column; }
+    .filter-group label { font-size: 11px; text-transform: uppercase; color: var(--text-dim); margin-bottom: 4px; }
+    .filter-bar input { width: 140px; }
+    .btn-filter { width: auto; padding: 8px 16px; margin-top: auto; }
+    .btn-reset { width: auto; padding: 8px 16px; background: transparent; border: 1px solid var(--border); color: var(--text-dim); }
+    .btn-reset:hover { color: var(--text-bright); }
+
+    .grid-2col { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-bottom: 24px; }
+    .card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin-bottom: 24px; }
+    .card h2 { margin-top: 0; font-size: 18px; color: var(--text-bright); border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 16px; }
+
     .account-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--border); }
     .account-item:last-child { border-bottom: none; }
     .account-name { font-weight: 600; color: var(--text-bright); }
@@ -53,7 +71,20 @@
     }
     button:hover { opacity: 0.9; }
 
-    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 14px; }
+    /* Progress bar */
+    .progress-track { background: #0d1117; border-radius: 6px; height: 10px; width: 100%; overflow: hidden; margin-top: 8px; }
+    .progress-fill { height: 100%; transition: width 0.3s ease; }
+    .fill-ok { background: var(--income); }
+    .fill-warn { background: var(--warning); }
+    .fill-danger { background: var(--expense); }
+
+    .budget-item { padding: 12px 0; border-bottom: 1px solid var(--border); }
+    .budget-item:last-child { border-bottom: none; }
+    .budget-header { display: flex; justify-content: space-between; align-items: baseline; }
+    .budget-cat { font-weight: 600; color: var(--text-bright); }
+    .budget-nums { font-family: monospace; font-size: 13px; }
+
+    table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 14px; }
     th, td { text-align: left; padding: 10px; border-bottom: 1px solid var(--border); }
     th { color: var(--text-dim); font-size: 12px; text-transform: uppercase; }
     .badge {
@@ -62,34 +93,87 @@
     .badge-INCOME { background: rgba(63, 185, 80, 0.15); color: var(--income); }
     .badge-EXPENSE { background: rgba(248, 81, 73, 0.15); color: var(--expense); }
     .badge-TRANSFER { background: rgba(210, 153, 34, 0.15); color: var(--transfer); }
+    .badge-overbudget {
+      background: rgba(248, 81, 73, 0.2);
+      color: var(--expense);
+      border: 1px solid rgba(248, 81, 73, 0.4);
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+    }
     .amt-INCOME { color: var(--income); font-weight: 600; font-family: monospace; }
     .amt-EXPENSE { color: var(--expense); font-weight: 600; font-family: monospace; }
     .amt-TRANSFER { color: var(--transfer); font-weight: 600; font-family: monospace; }
 
     #error-msg {
       display: none; background: rgba(248, 81, 73, 0.15); color: var(--expense);
-      border: 1px solid var(--expense); padding: 10px; border-radius: 6px; margin-bottom: 14px; font-size: 13px;
+      border: 1px solid var(--expense); padding: 12px; border-radius: 6px; margin-bottom: 20px; font-size: 13px;
+    }
+    #success-msg {
+      display: none; background: rgba(63, 185, 80, 0.15); color: var(--income);
+      border: 1px solid var(--income); padding: 12px; border-radius: 6px; margin-bottom: 20px; font-size: 13px;
     }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <h1>FinPilot — Milestone 1: Transaction Core Verification</h1>
-      <div class="subtitle">Personal CFO Foundation — Integer Paise Monetary Precision (₹1.00 = 100 paise)</div>
+      <h1>FinPilot — Milestone 2: Income, Expenses & Budget Envelopes</h1>
+      <div class="subtitle">Financial Foundation — Integer Paise Monetary Precision (₹1.00 = 100 paise)</div>
     </header>
 
     <div id="error-msg"></div>
+    <div id="success-msg"></div>
 
-    <div class="grid">
+    <!-- Date Range Filter -->
+    <div class="filter-bar">
+      <div class="filter-group">
+        <label for="filter-start">Start Date</label>
+        <input type="date" id="filter-start">
+      </div>
+      <div class="filter-group">
+        <label for="filter-end">End Date</label>
+        <input type="date" id="filter-end">
+      </div>
+      <button class="btn-filter" id="btn-apply-filter">Apply Filter</button>
+      <button class="btn-reset" id="btn-reset-filter">Reset</button>
+    </div>
+
+    <!-- Cash Flow Summary Cards -->
+    <div class="metrics-grid">
+      <div class="metric-card">
+        <div class="metric-title">Gross Income</div>
+        <div class="metric-value" id="gross-income" style="color: var(--income);">₹0.00</div>
+        <div class="metric-sub">Operating inflows only</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-title">Total Expenses</div>
+        <div class="metric-value" id="total-expenses" style="color: var(--expense);">₹0.00</div>
+        <div class="metric-sub">Operating outflows only</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-title">Net Cash Flow</div>
+        <div class="metric-value" id="net-cash-flow">₹0.00</div>
+        <div class="metric-sub">Gross Income − Expenses</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-title">Transfers (Excluded)</div>
+        <div class="metric-value" id="total-transfers" style="color: var(--transfer);">₹0.00</div>
+        <div class="metric-sub">Asset reallocation only</div>
+      </div>
+    </div>
+
+    <!-- Accounts & Record Transaction -->
+    <div class="grid-2col">
       <!-- Accounts Panel -->
-      <div class="card">
+      <div class="card" style="margin-bottom: 0;">
         <h2>Accounts & Balances</h2>
         <div id="accounts-list">Loading accounts...</div>
       </div>
 
       <!-- Add Transaction Panel -->
-      <div class="card">
+      <div class="card" style="margin-bottom: 0;">
         <h2>Record Transaction</h2>
         <form id="tx-form">
           <div class="field">
@@ -136,7 +220,54 @@
       </div>
     </div>
 
-    <!-- Transactions List -->
+    <!-- Category Summaries: Income & Expense Breakdowns -->
+    <div class="grid-2col" style="margin-top: 24px;">
+      <div class="card" style="margin-bottom: 0;">
+        <h2>Spending by Category (Expenses)</h2>
+        <div id="expense-categories-list">Loading expenses by category...</div>
+      </div>
+      <div class="card" style="margin-bottom: 0;">
+        <h2>Income by Category</h2>
+        <div id="income-categories-list">Loading income by category...</div>
+      </div>
+    </div>
+
+    <!-- Monthly Budget Envelopes -->
+    <div class="card" style="margin-top: 24px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 8px; margin-bottom: 16px;">
+        <h2 style="margin: 0; border: none; padding: 0;">Monthly Budget Envelopes</h2>
+        <div style="display: flex; align-items: center; gap: 8px;">
+          <label for="budget-month-picker" style="margin: 0; font-size: 12px;">Month:</label>
+          <input type="month" id="budget-month-picker" style="width: auto; padding: 4px 8px;">
+        </div>
+      </div>
+
+      <div class="grid-2col" style="margin-bottom: 0;">
+        <!-- Budget Form -->
+        <div>
+          <h3 style="font-size: 14px; margin-top: 0; color: var(--text-dim); text-transform: uppercase;">Set Category Budget</h3>
+          <form id="budget-form">
+            <div class="field">
+              <label for="budget-category">Expense Category</label>
+              <select id="budget-category" required></select>
+            </div>
+            <div class="field">
+              <label for="budget-amount">Monthly Budget Limit (₹)</label>
+              <input type="number" id="budget-amount" step="0.01" min="0.01" placeholder="e.g. 15000" required>
+            </div>
+            <button type="submit">Save Budget Envelope</button>
+          </form>
+        </div>
+
+        <!-- Budget Progress List -->
+        <div>
+          <h3 style="font-size: 14px; margin-top: 0; color: var(--text-dim); text-transform: uppercase;">Envelope Status</h3>
+          <div id="budget-progress-list">No budgets configured for this month.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Transaction Ledger -->
     <div class="card">
       <h2>Transaction Ledger</h2>
       <table>
@@ -161,7 +292,7 @@
     let accounts = [];
     let categories = [];
 
-    // Helper: format paise to INR string
+    // Format paise to INR currency string
     function formatPaise(paise) {
       const sign = paise < 0 ? '-' : '';
       const abs = Math.abs(paise);
@@ -170,29 +301,57 @@
       return `${sign}₹${rupees.toLocaleString('en-IN')}.${remainder.toString().padStart(2, '0')}`;
     }
 
-    // Helper: parse rupee input into integer paise
+    // Parse rupee string to integer paise
     function parseToPaise(rupeeInput) {
       const val = parseFloat(rupeeInput);
       if (isNaN(val) || val <= 0) return 0;
       return Math.round(val * 100);
     }
 
+    function showMsg(msg, isError = false) {
+      const el = document.getElementById(isError ? 'error-msg' : 'success-msg');
+      el.textContent = msg;
+      el.style.display = 'block';
+      setTimeout(() => { el.style.display = 'none'; }, 6000);
+    }
+
     async function loadData() {
       try {
-        const [accRes, catRes, txRes] = await Promise.all([
+        const start = document.getElementById('filter-start').value;
+        const end = document.getElementById('filter-end').value;
+        const month = document.getElementById('budget-month-picker').value;
+
+        const dateQuery = [
+          start ? `startDate=${encodeURIComponent(start)}` : '',
+          end ? `endDate=${encodeURIComponent(end)}` : ''
+        ].filter(Boolean).join('&');
+
+        const queryString = dateQuery ? `?${dateQuery}` : '';
+
+        const [accRes, catRes, txRes, cfRes, csRes, bgRes] = await Promise.all([
           fetch('/api/accounts'),
           fetch('/api/categories'),
-          fetch('/api/transactions')
+          fetch(`/api/transactions`),
+          fetch(`/api/cash-flow${queryString}`),
+          fetch(`/api/category-summary${queryString}`),
+          fetch(`/api/budgets?month=${encodeURIComponent(month)}&progress=true`)
         ]);
+
         accounts = await accRes.json();
         categories = await catRes.json();
         const transactions = await txRes.json();
+        const cashFlow = await cfRes.json();
+        const catSummary = await csRes.json();
+        const budgetProgress = await bgRes.json();
 
         renderAccounts();
         renderCategories();
-        renderTransactions(transactions);
+        renderTransactions(transactions, start, end);
+        renderCashFlow(cashFlow);
+        renderCategorySummary(catSummary);
+        renderBudgetProgress(budgetProgress);
       } catch (err) {
-        showError('Failed to load data: ' + err.message);
+        showMsg('Failed to load data: ' + err.message, true);
       }
     }
 
@@ -230,19 +389,125 @@
       catField.style.display = 'block';
       const filtered = categories.filter(c => c.type === type);
       catSelect.innerHTML = filtered.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
+
+      // Populate budget category dropdown (EXPENSE only)
+      const budgetCatSelect = document.getElementById('budget-category');
+      const expenseCats = categories.filter(c => c.type === 'EXPENSE');
+      budgetCatSelect.innerHTML = expenseCats.map(c => `<option value="${c.id}">${c.name}</option>`).join('');
     }
 
-    function renderTransactions(transactions) {
+    function renderCashFlow(cf) {
+      document.getElementById('gross-income').textContent = formatPaise(cf.grossIncomePaise);
+      document.getElementById('total-expenses').textContent = formatPaise(cf.totalExpensesPaise);
+      
+      const netEl = document.getElementById('net-cash-flow');
+      netEl.textContent = formatPaise(cf.netCashFlowPaise);
+      netEl.style.color = cf.netCashFlowPaise >= 0 ? 'var(--income)' : 'var(--expense)';
+
+      document.getElementById('total-transfers').textContent = formatPaise(cf.totalTransfersPaise);
+    }
+
+    function renderCategorySummary(cs) {
+      const expList = document.getElementById('expense-categories-list');
+      if (!cs.expenseCategories || cs.expenseCategories.length === 0) {
+        expList.innerHTML = '<div style="color: var(--text-dim); padding: 8px 0;">No expense records in selected range.</div>';
+      } else {
+        expList.innerHTML = cs.expenseCategories.map(item => `
+          <div class="account-item">
+            <div>
+              <div class="account-name">${item.categoryName} ${item.parentName ? `<span style="font-size:11px; color:var(--text-dim);">(${item.parentName})</span>` : ''}</div>
+              <div class="account-type">${item.transactionCount} transaction${item.transactionCount === 1 ? '' : 's'}</div>
+            </div>
+            <div class="amt-EXPENSE">− ${formatPaise(item.totalAmountPaise).replace('₹', '₹ ')}</div>
+          </div>
+        `).join('');
+      }
+
+      const incList = document.getElementById('income-categories-list');
+      if (!cs.incomeCategories || cs.incomeCategories.length === 0) {
+        incList.innerHTML = '<div style="color: var(--text-dim); padding: 8px 0;">No income records in selected range.</div>';
+      } else {
+        incList.innerHTML = cs.incomeCategories.map(item => `
+          <div class="account-item">
+            <div>
+              <div class="account-name">${item.categoryName}</div>
+              <div class="account-type">${item.transactionCount} transaction${item.transactionCount === 1 ? '' : 's'}</div>
+            </div>
+            <div class="amt-INCOME">+ ${formatPaise(item.totalAmountPaise).replace('₹', '₹ ')}</div>
+          </div>
+        `).join('');
+      }
+    }
+
+    function renderBudgetProgress(items) {
+      const list = document.getElementById('budget-progress-list');
+      if (!items || items.length === 0) {
+        list.innerHTML = '<div style="color: var(--text-dim); padding: 8px 0;">No budgets set for this month.</div>';
+        return;
+      }
+
+      list.innerHTML = items.map(b => {
+        const isOverBudget = b.actualSpentPaise > b.budgetedPaise;
+        const overspentPaise = isOverBudget ? (b.actualSpentPaise - b.budgetedPaise) : 0;
+
+        let fillClass = 'fill-ok';
+        if (isOverBudget) fillClass = 'fill-danger';
+        else if (b.utilizationPercentage >= 80) fillClass = 'fill-warn';
+
+        // Visually cap progress fill at 100%
+        const clampedPercent = Math.min(b.utilizationPercentage, 100);
+
+        return `
+          <div class="budget-item">
+            <div class="budget-header">
+              <span class="budget-cat">
+                ${b.categoryName}
+                ${isOverBudget ? `<span class="badge-overbudget" style="margin-left: 8px;">⚠ Budget Exceeded</span>` : ''}
+              </span>
+              <span class="budget-nums">
+                Spent: ${formatPaise(b.actualSpentPaise)} / ${formatPaise(b.budgetedPaise)}
+                <strong style="margin-left: 6px; color: ${isOverBudget ? 'var(--expense)' : 'var(--text-bright)'};">
+                  (${b.utilizationPercentage.toFixed(1)}%)
+                </strong>
+              </span>
+            </div>
+            <div class="progress-track" style="${isOverBudget ? 'border: 1px solid rgba(248, 81, 73, 0.4);' : ''}">
+              <div class="progress-fill ${fillClass}" style="width: ${clampedPercent}%;"></div>
+            </div>
+            <div style="font-size: 12px; margin-top: 6px; display: flex; justify-content: space-between; align-items: center;">
+              ${isOverBudget ? `
+                <span style="color: var(--expense); font-weight: 600;">
+                  ⚠ Over budget by ${formatPaise(overspentPaise)}
+                </span>
+                <span style="font-size: 11px; color: var(--text-dim); font-family: monospace;">
+                  (Deficit: ${formatPaise(b.remainingPaise)})
+                </span>
+              ` : `
+                <span style="color: var(--text-dim);">
+                  Remaining: <span style="font-family: monospace; font-weight:600; color: var(--income);">${formatPaise(b.remainingPaise)}</span>
+                </span>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderTransactions(transactions, startDate, endDate) {
       const body = document.getElementById('tx-table-body');
-      if (transactions.length === 0) {
-        body.innerHTML = '<tr><td colspan="6" style="color: var(--text-dim); text-align:center;">No transactions recorded yet.</td></tr>';
+      let filtered = transactions;
+      if (startDate) filtered = filtered.filter(t => t.date >= startDate);
+      if (endDate) filtered = filtered.filter(t => t.date <= endDate);
+
+      if (filtered.length === 0) {
+        body.innerHTML = '<tr><td colspan="6" style="color: var(--text-dim); text-align:center;">No transactions found.</td></tr>';
         return;
       }
 
       const accMap = new Map(accounts.map(a => [a.id, a.name]));
       const catMap = new Map(categories.map(c => [c.id, c.name]));
 
-      body.innerHTML = transactions.map(t => {
+      body.innerHTML = filtered.map(t => {
         const accName = accMap.get(t.accountId) || t.accountId;
         const toAccName = t.toAccountId ? ` → ${accMap.get(t.toAccountId) || t.toAccountId}` : '';
         const catName = t.categoryId ? (catMap.get(t.categoryId) || 'Other') : '—';
@@ -261,13 +526,6 @@
       }).join('');
     }
 
-    function showError(msg) {
-      const el = document.getElementById('error-msg');
-      el.textContent = msg;
-      el.style.display = 'block';
-      setTimeout(() => { el.style.display = 'none'; }, 6000);
-    }
-
     // Toggle fields based on type
     document.getElementById('tx-type').addEventListener('change', (e) => {
       const type = e.target.value;
@@ -282,7 +540,7 @@
       renderCategories();
     });
 
-    // Form submission
+    // Form submission: Transaction
     document.getElementById('tx-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const type = document.getElementById('tx-type').value;
@@ -294,7 +552,7 @@
       const description = document.getElementById('tx-desc').value;
 
       if (type === 'TRANSFER' && accountId === toAccountId) {
-        showError('Cannot transfer to the same account. Please choose distinct source and destination accounts.');
+        showMsg('Cannot transfer to the same account. Please choose distinct source and destination accounts.', true);
         return;
       }
 
@@ -315,23 +573,69 @@
 
         const data = await res.json();
         if (!res.ok) {
-          showError(data.error || 'Failed to record transaction');
+          showMsg(data.error || 'Failed to record transaction', true);
           return;
         }
 
-        // Reset form details
         document.getElementById('tx-amount').value = '';
         document.getElementById('tx-desc').value = '';
+        showMsg('Transaction recorded successfully.');
         await loadData();
       } catch (err) {
-        showError(err.message);
+        showMsg(err.message, true);
       }
     });
 
-    // Set default date to today
-    document.getElementById('tx-date').value = new Date().toISOString().split('T')[0];
+    // Form submission: Budget Envelope
+    document.getElementById('budget-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const categoryId = document.getElementById('budget-category').value;
+      const month = document.getElementById('budget-month-picker').value;
+      const amountPaise = parseToPaise(document.getElementById('budget-amount').value);
 
-    // Initial load
+      try {
+        const res = await fetch('/api/budgets', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ categoryId, month, amountPaise })
+        });
+
+        const data = await res.json();
+        if (!res.ok) {
+          showMsg(data.error || 'Failed to save budget envelope', true);
+          return;
+        }
+
+        document.getElementById('budget-amount').value = '';
+        showMsg('Budget envelope saved successfully.');
+        await loadData();
+      } catch (err) {
+        showMsg(err.message, true);
+      }
+    });
+
+    // Month picker change
+    document.getElementById('budget-month-picker').addEventListener('change', () => {
+      loadData();
+    });
+
+    // Filters
+    document.getElementById('btn-apply-filter').addEventListener('click', () => {
+      loadData();
+    });
+
+    document.getElementById('btn-reset-filter').addEventListener('click', () => {
+      document.getElementById('filter-start').value = '';
+      document.getElementById('filter-end').value = '';
+      loadData();
+    });
+
+    // Initialize defaults
+    const today = new Date();
+    const currentMonth = today.toISOString().slice(0, 7);
+    document.getElementById('budget-month-picker').value = currentMonth;
+    document.getElementById('tx-date').value = today.toISOString().split('T')[0];
+
     loadData();
   </script>
 </body>
