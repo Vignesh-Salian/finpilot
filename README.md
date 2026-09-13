@@ -1,4 +1,4 @@
-﻿# FinPilot — Your Personal Finance, Investment & Tax Assistant
+# FinPilot — Your Personal Finance, Investment & Tax Assistant
 
 > **The all-in-one financial cockpit designed to function as your Personal CFO + CA Assistant.**
 
@@ -9,7 +9,7 @@
 Managing modern personal finances is fragmented and stressful. Individuals juggle separate apps for daily expenses, multiple brokerage accounts for investments, and clunky spreadsheets or once-a-year tax preparation portals. 
 
 **FinPilot** unifies personal finance, investments, and proactive statutory tax strategy into one cohesive operating system:
-* **Personal CFO**: Providing day-to-day cash flow transparency, disciplined budgeting, multi-asset portfolio tracking, and net worth projection.
+* **Personal CFO**: Providing day-to-day cash flow transparency, disciplined budgeting, multi-asset portfolio tracking, intelligent merchant recognition, subscription management, and net worth projection.
 * **Personal CA Assistant**: Delivering year-round tax estimation, TDS tracking, capital gains calculation, tax-regime comparison (Old vs. New), legitimate tax-saving optimization, and official-source regulatory intelligence.
 * **AI Financial Assistant**: Offering an interactive conversational copilot grounded in real financial telemetry and validated regulatory data.
 
@@ -22,27 +22,26 @@ FinPilot is engineered by a two-person team with cleanly decoupled architectural
 ```text
 finpilot/
 │
-├── README.md                          # Master Project Vision, Modules, Security & Regulatory Pipeline
+├── README.md                          # Master Project Vision, Modules, Security & UI/UX Guidelines
 │
-├── docs/                              # Joint Architecture & Contracts
+├── docs/                              # Joint Architecture & Specifications
 │   ├── shared-contracts.md            # API Specifications, Data Formats & Inter-Domain Handshakes
-│   └── tax-rules-architecture.md      # Official Tax Rules Update Engine Architecture & Invariants
+│   ├── tax-rules-architecture.md      # Official Tax Rules Update Engine Architecture
+│   └── merchant-recognition-ux-spec.md# Intelligent Merchant Recognition & Dark Fintech UI/UX Blueprint
 │
 ├── vignesh/                           # VIGNESH: Personal CFO Domain (Finance & Investments)
-│   └── README.md                      # Responsibilities, Data Provided to Tax, Interfaces & Checklist
+│   └── README.md                      # Responsibilities, Merchant Normalization, Schemas & Checklist
 │
 └── nidhish/                           # NIDHISH: Personal CA Domain (Tax, Sync, AI & Regulatory Engine)
-    └── README.md                      # Responsibilities, Tax Rules Architecture, Interfaces & Checklist
+    └── README.md                      # Responsibilities, Tax Rules Architecture, AI Assistant & Checklist
 ```
 
 ### High-Level Division of Responsibilities
 
 | Team Member | Domain | Primary Areas of Ownership |
 | :--- | :--- | :--- |
-| **Vignesh** | **Personal CFO Engine** *(Finance & Investments)* | Income Tracking, Daily Expense Management, Transaction Ledger, Auto-Categorization & Rules, Cash Flow Summaries, Budgeting, Financial Goals, Investment Portfolio (Stocks, MFs, ETFs, FDs, Gold), Net Worth, Financial Reports |
-| **Nidhish** | **Personal CA & Intelligence Engine** *(Tax, Sync & AI)* | Official Tax Rules Update Engine, Tax-Rule Versioning & Audit Logs, Taxable Income Tracking, TDS & Form 26AS/AIS, Capital Gains (STCG/LTCG), Tax Estimation, Tax-Regime Comparison, Tax-Saving Analysis, Bank Data Sync, AI Assistant, Tax Notifications |
-
-*Shared directories and architectural contracts are documented centrally under [`docs/`](./docs/).*
+| **Vignesh** | **Personal CFO Engine** *(Finance & Investments)* | Intelligent Merchant Recognition & Logo Engine, Transaction Ledger, Subscription & Recurring Payment Detection, Upcoming Payments Dashboard, Income & Expense Management, Budgets, Financial Goals, Investment Portfolio (Stocks, MFs, ETFs, FDs, Gold), Net Worth, Financial Reports |
+| **Nidhish** | **Personal CA & Intelligence Engine** *(Tax, Sync & AI)* | Official Tax Rules Update Engine, Tax-Rule Versioning & Audit Logs, Taxable Income Tracking, TDS & Form 26AS/AIS, Capital Gains (STCG/LTCG), Tax Estimation, Tax-Regime Comparison, Tax-Saving Analysis, Bank Data Sync, AI Assistant Grounding, Tax Change Notifications |
 
 ---
 
@@ -52,10 +51,12 @@ finpilot/
 > **No Application Code Implemented**: This repository is currently in the **Architectural & Organization Phase**. No production feature code, scraping routines, database instances, or live integrations have been implemented.
 
 ### A. Personal Finance (Personal CFO)
+* **Intelligent Transaction & Merchant Recognition**: Replaces plain-text bank narrations with normalized merchant names and recognizable brand logos/icons (e.g. `NETFLIX.COM` $\rightarrow$ **Netflix** with logo).
+* **Subscription & Recurring Payment Detection**: Heuristic detection of recurring cadences, tracking next expected charge dates, and calculating estimated yearly subscription costs.
 * **Income Tracking**: Multi-stream tracking (Salary, Freelance, Business, Dividends, Rental, Interest) with periodicity analysis.
-* **Daily Expense Tracking**: Granular expense logging with multi-currency support, payment mode tags, merchant metadata, and split transactions.
+* **Daily Expense Tracking**: Granular expense logging with payment mode tags, merchant metadata, and split transactions.
 * **Transaction Management & Ledger**: Immutable, double-entry style ledger supporting transaction lifecycle states (`PENDING`, `CLEARED`, `RECONCILED`) and audit trails.
-* **Automatic Categorization & Rules Engine**: Intelligent taxonomy mapping (Needs, Wants, Savings, Debt) powered by pattern-matching rules.
+* **Automatic Categorization & Rules Engine**: Intelligent taxonomy mapping (Needs, Wants, Savings, Debt) powered by merchant pattern-matching rules.
 * **Cash-Flow Tracking & Summaries**: Monthly and yearly inflow vs. outflow analytics, burn rates, and savings rate calculations.
 * **Budget Management**: Envelope and zero-based budgeting, category-level spending limits, rollover allowances, and variance analysis.
 * **Financial Goals**: Goal planning (Emergency Fund, Down Payment, Vacation) with SIP calculators and timeline projection curves.
@@ -70,222 +71,158 @@ finpilot/
   * Gold (Sovereign Gold Bonds, Physical, Digital)
   * Provident Funds (EPF, PPF, NPS)
   * Other Alternative Investments
+* **Broker & AMC Attribution**: Automatic routing of recognized brokers (e.g. *Zerodha, Groww*) and fund houses (*HDFC MF, Nippon India*) into portfolio tracking.
 * **Performance & Returns**: Real-time tracking of Absolute Profit/Loss, CAGR, and extended internal rate of return (**XIRR**).
-* **Asset Allocation**: Dynamic visual breakdown across Equity, Debt, Commodities, and Cash equivalents against target allocation weights.
+* **Asset Allocation**: Dynamic visual breakdown across Equity, Debt, Commodities, and Cash equivalents.
 
 ### C. Tax Management & Compliance (Personal CA)
 * **Taxable Income Tracking**: Continuous aggregation across all 5 statutory income heads: Salary, House Property, Capital Gains, Business/Profession, and Other Sources.
-* **TDS Tracking & Reconciliation**: Deductions at source recorded from employers, banks, and clients; cross-referenced with Form 26AS and AIS (Annual Information Statement) data.
-* **Capital Gains Engine**: Automated Short-Term Capital Gains (STCG) and Long-Term Capital Gains (LTCG) calculation applying holding period rules, indexation, grandfathering (e.g. Jan 31, 2018), and Section 112A exemption thresholds.
-* **Dividend & Interest Income**: Tracking tax liabilities on bank interest (80TTA/80TTB) and dividend distributions.
-* **Tax Estimation & Advance Tax Schedules**: Computation of gross tax liability, surcharge, health & education cess, and Section 87A rebate; proactive quarterly advance tax schedules (June 15, Sept 15, Dec 15, Mar 15) to mitigate Sections 234B and 234C interest penalties.
-* **Tax-Regime Comparison**: Side-by-side analytical comparison between Old and New Tax Regimes customized to the user's specific deduction profile.
-* **Legitimate Tax-Saving Opportunities**: Algorithmic gap analysis identifying unexhausted allowances under Section 80C, 80D, 80CCD(1B) (NPS), HRA exemptions, and preventative health checkups.
-* **Documentation & Deadline Tracking**: Calendar tracking for advance tax installments, ITR filing deadlines, and tax proof submission cutoffs.
+* **TDS Tracking & Reconciliation**: Deductions at source recorded from employers, banks, and clients; cross-referenced with Form 26AS and AIS data.
+* **Capital Gains Engine**: Automated Short-Term Capital Gains (STCG) and Long-Term Capital Gains (LTCG) calculation applying holding period rules, indexation, grandfathering (Jan 31, 2018), and Section 112A exemption thresholds.
+* **Tax Estimation & Advance Tax Schedules**: Quarterly advance tax schedules (June 15, Sept 15, Dec 15, Mar 15) to mitigate Sections 234B and 234C interest penalties.
+* **Tax-Regime Comparison**: Side-by-side analytical comparison between Old and New Tax Regimes.
+* **Legitimate Tax-Saving Opportunities**: Algorithmic gap analysis identifying unexhausted allowances under Section 80C, 80D, 80CCD(1B), and HRA exemptions.
 
 ### D. Official Tax Rules Update Engine *(Regulatory Intelligence)*
-* Keeps FinPilot's tax calculation knowledge base current using **authoritative government sources only**.
+* Keeps FinPilot's tax calculation knowledge base current using **authoritative government sources only** (CBDT, FinMin, Income Tax Dept, Gazette of India).
 * Enforces deterministic validation, strict rule versioning by Financial Year, full audit logs, and fail-safe behavior.
-*(Detailed in Section 4 below).*
 
 ### E. Automatic Financial Synchronization *(Future Functionality)*
-* **Secure Financial Data Aggregation**: Future integration with authorized regulatory frameworks (e.g., RBI-regulated Account Aggregators in India, Open Banking APIs, Plaid) and statement parsers (PDF/Excel).
-* **Read-Only Authorization**: All financial synchronization will strictly use authorized, read-only protocols.
-* **Zero Storage of Payment Credentials**: The platform will **never** capture, handle, or store payment credentials.
+* **Secure Financial Data Aggregation**: Future integration with authorized regulatory frameworks (e.g., RBI Account Aggregators, Open Banking APIs) and statement parsers (PDF/Excel). Strictly read-only; zero payment credentials stored.
 
 ### F. AI Financial Assistant *(Future Functionality)*
-A conversational copilot grounded in the user's personal financial telemetry to answer questions such as:
+A conversational copilot grounded in the user's personal financial telemetry and detected merchant patterns to answer queries such as:
 * *"How much did I spend this month on dining and food delivery?"*
-* *"Where am I spending the most compared to last quarter?"*
+* *"You currently spend ₹1,248/month on subscriptions. Review your subscriptions to see whether you still need them."*
 * *"How much tax might I owe at the end of the year under the New Regime?"*
-* *"Why was my TDS so high on my salary slip this month?"*
-* *"What are my potential tax-saving options before March 31?"*
-* *"How are my mutual fund investments performing relative to Nifty 50?"*
-* *"How much should I save each month to hit my Emergency Fund goal by December?"*
 
 ---
 
-## 4. Official Tax Rules Update Engine Architecture
+## 4. Intelligent Transaction & Merchant Recognition System
 
-FinPilot guarantees that its tax calculations are based strictly on official statutory law rather than hearsay, blogs, or unverified commentary.
+FinPilot elevates transaction tracking from cryptic plain-text strings into a visually rich, intuitive experience.
 
-### A. Authoritative Pipeline Concept
+### A. Processing Pipeline
 ```
-Official Government Sources
+Raw Transaction Narration (e.g. "UPI/NETFLIX-MUM-IND/928301/SUB")
            ↓
-Official Source Monitoring
+Merchant Identification & Normalization ("Netflix")
            ↓
-Document / Notification Retrieval
+Brand Logo & Asset Resolution (SVG/Icon)
            ↓
-Rule Extraction (AI-Assisted Parsing)
+Category & Transaction Type ("Entertainment" / "Subscription")
            ↓
-Deterministic Validation Engine
+Recurring Cadence & Pattern Detection (Monthly, ₹649/mo)
            ↓
-Tax Rules Database (Versioned by FY)
-           ↓
-Tax Calculation Engine
-           ↓
-FinPilot User Experience
+Upcoming Payments Schedule & AI Insights
 ```
 
-> **Strict Rule**: The system must **never** rely on random blogs, social media posts, unverified financial portals, or hearsay as authoritative sources for tax rules.
+### B. Merchant Normalization & Mapping Examples
+Noisy, disparate bank descriptions referring to the same merchant are resolved to a single canonical entity:
+* `NETFLIX.COM`, `Netflix`, `NETFLIX INDIA` $\rightarrow$ **Netflix** (Category: *Entertainment*, Type: *Subscription*)
+* `SPOTIFY-INDIA-PAY`, `Spotify AB` $\rightarrow$ **Spotify** (Category: *Entertainment*, Type: *Subscription*)
+* `AMZN Mktp IN`, `Amazon Seller Services` $\rightarrow$ **Amazon** (Category: *Shopping*, Type: *Expense*)
+* `SWIGGY BANGALORE`, `Bundl Tech Swiggy` $\rightarrow$ **Swiggy** (Category: *Food & Dining*, Type: *Expense*)
+* `GOOGLE *Google One`, `Google Storage` $\rightarrow$ **Google One** (Category: *Digital Services*, Type: *Subscription*)
+* `BESCOM ELECTRICITY BILL` $\rightarrow$ **BESCOM** (Category: *Utilities*, Type: *Recurring Bill*)
+* `ZERODHA BROKING LTD` $\rightarrow$ **Zerodha** (Category: *Investments*, Type: *Capital Transfer*)
+* `HDFC ASSET MANAGEMENT CO` $\rightarrow$ **HDFC Mutual Fund** (Category: *Investments*, Type: *Mutual Fund SIP*)
 
-### B. Authoritative Official Government Sources
-FinPilot prioritizes official Indian government sources relevant to taxation:
-* **Income Tax Department of India** (`incometax.gov.in`)
-* **Central Board of Direct Taxes (CBDT)**
-* **Ministry of Finance (FinMin)** (`finmin.nic.in`)
-* **Official Union Budget Documents** (`indiabudget.gov.in`)
-* **The Gazette of India** (`egazette.gov.in`)
-* **Official Government Circulars, Notifications, and Press Releases**
+### C. Automated Subscription Detection
+FinPilot dynamically detects recurring charges based on historical interval periodicity and amount consistency rather than requiring manual user entry:
+* **Example**:
+  * **Merchant**: Netflix
+  * **Plan**: Monthly Subscription
+  * **Amount**: ₹649/month
+  * **Next Expected Charge**: 12 Oct 2026
+  * **Estimated Yearly Cost**: ₹7,788/year
 
-**Retrieval Standards**:
-* Future engineering must first check whether an official API, feed, downloadable document, or notification service exists.
-* If no official API exists, retrieval designs must strictly respect website terms of service, `robots.txt` rules, access restrictions, rate limits, and applicable laws.
-* No scraping code or hard-coded URLs are implemented now.
-
-### C. "Never Blindly Trust AI" Principle
-AI is employed strictly as an intelligent assistant for document parsing and summarization—**never as an unverified authority**.
-
-```
-Official Government Document
-           ↓
-AI Parser (Extracts parameters, summaries, and affected scopes)
-           ↓
-Proposed Rule Change (Unverified Candidate)
-           ↓
-Deterministic Validation Engine (Schema, math bounds, conflicts, dates)
-           ↓
-Verification / Approval Gate (Automated invariant verification & sign-off)
-           ↓
-Production Tax Rule (Committed to Versioned Database)
-```
-
-**The Validation Layer Checks**:
-1. **Source Authenticity**: Validates publisher domain, cryptographic hash, or digital gazette signature.
-2. **Effective Date**: Validates statutory enforcement date and sunset/expiry clauses.
-3. **Financial Year (FY) & Assessment Year (AY)**: Asserts correct alignment (e.g., FY 2026-27 $\leftrightarrow$ AY 2027-28).
-4. **Rule Type & Taxonomy**: Validates mapping to recognized rule types (`SLAB_RATE`, `DEDUCTION_LIMIT`, `SURCHARGE`, `CESS`, `STCG_RATE`, `LTCG_RATE`, `TDS_THRESHOLD`).
-5. **Numerical Values & Units**: Asserts mathematical bounds ($0 \le \text{rate} \le 100$, non-negative amounts).
-6. **Applicability Scope**: Confirms applicability to individual/HUF personal taxation.
-7. **Conflict & Regression Analysis**: Checks for collisions with active rules and statutory hierarchy.
-8. **Relevance to FinPilot**: Confirms whether the rule impacts personal finance calculations.
-
-### D. Versioned Tax Rules
-Tax rules **must never overwrite** previous rules in-place. FinPilot maintains an immutable, versioned hierarchy:
-```text
-Tax Rules
-│
-├── FY 2024-25/
-├── FY 2025-26/
-├── FY 2026-27/
-└── FY 2027-28/
-```
-Each rule conceptually contains:
-`Rule ID`, `Rule Type`, `Financial Year`, `Assessment Year`, `Value`, `Unit`, `Effective Date`, `Expiry Date`, `Applicability`, `Source`, `Source Document`, `Source Publication Date`, `Retrieved Date`, `Verification Status`, `Rule Version`, `Previous Rule Version`.
-
-### E. Tax Rule Change History & Audit Trail
-The system maintains a comprehensive audit trail answering:
-* What changed?
-* When was it published?
-* When did it become effective?
-* Which financial year does it apply to?
-* What was the previous value?
-* What is the new value?
-* Which official document caused the change?
-* Was the change verified?
-* Who/what approved it?
-* Which calculation modules are affected?
-
-**Example Audit Trail Record**:
-```text
-Rule Change Audit:
-  Rule:                 Income Tax Slab (New Regime - Slab 3)
-  Previous Value:       ₹6,00,000 to ₹9,00,000 @ 10%
-  New Value:            ₹7,00,000 to ₹10,00,000 @ 10%
-  Effective Date:       2026-04-01
-  Financial Year:       FY 2026-27
-  Source Document:      Finance Act Gazette Notification No. 24/2026
-  Verification Status:  VERIFIED
-  Approved By:          ValidationEngine-v2.1
-  Affected Modules:     [TaxEstimator, AdvanceTaxScheduler, RegimeComparator]
-```
-
-### F. User Transparency & Source Attribution
-FinPilot explains the authoritative source behind every important tax calculation:
-```text
-Estimated Tax: ₹1,42,500
-Based on:
-  • Taxable Income:       ₹18,50,000
-  • TDS Deducted:         ₹95,000
-  • Capital Gains:        ₹2,20,000
-  • Applicable Regime:    New Tax Regime (Section 115BAC)
-  • Tax Rule Version:     FY 2026-27 (v2.1)
-  • Source:               Official Government Notification (Finance Act 2026)
-```
-
-### G. Automatic Update Lifecycle & Effective Date Handling
-```
-New Government Notification
-           ↓
-FinPilot Detects & Retrieves Document
-           ↓
-Determine Whether It Affects Personal Taxation
-           ↓
-AI Extracts Proposed Rule
-           ↓
-Validation Engine Asserts Integrity
-           ↓
-Approval Gate Verified
-           ↓
-Create New Rule Version in Database
-           ↓
-Tax Engine Evaluates Effective Date
-           ↓
-Affected Users Informed Proactively
-```
-* **Effective Date Invariance**: A newly published rule does not immediately alter calculations if its effective date is prospective. Historical calculations continue using the rules applicable to their specific financial period.
-
-### H. Proactive Regulatory Notifications
-Users receive clear, actionable notifications when official rules change:
-> **"A new official tax rule may affect your estimated tax."**  
-> * **What Changed**: Section 112A LTCG annual exemption increased to ₹1,25,000.  
-> * **Effective Date**: FY 2024-25 onwards.  
-> * **Financial Impact**: Lowers your estimated tax by approximately ₹3,120 based on your current realized gains.  
-> * **Official Source**: Finance (No. 2) Act Gazette Notification.  
-> * **Action**: Consult your Chartered Accountant for statutory return filing.
+### D. Foundational Architecture Principle
+Merchant recognition serves as a core primitive across the entire FinPilot platform:
+* **Transactions $\rightarrow$ Categories $\rightarrow$ Subscriptions $\rightarrow$ Budgets $\rightarrow$ Cash Flow $\rightarrow$ AI Insights $\rightarrow$ Financial Reports**
+* **Investments $\rightarrow$ Broker/AMC Identification $\rightarrow$ Investment Transactions $\rightarrow$ Portfolio Tracking**
+* **Bills $\rightarrow$ Provider Identification $\rightarrow$ Recurring Bill Detection $\rightarrow$ Upcoming Payments**
 
 ---
 
-## 5. Security, Reliability & Fail-Safe Architecture
+## 5. Dashboard UI/UX Specification: AI-First Dark Fintech
 
-1. **Source Authenticity & Data Integrity**: Only documents originating from verified government domains and matching integrity checksums are parsed.
-2. **Fail-Safe Behavior on Source Downtime**:
-   * If an official government portal experiences downtime, FinPilot **fails safely**.
-   * The system will **never replace a known valid rule with an empty or corrupt value** because an external fetch failed.
-   * Cached, verified rules remain operational, and an administrative telemetry alert is raised.
-3. **Duplicate Detection**: Cryptographic content hashes prevent duplicate notification processing.
-4. **Rollback Capability**: Point-in-time rollback restores previous rule versions if an official circular is clarified or superseded.
-5. **Historical Calculation Integrity**: Immutable historical rules guarantee that prior year tax reports remain permanently reproducible.
-6. **Prohibited Credentials**: FinPilot must **never** request, store, or process:
-   * **UPI PINs, ATM PINs, Card CVVs, OTPs, Banking Passwords, or Payment App Passwords**.
+The visual interface is designed with a **premium, AI-first dark fintech aesthetic**:
+* **Background**: Deep obsidian green-black (`#0B0F0E` / `#050807`)
+* **Cards & Surfaces**: Clean dark slate cards (`#131B18`) with crisp subtle borders (`#1F2E29`)
+* **Primary Accent**: Emerald / Mint Green (`#10B981` / `#34D399`)
+* **Visual Hierarchy**: Recognizable high-resolution brand logos, clear status badges, minimal clutter
+
+### Component 1: Upcoming Payments & Subscriptions Card
+Prominently featured on the CFO Dashboard to forecast recurring cash outflows:
+
+```text
++-----------------------------------------------------------------------------------------+
+|  UPCOMING PAYMENTS & SUBSCRIPTIONS                                [ Manage All ]        |
+|  Total Expected This Month: ₹3,418                                                      |
++-----------------------------------------------------------------------------------------+
+|                                                                                         |
+|  🔴  [LOGO]  Netflix           Monthly Subscription     ₹649        Tomorrow            |
+|  🟢  [LOGO]  Spotify           Individual Plan          ₹119        15 Sep              |
+|  🔵  [LOGO]  Google One        2TB Cloud Storage        ₹130        18 Sep              |
+|  🔵  [LOGO]  BESCOM            Electricity (Est.)      ₹1,620       22 Sep              |
+|  🔵  [LOGO]  Airtel Fiber      Broadband 200Mbps        ₹900        25 Sep              |
+|                                                                                         |
++-----------------------------------------------------------------------------------------+
+```
+
+### Component 2: Recent Transactions with Merchant Logos
+Each transaction displays its verified brand icon, merchant name, category pill, amount, status, and date:
+
+```text
++-----------------------------------------------------------------------------------------+
+|  RECENT TRANSACTIONS                                                  [ Filter | Export ]|
++-----------------------------------------------------------------------------------------+
+|                                                                                         |
+|  [ NETFLIX LOGO ]  Netflix               Entertainment      −₹649       11 Sep 2026     |
+|                    Recurring Subscription                   [ Completed ]       [ ··· ] |
+|                                                                                         |
+|  [ SWIGGY LOGO ]   Swiggy                Food & Dining      −₹482       10 Sep 2026     |
+|                    Delivery · UPI HDFC                      [ Completed ]       [ ··· ] |
+|                                                                                         |
+|  [ ZERODHA LOGO ]  Zerodha               Investments      −₹15,000      09 Sep 2026     |
+|                    Fund Transfer · Demat                    [ Completed ]       [ ··· ] |
+|                                                                                         |
+|  [ TECH CORP LOGO] Tech Corp Inc         Salary Credit    +₹2,50,000    01 Sep 2026     |
+|                    Monthly Salary · ACH                     [ Cleared ]         [ ··· ] |
+|                                                                                         |
++-----------------------------------------------------------------------------------------+
+```
 
 ---
 
-## 6. Tax Assistant Boundaries & Statutory Disclaimer
+## 6. AI Financial Insights Integration
+
+Merchant recognition and subscription cadences feed directly into FinPilot's AI Insights engine to provide contextual, data-backed guidance:
+> **AI Insight Example**:  
+> *"You currently spend **₹1,248/month** on subscriptions. Netflix has been charged every month for the last 6 months. Review your subscriptions to see whether you still need them."*
+
+* The AI strictly utilizes **actual transaction data and verified cadences**; it never invents fictitious usage metrics.
+
+---
+
+## 7. Security, Privacy & Credential Prohibitions
+
+FinPilot enforces strict security boundaries across all merchant recognition and synchronization operations:
+> [!CAUTION]
+> **FinPilot must NEVER store, request, or handle:**
+> * **UPI PINs**
+> * **ATM PINs**
+> * **Credit / Debit Card CVVs**
+> * **One-Time Passwords (OTPs)**
+> * **Banking or Payment App Passwords**
+
+* **Metadata-Only Operations**: Merchant identification operates exclusively on transaction narrations and metadata legitimately provided through user statements or authorized read-only Account Aggregator feeds.
+
+---
+
+## 8. Tax Assistant Boundaries & Statutory Disclaimer
 
 > [!IMPORTANT]
 > **Tax Assistant Boundaries & CA Disclaimer**:
-> FinPilot is designed to provide **tax calculations, tax estimates, plain-language tax explanations, potential tax-saving opportunities, tax planning assistance, government-rule information, and structured reports for discussion with a Chartered Accountant (CA)**.
-> 
-> FinPilot **must not falsely represent itself as a Chartered Accountant, licensed tax professional, or legal authority**. All statutory tax filings, audit requirements, and official declarations should be reviewed and verified by a qualified Chartered Accountant.
-
----
-
-## 7. Development Guidelines & Team Agreement
-
-1. **Strict Interface Decoupling**: Vignesh and Nidhish build their respective modules behind versioned API endpoints documented in [`docs/shared-contracts.md`](./docs/shared-contracts.md).
-2. **No Cross-Domain Direct DB Writes**: 
-   * Nidhish's sync engine pushes transactions to Vignesh's Ingestion API; it never writes directly to the core ledger.
-   * Nidhish's tax engine queries Vignesh's income and investment endpoints; it never mutates financial ledger records.
-3. **Integer / Fixed-Point Monetary Precision**: All monetary values are represented as non-negative integers in the lowest currency unit (paise/cents) to eliminate floating-point drift.
+> FinPilot provides **tax calculations, estimates, explanations, planning guidance, and reports for discussion with a Chartered Accountant (CA)**. FinPilot does **not** replace a certified Chartered Accountant or legal professional for statutory tax filings.
