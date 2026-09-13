@@ -1,6 +1,6 @@
-﻿# FinPilot Shared Contracts & Collaboration Specification
+# FinPilot Shared Contracts & Collaboration Specification
 
-> **Inter-domain interface specifications connecting Vignesh (Personal CFO) and Nidhish (Personal CA & AI)**
+> **Inter-domain interface specifications connecting Vignesh (Personal CFO) and Nidhidh (Personal CA & Tax Regulatory Engine)**
 
 ---
 
@@ -8,15 +8,15 @@
 
 1. **Strict Interface Decoupling**: Neither domain may directly read or write to the other's relational database models. All cross-domain data exchange must traverse well-defined internal REST APIs or message queues.
 2. **Deterministic Data Types**: All monetary values are represented as non-negative integers in the lowest minor currency denomination (e.g. `amount_in_paise` or `amount_in_cents`) to eliminate floating-point calculation anomalies.
-3. **No Code Duplication**: Common architectural elements (e.g. auth middleware, date utilities, precision math libraries) are maintained centrally; feature logic stays within the respective owner's domain.
+3. **No Code Duplication**: Common architectural elements (e.g. auth middleware, date utilities, precision math libraries) are maintained centrally under shared libraries; feature logic stays within the respective owner's domain.
 
 ---
 
-## 2. Shared API Contracts
+## 2. Ingestion & Core Data Pipelines
 
-### Contract 1: External Transaction Ingestion (Nidhish -> Vignesh)
+### Contract 1: External Transaction Ingestion (Nidhidh -> Vignesh)
 * **Endpoint**: `POST /api/v1/internal/transactions/ingest`
-* **Caller**: Nidhish (Bank Sync / Statement Ingestion Service)
+* **Caller**: Nidhidh (Bank Sync / Statement Ingestion Service)
 * **Handler**: Vignesh (Ledger & Auto-Categorization Service)
 * **Purpose**: Feeds standardized transaction records parsed from bank statements or Account Aggregator streams into the core ledger.
 
@@ -54,9 +54,9 @@
 
 ---
 
-### Contract 2: Gross Income Query (Nidhish <- Vignesh)
+### Contract 2: Gross Income Query (Nidhidh <- Vignesh)
 * **Endpoint**: `GET /api/v1/internal/cfo/income-summary`
-* **Caller**: Nidhish (Tax Engine)
+* **Caller**: Nidhidh (Tax Engine)
 * **Handler**: Vignesh (Income & Ledger Service)
 * **Purpose**: Ingests total gross income across categories to calculate annual taxable income.
 
@@ -76,11 +76,11 @@
 
 ---
 
-### Contract 3: Investment Trade History (Nidhish <- Vignesh)
+### Contract 3: Investment Trade History (Nidhidh <- Vignesh)
 * **Endpoint**: `GET /api/v1/internal/cfo/investment-trades`
-* **Caller**: Nidhish (Capital Gains Engine)
+* **Caller**: Nidhidh (Capital Gains Engine)
 * **Handler**: Vignesh (Portfolio Service)
-* **Purpose**: Retrieves buy/sell trade pairs with dates and prices to calculate STCG and LTCG.
+* **Purpose**: Retrieves buy/sell trade pairs with dates, prices, and holding durations to calculate STCG and LTCG.
 
 #### Response Schema
 ```json
@@ -106,9 +106,62 @@
 
 ---
 
-### Contract 4: Financial Telemetry for AI (Nidhish <- Vignesh)
+### Contract 4: Deductible Expense Candidates (Nidhidh <- Vignesh)
+* **Endpoint**: `GET /api/v1/internal/cfo/deductible-expenses`
+* **Caller**: Nidhidh (Tax Optimization Engine)
+* **Handler**: Vignesh (Expense Service)
+* **Purpose**: Surfaces transactions tagged as potential tax deductions under Section 80C, 80D, 80G, or HRA.
+
+#### Response Schema
+```json
+{
+  "user_id": "usr_vignesh_01",
+  "financial_year": "2026-2027",
+  "deductible_candidates": [
+    {
+      "transaction_id": "tx_ledger_099",
+      "date": "2026-05-15",
+      "amount": 2500000,
+      "suggested_section": "80D",
+      "merchant": "HDFC ERGO Health",
+      "description": "Health Insurance Annual Premium"
+    }
+  ]
+}
+```
+
+---
+
+### Contract 5: Full FY Transaction Audit History (Nidhidh <- Vignesh)
+* **Endpoint**: `GET /api/v1/internal/cfo/fy-transactions`
+* **Caller**: Nidhidh (Tax Reconciliation & Audit Service)
+* **Handler**: Vignesh (Ledger Service)
+* **Purpose**: Delivers the complete categorized ledger stream for a financial year for tax audit preparation.
+
+---
+
+### Contract 6: Tax Rule Status & Attribution (Vignesh <- Nidhidh)
+* **Endpoint**: `GET /api/v1/internal/ca/tax-rules/status`
+* **Caller**: Vignesh (Dashboard & Reporting Service)
+* **Handler**: Nidhidh (Official Tax Rules Update Engine)
+* **Purpose**: Retrieves active tax rule versions and official government citations for attribution badges.
+
+#### Response Schema
+```json
+{
+  "financial_year": "2026-2027",
+  "active_rule_version": "v2.1",
+  "governing_document": "Finance Act 2026 / Gazette Notification No. 24/2026",
+  "last_verified_at": "2026-03-29T08:30:00Z",
+  "verification_checksum": "sha256:7f8a91b..."
+}
+```
+
+---
+
+### Contract 7: Financial Telemetry for AI (Nidhidh <- Vignesh)
 * **Endpoint**: `GET /api/v1/internal/cfo/user-context`
-* **Caller**: Nidhish (AI Financial Assistant)
+* **Caller**: Nidhidh (AI Financial Assistant)
 * **Handler**: Vignesh (CFO Aggregation Service)
 * **Purpose**: Delivers aggregated cash flow metrics and top expenses to ground AI responses without passing raw PII.
 
