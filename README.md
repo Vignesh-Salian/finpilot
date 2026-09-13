@@ -1,189 +1,203 @@
-# FinPilot — Your Personal Finance, Investment & Tax Assistant
+# FinPilot — Your Complete Personal Financial Operating System
 
-> **The all-in-one financial operating system designed to function as your Personal CFO + CA Assistant.**
+> **The all-in-one financial intelligence platform functioning as your Personal CFO + CA Assistant.**
 
 ---
 
-## 1. Project Overview & Vision
+## 1. Project Overview & Vision: Complete Financial Life Tracker
 
-Managing modern personal finances is fragmented and stressful. Individuals juggle separate apps for daily expenses, multiple brokerage accounts for investments, opaque loan statements from banks, and clunky spreadsheets or once-a-year tax preparation portals.
+FinPilot is not a simple expense tracker, a budgeting utility, or a single-broker portfolio viewer.
 
-**FinPilot** unifies personal finance, investments, bank deposits, loan liabilities, and proactive statutory tax strategy into one cohesive, intelligent operating system.
+**FinPilot is a Complete Personal Financial Operating System.** Its mandate is to maintain a unified, real-time view of the user's complete financial life—capturing, connecting, and optimizing every meaningful financial asset, liability, income stream, investment instrument, and statutory obligation.
+
+### The Grand Unified Financial Architecture
+```
+Money Coming In
+  → Salary / Business / Freelance / Rental Yield / Dividends / Interest / Capital Gains
+
+Money Going Out
+  → Living Expenses / Utility Bills / Subscriptions / Loan EMIs / Credit Cards / Taxes
+
+What I Own (Total Assets)
+  → Bank Accounts / Cash / FD / RD / Stocks / Mutual Funds / ETFs / Gold / SGBs / 
+    Real Estate / Plots / Commercial Property / REITs / IPOs / EPF / PPF / NPS / Bonds
+
+What I Owe (Total Liabilities)
+  → Home Loans / Personal Loans / Car Loans / Education Loans / Gold Loans / Credit Cards
+
+              │
+              ▼
+FinPilot Continuously Computes:
+  💰 Cash Flow  ·  📊 Unified Portfolio  ·  🏦 Net Interest  ·  🧾 Statutory Tax Optimization  ·  
+  🏠 True Assets · 💳 True Liabilities   ·  📈 Total Net Worth · 🧠 Personal CFO Recommendations
+```
 
 ### The Core Philosophy: SEE → UNDERSTAND → ACT
-FinPilot is not merely a passive dashboard reporting historical numbers. It empowers users through an actionable feedback loop:
-1. **SEE**: Total real-time aggregation across bank accounts, credit cards, investments, fixed/recurring deposits, and outstanding debts.
-2. **UNDERSTAND**: Visually distinguishing true wealth creation from interest leakages (e.g. Principal reducing debt vs. Interest paid to lender; pre-tax vs. post-tax FD yields).
-3. **ACT**: Delivering high-impact Personal CFO recommendations (e.g., whether to prepay an 8.4% home loan or invest in an index fund; reallocating maturing FDs).
+1. **SEE**: Total real-time aggregation across the entire financial spectrum—never fragmented across disconnected portals.
+2. **UNDERSTAND**: Visually distinguishing true wealth creation from interest leaks (e.g. Principal reducing debt vs. Interest paid to lender; unrealized paper valuation vs. realized gains; pre-tax vs. post-tax yields).
+3. **ACT**: Delivering prioritized Personal CFO recommendations across the full wealth continuum:
+   $$\textbf{SAVE} \longrightarrow \textbf{INVEST} \longrightarrow \textbf{PROTECT} \longrightarrow \textbf{REDUCE DEBT} \longrightarrow \textbf{OPTIMIZE TAX} \longrightarrow \textbf{REACH GOALS}$$
 
 ---
 
-## 2. Team Structure & Work Division
+## 2. The 11 Essential Questions FinPilot Answers
+
+FinPilot unifies personal finance to definitively answer the 11 foundational questions of financial life:
+
+1. **"Where is all my money?"** $\rightarrow$ Unified liquidity across all bank accounts, cash, wallets, and deposits.
+2. **"What do I own?"** $\rightarrow$ Granular valuation of all liquid, equity, debt, real estate, precious metal, and retirement assets.
+3. **"What do I owe?"** $\rightarrow$ Consolidated debt ledger with outstanding balances, interest rates, and loan tenures.
+4. **"How much am I earning?"** $\rightarrow$ Salary, freelance income, business profits, dividends, rental cash flow, and interest.
+5. **"How much am I spending?"** $\rightarrow$ Living expenses, recurring subscriptions, lifestyle burn, and financial leaks.
+6. **"How much interest am I earning?"** $\rightarrow$ Accrued and realized yields from FDs, RDs, savings, and bond coupons.
+7. **"How much interest am I paying?"** $\rightarrow$ The true borrowing cost paid to lenders across all active debts.
+8. **"How much tax will I owe?"** $\rightarrow$ Real-time statutory tax estimation under Old vs. New Regimes.
+9. **"How much is my entire portfolio worth?"** $\rightarrow$ Consolidated multi-asset valuation and unified XIRR.
+10. **"What is my net worth?"** $\rightarrow$ Exact mathematical solvency: $\sum \text{Total Assets} - \sum \text{Total Liabilities}$.
+11. **"What should I do next?"** $\rightarrow$ Actionable, prioritized Personal CFO recommendations based on your whole financial picture.
+
+---
+
+## 3. Team Structure & Work Division
 
 FinPilot is engineered by a two-person team with cleanly decoupled architectural domains:
 
 ```text
 finpilot/
 │
-├── README.md                          # Master Project Vision, Modules, Security & UI/UX Guidelines
+├── README.md                          # Master Vision, Grand Architecture & Complete Life Tracker
 │
-├── docs/                              # Joint Architecture & Specifications
-│   ├── shared-contracts.md            # API Specifications, Data Formats & Inter-Domain Handshakes
-│   ├── tax-rules-architecture.md      # Official Tax Rules Update Engine Architecture
-│   ├── merchant-recognition-ux-spec.md# Intelligent Merchant Recognition & Dark Fintech UI Blueprint
-│   └── deposits-loans-cfo-intelligence-spec.md # Deposits, Loans, Debt Optimization & Recommendations
+├── docs/                              # Joint Architecture & Deep Specifications
+│   ├── shared-contracts.md            # API Schemas, Data Formats & Inter-Domain Handshakes
+│   ├── tax-rules-architecture.md      # Official Tax Rules Update Engine Technical Specification
+│   ├── merchant-recognition-ux-spec.md# Intelligent Merchant Recognition & Dark Fintech UI/UX
+│   ├── deposits-loans-cfo-intelligence-spec.md # Deposits, Loans, Amortization & Debt Optimization
+│   └── complete-financial-life-tracker-spec.md  # Complete Financial Life Tracker Specification
 │
-├── vignesh/                           # VIGNESH: Personal CFO Domain (Finance, Wealth & Debt)
-│   └── README.md                      # Responsibilities, FD/RD, Loans, Amortization & Checklist
+├── vignesh/                           # VIGNESH: Personal CFO Domain (Finance, Wealth, Debt & Assets)
+│   └── README.md                      # Responsibilities, Real Estate, IPOs, Ledger, Net Worth & Checklist
 │
 └── nidhish/                           # NIDHISH: Personal CA Domain (Tax, Sync, AI & Regulatory Engine)
-    └── README.md                      # Responsibilities, Tax Slabs, TDS on FDs, Loan Deductions & Checklist
+    └── README.md                      # Responsibilities, Property Taxes, Section 54, AI Assistant & Checklist
 ```
 
 ### High-Level Division of Responsibilities
 
 | Team Member | Domain | Primary Areas of Ownership |
 | :--- | :--- | :--- |
-| **Vignesh** | **Personal CFO Engine** *(Finance, Wealth & Debt)* | Intelligent Merchant Recognition, Transaction Ledger, Subscriptions, Bank Deposits (FD & RD), Loans & Debt Liabilities, Amortization Engine, Prepayment Scenario Simulator, Budgeting, Investment Portfolio, Unified Net Worth, Financial Reports, CFO Recommendations Engine |
-| **Nidhish** | **Personal CA & Intelligence Engine** *(Tax, Sync & AI)* | Official Tax Rules Update Engine, Tax-Rule Versioning, Taxable Income Tracking, TDS & Form 26AS/AIS (including Section 194A on FDs), Loan Tax Deductions (Section 24b, 80C, 80E), Capital Gains (STCG/LTCG), Advance Tax, Bank Data Sync, AI Assistant Grounding, Tax Change Alerts |
+| **Vignesh** | **Personal CFO Engine** *(Finance, Wealth, Debt & Assets)* | Complete Asset Tracking (Bank, FD/RD, Stocks, Mutual Funds, ETFs, IPOs, Bonds, Gold, Real Estate & Plots, EPF/PPF/NPS), Debt & Loans (Home, Auto, Personal, Amortization Schedules, Prepayment Simulator), Merchant Recognition, Subscriptions, Unified Net Worth Engine, 6-Pillar Personal CFO Recommendations Engine |
+| **Nidhish** | **Personal CA & Intelligence Engine** *(Tax, Sync & AI)* | Official Tax Rules Update Engine (Authoritative Govt Sources), Taxable Income across all 5 heads, Real Estate Capital Gains (Section 54/54EC exemptions), Stock/Mutual Fund STCG/LTCG, Loan Tax Relief (Section 24b, 80C, 80E), Deposit Interest Tax (80TTA/TTB & 194A TDS), Bank Sync, Conversational AI Copilot answering the 11 Questions |
 
 ---
 
-## 3. Unified Financial Intelligence Model
+## 4. Complete Asset & Investment Scope
 
-The platform operates across an 11-stage intelligence pipeline:
+FinPilot tracks the full spectrum of financial assets:
+
+### A. Banking & Liquid Reserves
+* **Bank & Savings Accounts**: Multi-bank account balances, savings interest, and transaction feeds.
+* **Cash & Equivalents**: Physical cash reserves and wallet balances.
+* **Fixed Deposits (FD)**: Tracking bank, principal, quarterly compounding terms, accrued interest, maturity schedules, and Section 194A TDS thresholds.
+* **Recurring Deposits (RD)**: Tracking monthly installments, tenure progress, accrued interest, and maturity proceeds.
+
+### B. Capital Markets & Equities
+* **Stocks & Equities**: Company, ticker symbol, lot-level buy/sell history, real-time market valuation, realized and unrealized P&L, dividend tracking, and corporate actions (splits, bonuses).
+* **Mutual Funds & ETFs**: Direct growth/dividend mutual funds, index ETFs, SIP schedules, and category asset allocation.
+* **IPO Applications & Allotments**: Full lifecycle tracking: company name, application lot, bid amount, allotment status (Allotted/Refunded), listing day price, and listing gains.
+
+### C. Fixed Income & Government Securities
+* **Government Securities (G-Secs) & T-Bills**: Sovereign debt tracking, coupon payment dates, and maturity yield to maturity (YTM).
+* **Corporate Bonds & Debentures**: Fixed-coupon bonds, credit ratings, and interest payout schedules.
+
+### D. Precious Metals & Commodities
+* **Sovereign Gold Bonds (SGB)**: Tracking bond tranches, issue prices, semi-annual 2.5% interest payouts, and tax-free maturity status.
+* **Physical & Digital Gold**: Grams held, purity, acquisition cost, and live spot-price valuations.
+
+### E. Real Estate, Land & Plot Tracking
+* **Comprehensive Property Tracking**:
+  * Tracks residential homes, commercial units, development plots, agricultural land, and REITs.
+  * Records Property Name, Location, Purchase Date, Purchase Price, Stamp Duty & Registration, and Capital Improvements (renovations/infrastructure).
+  * Current estimated market valuation, annualized appreciation rate, and rental cash flows.
+  * Associated debt liability linkage (Home Loan or Land Loan).
+  * **Realized vs. Unrealized Distinction**: Paper valuation gains are strictly segregated from realized taxable sales.
+
+### F. Retirement & Long-Term Wealth
+* **Employees' Provident Fund (EPF)**: Monthly employee/employer contributions, interest accrual, and VPF tracking.
+* **Public Provident Fund (PPF)**: Annual contributions, compounding interest, and 15-year maturity lock-ins.
+* **National Pension System (NPS)**: Tier-I and Tier-II holdings, fund manager allocations (Equity, Corporate Debt, Govt Debt), and Section 80CCD(1B) tax deduction tracking.
+
+---
+
+## 5. Complete Liabilities & Debt Spectrum
+
+FinPilot models every consumer and commercial debt vehicle:
+* **Home Loans & Mortgages**: Reducing-balance amortization, monthly split (Principal vs. Interest), Section 24(b) interest deduction, and Section 80C principal deduction.
+* **Personal Loans**: Unsecured debt tracking with high-interest payoff prioritization.
+* **Vehicle / Auto Loans**: Fixed tenure amortizations.
+* **Education Loans**: Tracking tenure, interest payments, and Section 80E tax deductions.
+* **Gold Loans & Business Debt**: Commercial borrowing and collateralized credit tracking.
+* **Credit Card Outstanding**: Statement balances, due dates, minimum payments, and high APR interest warnings.
+* **"What If I Prepay?" Scenario Simulator**: Calculating exact interest saved by making lump-sum or incremental loan prepayments versus investing in equity index funds.
+
+---
+
+## 6. Complete Net Worth Engine
+
+FinPilot calculates absolute mathematical solvency over time:
+
+$$\textbf{Net Worth} = \sum \textbf{Total Assets} - \sum \textbf{Total Liabilities}$$
 
 ```
-Income
-  ↓
-Expenses
-  ↓
-Transactions & Merchants
-  ↓
-Subscriptions & Bills
-  ↓
-Liquid Savings
-  ↓
-Bank Deposits (FD & RD)
-  ↓
-Investments (Equities, MFs, Gold)
-  ↓
-Loans & Debt Liabilities
-  ↓
-Taxes & TDS
-  ↓
-Financial Goals
-  ↓
-🧠 Personal CFO Recommendations (SEE → UNDERSTAND → ACT)
+ASSETS (₹48,20,000)                          LIABILITIES (₹34,15,000)
+• Liquid & Savings:       ₹1,50,000          • Home Loan Principal:   ₹32,40,000
+• Bank Deposits (FD/RD):  ₹8,50,000          • Car Loan:              ₹1,20,000
+• Listed Equities & MFs:  ₹18,50,000         • Credit Card Balance:   ₹55,000
+• Real Estate & Plots:    ₹12,00,000
+• Retirement (EPF/PPF):   ₹5,20,000
+• Gold / SGBs:            ₹2,50,000
+
+========================================================================
+TRUE NET WORTH: ₹14,05,000 (Historical growth tracked over time)
+========================================================================
 ```
 
 ---
 
-## 4. Planned Functionality & Core Modules
+## 7. Holistic Personal CFO Intelligence
 
-> [!IMPORTANT]
-> **No Application Code Implemented**: This repository is currently in the **Architectural & Organization Phase**. No production feature code, scraping routines, database instances, or live integrations have been implemented.
+Rather than analyzing modules in silos, FinPilot evaluates the user's **entire financial picture together**:
 
-### A. Personal Finance & Cash Flow (Personal CFO)
-* **Intelligent Transaction & Merchant Recognition**: Canonical merchant normalization and brand logo resolution (e.g. `NETFLIX.COM` $\rightarrow$ **Netflix** with logo).
-* **Subscription & Recurring Payment Detection**: Automatic cadence detection, tracking next charge dates, and calculating estimated annual subscription costs.
-* **Income & Expense Tracking**: Multi-stream tracking (Salary, Freelance, Dividends, Rental, Interest) with periodicity analysis.
-* **Transaction Management & Ledger**: Immutable, double-entry style ledger supporting transaction lifecycle states (`PENDING`, `CLEARED`, `RECONCILED`) and audit trails.
-* **Budget Management & Goals**: Envelope budgeting, rollover allowances, and target milestone savings curves.
+$$\textbf{Income} + \textbf{Expenses} + \textbf{Investments} + \textbf{Deposits} + \textbf{Real Estate} + \textbf{Loans} + \textbf{Taxes} + \textbf{Goals}$$
 
-### B. Bank Deposits (Fixed & Recurring Deposits)
-* **Fixed Deposit (FD) Management**:
-  * Tracking Bank, Principal, Tenure, Interest Rate, and Compounding Frequency (Quarterly/Monthly/Simple).
-  * Distinguishing Cumulative vs. Regular Payout deposits.
-  * Live tracking of accrued interest, maturity dates, and maturity values.
-  * Section 194A TDS estimation and reconciliation.
-* **Recurring Deposit (RD) Management**:
-  * Tracking monthly installments, tenure progress (installments paid vs. remaining), accrued interest, and expected maturity proceeds.
-* **Deposits Cockpit & Maturity Alerts**:
-  * Total Deposits (₹8,50,000) & Total Interest Earned summary.
-  * Proactive alerts for upcoming maturities with actionable redirection options (renew, liquidate, or prepay high-interest loans).
-
-### C. Loans, Liabilities & Debt Optimization
-* **Multi-Loan Tracking**: Home Loans, Personal Loans, Vehicle Loans, Education Loans, Gold Loans, and Credit Card revolving debt.
-* **Visual Debt Breakdown**:
-  * Clearly separating **Principal (reducing your debt)** from **Interest (money paid to the lender)**.
-  * Tracking cumulative interest paid vs. future interest remaining.
-* **Loan Amortization Engine**: Month-by-month reducing-balance amortization schedules.
-* **"What If I Prepay?" Scenario Simulator**:
-  * Simulating lump-sum or incremental prepayments against investing in equities.
-  * Comparing guaranteed interest saved vs. projected investment gains with full risk and volatility disclosures.
-* **EMI Optimization & Refinancing Scanner**: Identifying opportunities to refinance high-rate debt or reduce tenure via micro-prepayments.
-
-### D. Investment Portfolio & Wealth
-* **Consolidated Portfolio**: Stocks, Mutual Funds, ETFs, Fixed Deposits, Sovereign Gold Bonds, EPF, PPF, and NPS.
-* **Broker & AMC Attribution**: Automatic routing of recognized brokers (*Zerodha, Groww*) and fund houses (*HDFC MF, Nippon India*).
-* **Performance Analytics**: Real-time Absolute P&L, CAGR, and extended internal rate of return (**XIRR**).
-
-### E. Unified Net Worth Engine
-* Consolidating the full balance sheet:
-  $$\textbf{Net Worth} = \sum \textbf{Total Assets} - \sum \textbf{Total Liabilities}$$
-* **Total Assets**: Bank Balances + Cash + FDs + RDs + Stocks + Mutual Funds + Gold + Retirement Accounts.
-* **Total Liabilities**: Home Loans + Personal Loans + Car Loans + Education Loans + Credit Card Balances.
-* Tracking historical net worth trajectory and debt-to-asset ratios.
-
-### F. Tax Management & Compliance (Personal CA)
-* **All 5 Statutory Income Heads**: Salary, House Property, Capital Gains, Business/Profession, and Other Sources (including FD interest).
-* **Loan-Related Deductions**: Tracking Section 24(b) home loan interest (up to ₹2 Lakh), Section 80C principal repayments, and Section 80E education loan interest.
-* **TDS Tracking & Form 26AS/AIS**: Reconciling TDS on salary (Form 16) and bank interest (Section 194A / Form 16A).
-* **Capital Gains Engine**: Automated STCG and LTCG computation with holding periods, indexation, grandfathering (Jan 31, 2018), and Section 112A exemptions.
-* **Official Tax Rules Update Engine**: Authoritative regulatory pipeline consuming official Indian government gazettes and notifications (CBDT, FinMin) with deterministic validation and strict FY versioning.
-
-### G. Personal CFO Recommendations Engine
-FinPilot provides expert-style actionable suggestions across 6 core pillars:
-1. 💰 **Save More**: Discretionary spending creep alerts and subscription optimizations.
-2. 📈 **Invest Better**: Identifying idle cash exceeding emergency reserves and deploying into productive assets.
-3. 🏦 **Optimize Deposits**: Warning on maturing FDs defaulting to low auto-renewal rates.
-4. 💳 **Reduce Debt**: Directing surplus capital to high-interest debt (e.g. 12.5% personal loans) for guaranteed interest savings.
-5. 🧾 **Reduce Tax Legally**: Maximizing Section 24(b) deductions and warning on taxable FD interest thresholds.
-6. 🎯 **Reach Goals Faster**: Reallocating cash surpluses to accelerate milestone timelines.
+### Cross-Domain Action Framework
+FinPilot produces prioritized, actionable recommendations across 6 pillars:
+1. 💰 **SAVE**: Trimming discretionary spending and optimizing recurring subscriptions.
+2. 📈 **INVEST**: Deploying surplus liquid cash into diversified equity index funds and retirement assets.
+3. 🛡️ **PROTECT**: Ensuring an inviolable 6-month liquid emergency fund and adequate life/health insurance cover.
+4. 💳 **REDUCE DEBT**: Deploying maturing deposits or surplus cash to eliminate high-interest personal loans (e.g. 12.5%).
+5. 🧾 **OPTIMIZE TAX**: Maximizing statutory exemptions across Section 80C, 80D, 80CCD(1B), 24(b), and Section 54/54EC.
+6. 🎯 **REACH GOALS**: Projecting milestone timelines (Down Payment, Retirement, Education) and recommending exact monthly SIP adjustments.
 
 ---
 
-## 5. UI/UX: AI-First Dark Fintech Aesthetic
+## 8. AI Financial Copilot: 11-Question Interaction
 
-* **Base Canvas**: Deep obsidian green-black (`#0B0F0E` / `#050807`)
-* **Surfaces**: Clean dark slate cards (`#131B18`) with subtle borders (`#1F2E29`)
-* **Primary Accent**: Emerald / Mint Green (`#10B981` / `#34D399`)
-* **Visual Cards**:
-  * **Upcoming Payments & Subscriptions**: Urgency badges (🔴 Tomorrow, 🟢 15 Sep, 🔵 18 Sep).
-  * **Deposits & Maturities**: Tracking yields, accrued interest, and maturity countdowns.
-  * **Loan Debt Visualizer**: High-contrast split of Principal vs. Interest paid.
-  * **Recent Transactions**: Recognizable brand logos, category pills, and status tags.
-
----
-
-## 6. AI Financial Copilot Capabilities
-
-The conversational assistant operates on verified user balance sheet data:
-* *"Where is my money going each month between investments and loan interest?"*
-* *"How much interest will I earn from all my FDs this financial year, and will TDS be deducted?"*
-* *"Should I prepay ₹2,00,000 on my 8.4% home loan or invest it in an equity index fund?"*
-* *"What is my exact principal vs. interest breakdown for the home loan this month?"*
-* *"What should I do with the ₹3,00,000 FD maturing next month?"*
-* *"How much faster will I become debt-free if I add ₹3,000 to my EMI?"*
+Grounding answers strictly in verified balance sheet telemetry without hallucinating fictitious returns:
+* *"Where is all my money?"*
+* *"What is my true net worth today after factoring in my home loan?"*
+* *"How much interest am I earning from FDs versus paying on my loans?"*
+* *"Should I prepay ₹2 Lakh on my 8.4% home loan or invest it in an equity index fund?"*
+* *"How much will I gain if I sell my Devanahalli plot, and what tax exemptions apply under Section 54EC?"*
+* *"What are my biggest financial leaks this quarter?"*
 
 ---
 
-## 7. Security & Compliance Mandate
+## 9. Security & Advisory Boundaries
 
 > [!CAUTION]
-> **FinPilot must NEVER store, request, or process:**
+> **FinPilot must NEVER store, request, or handle:**
 > * **UPI PINs, ATM PINs, Card CVVs, OTPs, Banking Passwords, or Payment App Passwords.**
 
-* **Read-Only Ingestion**: All financial data integrations operate strictly on authorized, consent-based read-only protocols.
-* **Exact Monetary Precision**: All monetary values are represented as non-negative integers in the lowest currency unit (paise/cents). No floating-point math.
-
----
-
-## 8. Tax Assistant & Financial Advice Boundaries
-
 > [!IMPORTANT]
-> **Advisory Disclaimer**:
-> FinPilot provides **financial calculations, educational scenarios, personalized suggestions, and structured reports for discussion with a Chartered Accountant (CA) or certified financial adviser**.
-> 
-> FinPilot is **not a licensed Chartered Accountant, registered investment adviser (SEBI RIA), or certified legal professional**. Users should consult a qualified professional before executing irreversible debt refinancing, investment commitments, or statutory tax filings.
+> **Advisory Boundary**:
+> All valuations, scenarios, and AI recommendations are **educational financial guidance and mathematical estimates**. FinPilot is **not** a licensed Chartered Accountant, SEBI registered investment adviser (RIA), or legal professional. Consult a certified professional before executing property sales, loan refinancing, or statutory tax filings.

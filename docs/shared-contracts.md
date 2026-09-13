@@ -22,30 +22,32 @@
 
 ---
 
-### Contract 2: Deposit Interest Telemetry (Nidhish <- Vignesh)
-* **Endpoint**: `GET /api/v1/internal/cfo/deposits-interest`
-* **Caller**: Nidhish (Deposit Interest Tax Engine)
-* **Handler**: Vignesh (Deposits Management Service)
-* **Purpose**: Provides accrued and paid FD/RD interest for Section 80TTA/80TTB calculation and Section 194A TDS reconciliation.
+### Contract 2: Real Estate & Plot Sales Telemetry (Nidhish <- Vignesh)
+* **Endpoint**: `GET /api/v1/internal/cfo/real-estate-trades`
+* **Caller**: Nidhish (Real Estate Capital Gains Engine)
+* **Handler**: Vignesh (Real Estate Management Service)
+* **Purpose**: Delivers realized property/plot sales, acquisition date, base cost, stamp duty, improvement costs, and sale proceeds for Section 54/54EC capital gains calculations.
 
 #### Response Schema
 ```json
 {
   "user_id": "usr_vignesh_01",
   "financial_year": "2026-2027",
-  "total_fd_interest_earned": 4250000,
-  "total_rd_interest_earned": 118000,
-  "projected_fy_interest": 6120000,
-  "currency": "INR",
-  "deposits": [
+  "real_estate_sales": [
     {
-      "deposit_id": "fd_hdfc_01",
-      "bank": "HDFC Bank",
-      "principal": 50000000,
-      "interest_rate_pct": 7.10,
-      "accrued_interest": 1528000,
-      "tds_deducted_so_far": 0,
-      "estimated_tds_sec194a": 364500
+      "property_id": "prop_plot_devanahalli_42",
+      "property_name": "Devanahalli Airport Plot #42",
+      "property_type": "LAND_PLOT",
+      "acquisition_date": "2022-01-15",
+      "sale_date": "2026-09-10",
+      "holding_duration_days": 1699,
+      "base_purchase_price": 150000000,
+      "stamp_duty_and_fees": 12000000,
+      "capital_improvements": 5000000,
+      "total_cost_basis": 167000000,
+      "gross_sale_proceeds": 210000000,
+      "gross_capital_gain": 43000000,
+      "eligible_for_sec54ec": true
     }
   ]
 }
@@ -53,38 +55,27 @@
 
 ---
 
-### Contract 3: Loan Repayment & Interest Telemetry (Nidhish <- Vignesh)
+### Contract 3: Deposit Interest Telemetry (Nidhish <- Vignesh)
+* **Endpoint**: `GET /api/v1/internal/cfo/deposits-interest`
+* **Caller**: Nidhish (Deposit Interest Tax Engine)
+* **Handler**: Vignesh (Deposits Management Service)
+* **Purpose**: Provides accrued and paid FD/RD interest for Section 80TTA/80TTB calculation and Section 194A TDS reconciliation.
+
+---
+
+### Contract 4: Loan Repayment & Interest Telemetry (Nidhish <- Vignesh)
 * **Endpoint**: `GET /api/v1/internal/cfo/loans-tax-data`
 * **Caller**: Nidhish (Loan Tax Relief Engine)
 * **Handler**: Vignesh (Loan Management Service)
 * **Purpose**: Provides exact home loan interest paid (Section 24b), principal repaid (Section 80C), and education loan interest (Section 80E).
 
-#### Response Schema
-```json
-{
-  "user_id": "usr_vignesh_01",
-  "financial_year": "2026-2027",
-  "home_loan": {
-    "has_active_loan": true,
-    "annual_interest_projected": 21800000,
-    "eligible_sec24b_interest": 20000000,
-    "annual_principal_projected": 11760000,
-    "eligible_sec80c_principal": 11760000
-  },
-  "education_loan": {
-    "has_active_loan": false,
-    "eligible_sec80e_interest": 0
-  }
-}
-```
-
 ---
 
-### Contract 4: Full Balance Sheet & CFO Recommendations (Nidhish <- Vignesh)
+### Contract 5: Full Balance Sheet & CFO Intelligence (Nidhish <- Vignesh)
 * **Endpoint**: `GET /api/v1/internal/cfo/cfo-intelligence`
-* **Caller**: Nidhish (Conversational AI Financial Assistant)
+* **Caller**: Nidhish (Conversational AI Financial Copilot)
 * **Handler**: Vignesh (Personal CFO Recommendations Engine)
-* **Purpose**: Provides the unified balance sheet state, debt prepayment scenarios, and 6-pillar recommendations to ground conversational AI answers.
+* **Purpose**: Provides the complete financial life tracker state across all 9 asset classes and 7 liability types to answer the 11 Core Questions.
 
 #### Response Schema
 ```json
@@ -95,22 +86,53 @@
     "total_liabilities": 341500000,
     "net_worth_value": 140500000
   },
+  "asset_breakdown": {
+    "liquid_and_cash": 15000000,
+    "bank_deposits_fd_rd": 85000000,
+    "equities_and_mfs": 185000000,
+    "real_estate_and_plots": 120000000,
+    "retirement_epf_ppf": 52000000,
+    "precious_metals_gold": 25000000
+  },
+  "liability_breakdown": {
+    "home_loans": 324000000,
+    "vehicle_loans": 12000000,
+    "credit_cards": 5500000
+  },
   "cash_flow": {
     "monthly_surplus": 4500000,
     "monthly_burn": 11500000
   },
-  "top_recommendations": [
+  "cfo_recommendations_6_pillars": [
+    {
+      "pillar": "SAVE",
+      "title": "Discretionary Spending Review",
+      "message": "Trimming subscriptions could free ₹1,200/mo into emergency savings."
+    },
+    {
+      "pillar": "INVEST",
+      "title": "Idle Cash Deployment",
+      "message": "Deploy ₹1,40,000 idle cash into diversified index equity funds."
+    },
+    {
+      "pillar": "PROTECT",
+      "title": "Emergency Fund Allocation",
+      "message": "Maintain ₹3,00,000 in liquid reserve representing 6 months of baseline living expenses."
+    },
     {
       "pillar": "REDUCE_DEBT",
       "title": "High-Interest Personal Loan Payoff",
-      "message": "Paying ₹50,000 on your 12.5% personal loan yields an estimated ₹6,250 in annual interest savings.",
-      "priority": "HIGH"
+      "message": "Deploy maturing FD proceeds to eliminate ₹3,00,000 personal loan costing 12.5%."
     },
     {
-      "pillar": "OPTIMIZE_DEPOSITS",
-      "title": "Upcoming SBI FD Maturity",
-      "message": "₹2,00,000 SBI FD matures on 12 Nov. Review reallocation options before default renewal.",
-      "priority": "MEDIUM"
+      "pillar": "OPTIMIZE_TAX",
+      "title": "Section 24(b) Deduction Claim",
+      "message": "Claim maximum ₹2,00,000 deduction on home loan interest under Old Regime."
+    },
+    {
+      "pillar": "REACH_GOALS",
+      "title": "House Down Payment Acceleration",
+      "message": "Channel monthly cash surplus to achieve milestone 3 months ahead of schedule."
     }
   ]
 }
@@ -118,39 +140,23 @@
 
 ---
 
-### Contract 5: Subscription & Recurring Telemetry for AI (Nidhish <- Vignesh)
-* **Endpoint**: `GET /api/v1/internal/cfo/subscriptions-summary`
-* **Caller**: Nidhish (AI Financial Assistant / Insights Engine)
-* **Handler**: Vignesh (Subscription & Recurring Payment Engine)
-* **Purpose**: Provides detected active subscriptions, monthly cadence, and upcoming charges.
-
----
-
-### Contract 6: Gross Income Query (Nidhish <- Vignesh)
-* **Endpoint**: `GET /api/v1/internal/cfo/income-summary`
-* **Caller**: Nidhish (Tax Engine)
-* **Handler**: Vignesh (Income & Ledger Service)
-* **Purpose**: Ingests total gross income across categories to calculate annual taxable income.
-
----
-
-### Contract 7: Investment Trade History (Nidhish <- Vignesh)
+### Contract 6: Stock, Mutual Fund & IPO Trades (Nidhish <- Vignesh)
 * **Endpoint**: `GET /api/v1/internal/cfo/investment-trades`
 * **Caller**: Nidhish (Capital Gains Engine)
 * **Handler**: Vignesh (Portfolio Service)
-* **Purpose**: Retrieves buy/sell trade pairs identified from recognized brokerages (e.g. Zerodha, Groww) to calculate STCG and LTCG.
+* **Purpose**: Retrieves buy/sell trade pairs and IPO listing day flips to calculate STCG and LTCG.
 
 ---
 
-### Contract 8: Deductible Expense Candidates (Nidhish <- Vignesh)
-* **Endpoint**: `GET /api/v1/internal/cfo/deductible-expenses`
-* **Caller**: Nidhish (Tax Optimization Engine)
-* **Handler**: Vignesh (Expense Service)
-* **Purpose**: Surfaces transactions tagged as potential tax deductions under Section 80C, 80D, 80G, or HRA.
+### Contract 7: Gross Income Query (Nidhish <- Vignesh)
+* **Endpoint**: `GET /api/v1/internal/cfo/income-summary`
+* **Caller**: Nidhish (Tax Engine)
+* **Handler**: Vignesh (Income & Ledger Service)
+* **Purpose**: Ingests total gross income across categories (salary, freelance, rental, interest, dividends).
 
 ---
 
-### Contract 9: Tax Rule Status & Attribution (Vignesh <- Nidhish)
+### Contract 8: Tax Rule Status & Attribution (Vignesh <- Nidhish)
 * **Endpoint**: `GET /api/v1/internal/ca/tax-rules/status`
 * **Caller**: Vignesh (Dashboard & Reporting Service)
 * **Handler**: Nidhish (Official Tax Rules Update Engine)
