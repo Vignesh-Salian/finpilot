@@ -1,13 +1,13 @@
-# Nidhidh — Personal CA & Intelligence Domain (Tax, Sync & AI)
+﻿# Nidhish — Personal CA & Intelligence Domain (Tax, Sync & AI)
 
-> **Owner**: Nidhidh  
+> **Owner**: Nidhish  
 > **Domain**: Personal CA Engine — Tax Computation, TDS, Capital Gains, Financial Sync & AI Assistant
 
 ---
 
 ## 1. Domain Overview & Mandate
 
-Nidhidh owns the **Personal CA & Intelligence** architecture of FinPilot. His objective is to transform reactive, annual tax filing into proactive, automated year-round tax optimization, seamless authorized bank data synchronization, and intelligent AI-powered financial advisory.
+Nidhish owns the **Personal CA & Intelligence** architecture of FinPilot. His objective is to transform reactive, annual tax filing into proactive, automated year-round tax optimization, seamless authorized bank data synchronization, and intelligent AI-powered financial advisory.
 
 ---
 
@@ -33,16 +33,16 @@ Nidhidh owns the **Personal CA & Intelligence** architecture of FinPilot. His ob
 * **Net Worth Computation**: Consolidating asset balances vs. liability debts into historical net worth snapshots.
 * **Financial Goals**: Goal timelines, target amounts, and monthly SIP contribution planning.
 
-### I DEPEND ON (What Nidhidh Needs from Vignesh)
+### I DEPEND ON (What Nidhish Needs from Vignesh)
 * **Gross Income Data (`GET /api/v1/internal/cfo/income-summary`)**: Vignesh provides gross salary, dividend, and other source records needed to calculate gross total income.
 * **Investment Trade Lots (`GET /api/v1/internal/cfo/investment-trades`)**: Vignesh provides buy/sell transaction pairs, asset classes, and dates needed to calculate capital gains.
 * **Deductible Expense Candidates (`GET /api/v1/internal/cfo/deductible-expenses`)**: Vignesh provides transactions flagged as potential tax deductions (insurance premiums, tuition fees, donations).
 * **Aggregated Financial Context (`GET /api/v1/internal/cfo/user-context`)**: Vignesh provides net worth, cash flow metrics, and budget statuses to ground the AI Assistant's answers.
 
-### I PROVIDE (What Nidhidh Provides to Vignesh)
-* **Standardized Ingestion Feed (`POST /api/v1/internal/transactions/ingest`)**: Nidhidh parses bank statements / sync streams and feeds standardized transaction records into Vignesh's ledger.
-* **Accrued Tax Provisions (`GET /api/v1/internal/ca/tax-summary`)**: Nidhidh exposes estimated accrued tax liability so Vignesh can calculate post-tax net worth and cash flow projections.
-* **Notification Webhook (`POST /api/v1/internal/notifications/trigger`)**: Nidhidh provides an endpoint for Vignesh's budget and goal engines to dispatch user alerts.
+### I PROVIDE (What Nidhish Provides to Vignesh)
+* **Standardized Ingestion Feed (`POST /api/v1/internal/transactions/ingest`)**: Nidhish parses bank statements / sync streams and feeds standardized transaction records into Vignesh's ledger.
+* **Accrued Tax Provisions (`GET /api/v1/internal/ca/tax-summary`)**: Nidhish exposes estimated accrued tax liability so Vignesh can calculate post-tax net worth and cash flow projections.
+* **Notification Webhook (`POST /api/v1/internal/notifications/trigger`)**: Nidhish provides an endpoint for Vignesh's budget and goal engines to dispatch user alerts.
 
 ---
 

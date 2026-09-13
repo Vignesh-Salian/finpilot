@@ -1,4 +1,4 @@
-# FinPilot — Your Personal Finance, Investment & Tax Assistant
+﻿# FinPilot — Your Personal Finance, Investment & Tax Assistant
 
 > **The all-in-one financial cockpit designed to function as your Personal CFO + Personal CA Assistant.**
 
@@ -30,7 +30,7 @@ finpilot/
 ├── vignesh/                       # VIGNESH'S DOMAIN: Personal CFO (Finance & Investments)
 │   └── README.md                  # Responsibilities, boundaries, deliverables & checklist
 │
-└── nidhidh/                       # NIDHIDH'S DOMAIN: Personal CA & AI (Tax, Integrations & AI)
+└── nidhish/                       # NIDHISH'S DOMAIN: Personal CA & AI (Tax, Integrations & AI)
     └── README.md                  # Responsibilities, boundaries, deliverables & checklist
 ```
 
@@ -39,7 +39,7 @@ finpilot/
 | Engineer | Primary Role | Domain Coverage |
 | :--- | :--- | :--- |
 | **Vignesh** | **Personal CFO Engine** | Income Tracking, Expense Management, Transaction Ledger, Auto-Categorization, Cash Flow, Budgets, Financial Goals, Investments (Stocks, MFs, ETFs, FDs, Gold), Net Worth, Financial Reports |
-| **Nidhidh** | **Personal CA & Intelligence** | Tax Engine, Taxable Income Tracking, TDS Tracking & Reconciliation, Capital Gains, Tax Estimation, Tax-Regime Comparison, Tax-Saving Analysis, Bank Sync Integrations, AI Assistant, Alerts |
+| **Nidhish** | **Personal CA & Intelligence** | Tax Engine, Taxable Income Tracking, TDS Tracking & Reconciliation, Capital Gains, Tax Estimation, Tax-Regime Comparison, Tax-Saving Analysis, Bank Sync Integrations, AI Assistant, Alerts |
 
 ---
 
@@ -134,7 +134,7 @@ FinPilot operates on the philosophy that **financial data is sacred**. Strict se
 ## 5. Ownership Rules & Collaboration Process
 
 * **`vignesh/`**: Contains documentation, specifications, schemas, and future source modules owned by Vignesh (Personal CFO & Investment domain).
-* **`nidhidh/`**: Contains documentation, specifications, schemas, and future source modules owned by Nidhidh (Personal CA, Sync & AI domain).
+* **`nidhish/`**: Contains documentation, specifications, schemas, and future source modules owned by Nidhish (Personal CA, Sync & AI domain).
 * **Shared Architecture Collaboration**:
   * When shared infrastructure (e.g., unified authentication, API gateway, global UI shell) is developed, it must adhere to the interface contracts defined in [`docs/shared-contracts.md`](./docs/shared-contracts.md).
   * Neither developer writes directly to the other's core database models or private service layers. Communication occurs exclusively over versioned APIs or event queues.

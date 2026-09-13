@@ -1,6 +1,6 @@
-# FinPilot Shared Contracts & Collaboration Specification
+﻿# FinPilot Shared Contracts & Collaboration Specification
 
-> **Inter-domain interface specifications connecting Vignesh (Personal CFO) and Nidhidh (Personal CA & AI)**
+> **Inter-domain interface specifications connecting Vignesh (Personal CFO) and Nidhish (Personal CA & AI)**
 
 ---
 
@@ -14,9 +14,9 @@
 
 ## 2. Shared API Contracts
 
-### Contract 1: External Transaction Ingestion (Nidhidh -> Vignesh)
+### Contract 1: External Transaction Ingestion (Nidhish -> Vignesh)
 * **Endpoint**: `POST /api/v1/internal/transactions/ingest`
-* **Caller**: Nidhidh (Bank Sync / Statement Ingestion Service)
+* **Caller**: Nidhish (Bank Sync / Statement Ingestion Service)
 * **Handler**: Vignesh (Ledger & Auto-Categorization Service)
 * **Purpose**: Feeds standardized transaction records parsed from bank statements or Account Aggregator streams into the core ledger.
 
@@ -54,9 +54,9 @@
 
 ---
 
-### Contract 2: Gross Income Query (Nidhidh <- Vignesh)
+### Contract 2: Gross Income Query (Nidhish <- Vignesh)
 * **Endpoint**: `GET /api/v1/internal/cfo/income-summary`
-* **Caller**: Nidhidh (Tax Engine)
+* **Caller**: Nidhish (Tax Engine)
 * **Handler**: Vignesh (Income & Ledger Service)
 * **Purpose**: Ingests total gross income across categories to calculate annual taxable income.
 
@@ -76,9 +76,9 @@
 
 ---
 
-### Contract 3: Investment Trade History (Nidhidh <- Vignesh)
+### Contract 3: Investment Trade History (Nidhish <- Vignesh)
 * **Endpoint**: `GET /api/v1/internal/cfo/investment-trades`
-* **Caller**: Nidhidh (Capital Gains Engine)
+* **Caller**: Nidhish (Capital Gains Engine)
 * **Handler**: Vignesh (Portfolio Service)
 * **Purpose**: Retrieves buy/sell trade pairs with dates and prices to calculate STCG and LTCG.
 
@@ -106,9 +106,9 @@
 
 ---
 
-### Contract 4: Financial Telemetry for AI (Nidhidh <- Vignesh)
+### Contract 4: Financial Telemetry for AI (Nidhish <- Vignesh)
 * **Endpoint**: `GET /api/v1/internal/cfo/user-context`
-* **Caller**: Nidhidh (AI Financial Assistant)
+* **Caller**: Nidhish (AI Financial Assistant)
 * **Handler**: Vignesh (CFO Aggregation Service)
 * **Purpose**: Delivers aggregated cash flow metrics and top expenses to ground AI responses without passing raw PII.
 

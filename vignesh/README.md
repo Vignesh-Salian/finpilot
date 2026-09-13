@@ -1,4 +1,4 @@
-# Vignesh — Personal CFO Domain (Finance & Investments)
+﻿# Vignesh — Personal CFO Domain (Finance & Investments)
 
 > **Owner**: Vignesh  
 > **Domain**: Personal CFO Engine — Cash Flow, Transaction Ledger, Budgets, Investments & Net Worth
@@ -25,10 +25,10 @@ Vignesh owns the **Personal CFO** architecture of FinPilot. His objective is to 
 * **Net Worth Engine**: Asset and liability balance consolidation, historical equity curves, debt amortization, and net worth milestone alerts.
 * **Financial Reports**: Monthly cash flow statements, P&L reports, spending heatmaps, category distributions, and CSV/PDF export engines.
 
-### I DO NOT OWN (Owned by Nidhidh)
+### I DO NOT OWN (Owned by Nidhish)
 * **Tax Management & Slabs**: Tax brackets, surcharge, cess, 87A rebates, and tax computation algorithms.
 * **TDS Tracking & Form 26AS/AIS**: Deductions at source tracking and government tax credit reconciliation.
-* **Capital Gains Tax Engine**: STCG/LTCG tax classification, holding period indexation, and Section 112A calculations (Vignesh provides the raw trade logs; Nidhidh calculates the tax).
+* **Capital Gains Tax Engine**: STCG/LTCG tax classification, holding period indexation, and Section 112A calculations (Vignesh provides the raw trade logs; Nidhish calculates the tax).
 * **Advance Tax Projections**: Quarterly installment forecasting and Sections 234B/C interest calculations.
 * **Tax-Regime Comparison**: Old vs. New tax regime comparison simulator and tax-saving recommendations.
 * **Bank Integrations & Sync**: Account Aggregator APIs, bank statement parsers, and raw transaction ingestion workers.
@@ -36,16 +36,16 @@ Vignesh owns the **Personal CFO** architecture of FinPilot. His objective is to 
 * **Notification Dispatcher**: Push/email/SMS notification delivery infrastructure.
 * **Security Key Vault**: Master credential encryption, OAuth token lifecycle management.
 
-### I DEPEND ON (What Vignesh Needs from Nidhidh)
-* **Standardized Ingested Transactions**: Nidhidh's sync engine extracts external transactions from bank statements or Account Aggregators and invokes Vignesh's `POST /api/v1/internal/transactions/ingest`.
-* **Tax Liability Provisions**: Vignesh queries Nidhidh's `GET /api/v1/internal/ca/tax-summary` to deduct accrued tax liabilities from the Net Worth and cash flow forecasts.
-* **Notification Webhook**: Vignesh emits budget breach and goal milestone events to Nidhidh's `POST /api/v1/internal/notifications/trigger` for multi-channel dispatch.
+### I DEPEND ON (What Vignesh Needs from Nidhish)
+* **Standardized Ingested Transactions**: Nidhish's sync engine extracts external transactions from bank statements or Account Aggregators and invokes Vignesh's `POST /api/v1/internal/transactions/ingest`.
+* **Tax Liability Provisions**: Vignesh queries Nidhish's `GET /api/v1/internal/ca/tax-summary` to deduct accrued tax liabilities from the Net Worth and cash flow forecasts.
+* **Notification Webhook**: Vignesh emits budget breach and goal milestone events to Nidhish's `POST /api/v1/internal/notifications/trigger` for multi-channel dispatch.
 
-### I PROVIDE (What Vignesh Provides to Nidhidh)
-* **Income Summary (`GET /api/v1/internal/cfo/income-summary`)**: Provides gross salary, freelance income, and dividend records for a fiscal year to feed Nidhidh's Tax Engine.
-* **Investment Trades (`GET /api/v1/internal/cfo/investment-trades`)**: Provides buy/sell pairs, purchase dates, sale dates, quantities, and cost basis for Nidhidh's Capital Gains calculator.
+### I PROVIDE (What Vignesh Provides to Nidhish)
+* **Income Summary (`GET /api/v1/internal/cfo/income-summary`)**: Provides gross salary, freelance income, and dividend records for a fiscal year to feed Nidhish's Tax Engine.
+* **Investment Trades (`GET /api/v1/internal/cfo/investment-trades`)**: Provides buy/sell pairs, purchase dates, sale dates, quantities, and cost basis for Nidhish's Capital Gains calculator.
 * **Deductible Expense Candidates (`GET /api/v1/internal/cfo/deductible-expenses`)**: Surfaces expenses flagged as eligible for tax deductions (e.g., life insurance, health insurance, tuition fees, charitable donations).
-* **Aggregated CFO Context (`GET /api/v1/internal/cfo/user-context`)**: Delivers net worth, current month cash flow, burn rate, and top spending categories to ground Nidhidh's AI Assistant.
+* **Aggregated CFO Context (`GET /api/v1/internal/cfo/user-context`)**: Delivers net worth, current month cash flow, burn rate, and top spending categories to ground Nidhish's AI Assistant.
 
 ---
 
@@ -55,7 +55,7 @@ Vignesh owns the **Personal CFO** architecture of FinPilot. His objective is to 
 * **Objective**: Track all incoming cash flows, frequency, predictability, and taxability status.
 * **Responsibilities**: Multi-source income logging, automated salary cycle detection, bonus attribution.
 * **Expected Deliverables**: Income CRUD API, recurring income detector, income breakdown views.
-* **Dependencies**: Bank ingestion feed from Nidhidh.
+* **Dependencies**: Bank ingestion feed from Nidhish.
 * **APIs Provided**: `GET /api/v1/cfo/income`, `POST /api/v1/cfo/income`, `GET /api/v1/internal/cfo/income-summary`.
 * **Testing Requirements**: Recurring date projection tests, multi-currency conversion accuracy.
 * **Security**: Enforce strict user isolation; encrypt employer and account details.
@@ -64,7 +64,7 @@ Vignesh owns the **Personal CFO** architecture of FinPilot. His objective is to 
 * **Objective**: Provide granular logging and visibility into every outgoing rupee/cent.
 * **Responsibilities**: Expense logging, payment mode tagging (Credit Card, Debit Card, UPI, Cash), merchant tracking, split expenses among participants.
 * **Expected Deliverables**: Expense entry endpoints, split bill calculator, merchant normalization engine.
-* **Dependencies**: Ingested transactions from Nidhidh's sync engine.
+* **Dependencies**: Ingested transactions from Nidhish's sync engine.
 * **APIs Provided**: `GET /api/v1/cfo/expenses`, `POST /api/v1/cfo/expenses`, `PATCH /api/v1/cfo/expenses/:id`.
 * **Testing Requirements**: Split allocation sum checks (splits must equal 100% of expense amount).
 * **Security**: No card CVVs or banking credentials recorded.
@@ -73,7 +73,7 @@ Vignesh owns the **Personal CFO** architecture of FinPilot. His objective is to 
 * **Objective**: Serve as the immutable, double-entry financial ledger of FinPilot.
 * **Responsibilities**: Balance tracking across accounts (Bank, Wallet, Demat, Credit Card), transaction state machine (`PENDING` -> `CLEARED` -> `RECONCILED`), duplicate detection.
 * **Expected Deliverables**: Thread-safe transaction ledger service, balance snapshot tables.
-* **Dependencies**: Ingestion pipeline from Nidhidh.
+* **Dependencies**: Ingestion pipeline from Nidhish.
 * **APIs Provided**: `POST /api/v1/internal/transactions/ingest`, `GET /api/v1/cfo/transactions`.
 * **Testing Requirements**: Ledger balance invariance: $\sum \text{Debits} - \sum \text{Credits} = \text{Balance}$.
 * **Security**: Append-only audit log; corrections must be posted as offsetting adjustments, not hard deletes.
@@ -82,7 +82,7 @@ Vignesh owns the **Personal CFO** architecture of FinPilot. His objective is to 
 * **Objective**: Automate classification of raw transactions into meaningful budgeting buckets.
 * **Responsibilities**: Hierarchical categories (Parent -> Child), 50/30/20 standard rules, keyword & regex rule matching engine with priority ranking.
 * **Expected Deliverables**: Rule evaluation engine, category manager UI and APIs.
-* **Dependencies**: Raw transaction narrations from Nidhidh's sync engine.
+* **Dependencies**: Raw transaction narrations from Nidhish's sync engine.
 * **APIs Provided**: `GET /api/v1/cfo/categories`, `POST /api/v1/cfo/rules/evaluate`.
 * **Testing Requirements**: Benchmark rule matcher on 1,000 transactions in < 50ms.
 * **Security**: ReDoS (Regular Expression Denial of Service) protection on user-entered regex rules.
@@ -91,7 +91,7 @@ Vignesh owns the **Personal CFO** architecture of FinPilot. His objective is to 
 * **Objective**: Enforce spending discipline through proactive envelope budgeting.
 * **Responsibilities**: Monthly category caps, rollover unspent amounts, warning threshold triggers (80%, 100%).
 * **Expected Deliverables**: Budgeting calculation engine, variance analytics, threshold alerts.
-* **Dependencies**: Real-time expense aggregations; triggers Nidhidh's notification service.
+* **Dependencies**: Real-time expense aggregations; triggers Nidhish's notification service.
 * **APIs Provided**: `GET /api/v1/cfo/budgets`, `POST /api/v1/cfo/budgets`.
 * **Testing Requirements**: Rollover arithmetic verification across month boundaries.
 * **Security**: Safe threshold triggers without user data leakage.
@@ -127,7 +127,7 @@ Vignesh owns the **Personal CFO** architecture of FinPilot. His objective is to 
 * **Objective**: Provide an accurate, real-time calculation of total assets minus total liabilities.
 * **Responsibilities**: Summing all asset values (cash, investments, real estate, deposits) and deducting liabilities (mortgages, personal loans, credit card balances); daily/monthly snapshotting.
 * **Expected Deliverables**: Net worth computation engine, time-series historical chart API.
-* **Dependencies**: Accounts ledger, Investment valuations, and Tax provisions from Nidhidh.
+* **Dependencies**: Accounts ledger, Investment valuations, and Tax provisions from Nidhish.
 * **APIs Provided**: `GET /api/v1/cfo/net-worth`.
 * **Testing Requirements**: Historical snapshot integrity; backdated transaction adjustments.
 * **Security**: Field-level encryption on loan and asset account numbers.
@@ -158,7 +158,7 @@ Vignesh owns the **Personal CFO** architecture of FinPilot. His objective is to 
 3. **Step 3: Income, Expense & Budgets**: Expense entry, envelope budgeting, rollover logic, and variance tracking.
 4. **Step 4: Investment Portfolio & Goals**: Holding positions, trade lot tracking, XIRR engine, goal projection curves.
 5. **Step 5: Net Worth & Reports**: Consolidated balance aggregation, historical snapshots, PDF/CSV reports.
-6. **Step 6: Dashboard & CA Handshakes**: CFO cockpit widgets, verifying internal API handshakes with Nidhidh.
+6. **Step 6: Dashboard & CA Handshakes**: CFO cockpit widgets, verifying internal API handshakes with Nidhish.
 
 ---
 
@@ -168,9 +168,9 @@ Vignesh owns the **Personal CFO** architecture of FinPilot. His objective is to 
 - [ ] Implement Ledger balance consistency check unit tests.
 - [ ] Build high-performance regex/keyword categorization rule evaluator.
 - [ ] Implement `POST /api/v1/internal/transactions/ingest` conforming to `docs/shared-contracts.md`.
-- [ ] Implement `GET /api/v1/internal/cfo/income-summary` for Nidhidh's Tax Engine.
-- [ ] Implement `GET /api/v1/internal/cfo/investment-trades` for Nidhidh's Capital Gains Engine.
+- [ ] Implement `GET /api/v1/internal/cfo/income-summary` for Nidhish's Tax Engine.
+- [ ] Implement `GET /api/v1/internal/cfo/investment-trades` for Nidhish's Capital Gains Engine.
 - [ ] Implement `GET /api/v1/internal/cfo/deductible-expenses` for Section 80C/80D analyzer.
-- [ ] Implement `GET /api/v1/internal/cfo/user-context` for Nidhidh's AI Assistant.
+- [ ] Implement `GET /api/v1/internal/cfo/user-context` for Nidhish's AI Assistant.
 - [ ] Implement XIRR calculation with automated test vectors.
 - [ ] Build responsive CFO Dashboard UI components.
