@@ -6,7 +6,7 @@ export interface IAccountRepository {
   findById(id: string): Account | undefined;
   findAll(): Account[];
   updateBalance(id: string, deltaPaise: number): Account;
-  update(id: string, updates: { name?: string; type?: AccountType; currency?: string }): Account;
+  update(id: string, updates: { name?: string; type?: AccountType; currency?: string; bankId?: string | null }): Account;
   delete(id: string): boolean;
   clear(): void;
 }
@@ -34,6 +34,7 @@ export class InMemoryAccountRepository implements IAccountRepository {
       type: data.type,
       balancePaise: data.balancePaise,
       currency: data.currency || 'INR',
+      bankId: data.bankId ? data.bankId.trim() : undefined,
       createdAt: now,
       updatedAt: now
     };
@@ -66,7 +67,7 @@ export class InMemoryAccountRepository implements IAccountRepository {
     return { ...acc };
   }
 
-  update(id: string, updates: { name?: string; type?: AccountType; currency?: string }): Account {
+  update(id: string, updates: { name?: string; type?: AccountType; currency?: string; bankId?: string | null }): Account {
     const acc = this.accounts.get(id);
     if (!acc) {
       throw new NotFoundError(`Account not found: ${id}`);
@@ -91,6 +92,10 @@ export class InMemoryAccountRepository implements IAccountRepository {
         throw new ValidationError('Currency cannot be empty.');
       }
       acc.currency = updates.currency.trim();
+    }
+
+    if ('bankId' in updates) {
+      acc.bankId = updates.bankId ? updates.bankId.trim() : undefined;
     }
 
     acc.updatedAt = new Date().toISOString();

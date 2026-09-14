@@ -22,6 +22,7 @@ export interface Account {
   type: AccountType;
   balancePaise: number; // Stored in integer paise (₹1.00 = 100 paise)
   currency: string;
+  bankId?: string; // Optional canonical bank reference
   createdAt: string;
   updatedAt: string;
 }
@@ -103,7 +104,73 @@ export interface Transaction {
   date: string; // ISO date string YYYY-MM-DD
   description: string;
   categoryId?: string; // Optional for transfer, required/recommended for income/expense
+  merchantId?: string; // Optional recognized or explicitly assigned merchant
   notes?: string;
   createdAt: string;
   updatedAt: string;
 }
+
+export interface Merchant {
+  id: string;
+  canonicalName: string;
+  normalizedKey: string;
+  aliases?: string[];
+  logoKey?: string;
+  logoUrl?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface MerchantRecognitionResult {
+  merchantId: string | null;
+  canonicalName: string | null;
+}
+
+export interface CreateMerchantDTO {
+  canonicalName: string;
+  aliases?: string[];
+  logoKey?: string;
+  logoUrl?: string;
+}
+
+export interface UpdateMerchantDTO {
+  canonicalName?: string;
+  aliases?: string[];
+  logoKey?: string;
+  logoUrl?: string;
+}
+
+export interface Bank {
+  id: string;
+  canonicalName: string;
+  normalizedKey: string;
+  aliases?: string[];
+  domain?: string; // Canonical bank domain (e.g. 'hdfcbank.com', 'sbi.co.in')
+  logoKey?: string;
+  logoUrl?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface BankIdentificationResult {
+  bankId: string | null;
+  canonicalName: string | null;
+}
+
+export interface CreateBankDTO {
+  canonicalName: string;
+  aliases?: string[];
+  domain?: string;
+  logoKey?: string;
+  logoUrl?: string;
+}
+
+export interface UpdateBankDTO {
+  canonicalName?: string;
+  aliases?: string[];
+  domain?: string;
+  logoKey?: string;
+  logoUrl?: string;
+}
+
+

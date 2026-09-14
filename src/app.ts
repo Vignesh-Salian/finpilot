@@ -5,6 +5,8 @@ import { InMemoryAccountRepository } from './repositories/account.repository';
 import { InMemoryCategoryRepository } from './repositories/category.repository';
 import { InMemoryTransactionRepository } from './repositories/transaction.repository';
 import { InMemoryBudgetRepository } from './repositories/budget.repository';
+import { InMemoryMerchantRepository } from './repositories/merchant.repository';
+import { InMemoryBankRepository } from './repositories/bank.repository';
 import {
   ValidationError,
   NotFoundError,
@@ -22,11 +24,23 @@ export function createApp() {
   const categoryRepo = new InMemoryCategoryRepository();
   const transactionRepo = new InMemoryTransactionRepository();
   const budgetRepo = new InMemoryBudgetRepository();
-  const ledgerService = new LedgerService(accountRepo, categoryRepo, transactionRepo, budgetRepo);
+  const merchantRepo = new InMemoryMerchantRepository();
+  merchantRepo.seedDefaults();
+  const bankRepo = new InMemoryBankRepository();
+  bankRepo.seedDefaults();
+  const ledgerService = new LedgerService(
+    accountRepo,
+    categoryRepo,
+    transactionRepo,
+    budgetRepo,
+    merchantRepo,
+    undefined,
+    bankRepo
+  );
 
-  // Seed standard dev accounts
-  accountRepo.create({ name: 'HDFC Savings', type: AccountType.SAVINGS, balancePaise: 0, currency: 'INR' });
-  accountRepo.create({ name: 'Cash Wallet', type: AccountType.CASH_WALLET, balancePaise: 0, currency: 'INR' });
+  // Seed standard dev accounts: link HDFC Savings to HDFC Bank, leave Cash Wallet unlinked
+  ledgerService.createAccount({ name: 'HDFC Savings', type: AccountType.SAVINGS, initialBalancePaise: 0, currency: 'INR' });
+  ledgerService.createAccount({ name: 'Cash Wallet', type: AccountType.CASH_WALLET, initialBalancePaise: 0, currency: 'INR' });
 
   // 1. Accounts API
   app.get('/api/accounts', (req: Request, res: Response) => {
@@ -270,10 +284,148 @@ export function createApp() {
     }
   });
 
+  // 5. Merchants API (Milestone 3 & 3.1)
+  // IMPORTANT: /api/merchants/recognize and /api/merchants/categorize MUST be registered BEFORE /api/merchants/:id
+  app.post('/api/merchants/recognize', (req: Request, res: Response) => {
+    const description = typeof req.body?.description === 'string' ? req.body.description : '';
+    const result = ledgerService.recognizeMerchant(description);
+    res.json(result);
+  });
+
+  app.post('/api/merchants/categorize', (req: Request, res: Response) => {
+    const description = typeof req.body?.description === 'string' ? req.body.description : '';
+    const result = ledgerService.categorizeMerchant(description);
+    res.json(result);
+  });
+
+  app.get('/api/merchants', (req: Request, res: Response) => {
+    res.json(ledgerService.getMerchants());
+  });
+
+  app.post('/api/merchants', (req: Request, res: Response) => {
+    try {
+      const merchant = ledgerService.createMerchant(req.body);
+      res.status(201).json(merchant);
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/merchants/:id', (req: Request, res: Response) => {
+    try {
+      const merchant = ledgerService.getMerchantById(req.params.id as string);
+      res.json(merchant);
+    } catch (err: any) {
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.patch('/api/merchants/:id', (req: Request, res: Response) => {
+    try {
+      const updated = ledgerService.updateMerchant(req.params.id as string, req.body);
+      res.json(updated);
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.delete('/api/merchants/:id', (req: Request, res: Response) => {
+    try {
+      ledgerService.deleteMerchant(req.params.id as string);
+      res.json({ success: true });
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  // 6. Banks API (Milestone 3.2 & M3.2.1)
+  app.post('/api/banks/identify', (req: Request, res: Response) => {
+    const name = typeof req.body?.name === 'string' ? req.body.name : '';
+    const result = ledgerService.identifyBank(name);
+    res.json(result);
+  });
+
+  // Secure server-side logo proxy protecting private provider API keys
+  app.get('/api/banks/logo-proxy', async (req: Request, res: Response) => {
+    const domain = typeof req.query?.domain === 'string' ? req.query.domain.trim() : '';
+    if (!domain) {
+      return res.status(400).json({ error: 'Domain parameter is required' });
+    }
+    const cleanDomain = domain.replace(/[^a-zA-Z0-9.-]/g, '');
+    const apiKey = process.env.BANK_LOGO_API_KEY;
+    const template = process.env.BANK_LOGO_PROVIDER_URL_TEMPLATE || 'https://unavatar.io/{domain}';
+    const targetUrl = template.replace('{domain}', encodeURIComponent(cleanDomain)).replace('{apiKey}', apiKey || '');
+    try {
+      const response = await fetch(targetUrl);
+      if (!response.ok) {
+        return res.status(404).send('Logo not found');
+      }
+      const contentType = response.headers.get('content-type') || 'image/png';
+      res.setHeader('Content-Type', contentType);
+      res.setHeader('Cache-Control', 'public, max-age=86400');
+      const arrayBuffer = await response.arrayBuffer();
+      return res.send(Buffer.from(arrayBuffer));
+    } catch {
+      return res.status(502).send('Error fetching remote logo');
+    }
+  });
+
+  app.get('/api/banks', (req: Request, res: Response) => {
+    res.json(ledgerService.getBanks());
+  });
+
+  app.post('/api/banks', (req: Request, res: Response) => {
+    try {
+      const bank = ledgerService.createBank(req.body);
+      res.status(201).json(bank);
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/banks/:id', (req: Request, res: Response) => {
+    try {
+      const bank = ledgerService.getBankById(req.params.id as string);
+      res.json(bank);
+    } catch (err: any) {
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.patch('/api/banks/:id', (req: Request, res: Response) => {
+    try {
+      const updated = ledgerService.updateBank(req.params.id as string, req.body);
+      res.json(updated);
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.delete('/api/banks/:id', (req: Request, res: Response) => {
+    try {
+      ledgerService.deleteBank(req.params.id as string);
+      res.json({ success: true });
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
   // Health check
   app.get('/api/health', (req: Request, res: Response) => {
     res.json({ status: 'OK', timestamp: new Date().toISOString() });
   });
 
-  return { app, ledgerService, accountRepo, categoryRepo, transactionRepo, budgetRepo };
+  return { app, ledgerService, accountRepo, categoryRepo, transactionRepo, budgetRepo, merchantRepo, bankRepo };
 }

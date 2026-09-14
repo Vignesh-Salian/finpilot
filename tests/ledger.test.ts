@@ -4,7 +4,19 @@ import { InMemoryAccountRepository } from '../src/repositories/account.repositor
 import { InMemoryCategoryRepository } from '../src/repositories/category.repository';
 import { InMemoryTransactionRepository } from '../src/repositories/transaction.repository';
 import { InMemoryBudgetRepository } from '../src/repositories/budget.repository';
+import { InMemoryMerchantRepository } from '../src/repositories/merchant.repository';
+import { InMemoryBankRepository } from '../src/repositories/bank.repository';
 import { LedgerService } from '../src/services/ledger.service';
+import { mapMerchantToCategory } from '../src/services/merchant-category-mapper';
+import { LocalMerchantLogoResolver } from '../src/services/merchant-logo-resolver';
+import {
+  LocalBankLogoResolver,
+  CompositeBankLogoResolver,
+  ExternalProviderBankLogoResolver,
+  GenericFallbackBankLogoResolver,
+  CachedBankLogoResolver,
+  IBankLogoResolver
+} from '../src/services/bank-logo-resolver';
 import { AccountType, TransactionType, CategoryType } from '../src/domain/types';
 import { ValidationError, NotFoundError, InsufficientFundsError, BudgetCapacityExceededError } from '../src/domain/errors';
 
@@ -2422,4 +2434,2159 @@ describe('Source Data Edit / Delete Controls', () => {
     });
   });
 });
+
+describe('Milestone 3 — Merchant Recognition Foundation', () => {
+  let accountRepo: InMemoryAccountRepository;
+  let categoryRepo: InMemoryCategoryRepository;
+  let transactionRepo: InMemoryTransactionRepository;
+  let budgetRepo: InMemoryBudgetRepository;
+  let merchantRepo: InMemoryMerchantRepository;
+  let ledgerService: LedgerService;
+  let checkingAcc: any;
+  let foodCat: any;
+
+  beforeEach(() => {
+    accountRepo = new InMemoryAccountRepository();
+    categoryRepo = new InMemoryCategoryRepository();
+    transactionRepo = new InMemoryTransactionRepository();
+    budgetRepo = new InMemoryBudgetRepository();
+    merchantRepo = new InMemoryMerchantRepository();
+    merchantRepo.seedDefaults(); // Seeds Swiggy, Amazon, Uber, Zomato, Flipkart
+    ledgerService = new LedgerService(accountRepo, categoryRepo, transactionRepo, budgetRepo, merchantRepo);
+
+    checkingAcc = ledgerService.createAccount({
+      name: 'HDFC Checking',
+      type: AccountType.CHECKING,
+      initialBalancePaise: 5000000 // ₹50,000
+    });
+
+    foodCat = ledgerService.getCategories(CategoryType.EXPENSE).find(c => c.name === 'Food & Dining')!;
+  });
+
+  describe('1. Merchant Repository & CRUD Operations', () => {
+    it('1. creates merchant with canonical name and default normalizedKey', () => {
+      const m = ledgerService.createMerchant({ canonicalName: 'Starbucks Coffee' });
+      assert.ok(m.id);
+      assert.strictEqual(m.canonicalName, 'Starbucks Coffee');
+      assert.strictEqual(m.normalizedKey, 'starbucks coffee');
+      assert.strictEqual(m.aliases, undefined);
+    });
+
+    it('2. creates merchant with aliases and trims them', () => {
+      const m = ledgerService.createMerchant({
+        canonicalName: 'Netflix India',
+        aliases: ['NFLX', 'Netflix.com']
+      });
+      assert.strictEqual(m.canonicalName, 'Netflix India');
+      assert.deepStrictEqual(m.aliases, ['NFLX', 'Netflix.com']);
+    });
+
+    it('3. rejects creating merchant with empty canonical name', () => {
+      assert.throws(() => {
+        ledgerService.createMerchant({ canonicalName: '   ' });
+      }, ValidationError);
+    });
+
+    it('4. rejects creating duplicate merchant canonical name', () => {
+      assert.throws(() => {
+        ledgerService.createMerchant({ canonicalName: 'Swiggy' }); // Already seeded
+      }, (err: any) => {
+        assert.ok(err instanceof ValidationError);
+        assert.match(err.message, /already exists/i);
+        return true;
+      });
+    });
+
+    it('5. rejects alias collision with existing canonical name or alias', () => {
+      assert.throws(() => {
+        ledgerService.createMerchant({ canonicalName: 'New Brand', aliases: ['Amazon'] });
+      }, (err: any) => {
+        assert.ok(err instanceof ValidationError);
+        assert.match(err.message, /collides with existing merchant/i);
+        return true;
+      });
+    });
+
+    it('6. updates merchant canonical name and recomputes normalizedKey', () => {
+      const m = ledgerService.createMerchant({ canonicalName: 'BigBasket' });
+      const updated = ledgerService.updateMerchant(m.id, { canonicalName: 'Big Basket Grocery' });
+      assert.strictEqual(updated.canonicalName, 'Big Basket Grocery');
+      assert.strictEqual(updated.normalizedKey, 'big basket grocery');
+    });
+
+    it('7. updates merchant aliases and prevents collisions', () => {
+      const m = ledgerService.createMerchant({ canonicalName: 'Apple Store' });
+      const updated = ledgerService.updateMerchant(m.id, { aliases: ['Apple.com', 'itunes'] });
+      assert.deepStrictEqual(updated.aliases, ['Apple.com', 'itunes']);
+
+      assert.throws(() => {
+        ledgerService.updateMerchant(m.id, { aliases: ['Zomato'] });
+      }, ValidationError);
+    });
+
+    it('8. finds merchants by id and lists all merchants', () => {
+      const all = ledgerService.getMerchants();
+      assert.ok(all.length >= 5); // 5 seeded
+      const swiggy = all.find(m => m.canonicalName === 'Swiggy')!;
+      const found = ledgerService.getMerchantById(swiggy.id);
+      assert.strictEqual(found.id, swiggy.id);
+    });
+
+    it('8b. seeded default merchants configure logoKey and logoUrl properly', () => {
+      const all = ledgerService.getMerchants();
+      const swiggy = all.find(m => m.canonicalName === 'Swiggy')!;
+      assert.strictEqual(swiggy.logoKey, 'swiggy');
+      assert.strictEqual(swiggy.logoUrl, '/assets/merchants/swiggy.svg');
+
+      const amazon = all.find(m => m.canonicalName === 'Amazon')!;
+      assert.strictEqual(amazon.logoKey, 'amazon');
+      assert.strictEqual(amazon.logoUrl, '/assets/merchants/amazon.svg');
+
+      const uber = all.find(m => m.canonicalName === 'Uber')!;
+      assert.strictEqual(uber.logoKey, 'uber');
+      assert.strictEqual(uber.logoUrl, '/assets/merchants/uber.svg');
+
+      const zomato = all.find(m => m.canonicalName === 'Zomato')!;
+      assert.strictEqual(zomato.logoKey, 'zomato');
+      assert.strictEqual(zomato.logoUrl, '/assets/merchants/zomato.svg');
+
+      const flipkart = all.find(m => m.canonicalName === 'Flipkart')!;
+      assert.strictEqual(flipkart.logoKey, 'flipkart');
+      assert.strictEqual(flipkart.logoUrl, '/assets/merchants/flipkart.svg');
+    });
+
+    it('8c. supports creating and updating merchants with custom logoKey and logoUrl', () => {
+      const created = ledgerService.createMerchant({
+        canonicalName: 'Costco Wholesale',
+        logoKey: 'costco',
+        logoUrl: '/assets/merchants/costco.svg'
+      });
+      assert.strictEqual(created.logoKey, 'costco');
+      assert.strictEqual(created.logoUrl, '/assets/merchants/costco.svg');
+
+      const updated = ledgerService.updateMerchant(created.id, {
+        logoUrl: '/assets/merchants/costco-v2.svg'
+      });
+      assert.strictEqual(updated.logoKey, 'costco');
+      assert.strictEqual(updated.logoUrl, '/assets/merchants/costco-v2.svg');
+    });
+  });
+
+  describe('2. Deterministic Normalizer & Recognition Engine', () => {
+    it('9. recognizes exact canonical name', () => {
+      const res = ledgerService.recognizeMerchant('Swiggy');
+      assert.strictEqual(res.canonicalName, 'Swiggy');
+      assert.ok(res.merchantId);
+    });
+
+    it('10. recognizes case-insensitive variations', () => {
+      const resLower = ledgerService.recognizeMerchant('swiggy');
+      assert.strictEqual(resLower.canonicalName, 'Swiggy');
+
+      const resUpper = ledgerService.recognizeMerchant('AMAZON');
+      assert.strictEqual(resUpper.canonicalName, 'Amazon');
+
+      const resMixed = ledgerService.recognizeMerchant('uBeR');
+      assert.strictEqual(resMixed.canonicalName, 'Uber');
+    });
+
+    it('11. recognizes descriptions with noise, ref codes, and punctuation', () => {
+      const res1 = ledgerService.recognizeMerchant('Swiggy*12345');
+      assert.strictEqual(res1.canonicalName, 'Swiggy');
+
+      const res2 = ledgerService.recognizeMerchant('AMZN Mktp');
+      assert.strictEqual(res2.canonicalName, 'Amazon');
+
+      const res3 = ledgerService.recognizeMerchant('Amazon.in');
+      assert.strictEqual(res3.canonicalName, 'Amazon');
+    });
+
+    it('12. recognizes descriptions with transaction stopwords and numbers', () => {
+      const res1 = ledgerService.recognizeMerchant('SWIGGY ORDER 847392');
+      assert.strictEqual(res1.canonicalName, 'Swiggy');
+
+      const res2 = ledgerService.recognizeMerchant('SWIGGY INSTAMART');
+      assert.strictEqual(res2.canonicalName, 'Swiggy');
+
+      const res3 = ledgerService.recognizeMerchant('Uber India *Trip');
+      assert.strictEqual(res3.canonicalName, 'Uber');
+    });
+
+    it('13. recognizes merchant via configured alias', () => {
+      const res = ledgerService.recognizeMerchant('AMZN');
+      assert.strictEqual(res.canonicalName, 'Amazon');
+    });
+
+    it('14. returns null/Unknown for unknown merchant descriptions', () => {
+      const res1 = ledgerService.recognizeMerchant('MYSTERY_STORE_898492');
+      assert.strictEqual(res1.merchantId, null);
+      assert.strictEqual(res1.canonicalName, null);
+
+      const res2 = ledgerService.recognizeMerchant('Corner Kirana Shop');
+      assert.strictEqual(res2.merchantId, null);
+      assert.strictEqual(res2.canonicalName, null);
+    });
+
+    it('15. returns null for empty or whitespace-only description', () => {
+      assert.strictEqual(ledgerService.recognizeMerchant('').merchantId, null);
+      assert.strictEqual(ledgerService.recognizeMerchant('   ').merchantId, null);
+    });
+
+    it('16. returns null when description matches multiple merchants (prefers Unknown over false positive)', () => {
+      // If a description matches two merchants equally
+      ledgerService.createMerchant({ canonicalName: 'Store Alpha', aliases: ['Market'] });
+      ledgerService.createMerchant({ canonicalName: 'Store Beta', aliases: ['Market'] }); // collision prevented on creation!
+      // But if raw description has tokens of both "Swiggy" and "Zomato":
+      const ambiguous = ledgerService.recognizeMerchant('Swiggy Zomato combo food order');
+      assert.strictEqual(ambiguous.merchantId, null);
+      assert.strictEqual(ambiguous.canonicalName, null);
+    });
+  });
+
+  describe('3. Transaction Creation with Recognition & Overrides', () => {
+    it('17. automatically recognizes and links merchant when merchantId is omitted', () => {
+      const tx = ledgerService.recordTransaction({
+        accountId: checkingAcc.id,
+        type: TransactionType.EXPENSE,
+        amountPaise: 45000,
+        date: '2026-09-05',
+        description: 'SWIGGY ORDER 847392',
+        categoryId: foodCat.id
+      });
+
+      assert.ok(tx.merchantId);
+      const swiggy = ledgerService.getMerchants().find(m => m.canonicalName === 'Swiggy')!;
+      assert.strictEqual(tx.merchantId, swiggy.id);
+    });
+
+    it('18. leaves merchantId undefined/unlinked when description is unknown and merchantId omitted', () => {
+      const tx = ledgerService.recordTransaction({
+        accountId: checkingAcc.id,
+        type: TransactionType.EXPENSE,
+        amountPaise: 12000,
+        date: '2026-09-06',
+        description: 'Random Street Food Vendor',
+        categoryId: foodCat.id
+      });
+
+      assert.strictEqual(tx.merchantId, undefined);
+    });
+
+    it('19. strictly respects explicit null merchantId without re-recognizing (even for Swiggy)', () => {
+      const tx = ledgerService.recordTransaction({
+        accountId: checkingAcc.id,
+        type: TransactionType.EXPENSE,
+        amountPaise: 35000,
+        date: '2026-09-06',
+        description: 'SWIGGY ORDER 847392',
+        categoryId: foodCat.id,
+        merchantId: null // User explicitly wants NO merchant linked
+      });
+
+      assert.strictEqual(tx.merchantId, undefined);
+    });
+
+    it('20. strictly respects explicit valid merchantId without replacing via recognition', () => {
+      const zomato = ledgerService.getMerchants().find(m => m.canonicalName === 'Zomato')!;
+      const tx = ledgerService.recordTransaction({
+        accountId: checkingAcc.id,
+        type: TransactionType.EXPENSE,
+        amountPaise: 25000,
+        date: '2026-09-07',
+        description: 'SWIGGY ORDER 847392', // Description says Swiggy
+        categoryId: foodCat.id,
+        merchantId: zomato.id // User explicitly overrides to Zomato
+      });
+
+      assert.strictEqual(tx.merchantId, zomato.id);
+    });
+
+    it('21. throws NotFoundError when non-existent merchantId is explicitly provided', () => {
+      assert.throws(() => {
+        ledgerService.recordTransaction({
+          accountId: checkingAcc.id,
+          type: TransactionType.EXPENSE,
+          amountPaise: 20000,
+          date: '2026-09-07',
+          description: 'Payment',
+          categoryId: foodCat.id,
+          merchantId: 'non_existent_id'
+        });
+      }, (err: any) => {
+        assert.ok(err instanceof NotFoundError);
+        assert.match(err.message, /merchant not found/i);
+        return true;
+      });
+    });
+
+    it('22. preserves original raw transaction description 100% verbatim', () => {
+      const raw = '  SWIGGY ORDER #847392 *LUNCH*  ';
+      const tx = ledgerService.recordTransaction({
+        accountId: checkingAcc.id,
+        type: TransactionType.EXPENSE,
+        amountPaise: 55000,
+        date: '2026-09-08',
+        description: raw,
+        categoryId: foodCat.id
+      });
+
+      assert.strictEqual(tx.description, raw);
+    });
+  });
+
+  describe('4. Transaction Updates & Override Semantics', () => {
+    it('23. changing description with merchantId omitted re-runs recognition', () => {
+      const tx = ledgerService.recordTransaction({
+        accountId: checkingAcc.id,
+        type: TransactionType.EXPENSE,
+        amountPaise: 40000,
+        date: '2026-09-08',
+        description: 'SWIGGY ORDER 123',
+        categoryId: foodCat.id
+      });
+      const swiggy = ledgerService.getMerchants().find(m => m.canonicalName === 'Swiggy')!;
+      const uber = ledgerService.getMerchants().find(m => m.canonicalName === 'Uber')!;
+      assert.strictEqual(tx.merchantId, swiggy.id);
+
+      // Edit description to Uber
+      const updated = ledgerService.updateTransaction(tx.id, {
+        description: 'Uber India *Trip 999'
+      });
+      assert.strictEqual(updated.merchantId, uber.id);
+    });
+
+    it('24. changing description with explicit null clears merchant association', () => {
+      const tx = ledgerService.recordTransaction({
+        accountId: checkingAcc.id,
+        type: TransactionType.EXPENSE,
+        amountPaise: 40000,
+        date: '2026-09-08',
+        description: 'SWIGGY ORDER 123',
+        categoryId: foodCat.id
+      });
+      assert.ok(tx.merchantId);
+
+      const updated = ledgerService.updateTransaction(tx.id, {
+        merchantId: null
+      });
+      assert.strictEqual(updated.merchantId, undefined);
+    });
+
+    it('25. explicit merchantId update overrides existing merchant', () => {
+      const swiggy = ledgerService.getMerchants().find(m => m.canonicalName === 'Swiggy')!;
+      const amazon = ledgerService.getMerchants().find(m => m.canonicalName === 'Amazon')!;
+
+      const tx = ledgerService.recordTransaction({
+        accountId: checkingAcc.id,
+        type: TransactionType.EXPENSE,
+        amountPaise: 10000,
+        date: '2026-09-08',
+        description: 'Swiggy 123',
+        categoryId: foodCat.id
+      });
+      assert.strictEqual(tx.merchantId, swiggy.id);
+
+      const updated = ledgerService.updateTransaction(tx.id, {
+        merchantId: amazon.id
+      });
+      assert.strictEqual(updated.merchantId, amazon.id);
+    });
+
+    it('26. updating non-description fields preserves existing merchantId', () => {
+      const tx = ledgerService.recordTransaction({
+        accountId: checkingAcc.id,
+        type: TransactionType.EXPENSE,
+        amountPaise: 30000,
+        date: '2026-09-08',
+        description: 'SWIGGY 456',
+        categoryId: foodCat.id
+      });
+      const originalMerchantId = tx.merchantId;
+      assert.ok(originalMerchantId);
+
+      const updated = ledgerService.updateTransaction(tx.id, {
+        amountPaise: 35000,
+        notes: 'Added tip'
+      });
+      assert.strictEqual(updated.merchantId, originalMerchantId);
+      assert.strictEqual(updated.amountPaise, 35000);
+      assert.strictEqual(updated.notes, 'Added tip');
+    });
+  });
+
+  describe('5. Invariants & Financial Safety Rules', () => {
+    it('27. deleting a merchant referenced by any transaction is strictly rejected', () => {
+      const swiggy = ledgerService.getMerchants().find(m => m.canonicalName === 'Swiggy')!;
+      ledgerService.recordTransaction({
+        accountId: checkingAcc.id,
+        type: TransactionType.EXPENSE,
+        amountPaise: 20000,
+        date: '2026-09-08',
+        description: 'SWIGGY ORDER 1',
+        categoryId: foodCat.id
+      });
+
+      assert.throws(() => {
+        ledgerService.deleteMerchant(swiggy.id);
+      }, (err: any) => {
+        assert.ok(err instanceof ValidationError);
+        assert.match(err.message, /referenced by existing transactions/i);
+        return true;
+      });
+
+      // Confirm merchant still exists
+      assert.ok(ledgerService.getMerchantById(swiggy.id));
+    });
+
+    it('28. deleting an unreferenced merchant succeeds', () => {
+      const m = ledgerService.createMerchant({ canonicalName: 'Temporary Vendor' });
+      assert.ok(ledgerService.getMerchantById(m.id));
+
+      const deleted = ledgerService.deleteMerchant(m.id);
+      assert.strictEqual(deleted, true);
+
+      assert.throws(() => {
+        ledgerService.getMerchantById(m.id);
+      }, NotFoundError);
+    });
+
+    it('29. merchant recognition is metadata only: amounts, balances, and cash flows are untouched', () => {
+      const preBalance = ledgerService.getAccountById(checkingAcc.id).balancePaise;
+      const tx = ledgerService.recordTransaction({
+        accountId: checkingAcc.id,
+        type: TransactionType.EXPENSE,
+        amountPaise: 150000, // ₹1,500
+        date: '2026-09-09',
+        description: 'SWIGGY ORDER 99999',
+        categoryId: foodCat.id
+      });
+
+      // Balance reduced exactly by amountPaise
+      assert.strictEqual(ledgerService.getAccountById(checkingAcc.id).balancePaise, preBalance - 150000);
+      assert.strictEqual(tx.amountPaise, 150000);
+      assert.strictEqual(tx.type, TransactionType.EXPENSE);
+      assert.strictEqual(tx.date, '2026-09-09');
+
+      // Cash flow
+      const cf = ledgerService.getCashFlowSummary('2026-09-01', '2026-09-30');
+      assert.strictEqual(cf.totalExpensesPaise, 150000);
+
+      // Category summary
+      const cs = ledgerService.getCategorySummary('2026-09-01', '2026-09-30');
+      assert.strictEqual(cs.expenseCategories.find(c => c.categoryId === foodCat.id)?.totalAmountPaise, 150000);
+    });
+  });
+});
+
+describe('Milestone 3.1 — Automatic Merchant → Category Mapping', () => {
+  let accountRepo: InMemoryAccountRepository;
+  let categoryRepo: InMemoryCategoryRepository;
+  let transactionRepo: InMemoryTransactionRepository;
+  let budgetRepo: InMemoryBudgetRepository;
+  let merchantRepo: InMemoryMerchantRepository;
+  let ledgerService: LedgerService;
+  let checkingAcc: any;
+  let foodCat: any;
+  let transportCat: any;
+  let groceriesCat: any;
+  let shoppingCat: any;
+  let entertainmentCat: any;
+
+  beforeEach(() => {
+    accountRepo = new InMemoryAccountRepository();
+    categoryRepo = new InMemoryCategoryRepository(); // Seeds standard categories
+    transactionRepo = new InMemoryTransactionRepository();
+    budgetRepo = new InMemoryBudgetRepository();
+    merchantRepo = new InMemoryMerchantRepository();
+    merchantRepo.seedDefaults(); // Seeds Swiggy, Amazon, Uber, Zomato, Flipkart
+    ledgerService = new LedgerService(accountRepo, categoryRepo, transactionRepo, budgetRepo, merchantRepo);
+
+    checkingAcc = ledgerService.createAccount({
+      name: 'HDFC Checking',
+      type: AccountType.CHECKING,
+      initialBalancePaise: 5000000 // ₹50,000
+    });
+
+    const expCats = ledgerService.getCategories(CategoryType.EXPENSE);
+    foodCat = expCats.find(c => c.name === 'Food & Dining')!;
+    transportCat = expCats.find(c => c.name === 'Transport')!;
+    groceriesCat = expCats.find(c => c.name === 'Groceries')!;
+    shoppingCat = expCats.find(c => c.name === 'Shopping')!;
+    entertainmentCat = expCats.find(c => c.name === 'Entertainment')!;
+  });
+
+  describe('1. Deterministic Merchant → Category Rules', () => {
+    it('1. Swiggy maps to Food & Dining', () => {
+      const res = ledgerService.categorizeMerchant('SWIGGY ORDER 847392');
+      assert.strictEqual(res.merchant, 'Swiggy');
+      assert.strictEqual(res.category, 'Food & Dining');
+      assert.strictEqual(res.categoryId, foodCat.id);
+    });
+
+    it('2. Zomato maps to Food & Dining', () => {
+      const res = ledgerService.categorizeMerchant('ZOMATO ORDER #8372');
+      assert.strictEqual(res.merchant, 'Zomato');
+      assert.strictEqual(res.category, 'Food & Dining');
+      assert.strictEqual(res.categoryId, foodCat.id);
+    });
+
+    it('3. Uber maps to Transport or Transportation', () => {
+      const res = ledgerService.categorizeMerchant('UBER INDIA *TRIP 4444');
+      assert.strictEqual(res.merchant, 'Uber');
+      assert.strictEqual(res.category, 'Transport');
+      assert.strictEqual(res.categoryId, transportCat.id);
+    });
+
+    it('4. FLIPKART GROCERY maps to Groceries', () => {
+      const res = ledgerService.categorizeMerchant('FLIPKART GROCERY ORDER 123');
+      assert.strictEqual(res.merchant, 'Flipkart');
+      assert.strictEqual(res.category, 'Groceries');
+      assert.strictEqual(res.categoryId, groceriesCat.id);
+    });
+
+    it('5. FLIPKART SUPERMARKET maps to Groceries', () => {
+      const res = ledgerService.categorizeMerchant('FLIPKART SUPERMARKET 123');
+      assert.strictEqual(res.merchant, 'Flipkart');
+      assert.strictEqual(res.category, 'Groceries');
+      assert.strictEqual(res.categoryId, groceriesCat.id);
+    });
+
+    it('6. FLIPKART FRESH maps to Groceries', () => {
+      const res = ledgerService.categorizeMerchant('FLIPKART FRESH 123');
+      assert.strictEqual(res.merchant, 'Flipkart');
+      assert.strictEqual(res.category, 'Groceries');
+      assert.strictEqual(res.categoryId, groceriesCat.id);
+    });
+
+    it('7. Generic FLIPKART maps to Shopping, strictly NOT Groceries', () => {
+      const res = ledgerService.categorizeMerchant('FLIPKART');
+      assert.strictEqual(res.merchant, 'Flipkart');
+      assert.strictEqual(res.category, 'Shopping');
+      assert.strictEqual(res.categoryId, shoppingCat.id);
+      assert.notStrictEqual(res.category, 'Groceries');
+    });
+
+    it('8. FLIPKART MOBILE ORDER maps to Shopping, strictly NOT Groceries', () => {
+      const res = ledgerService.categorizeMerchant('FLIPKART MOBILE ORDER 123');
+      assert.strictEqual(res.merchant, 'Flipkart');
+      assert.strictEqual(res.category, 'Shopping');
+      assert.strictEqual(res.categoryId, shoppingCat.id);
+      assert.notStrictEqual(res.category, 'Groceries');
+    });
+
+    it('9. AMAZON FRESH maps to Groceries', () => {
+      const res = ledgerService.categorizeMerchant('AMAZON FRESH ORDER 123');
+      assert.strictEqual(res.merchant, 'Amazon');
+      assert.strictEqual(res.category, 'Groceries');
+      assert.strictEqual(res.categoryId, groceriesCat.id);
+    });
+
+    it('10. AMAZON GROCERY maps to Groceries', () => {
+      const res = ledgerService.categorizeMerchant('AMAZON GROCERY ORDER 123');
+      assert.strictEqual(res.merchant, 'Amazon');
+      assert.strictEqual(res.category, 'Groceries');
+      assert.strictEqual(res.categoryId, groceriesCat.id);
+    });
+
+    it('11. AMAZON PANTRY maps to Groceries', () => {
+      const res = ledgerService.categorizeMerchant('AMAZON PANTRY ORDER 123');
+      assert.strictEqual(res.merchant, 'Amazon');
+      assert.strictEqual(res.category, 'Groceries');
+      assert.strictEqual(res.categoryId, groceriesCat.id);
+    });
+
+    it('12. Generic AMAZON and AMAZON LAPTOP map to Shopping, strictly NOT Groceries', () => {
+      const res1 = ledgerService.categorizeMerchant('AMAZON');
+      assert.strictEqual(res1.merchant, 'Amazon');
+      assert.strictEqual(res1.category, 'Shopping');
+      assert.notStrictEqual(res1.category, 'Groceries');
+
+      const res2 = ledgerService.categorizeMerchant('AMAZON LAPTOP ORDER 123');
+      assert.strictEqual(res2.merchant, 'Amazon');
+      assert.strictEqual(res2.category, 'Shopping');
+      assert.notStrictEqual(res2.category, 'Groceries');
+    });
+
+    it('13. Unknown merchant yields null category and null merchant', () => {
+      const res = ledgerService.categorizeMerchant('MYSTERY STORE 999');
+      assert.strictEqual(res.merchant, null);
+      assert.strictEqual(res.merchantId, null);
+      assert.strictEqual(res.category, null);
+      assert.strictEqual(res.categoryId, null);
+    });
+
+    it('14. Missing target category yields null category', () => {
+      // Map when Food & Dining doesn't exist in category list
+      const customCats = categoryRepo.findAll().filter(c => c.name !== 'Food & Dining');
+      const res = mapMerchantToCategory('Swiggy', 'Swiggy order', customCats);
+      assert.strictEqual(res.categoryId, null);
+      assert.strictEqual(res.categoryName, null);
+    });
+  });
+
+  describe('2. Transaction Creation with Category Auto-Mapping', () => {
+    it('15. expense without categoryId automatically gets mapped category', () => {
+      const tx = ledgerService.recordTransaction({
+        accountId: checkingAcc.id,
+        type: TransactionType.EXPENSE,
+        amountPaise: 45000,
+        date: '2026-09-08',
+        description: 'SWIGGY ORDER 847392'
+      });
+
+      assert.strictEqual(tx.categoryId, foodCat.id);
+      const swiggy = ledgerService.getMerchants().find(m => m.canonicalName === 'Swiggy')!;
+      assert.strictEqual(tx.merchantId, swiggy.id);
+    });
+
+    it('16. expense with explicit categoryId preserves user category (precedence #1)', () => {
+      const tx = ledgerService.recordTransaction({
+        accountId: checkingAcc.id,
+        type: TransactionType.EXPENSE,
+        amountPaise: 50000,
+        date: '2026-09-08',
+        description: 'SWIGGY ORDER 847392',
+        categoryId: entertainmentCat.id // User explicitly selects Entertainment
+      });
+
+      assert.strictEqual(tx.categoryId, entertainmentCat.id);
+      assert.notStrictEqual(tx.categoryId, foodCat.id);
+    });
+
+    it('17. expense with explicit categoryId: null remains uncategorized', () => {
+      const tx = ledgerService.recordTransaction({
+        accountId: checkingAcc.id,
+        type: TransactionType.EXPENSE,
+        amountPaise: 35000,
+        date: '2026-09-08',
+        description: 'SWIGGY ORDER 847392',
+        categoryId: null // User explicitly requested uncategorized
+      });
+
+      assert.strictEqual(tx.categoryId, undefined);
+    });
+
+    it('18. raw description remains 100% byte-for-byte unchanged', () => {
+      const raw = '   SWIGGY ORDER #847392   ';
+      const tx = ledgerService.recordTransaction({
+        accountId: checkingAcc.id,
+        type: TransactionType.EXPENSE,
+        amountPaise: 40000,
+        date: '2026-09-08',
+        description: raw
+      });
+
+      assert.strictEqual(tx.description, raw);
+      assert.strictEqual(tx.categoryId, foodCat.id);
+    });
+  });
+
+  describe('3. Transaction Updates & Override Protection', () => {
+    it('19. explicit category string update is preserved', () => {
+      const tx = ledgerService.recordTransaction({
+        accountId: checkingAcc.id,
+        type: TransactionType.EXPENSE,
+        amountPaise: 30000,
+        date: '2026-09-08',
+        description: 'SWIGGY 123'
+      });
+      assert.strictEqual(tx.categoryId, foodCat.id);
+
+      const updated = ledgerService.updateTransaction(tx.id, {
+        categoryId: entertainmentCat.id
+      });
+      assert.strictEqual(updated.categoryId, entertainmentCat.id);
+    });
+
+    it('20. explicit category null update is preserved and clears category', () => {
+      const tx = ledgerService.recordTransaction({
+        accountId: checkingAcc.id,
+        type: TransactionType.EXPENSE,
+        amountPaise: 30000,
+        date: '2026-09-08',
+        description: 'SWIGGY 123'
+      });
+      assert.strictEqual(tx.categoryId, foodCat.id);
+
+      const updated = ledgerService.updateTransaction(tx.id, {
+        categoryId: null
+      });
+      assert.strictEqual(updated.categoryId, undefined);
+    });
+
+    it('21. existing category is not overwritten when categoryId is omitted on update', () => {
+      const tx = ledgerService.recordTransaction({
+        accountId: checkingAcc.id,
+        type: TransactionType.EXPENSE,
+        amountPaise: 30000,
+        date: '2026-09-08',
+        description: 'SWIGGY 123'
+      });
+      // User manual override
+      ledgerService.updateTransaction(tx.id, { categoryId: entertainmentCat.id });
+
+      // Later update to description (or notes/amount) with categoryId omitted
+      const updated = ledgerService.updateTransaction(tx.id, {
+        description: 'SWIGGY ORDER 456',
+        amountPaise: 35000
+      });
+      assert.strictEqual(updated.categoryId, entertainmentCat.id); // Stays Entertainment!
+      assert.strictEqual(updated.amountPaise, 35000);
+    });
+
+    it('22. merchant recognition still works independently of category mapping', () => {
+      // Transaction with unknown merchant but explicit category
+      const tx = ledgerService.recordTransaction({
+        accountId: checkingAcc.id,
+        type: TransactionType.EXPENSE,
+        amountPaise: 20000,
+        date: '2026-09-08',
+        description: 'LOCAL CORNER SHOP',
+        categoryId: shoppingCat.id
+      });
+      assert.strictEqual(tx.merchantId, undefined);
+      assert.strictEqual(tx.categoryId, shoppingCat.id);
+
+      // Transaction with recognized merchant but explicit null category
+      const tx2 = ledgerService.recordTransaction({
+        accountId: checkingAcc.id,
+        type: TransactionType.EXPENSE,
+        amountPaise: 20000,
+        date: '2026-09-08',
+        description: 'SWIGGY 999',
+        categoryId: null
+      });
+      assert.ok(tx2.merchantId);
+      assert.strictEqual(tx2.categoryId, undefined);
+    });
+  });
+
+  describe('4. Type Safety & Financial Invariants', () => {
+    it('23. INCOME transaction never receives an expense category', () => {
+      const salaryCat = ledgerService.getCategories(CategoryType.INCOME).find(c => c.name === 'Salary')!;
+      const tx = ledgerService.recordTransaction({
+        accountId: checkingAcc.id,
+        type: TransactionType.INCOME,
+        amountPaise: 1000000,
+        date: '2026-09-01',
+        description: 'SWIGGY REFUND 123', // Description matches Swiggy
+        categoryId: salaryCat.id
+      });
+      assert.strictEqual(tx.categoryId, salaryCat.id);
+      assert.strictEqual(tx.type, TransactionType.INCOME);
+    });
+
+    it('24. TRANSFER transaction never receives an expense category', () => {
+      const destAcc = ledgerService.createAccount({ name: 'Wallet', type: AccountType.CASH_WALLET, initialBalancePaise: 0 });
+      const tx = ledgerService.recordTransaction({
+        accountId: checkingAcc.id,
+        toAccountId: destAcc.id,
+        type: TransactionType.TRANSFER,
+        amountPaise: 50000,
+        date: '2026-09-02',
+        description: 'UBER TRANSFER' // Description matches Uber
+      });
+      assert.strictEqual(tx.categoryId, undefined);
+      assert.strictEqual(tx.type, TransactionType.TRANSFER);
+    });
+
+    it('25. financial invariants: transaction amount and account balance are untouched by auto-categorization', () => {
+      const preBalance = ledgerService.getAccountById(checkingAcc.id).balancePaise;
+      const tx = ledgerService.recordTransaction({
+        accountId: checkingAcc.id,
+        type: TransactionType.EXPENSE,
+        amountPaise: 125000, // ₹1,250
+        date: '2026-09-05',
+        description: 'SWIGGY FEAST 555'
+      });
+
+      assert.strictEqual(tx.amountPaise, 125000);
+      assert.strictEqual(tx.categoryId, foodCat.id);
+      const postBalance = ledgerService.getAccountById(checkingAcc.id).balancePaise;
+      assert.strictEqual(postBalance, preBalance - 125000);
+    });
+
+    it('26. cash flow, category summary, and budgets accurately reflect auto-categorized transactions', () => {
+      ledgerService.recordTransaction({
+        accountId: checkingAcc.id,
+        type: TransactionType.EXPENSE,
+        amountPaise: 50000, // ₹500
+        date: '2026-09-05',
+        description: 'SWIGGY DINNER'
+      });
+
+      const cf = ledgerService.getCashFlowSummary('2026-09-01', '2026-09-30');
+      assert.strictEqual(cf.totalExpensesPaise, 50000);
+
+      const cs = ledgerService.getCategorySummary('2026-09-01', '2026-09-30');
+      assert.strictEqual(cs.expenseCategories.find(c => c.categoryId === foodCat.id)?.totalAmountPaise, 50000);
+    });
+  });
+});
+
+describe('Milestone 3 Architecture — Automatic Ingestion & Decoupled Resolution Pipeline', () => {
+  let accountRepo: InMemoryAccountRepository;
+  let categoryRepo: InMemoryCategoryRepository;
+  let transactionRepo: InMemoryTransactionRepository;
+  let budgetRepo: InMemoryBudgetRepository;
+  let merchantRepo: InMemoryMerchantRepository;
+  let logoResolver: LocalMerchantLogoResolver;
+  let ledgerService: LedgerService;
+  let checkingAcc: any;
+  let foodCat: any;
+  let groceriesCat: any;
+  let shoppingCat: any;
+  let transportCat: any;
+  let salaryCat: any;
+
+  beforeEach(() => {
+    accountRepo = new InMemoryAccountRepository();
+    categoryRepo = new InMemoryCategoryRepository();
+    transactionRepo = new InMemoryTransactionRepository();
+    budgetRepo = new InMemoryBudgetRepository();
+    merchantRepo = new InMemoryMerchantRepository();
+    merchantRepo.seedDefaults();
+    logoResolver = new LocalMerchantLogoResolver();
+    ledgerService = new LedgerService(accountRepo, categoryRepo, transactionRepo, budgetRepo, merchantRepo, logoResolver);
+
+    checkingAcc = ledgerService.createAccount({
+      name: 'Salary Checking',
+      type: AccountType.CHECKING,
+      initialBalancePaise: 5000000,
+      currency: 'INR'
+    });
+
+    const expCats = ledgerService.getCategories(CategoryType.EXPENSE);
+    foodCat = expCats.find(c => c.name === 'Food & Dining')!;
+    groceriesCat = expCats.find(c => c.name === 'Groceries')!;
+    shoppingCat = expCats.find(c => c.name === 'Shopping')!;
+    transportCat = expCats.find(c => c.name === 'Transport')!;
+    const incCats = ledgerService.getCategories(CategoryType.INCOME);
+    salaryCat = incCats.find(c => c.name === 'Salary')!;
+  });
+
+  it('1. Existing Swiggy recognition still works in ingestion pipeline', () => {
+    const rec = ledgerService.recognizeMerchant('UPI-SWIGGY-ORDER-847392');
+    assert.strictEqual(rec.canonicalName, 'Swiggy');
+    assert.ok(rec.merchantId);
+  });
+
+  it('2. Existing Swiggy -> Food & Dining mapping still works automatically', () => {
+    const tx = ledgerService.recordTransaction({
+      accountId: checkingAcc.id,
+      type: TransactionType.EXPENSE,
+      amountPaise: 35000,
+      date: '2026-09-10',
+      description: 'UPI-SWIGGY-ORDER-847392'
+    });
+    assert.strictEqual(tx.categoryId, foodCat.id);
+  });
+
+  it('3. Existing Zomato -> Food & Dining works automatically', () => {
+    const tx = ledgerService.recordTransaction({
+      accountId: checkingAcc.id,
+      type: TransactionType.EXPENSE,
+      amountPaise: 42000,
+      date: '2026-09-10',
+      description: 'ZOMATO*ORDER 99281'
+    });
+    assert.strictEqual(tx.categoryId, foodCat.id);
+    const m = merchantRepo.findById(tx.merchantId!);
+    assert.strictEqual(m?.canonicalName, 'Zomato');
+  });
+
+  it('4. Existing Uber -> Transport works automatically', () => {
+    const tx = ledgerService.recordTransaction({
+      accountId: checkingAcc.id,
+      type: TransactionType.EXPENSE,
+      amountPaise: 25000,
+      date: '2026-09-10',
+      description: 'UBER TRIP MUMBAI'
+    });
+    assert.strictEqual(tx.categoryId, transportCat.id);
+    const m = merchantRepo.findById(tx.merchantId!);
+    assert.strictEqual(m?.canonicalName, 'Uber');
+  });
+
+  it('5. Existing Flipkart grocery context works vs generic shopping', () => {
+    const groceryTx = ledgerService.recordTransaction({
+      accountId: checkingAcc.id,
+      type: TransactionType.EXPENSE,
+      amountPaise: 150000,
+      date: '2026-09-10',
+      description: 'FLIPKART GROCERY 7721'
+    });
+    assert.strictEqual(groceryTx.categoryId, groceriesCat.id);
+
+    const shoppingTx = ledgerService.recordTransaction({
+      accountId: checkingAcc.id,
+      type: TransactionType.EXPENSE,
+      amountPaise: 200000,
+      date: '2026-09-10',
+      description: 'FLIPKART ELECTRONICS 4412'
+    });
+    assert.strictEqual(shoppingTx.categoryId, shoppingCat.id);
+  });
+
+  it('6. Existing Amazon grocery context works vs generic shopping', () => {
+    const freshTx = ledgerService.recordTransaction({
+      accountId: checkingAcc.id,
+      type: TransactionType.EXPENSE,
+      amountPaise: 110000,
+      date: '2026-09-10',
+      description: 'AMAZON FRESH BANGALORE'
+    });
+    assert.strictEqual(freshTx.categoryId, groceriesCat.id);
+
+    const shoppingTx = ledgerService.recordTransaction({
+      accountId: checkingAcc.id,
+      type: TransactionType.EXPENSE,
+      amountPaise: 90000,
+      date: '2026-09-10',
+      description: 'AMAZON.IN*MKTP BOOKS'
+    });
+    assert.strictEqual(shoppingTx.categoryId, shoppingCat.id);
+  });
+
+  it('7. Explicit category override still wins over merchant mapping', () => {
+    const tx = ledgerService.recordTransaction({
+      accountId: checkingAcc.id,
+      type: TransactionType.EXPENSE,
+      amountPaise: 30000,
+      date: '2026-09-10',
+      description: 'SWIGGY ORDER 123',
+      categoryId: shoppingCat.id // User manually forced Shopping
+    });
+    assert.strictEqual(tx.categoryId, shoppingCat.id);
+    assert.notStrictEqual(tx.categoryId, foodCat.id);
+  });
+
+  it('8. Explicit null still remains uncategorized without auto-categorization override', () => {
+    const tx = ledgerService.recordTransaction({
+      accountId: checkingAcc.id,
+      type: TransactionType.EXPENSE,
+      amountPaise: 30000,
+      date: '2026-09-10',
+      description: 'SWIGGY ORDER 123',
+      categoryId: null // User deliberately wants uncategorized
+    });
+    assert.strictEqual(tx.categoryId, undefined);
+  });
+
+  it('9. Income remains excluded from expense merchant auto-categorization', () => {
+    const tx = ledgerService.recordTransaction({
+      accountId: checkingAcc.id,
+      type: TransactionType.INCOME,
+      amountPaise: 500000,
+      date: '2026-09-10',
+      description: 'SWIGGY PAYROLL CASHBACK',
+      categoryId: salaryCat.id
+    });
+    assert.strictEqual(tx.categoryId, salaryCat.id);
+    assert.notStrictEqual(tx.categoryId, foodCat.id);
+  });
+
+  it('10. Transfer remains excluded from expense merchant auto-categorization', () => {
+    const wallet = accountRepo.create({ name: 'Wallet', type: AccountType.CASH_WALLET, balancePaise: 0, currency: 'INR' });
+    const tx = ledgerService.recordTransaction({
+      accountId: checkingAcc.id,
+      toAccountId: wallet.id,
+      type: TransactionType.TRANSFER,
+      amountPaise: 10000,
+      date: '2026-09-10',
+      description: 'SWIGGY SETTLEMENT TRANSFER'
+    });
+    assert.strictEqual(tx.categoryId, undefined);
+    assert.strictEqual(tx.type, TransactionType.TRANSFER);
+  });
+
+  it('11. Raw description remains verbatim byte-for-byte in stored transaction', () => {
+    const raw = '  UPI-SWIGGY-ORDER-847392  ';
+    const tx = ledgerService.recordTransaction({
+      accountId: checkingAcc.id,
+      type: TransactionType.EXPENSE,
+      amountPaise: 29900,
+      date: '2026-09-10',
+      description: raw
+    });
+    assert.strictEqual(tx.description, raw);
+  });
+
+  it('12. Merchant logo/badge resolution does not affect financial calculations', () => {
+    const initialBal = ledgerService.getAccountById(checkingAcc.id).balancePaise;
+    const tx = ledgerService.recordTransaction({
+      accountId: checkingAcc.id,
+      type: TransactionType.EXPENSE,
+      amountPaise: 15000,
+      date: '2026-09-10',
+      description: 'SWIGGY QUICK ORDER'
+    });
+
+    // Logo resolution check
+    const logoInfo = ledgerService.resolveMerchantLogo(tx.merchantId!);
+    assert.strictEqual(logoInfo?.logoKey, 'swiggy');
+    assert.strictEqual(logoInfo?.logoUrl, '/assets/merchants/swiggy.svg');
+
+    // Balance invariant check
+    const newBal = ledgerService.getAccountById(checkingAcc.id).balancePaise;
+    assert.strictEqual(newBal, initialBal - 15000);
+
+    // Cash flow invariant check
+    const cf = ledgerService.getCashFlowSummary('2026-09-01', '2026-09-30');
+    assert.strictEqual(cf.totalExpensesPaise, 15000);
+  });
+
+  it('13. Unknown merchant gets fallback logo/avatar (null logo info)', () => {
+    const res = logoResolver.resolve({ canonicalName: 'Unregistered Corner Bakery' });
+    assert.strictEqual(res, null);
+
+    const nullMerchantRes = logoResolver.resolve(null);
+    assert.strictEqual(nullMerchantRes, null);
+  });
+
+  it('14. Known merchant gets deterministic local logo/badge without network call', () => {
+    const swiggy = logoResolver.resolve({ canonicalName: 'Swiggy' });
+    assert.deepStrictEqual(swiggy, { logoKey: 'swiggy', logoUrl: '/assets/merchants/swiggy.svg' });
+
+    const zomato = logoResolver.resolve({ canonicalName: 'Zomato' });
+    assert.deepStrictEqual(zomato, { logoKey: 'zomato', logoUrl: '/assets/merchants/zomato.svg' });
+
+    const uber = logoResolver.resolve({ canonicalName: 'Uber' });
+    assert.deepStrictEqual(uber, { logoKey: 'uber', logoUrl: '/assets/merchants/uber.svg' });
+
+    const amazon = logoResolver.resolve({ canonicalName: 'Amazon' });
+    assert.deepStrictEqual(amazon, { logoKey: 'amazon', logoUrl: '/assets/merchants/amazon.svg' });
+
+    const flipkart = logoResolver.resolve({ canonicalName: 'Flipkart' });
+    assert.deepStrictEqual(flipkart, { logoKey: 'flipkart', logoUrl: '/assets/merchants/flipkart.svg' });
+  });
+});
+
+describe('M3.2 Semantics Check — Exact Cases 1 to 5', () => {
+  let accountRepo: InMemoryAccountRepository;
+  let categoryRepo: InMemoryCategoryRepository;
+  let transactionRepo: InMemoryTransactionRepository;
+  let budgetRepo: InMemoryBudgetRepository;
+  let merchantRepo: InMemoryMerchantRepository;
+  let ledgerService: LedgerService;
+  let checkingAcc: any;
+  let foodCat: any;
+  let entertainmentCat: any;
+  let swiggyMerchant: any;
+
+  beforeEach(() => {
+    accountRepo = new InMemoryAccountRepository();
+    categoryRepo = new InMemoryCategoryRepository();
+    transactionRepo = new InMemoryTransactionRepository();
+    budgetRepo = new InMemoryBudgetRepository();
+    merchantRepo = new InMemoryMerchantRepository();
+    merchantRepo.seedDefaults();
+    ledgerService = new LedgerService(accountRepo, categoryRepo, transactionRepo, budgetRepo, merchantRepo);
+
+    checkingAcc = ledgerService.createAccount({
+      name: 'Checking Account',
+      type: AccountType.CHECKING,
+      initialBalancePaise: 5000000,
+      currency: 'INR'
+    });
+
+    const expCats = ledgerService.getCategories(CategoryType.EXPENSE);
+    foodCat = expCats.find(c => c.name === 'Food & Dining')!;
+    entertainmentCat = expCats.find(c => c.name === 'Entertainment')!;
+    swiggyMerchant = ledgerService.getMerchants().find(m => m.canonicalName === 'Swiggy')!;
+  });
+
+  it('CASE 1 — categoryId omitted: merchant = Swiggy, category = Food & Dining (automatic mapping MUST run)', () => {
+    const tx = ledgerService.recordTransaction({
+      accountId: checkingAcc.id,
+      type: TransactionType.EXPENSE,
+      amountPaise: 45000,
+      date: '2026-09-12',
+      description: 'SWIGGY ORDER 123'
+    });
+
+    assert.strictEqual(tx.merchantId, swiggyMerchant.id);
+    assert.strictEqual(tx.categoryId, foodCat.id);
+  });
+
+  it('CASE 2 — categoryId explicitly null: merchant = Swiggy, category = uncategorized (automatic Food & Dining mapping MUST NOT run)', () => {
+    const tx = ledgerService.recordTransaction({
+      accountId: checkingAcc.id,
+      type: TransactionType.EXPENSE,
+      amountPaise: 45000,
+      date: '2026-09-12',
+      description: 'SWIGGY ORDER 123',
+      categoryId: null
+    });
+
+    assert.strictEqual(tx.merchantId, swiggyMerchant.id);
+    assert.strictEqual(tx.categoryId, undefined); // Uncategorized
+    assert.notStrictEqual(tx.categoryId, foodCat.id);
+  });
+
+  it('CASE 3 — explicit category (Entertainment): merchant = Swiggy, category = Entertainment (automatic mapping MUST NOT overwrite it)', () => {
+    const tx = ledgerService.recordTransaction({
+      accountId: checkingAcc.id,
+      type: TransactionType.EXPENSE,
+      amountPaise: 45000,
+      date: '2026-09-12',
+      description: 'SWIGGY ORDER 123',
+      categoryId: entertainmentCat.id
+    });
+
+    assert.strictEqual(tx.merchantId, swiggyMerchant.id);
+    assert.strictEqual(tx.categoryId, entertainmentCat.id);
+    assert.notStrictEqual(tx.categoryId, foodCat.id);
+  });
+
+  it('CASE 4 — update existing categorized transaction (Swiggy -> Entertainment): update description only, existing category MUST remain', () => {
+    const tx = ledgerService.recordTransaction({
+      accountId: checkingAcc.id,
+      type: TransactionType.EXPENSE,
+      amountPaise: 45000,
+      date: '2026-09-12',
+      description: 'SWIGGY ORDER 123',
+      categoryId: entertainmentCat.id
+    });
+    assert.strictEqual(tx.categoryId, entertainmentCat.id);
+
+    // Update description only, with categoryId omitted
+    const updated = ledgerService.updateTransaction(tx.id, {
+      description: 'SWIGGY ORDER 456'
+    });
+
+    assert.strictEqual(updated.description, 'SWIGGY ORDER 456');
+    assert.strictEqual(updated.categoryId, entertainmentCat.id);
+  });
+
+  it('CASE 5 — explicit null on update (Swiggy -> Food & Dining): update with categoryId: null becomes uncategorized, mapping MUST NOT restore it', () => {
+    // Initially created with categoryId omitted -> automatically gets Food & Dining
+    const tx = ledgerService.recordTransaction({
+      accountId: checkingAcc.id,
+      type: TransactionType.EXPENSE,
+      amountPaise: 45000,
+      date: '2026-09-12',
+      description: 'SWIGGY ORDER 123'
+    });
+    assert.strictEqual(tx.categoryId, foodCat.id);
+
+    // Update with explicit null
+    const updated = ledgerService.updateTransaction(tx.id, {
+      categoryId: null
+    });
+
+    assert.strictEqual(updated.categoryId, undefined); // Successfully uncategorized
+    assert.notStrictEqual(updated.categoryId, foodCat.id); // NOT restored
+  });
+});
+
+describe('Milestone 3.2 — Bank Identity & Bank Logo Resolution Architecture', () => {
+  let accountRepo: InMemoryAccountRepository;
+  let categoryRepo: InMemoryCategoryRepository;
+  let transactionRepo: InMemoryTransactionRepository;
+  let budgetRepo: InMemoryBudgetRepository;
+  let merchantRepo: InMemoryMerchantRepository;
+  let merchantLogoResolver: LocalMerchantLogoResolver;
+  let bankRepo: InMemoryBankRepository;
+  let bankLogoResolver: LocalBankLogoResolver;
+  let ledgerService: LedgerService;
+
+  beforeEach(() => {
+    accountRepo = new InMemoryAccountRepository();
+    categoryRepo = new InMemoryCategoryRepository();
+    transactionRepo = new InMemoryTransactionRepository();
+    budgetRepo = new InMemoryBudgetRepository();
+    merchantRepo = new InMemoryMerchantRepository();
+    merchantRepo.seedDefaults();
+    merchantLogoResolver = new LocalMerchantLogoResolver();
+    bankRepo = new InMemoryBankRepository();
+    bankRepo.seedDefaults();
+    bankLogoResolver = new LocalBankLogoResolver();
+
+    ledgerService = new LedgerService(
+      accountRepo,
+      categoryRepo,
+      transactionRepo,
+      budgetRepo,
+      merchantRepo,
+      merchantLogoResolver,
+      bankRepo,
+      bankLogoResolver
+    );
+  });
+
+  describe('1. Bank Identification Engine', () => {
+    it('1. identifies HDFC Bank from various account names and aliases', () => {
+      const hdfcBank = ledgerService.getBanks().find(b => b.logoKey === 'hdfc')!;
+      const res1 = ledgerService.identifyBank('HDFC Bank Savings');
+      assert.ok(res1);
+      assert.strictEqual(res1?.canonicalName, 'HDFC Bank');
+      assert.strictEqual(res1?.bankId, hdfcBank.id);
+
+      const res2 = ledgerService.identifyBank('HDFC Salary Account');
+      assert.strictEqual(res2?.canonicalName, 'HDFC Bank');
+
+      const res3 = ledgerService.identifyBank('Primary HDFC Checking A/C');
+      assert.strictEqual(res3?.canonicalName, 'HDFC Bank');
+    });
+
+    it('2. identifies ICICI Bank from various account names and aliases', () => {
+      const iciciBank = ledgerService.getBanks().find(b => b.logoKey === 'icici')!;
+      const res1 = ledgerService.identifyBank('ICICI Bank Corporate');
+      assert.ok(res1);
+      assert.strictEqual(res1?.canonicalName, 'ICICI Bank');
+      assert.strictEqual(res1?.bankId, iciciBank.id);
+
+      const res2 = ledgerService.identifyBank('My ICICI Direct Account');
+      assert.strictEqual(res2?.canonicalName, 'ICICI Bank');
+    });
+
+    it('3. identifies State Bank of India from various account names and aliases', () => {
+      const sbiBank = ledgerService.getBanks().find(b => b.logoKey === 'sbi')!;
+      const res1 = ledgerService.identifyBank('State Bank of India Savings');
+      assert.ok(res1);
+      assert.strictEqual(res1?.canonicalName, 'State Bank of India');
+      assert.strictEqual(res1?.bankId, sbiBank.id);
+
+      const res2 = ledgerService.identifyBank('SBI Checking Account');
+      assert.strictEqual(res2?.canonicalName, 'State Bank of India');
+    });
+
+    it('4. identifies Axis Bank from various account names and aliases', () => {
+      const axisBank = ledgerService.getBanks().find(b => b.logoKey === 'axis')!;
+      const res1 = ledgerService.identifyBank('Axis Bank Corp');
+      assert.ok(res1);
+      assert.strictEqual(res1?.canonicalName, 'Axis Bank');
+      assert.strictEqual(res1?.bankId, axisBank.id);
+
+      const res2 = ledgerService.identifyBank('Axis Savings');
+      assert.strictEqual(res2?.canonicalName, 'Axis Bank');
+    });
+
+    it('5. identifies Kotak Mahindra Bank from various account names and aliases', () => {
+      const kotakBank = ledgerService.getBanks().find(b => b.logoKey === 'kotak')!;
+      const res1 = ledgerService.identifyBank('Kotak Mahindra Bank 811');
+      assert.ok(res1);
+      assert.strictEqual(res1?.canonicalName, 'Kotak Mahindra Bank');
+      assert.strictEqual(res1?.bankId, kotakBank.id);
+
+      const res2 = ledgerService.identifyBank('Kotak 811 Digital Savings');
+      assert.strictEqual(res2?.canonicalName, 'Kotak Mahindra Bank');
+    });
+
+    it('6. returns null bankId for generic, unknown, or non-bank account names', () => {
+      assert.strictEqual(ledgerService.identifyBank('Personal Piggy Bank').bankId, null);
+      assert.strictEqual(ledgerService.identifyBank('Cash Wallet').bankId, null);
+      assert.strictEqual(ledgerService.identifyBank('Crypto Vault').bankId, null);
+      assert.strictEqual(ledgerService.identifyBank('Drawer Cash').bankId, null);
+      assert.strictEqual(ledgerService.identifyBank('').bankId, null);
+    });
+  });
+
+  describe('2. Bank Logo Resolution', () => {
+    it('7. resolves local SVGs for all 5 seeded canonical banks', () => {
+      const banks = ledgerService.getBanks();
+      const hdfc = banks.find(b => b.logoKey === 'hdfc')!;
+      const icici = banks.find(b => b.logoKey === 'icici')!;
+      const sbi = banks.find(b => b.logoKey === 'sbi')!;
+      const axis = banks.find(b => b.logoKey === 'axis')!;
+      const kotak = banks.find(b => b.logoKey === 'kotak')!;
+
+      assert.strictEqual(ledgerService.resolveBankLogo(hdfc)?.logoUrl, '/assets/banks/hdfc.svg');
+      assert.strictEqual(ledgerService.resolveBankLogo(icici)?.logoUrl, '/assets/banks/icici.svg');
+      assert.strictEqual(ledgerService.resolveBankLogo(sbi)?.logoUrl, '/assets/banks/sbi.svg');
+      assert.strictEqual(ledgerService.resolveBankLogo(axis)?.logoUrl, '/assets/banks/axis.svg');
+      assert.strictEqual(ledgerService.resolveBankLogo(kotak)?.logoUrl, '/assets/banks/kotak.svg');
+    });
+
+    it('8. returns null safely for unknown bank logo or missing resolver without throwing', () => {
+      const unknownBank = {
+        id: 'bnk_custom',
+        canonicalName: 'Unknown Bank',
+        normalizedKey: 'unknown',
+        aliases: [],
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString()
+      };
+      const logoUrl = ledgerService.resolveBankLogo(unknownBank);
+      assert.strictEqual(logoUrl, null);
+    });
+  });
+
+  describe('3. Three-State Bank Linking Semantics on Account Creation', () => {
+    it('9. CASE 1: bankId omitted -> triggers automatic deterministic bank identification', () => {
+      const acc = ledgerService.createAccount({
+        name: 'HDFC Savings Account',
+        type: AccountType.SAVINGS
+      });
+
+      const hdfcBank = ledgerService.getBanks().find(b => b.logoKey === 'hdfc')!;
+      assert.strictEqual(acc.bankId, hdfcBank.id);
+
+      // Verify retrieval
+      const fetched = ledgerService.getAccountById(acc.id);
+      assert.strictEqual(fetched.bankId, hdfcBank.id);
+    });
+
+    it('10. CASE 1b: bankId omitted on unknown bank name leaves bankId undefined', () => {
+      const acc = ledgerService.createAccount({
+        name: 'Emergency Cash Fund',
+        type: AccountType.CASH_WALLET
+      });
+
+      assert.strictEqual(acc.bankId, undefined);
+    });
+
+    it('11. CASE 2: bankId explicitly null -> unlinked; auto-identification MUST NOT run even if name matches a bank', () => {
+      const acc = ledgerService.createAccount({
+        name: 'HDFC Bank Savings',
+        type: AccountType.SAVINGS,
+        bankId: null
+      });
+
+      // Explicit null must prevent automatic identification
+      assert.strictEqual(acc.bankId, undefined);
+    });
+
+    it('12. CASE 3: explicit valid bankId -> validates existence and links to requested bank', () => {
+      const sbiBank = ledgerService.getBanks().find(b => b.logoKey === 'sbi')!;
+
+      // Even if name says Axis, user explicitly selected SBI
+      const acc = ledgerService.createAccount({
+        name: 'Axis Salary Account',
+        type: AccountType.CHECKING,
+        bankId: sbiBank.id
+      });
+
+      assert.strictEqual(acc.bankId, sbiBank.id);
+    });
+
+    it('13. CASE 3b: explicit invalid bankId throws NotFoundError', () => {
+      assert.throws(() => {
+        ledgerService.createAccount({
+          name: 'My Account',
+          type: AccountType.SAVINGS,
+          bankId: 'bnk_non_existent'
+        });
+      }, NotFoundError);
+    });
+  });
+
+  describe('4. Three-State Bank Linking Semantics on Account Update', () => {
+    it('14. CASE 1: bankId omitted on update -> authoritatively preserves existing bankId even if name changes', () => {
+      const hdfcBank = ledgerService.getBanks().find(b => b.logoKey === 'hdfc')!;
+      const acc = ledgerService.createAccount({
+        name: 'HDFC Primary Account',
+        type: AccountType.SAVINGS,
+        bankId: hdfcBank.id
+      });
+
+      // Update name to something that matches ICICI, but omit bankId
+      const updated = ledgerService.updateAccount(acc.id, {
+        name: 'ICICI Transition Account'
+      });
+
+      // Must preserve HDFC Bank link and NOT overwrite it!
+      assert.strictEqual(updated.bankId, hdfcBank.id);
+      assert.strictEqual(ledgerService.getAccountById(acc.id).bankId, hdfcBank.id);
+    });
+
+    it('15. CASE 2: bankId explicitly null on update -> explicitly unlinks the account', () => {
+      const acc = ledgerService.createAccount({
+        name: 'HDFC Savings Account',
+        type: AccountType.SAVINGS
+      });
+      assert.ok(acc.bankId);
+
+      const updated = ledgerService.updateAccount(acc.id, {
+        bankId: null
+      });
+
+      assert.strictEqual(updated.bankId, undefined);
+      assert.strictEqual(ledgerService.getAccountById(acc.id).bankId, undefined);
+    });
+
+    it('16. CASE 3: explicit valid bankId on update -> switches to requested bank', () => {
+      const hdfcBank = ledgerService.getBanks().find(b => b.logoKey === 'hdfc')!;
+      const kotakBank = ledgerService.getBanks().find(b => b.logoKey === 'kotak')!;
+
+      const acc = ledgerService.createAccount({
+        name: 'Primary Account',
+        type: AccountType.SAVINGS,
+        bankId: hdfcBank.id
+      });
+      assert.strictEqual(acc.bankId, hdfcBank.id);
+
+      const updated = ledgerService.updateAccount(acc.id, {
+        bankId: kotakBank.id
+      });
+
+      assert.strictEqual(updated.bankId, kotakBank.id);
+      assert.strictEqual(ledgerService.getAccountById(acc.id).bankId, kotakBank.id);
+    });
+
+    it('17. CASE 3b: explicit invalid bankId on update throws NotFoundError', () => {
+      const acc = ledgerService.createAccount({
+        name: 'Savings',
+        type: AccountType.SAVINGS
+      });
+
+      assert.throws(() => {
+        ledgerService.updateAccount(acc.id, {
+          bankId: 'bnk_does_not_exist'
+        });
+      }, NotFoundError);
+    });
+  });
+
+  describe('5. Bank Reference Safety on Deletion', () => {
+    it('18. cannot delete a bank referenced by active accounts', () => {
+      const hdfcBank = ledgerService.getBanks().find(b => b.logoKey === 'hdfc')!;
+
+      ledgerService.createAccount({
+        name: 'HDFC Savings Account',
+        type: AccountType.SAVINGS,
+        bankId: hdfcBank.id
+      });
+
+      assert.throws(() => {
+        ledgerService.deleteBank(hdfcBank.id);
+      }, (err: any) => {
+        return err instanceof ValidationError && err.message.includes('referenced by existing accounts');
+      });
+
+      // Bank must still exist
+      assert.ok(ledgerService.getBankById(hdfcBank.id));
+    });
+
+    it('19. can delete an unreferenced bank successfully', () => {
+      const newBank = ledgerService.createBank({
+        canonicalName: 'Temporary Test Bank',
+        aliases: ['TempBank']
+      });
+
+      assert.ok(ledgerService.getBankById(newBank.id));
+
+      const deleted = ledgerService.deleteBank(newBank.id);
+      assert.strictEqual(deleted, true);
+      assert.throws(() => ledgerService.getBankById(newBank.id), NotFoundError);
+    });
+  });
+
+  describe('6. Financial Invariance: Bank Metadata Never Affects Calculations', () => {
+    it('20. bank linking and logo resolution do not alter balances, cash flow, or budgets', () => {
+      const hdfcBank = ledgerService.getBanks().find(b => b.logoKey === 'hdfc')!;
+      const foodCat = ledgerService.getCategories(CategoryType.EXPENSE).find(c => c.name === 'Food & Dining')!;
+
+      const acc = ledgerService.createAccount({
+        name: 'HDFC Savings Account',
+        type: AccountType.SAVINGS,
+        initialBalancePaise: 5000000, // ₹50,000
+        bankId: hdfcBank.id
+      });
+
+      assert.strictEqual(acc.balancePaise, 5000000);
+
+      // Record a transaction with merchant recognition & auto-categorization
+      const tx = ledgerService.recordTransaction({
+        accountId: acc.id,
+        type: TransactionType.EXPENSE,
+        amountPaise: 50000, // ₹500
+        date: '2026-09-14',
+        description: 'SWIGGY ORDER 7766'
+      });
+
+      // Balance decreases accurately
+      assert.strictEqual(ledgerService.getAccountById(acc.id).balancePaise, 4950000);
+
+      // Merchant is recognized
+      assert.ok(tx.merchantId);
+      const swiggyMerchant = merchantRepo.findById(tx.merchantId!);
+      assert.strictEqual(swiggyMerchant?.canonicalName, 'Swiggy');
+      assert.strictEqual(tx.categoryId, foodCat.id);
+
+      // Transaction only references accountId, not bank directly
+      assert.strictEqual(tx.accountId, acc.id);
+      assert.strictEqual((tx as any).bankId, undefined);
+
+      // Account references bank
+      const retrievedAcc = ledgerService.getAccountById(tx.accountId);
+      assert.strictEqual(retrievedAcc.bankId, hdfcBank.id);
+
+      // Cash flow summary invariant
+      const cf = ledgerService.getCashFlowSummary('2026-09-01', '2026-09-30');
+      assert.strictEqual(cf.totalExpensesPaise, 50000);
+
+      // Update bank link to null (unlink)
+      ledgerService.updateAccount(acc.id, { bankId: null });
+
+      // Balance and cash flow remain completely unchanged!
+      assert.strictEqual(ledgerService.getAccountById(acc.id).balancePaise, 4950000);
+      const cfAfterUnlink = ledgerService.getCashFlowSummary('2026-09-01', '2026-09-30');
+      assert.strictEqual(cfAfterUnlink.totalExpensesPaise, 50000);
+    });
+
+    it('21. logo resolution failure does not prevent account creation or transaction recording', () => {
+      // Create a bank with no logo and dummy logoKey
+      const noLogoBank = ledgerService.createBank({
+        canonicalName: 'No Logo Cooperative Bank',
+        aliases: ['NoLogo']
+      });
+
+      // Resolver returns null for unknown logo
+      const logo = ledgerService.resolveBankLogo(noLogoBank);
+      assert.strictEqual(logo, null);
+
+      // Account creation succeeds without error
+      const acc = ledgerService.createAccount({
+        name: 'Cooperative Savings',
+        type: AccountType.SAVINGS,
+        initialBalancePaise: 200000,
+        bankId: noLogoBank.id
+      });
+      assert.ok(acc.id);
+      assert.strictEqual(acc.balancePaise, 200000);
+
+      // Transaction succeeds without error
+      const tx = ledgerService.recordTransaction({
+        accountId: acc.id,
+        type: TransactionType.EXPENSE,
+        amountPaise: 50000,
+        date: '2026-09-14',
+        description: 'GROCERY STORE'
+      });
+      assert.ok(tx.id);
+      assert.strictEqual(ledgerService.getAccountById(acc.id).balancePaise, 150000);
+    });
+  });
+});
+
+describe('Milestone 3.2.1 — Scalable Bank Logo Resolution & Provider Abstraction', () => {
+  let accountRepo: InMemoryAccountRepository;
+  let categoryRepo: InMemoryCategoryRepository;
+  let transactionRepo: InMemoryTransactionRepository;
+  let budgetRepo: InMemoryBudgetRepository;
+  let merchantRepo: InMemoryMerchantRepository;
+  let bankRepo: InMemoryBankRepository;
+  let ledgerService: LedgerService;
+
+  beforeEach(() => {
+    accountRepo = new InMemoryAccountRepository();
+    categoryRepo = new InMemoryCategoryRepository();
+    transactionRepo = new InMemoryTransactionRepository();
+    budgetRepo = new InMemoryBudgetRepository();
+    merchantRepo = new InMemoryMerchantRepository();
+    merchantRepo.seedDefaults();
+    bankRepo = new InMemoryBankRepository();
+    bankRepo.seedDefaults();
+    ledgerService = new LedgerService(
+      accountRepo,
+      categoryRepo,
+      transactionRepo,
+      budgetRepo,
+      merchantRepo,
+      undefined,
+      bankRepo
+    );
+  });
+
+  it('1. local logo resolution: resolves known bank to local SVG asset', () => {
+    const localResolver = new LocalBankLogoResolver();
+    const hdfcBank = bankRepo.findAll().find(b => b.logoKey === 'hdfc')!;
+    const res = localResolver.resolve(hdfcBank);
+    assert.ok(res);
+    assert.strictEqual(res?.logoUrl, '/assets/banks/hdfc.svg');
+    assert.strictEqual(res?.logoKey, 'hdfc');
+  });
+
+  it('2. provider resolution: resolves bank with canonical domain dynamically without local SVG', () => {
+    const providerResolver = new ExternalProviderBankLogoResolver({
+      providerUrlTemplate: 'https://unavatar.io/{domain}'
+    });
+    const canaraBank = {
+      canonicalName: 'Canara Bank',
+      domain: 'canarabank.com'
+    };
+    const res = providerResolver.resolve(canaraBank);
+    assert.ok(res);
+    assert.strictEqual(res?.logoUrl, 'https://unavatar.io/canarabank.com');
+    assert.strictEqual(res?.logoKey, 'domain_canarabank_com');
+  });
+
+  it('3. provider resolution with secure proxy path: never exposes private API secret in URL', () => {
+    const secretProvider = new ExternalProviderBankLogoResolver({
+      apiKey: 'secret_live_api_token_123',
+      proxyUrlPath: '/api/banks/logo-proxy'
+    });
+    const bank = {
+      canonicalName: 'Barclays',
+      domain: 'barclays.com'
+    };
+    const res = secretProvider.resolve(bank);
+    assert.ok(res);
+    // Must return safe backend proxy URL and NEVER leak the API key
+    assert.strictEqual(res?.logoUrl, '/api/banks/logo-proxy?domain=barclays.com');
+    assert.strictEqual(res?.logoUrl.includes('secret_live_api_token_123'), false);
+  });
+
+  it('4. provider failure → local fallback in CompositeBankLogoResolver', () => {
+    // Failing provider resolver that throws an exception or network error
+    const failingProvider: IBankLogoResolver = {
+      resolve: () => {
+        throw new Error('Network error / provider 503 service unavailable');
+      }
+    };
+    const localResolver = new LocalBankLogoResolver();
+    const composite = new CompositeBankLogoResolver([failingProvider, localResolver]);
+
+    const sbiBank = bankRepo.findAll().find(b => b.logoKey === 'sbi')!;
+    // Provider fails -> Composite non-blockingly falls back to local resolver
+    const res = composite.resolve(sbiBank);
+    assert.ok(res);
+    assert.strictEqual(res?.logoUrl, '/assets/banks/sbi.svg');
+  });
+
+  it('5. provider + local failure → generic fallback (null or generic icon info)', () => {
+    const failingProvider: IBankLogoResolver = {
+      resolve: () => null
+    };
+    const failingLocal: IBankLogoResolver = {
+      resolve: () => null
+    };
+    const composite = new CompositeBankLogoResolver([failingProvider, failingLocal]);
+
+    const unknownBank = {
+      canonicalName: 'Regional Co-op Bank',
+      domain: undefined
+    };
+    const res = composite.resolve(unknownBank);
+    // Generic fallback: returns null (so UI displays fallback icon)
+    assert.strictEqual(res, null);
+  });
+
+  it('6. unknown bank → generic fallback', () => {
+    const composite = new CompositeBankLogoResolver();
+    const unknownBank = {
+      canonicalName: 'Rural Savings Society'
+    };
+    const res = composite.resolve(unknownBank);
+    assert.strictEqual(res, null);
+  });
+
+  it('7. logo failure never blocks account creation: succeeds even if resolver throws', () => {
+    const brokenResolver: IBankLogoResolver = {
+      resolve: () => {
+        throw new Error('Fatal logo service crash');
+      }
+    };
+    const brokenLedgerService = new LedgerService(
+      accountRepo,
+      categoryRepo,
+      transactionRepo,
+      budgetRepo,
+      merchantRepo,
+      undefined,
+      bankRepo,
+      brokenResolver
+    );
+
+    const sbiBank = bankRepo.findAll().find(b => b.logoKey === 'sbi')!;
+    const acc = brokenLedgerService.createAccount({
+      name: 'SBI Farmer Account',
+      type: AccountType.SAVINGS,
+      initialBalancePaise: 1500000,
+      bankId: sbiBank.id
+    });
+
+    assert.ok(acc.id);
+    assert.strictEqual(acc.balancePaise, 1500000);
+    assert.strictEqual(acc.bankId, sbiBank.id);
+    // Financial balance intact
+    assert.strictEqual(brokenLedgerService.getAccountById(acc.id).balancePaise, 1500000);
+  });
+
+  it('8. logo failure never blocks transaction creation: expense succeeds and balance decreases accurately', () => {
+    const brokenResolver: IBankLogoResolver = {
+      resolve: () => {
+        throw new Error('Fatal logo service crash');
+      }
+    };
+    const brokenLedgerService = new LedgerService(
+      accountRepo,
+      categoryRepo,
+      transactionRepo,
+      budgetRepo,
+      merchantRepo,
+      undefined,
+      bankRepo,
+      brokenResolver
+    );
+
+    const acc = brokenLedgerService.createAccount({
+      name: 'Primary Salary',
+      type: AccountType.CHECKING,
+      initialBalancePaise: 5000000
+    });
+
+    const tx = brokenLedgerService.recordTransaction({
+      accountId: acc.id,
+      type: TransactionType.EXPENSE,
+      amountPaise: 75000,
+      date: '2026-09-14',
+      description: 'Electricity Bill'
+    });
+
+    assert.ok(tx.id);
+    assert.strictEqual(tx.amountPaise, 75000);
+    assert.strictEqual(brokenLedgerService.getAccountById(acc.id).balancePaise, 4925000);
+  });
+
+  it('9. bank identification remains deterministic with canonical domain populated', () => {
+    const hdfcMatch = ledgerService.identifyBank('HDFC Bank Salary A/C');
+    assert.ok(hdfcMatch);
+    assert.strictEqual(hdfcMatch?.canonicalName, 'HDFC Bank');
+
+    const bank = ledgerService.getBankById(hdfcMatch!.bankId!);
+    assert.strictEqual(bank.domain, 'hdfcbank.com');
+
+    const sbiMatch = ledgerService.identifyBank('State Bank of India Checking');
+    const sbiBank = ledgerService.getBankById(sbiMatch!.bankId!);
+    assert.strictEqual(sbiBank.domain, 'sbi.co.in');
+
+    const iciciMatch = ledgerService.identifyBank('ICICI Direct');
+    const iciciBank = ledgerService.getBankById(iciciMatch!.bankId!);
+    assert.strictEqual(iciciBank.domain, 'icicibank.com');
+
+    const axisMatch = ledgerService.identifyBank('Axis Bank Corp');
+    const axisBank = ledgerService.getBankById(axisMatch!.bankId!);
+    assert.strictEqual(axisBank.domain, 'axisbank.com');
+
+    const kotakMatch = ledgerService.identifyBank('Kotak 811 Savings');
+    const kotakBank = ledgerService.getBankById(kotakMatch!.bankId!);
+    assert.strictEqual(kotakBank.domain, 'kotak.com');
+  });
+
+  it('10. account → bank relationship remains unchanged: transactions reference accounts, accounts reference banks', () => {
+    const kotakBank = bankRepo.findAll().find(b => b.logoKey === 'kotak')!;
+    const acc = ledgerService.createAccount({
+      name: 'Kotak 811 Account',
+      type: AccountType.SAVINGS,
+      initialBalancePaise: 1000000,
+      bankId: kotakBank.id
+    });
+
+    const tx = ledgerService.recordTransaction({
+      accountId: acc.id,
+      type: TransactionType.EXPENSE,
+      amountPaise: 200000,
+      date: '2026-09-14',
+      description: 'Shopping'
+    });
+
+    // Transaction only points to accountId
+    assert.strictEqual(tx.accountId, acc.id);
+    assert.strictEqual((tx as any).bankId, undefined);
+
+    // Account points to bankId
+    const storedAcc = ledgerService.getAccountById(tx.accountId);
+    assert.strictEqual(storedAcc.bankId, kotakBank.id);
+
+    // Bank entity has domain and canonicalName
+    const storedBank = ledgerService.getBankById(storedAcc.bankId!);
+    assert.strictEqual(storedBank.canonicalName, 'Kotak Mahindra Bank');
+    assert.strictEqual(storedBank.domain, 'kotak.com');
+  });
+
+  it('11. bank creation with canonical domain resolves logo through external provider without local SVG', () => {
+    // Test creating a new bank (e.g. Canara Bank) with domain, without adding any Canara.svg
+    const canara = ledgerService.createBank({
+      canonicalName: 'Canara Bank',
+      domain: 'canarabank.com',
+      aliases: ['canara', 'canara bank']
+    });
+
+    assert.strictEqual(canara.canonicalName, 'Canara Bank');
+    assert.strictEqual(canara.domain, 'canarabank.com');
+    // Resolved via external provider into bank.logoUrl
+    assert.ok(canara.logoUrl);
+    assert.strictEqual(canara.logoUrl, 'https://unavatar.io/canarabank.com');
+
+    // Bank identification works deterministically
+    const identified = ledgerService.identifyBank('Canara Bank Savings');
+    assert.ok(identified);
+    assert.strictEqual(identified?.bankId, canara.id);
+    assert.strictEqual(identified?.canonicalName, 'Canara Bank');
+  });
+
+  it('12. transfer transaction resolves both source and destination banks and logos through accounts graph', () => {
+    const hdfcBank = bankRepo.findAll().find(b => b.logoKey === 'hdfc')!;
+    const sbiBank = bankRepo.findAll().find(b => b.logoKey === 'sbi')!;
+
+    const hdfcAcc = ledgerService.createAccount({
+      name: 'HDFC Savings',
+      type: AccountType.SAVINGS,
+      initialBalancePaise: 10000000, // ₹1,00,000
+      bankId: hdfcBank.id
+    });
+
+    const sbiAcc = ledgerService.createAccount({
+      name: 'SBI Salary',
+      type: AccountType.SAVINGS,
+      initialBalancePaise: 5000000, // ₹50,000
+      bankId: sbiBank.id
+    });
+
+    const tx = ledgerService.recordTransaction({
+      accountId: hdfcAcc.id,
+      toAccountId: sbiAcc.id,
+      type: TransactionType.TRANSFER,
+      amountPaise: 2500000, // ₹25,000
+      date: '2026-09-14',
+      description: 'Transfer HDFC to SBI'
+    });
+
+    // 1. Transaction references accounts only (no redundant bank/logo metadata)
+    assert.strictEqual(tx.accountId, hdfcAcc.id);
+    assert.strictEqual(tx.toAccountId, sbiAcc.id);
+    assert.strictEqual((tx as any).sourceBankId, undefined);
+    assert.strictEqual((tx as any).destinationBankId, undefined);
+    assert.strictEqual((tx as any).sourceLogo, undefined);
+    assert.strictEqual((tx as any).destinationLogo, undefined);
+
+    // 2. Source Account -> Bank -> Logo
+    const srcAcc = ledgerService.getAccountById(tx.accountId);
+    assert.strictEqual(srcAcc.bankId, hdfcBank.id);
+    const srcBank = ledgerService.getBankById(srcAcc.bankId!);
+    assert.strictEqual(srcBank.canonicalName, 'HDFC Bank');
+    const srcLogo = ledgerService.resolveBankLogo(srcBank);
+    assert.strictEqual(srcLogo?.logoUrl, '/assets/banks/hdfc.svg');
+
+    // 3. Destination Account -> Bank -> Logo
+    const destAcc = ledgerService.getAccountById(tx.toAccountId!);
+    assert.strictEqual(destAcc.bankId, sbiBank.id);
+    const destBank = ledgerService.getBankById(destAcc.bankId!);
+    assert.strictEqual(destBank.canonicalName, 'State Bank of India');
+    const destLogo = ledgerService.resolveBankLogo(destBank);
+    assert.strictEqual(destLogo?.logoUrl, '/assets/banks/sbi.svg');
+
+    // 4. Invariant: Financial balances updated accurately
+    assert.strictEqual(ledgerService.getAccountById(hdfcAcc.id).balancePaise, 7500000);
+    assert.strictEqual(ledgerService.getAccountById(sbiAcc.id).balancePaise, 7500000);
+  });
+
+  it('13. transfer to unlinked destination account (HDFC -> Cash Wallet) resolves source logo and generic fallback for destination', () => {
+    const hdfcBank = bankRepo.findAll().find(b => b.logoKey === 'hdfc')!;
+
+    const hdfcAcc = ledgerService.createAccount({
+      name: 'HDFC Savings',
+      type: AccountType.SAVINGS,
+      initialBalancePaise: 5000000,
+      bankId: hdfcBank.id
+    });
+
+    // Explicitly unlinked destination account
+    const cashAcc = ledgerService.createAccount({
+      name: 'Cash Wallet',
+      type: AccountType.CASH_WALLET,
+      initialBalancePaise: 100000,
+      bankId: null
+    });
+
+    const tx = ledgerService.recordTransaction({
+      accountId: hdfcAcc.id,
+      toAccountId: cashAcc.id,
+      type: TransactionType.TRANSFER,
+      amountPaise: 500000,
+      date: '2026-09-14',
+      description: 'ATM Cash Withdrawal'
+    });
+
+    // Source resolves to HDFC
+    const srcAcc = ledgerService.getAccountById(tx.accountId);
+    assert.strictEqual(srcAcc.bankId, hdfcBank.id);
+    assert.strictEqual(ledgerService.resolveBankLogo(hdfcBank)?.logoUrl, '/assets/banks/hdfc.svg');
+
+    // Destination has no bank -> generic fallback
+    const destAcc = ledgerService.getAccountById(tx.toAccountId!);
+    assert.strictEqual(destAcc.bankId, undefined);
+    assert.strictEqual(destAcc.bankId ? ledgerService.resolveBankLogo(destAcc.bankId) : null, null);
+
+    // Balances intact
+    assert.strictEqual(ledgerService.getAccountById(hdfcAcc.id).balancePaise, 4500000);
+    assert.strictEqual(ledgerService.getAccountById(cashAcc.id).balancePaise, 600000);
+  });
+
+  it('14. transfer from unlinked source account (Cash Wallet -> HDFC) resolves generic fallback for source and logo for destination', () => {
+    const hdfcBank = bankRepo.findAll().find(b => b.logoKey === 'hdfc')!;
+
+    const cashAcc = ledgerService.createAccount({
+      name: 'Cash Wallet',
+      type: AccountType.CASH_WALLET,
+      initialBalancePaise: 1000000,
+      bankId: null
+    });
+
+    const hdfcAcc = ledgerService.createAccount({
+      name: 'HDFC Savings',
+      type: AccountType.SAVINGS,
+      initialBalancePaise: 2000000,
+      bankId: hdfcBank.id
+    });
+
+    const tx = ledgerService.recordTransaction({
+      accountId: cashAcc.id,
+      toAccountId: hdfcAcc.id,
+      type: TransactionType.TRANSFER,
+      amountPaise: 300000,
+      date: '2026-09-14',
+      description: 'Cash Deposit at Branch'
+    });
+
+    // Source has no bank -> generic fallback
+    const srcAcc = ledgerService.getAccountById(tx.accountId);
+    assert.strictEqual(srcAcc.bankId, undefined);
+
+    // Destination resolves to HDFC logo
+    const destAcc = ledgerService.getAccountById(tx.toAccountId!);
+    assert.strictEqual(destAcc.bankId, hdfcBank.id);
+    assert.strictEqual(ledgerService.resolveBankLogo(hdfcBank)?.logoUrl, '/assets/banks/hdfc.svg');
+
+    // Balances intact
+    assert.strictEqual(ledgerService.getAccountById(cashAcc.id).balancePaise, 700000);
+    assert.strictEqual(ledgerService.getAccountById(hdfcAcc.id).balancePaise, 2300000);
+  });
+
+  it('15. transfer succeeds and balances update accurately even if logo resolution throws', () => {
+    const brokenResolver: IBankLogoResolver = {
+      resolve: () => {
+        throw new Error('Fatal logo service crash');
+      }
+    };
+    const brokenLedgerService = new LedgerService(
+      accountRepo,
+      categoryRepo,
+      transactionRepo,
+      budgetRepo,
+      merchantRepo,
+      undefined,
+      bankRepo,
+      brokenResolver
+    );
+
+    const hdfcBank = bankRepo.findAll().find(b => b.logoKey === 'hdfc')!;
+    const sbiBank = bankRepo.findAll().find(b => b.logoKey === 'sbi')!;
+
+    const hdfcAcc = brokenLedgerService.createAccount({
+      name: 'HDFC Account',
+      type: AccountType.SAVINGS,
+      initialBalancePaise: 3000000,
+      bankId: hdfcBank.id
+    });
+
+    const sbiAcc = brokenLedgerService.createAccount({
+      name: 'SBI Account',
+      type: AccountType.SAVINGS,
+      initialBalancePaise: 1000000,
+      bankId: sbiBank.id
+    });
+
+    const tx = brokenLedgerService.recordTransaction({
+      accountId: hdfcAcc.id,
+      toAccountId: sbiAcc.id,
+      type: TransactionType.TRANSFER,
+      amountPaise: 1000000,
+      date: '2026-09-14',
+      description: 'Funds Transfer'
+    });
+
+    assert.ok(tx.id);
+    assert.strictEqual(brokenLedgerService.getAccountById(hdfcAcc.id).balancePaise, 2000000);
+    assert.strictEqual(brokenLedgerService.getAccountById(sbiAcc.id).balancePaise, 2000000);
+  });
+});
+
+describe('Milestone 3.2.2 — Logo Provider Cleanup & Caching', () => {
+  let bankRepo: InMemoryBankRepository;
+  let accountRepo: InMemoryAccountRepository;
+  let categoryRepo: InMemoryCategoryRepository;
+  let transactionRepo: InMemoryTransactionRepository;
+  let budgetRepo: InMemoryBudgetRepository;
+  let merchantRepo: InMemoryMerchantRepository;
+  let ledgerService: LedgerService;
+
+  beforeEach(() => {
+    bankRepo = new InMemoryBankRepository();
+    accountRepo = new InMemoryAccountRepository();
+    categoryRepo = new InMemoryCategoryRepository();
+    transactionRepo = new InMemoryTransactionRepository();
+    budgetRepo = new InMemoryBudgetRepository();
+    merchantRepo = new InMemoryMerchantRepository();
+    ledgerService = new LedgerService(
+      accountRepo,
+      categoryRepo,
+      transactionRepo,
+      budgetRepo,
+      merchantRepo,
+      undefined,
+      bankRepo
+    );
+  });
+
+  it('1. provider resolution: resolves bank with canonical domain dynamically without local SVG', () => {
+    const provider = new ExternalProviderBankLogoResolver();
+    const canara = { canonicalName: 'Canara Bank', domain: 'canarabank.com' };
+    const res = provider.resolve(canara);
+
+    assert.ok(res);
+    assert.strictEqual(res.logoUrl, 'https://unavatar.io/canarabank.com');
+    assert.strictEqual(res.logoKey, 'domain_canarabank_com');
+  });
+
+  it('2. caching behavior: cache misses on first call, hits on second call without re-invoking delegate', () => {
+    let callCount = 0;
+    const mockDelegate: IBankLogoResolver = {
+      resolve: (bank) => {
+        callCount++;
+        return {
+          logoKey: `key_${bank?.canonicalName}`,
+          logoUrl: `https://cdn.example.com/${bank?.domain}`
+        };
+      }
+    };
+
+    const cachedResolver = new CachedBankLogoResolver(mockDelegate);
+    const bank = { canonicalName: 'Kotak Mahindra Bank', domain: 'kotak.com' };
+
+    // First lookup: Cache miss -> invokes delegate
+    assert.strictEqual(cachedResolver.getCacheSize(), 0);
+    const res1 = cachedResolver.resolve(bank);
+    assert.strictEqual(callCount, 1);
+    assert.strictEqual(cachedResolver.getCacheSize(), 1);
+    assert.strictEqual(res1?.logoUrl, 'https://cdn.example.com/kotak.com');
+
+    // Second lookup: Cache hit -> does NOT invoke delegate
+    const res2 = cachedResolver.resolve(bank);
+    assert.strictEqual(callCount, 1); // callCount unchanged
+    assert.strictEqual(res2?.logoUrl, 'https://cdn.example.com/kotak.com');
+
+    const stats = cachedResolver.getStats();
+    assert.strictEqual(stats.misses, 1);
+    assert.strictEqual(stats.hits, 1);
+    assert.strictEqual(stats.size, 1);
+  });
+
+  it('3. caching behavior: clearCache resets cache entries and statistics', () => {
+    const mockDelegate: IBankLogoResolver = {
+      resolve: (bank) => ({
+        logoKey: `k_${bank?.domain}`,
+        logoUrl: `https://cdn.test/${bank?.domain}`
+      })
+    };
+    const cached = new CachedBankLogoResolver(mockDelegate);
+    cached.resolve({ canonicalName: 'Bank A', domain: 'banka.com' });
+    cached.resolve({ canonicalName: 'Bank B', domain: 'bankb.com' });
+    assert.strictEqual(cached.getCacheSize(), 2);
+
+    cached.clearCache();
+    assert.strictEqual(cached.getCacheSize(), 0);
+    assert.strictEqual(cached.getStats().hits, 0);
+    assert.strictEqual(cached.getStats().misses, 0);
+  });
+
+  it('4. provider failure → generic fallback (null): non-blocking resolution', () => {
+    const failingProvider: IBankLogoResolver = {
+      resolve: () => {
+        throw new Error('Provider 500 internal server error');
+      }
+    };
+    const fallbackResolver = new GenericFallbackBankLogoResolver(null);
+    const composite = new CompositeBankLogoResolver([failingProvider, fallbackResolver]);
+
+    const bankWithoutLocalSvg = {
+      canonicalName: 'Rural Development Bank',
+      domain: 'ruraldevbank.org'
+    };
+
+    // Does not throw; falls back safely to null
+    const res = composite.resolve(bankWithoutLocalSvg);
+    assert.strictEqual(res, null);
+  });
+
+  it('5. caching of null results (negative caching): avoids repeated failures', () => {
+    let callCount = 0;
+    const failingDelegate: IBankLogoResolver = {
+      resolve: () => {
+        callCount++;
+        return null;
+      }
+    };
+    const cached = new CachedBankLogoResolver(failingDelegate);
+    const unknownBank = { canonicalName: 'Mystery Bank' };
+
+    const first = cached.resolve(unknownBank);
+    assert.strictEqual(first, null);
+    assert.strictEqual(callCount, 1);
+
+    // Second call serves cached null without re-calling delegate
+    const second = cached.resolve(unknownBank);
+    assert.strictEqual(second, null);
+    assert.strictEqual(callCount, 1);
+    assert.strictEqual(cached.getStats().hits, 1);
+  });
+
+  it('6. safe logo URL: never exposes backend private API keys to consumers', () => {
+    const secureProvider = new ExternalProviderBankLogoResolver({
+      apiKey: 'sk_live_super_secret_key_finpilot',
+      proxyUrlPath: '/api/banks/logo-proxy'
+    });
+    const bank = { canonicalName: 'Canara Bank', domain: 'canarabank.com' };
+    const res = secureProvider.resolve(bank);
+
+    assert.ok(res);
+    assert.strictEqual(res.logoUrl, '/api/banks/logo-proxy?domain=canarabank.com');
+    assert.strictEqual(res.logoUrl.includes('sk_live_super_secret_key_finpilot'), false);
+  });
+
+  it('7. financial independence: dynamic bank creation & transactions succeed regardless of logo availability', () => {
+    // 1. Dynamically create a bank with domain (e.g. Canara Bank)
+    const canaraBank = bankRepo.create({
+      canonicalName: 'Canara Bank',
+      aliases: ['canara', 'canara bank'],
+      domain: 'canarabank.com'
+    });
+    assert.ok(canaraBank.id);
+    assert.strictEqual(canaraBank.domain, 'canarabank.com');
+    assert.strictEqual(canaraBank.logoUrl, 'https://unavatar.io/canarabank.com');
+
+    // 2. Create account linked to Canara Bank
+    const canaraAcc = ledgerService.createAccount({
+      name: 'Canara Salary Account',
+      type: AccountType.SAVINGS,
+      initialBalancePaise: 5000000, // ₹50,000
+      bankId: canaraBank.id
+    });
+    assert.strictEqual(canaraAcc.bankId, canaraBank.id);
+    assert.strictEqual(canaraAcc.balancePaise, 5000000);
+
+    // 3. Perform transactions
+    const expenseTx = ledgerService.recordTransaction({
+      accountId: canaraAcc.id,
+      type: TransactionType.EXPENSE,
+      amountPaise: 120000, // ₹1,200
+      date: '2026-09-14',
+      description: 'Grocery Shopping'
+    });
+    assert.ok(expenseTx.id);
+
+    // Financial balance updated accurately (5,000,000 - 120,000 = 4,880,000 paise / ₹48,800)
+    assert.strictEqual(ledgerService.getAccountById(canaraAcc.id).balancePaise, 4880000);
+
+    // Cash flow updated accurately
+    const cf = ledgerService.getCashFlowSummary('2026-09-01', '2026-09-30');
+    assert.strictEqual(cf.totalExpensesPaise, 120000);
+  });
+});
+
+
+
 

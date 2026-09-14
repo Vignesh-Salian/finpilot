@@ -631,13 +631,18 @@
     .breakdown-body {
       display: flex;
       align-items: center;
-      gap: 24px;
+      gap: 20px;
+      width: 100%;
     }
     /* Donut Chart Container */
     .donut-container {
       position: relative;
-      width: 140px;
-      height: 140px;
+      width: 130px;
+      height: 130px;
+      min-width: 130px;
+      min-height: 130px;
+      max-width: 130px;
+      max-height: 130px;
       border-radius: 50%;
       flex-shrink: 0;
       display: flex;
@@ -649,8 +654,8 @@
     }
     .donut-hole {
       position: absolute;
-      width: 92px;
-      height: 92px;
+      width: 86px;
+      height: 86px;
       background: var(--donut-hole-bg);
       border-radius: 50%;
       display: flex;
@@ -666,6 +671,7 @@
       font-weight: 700;
       color: var(--text-bright);
       font-family: monospace;
+      white-space: nowrap;
     }
     .donut-sub-text {
       font-size: 10px;
@@ -676,22 +682,22 @@
     /* Donut Legend List */
     .breakdown-legend {
       flex: 1;
+      min-width: 0;
       display: flex;
       flex-direction: column;
-      gap: 10px;
-      max-height: 150px;
-      overflow-y: auto;
+      gap: 9px;
+      height: auto;
+      overflow: visible;
     }
     .legend-item {
-      display: flex;
+      display: grid;
+      grid-template-columns: 8px minmax(0, 1fr) 42px max-content;
       align-items: center;
-      justify-content: space-between;
+      column-gap: 12px;
       font-size: 12px;
-    }
-    .legend-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
+      line-height: 1.4;
+      width: 100%;
+      min-width: 0;
     }
     .legend-dot {
       width: 8px;
@@ -702,22 +708,63 @@
     .legend-name {
       color: var(--text-main);
       font-weight: 500;
-    }
-    .legend-right {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-family: monospace;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
     }
     .legend-percent {
       color: var(--text-muted);
       font-size: 11px;
-      width: 32px;
+      font-family: monospace;
       text-align: right;
+      white-space: nowrap;
     }
     .legend-amount {
       color: var(--text-bright);
       font-weight: 600;
+      font-family: monospace;
+      font-size: 12px;
+      text-align: right;
+      white-space: nowrap;
+      min-width: 68px;
+      padding-right: 2px;
+    }
+
+    /* Consistent Financial Metric Rows (Interest / Payment / Principal / EMI) */
+    .financial-metric-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 42px max-content;
+      align-items: center;
+      column-gap: 12px;
+      font-size: 12px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--border-subtle);
+      width: 100%;
+      min-width: 0;
+    }
+    .financial-metric-label {
+      color: var(--text-muted);
+      font-weight: 500;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .financial-metric-percent {
+      color: var(--text-muted);
+      font-size: 11px;
+      font-family: monospace;
+      text-align: right;
+      white-space: nowrap;
+    }
+    .financial-metric-value {
+      color: var(--text-bright);
+      font-weight: 600;
+      font-family: monospace;
+      font-size: 12px;
+      text-align: right;
+      white-space: nowrap;
+      min-width: 68px;
     }
 
     /* 5. Budget Status Card */
@@ -993,6 +1040,37 @@
     .tx-amt-income { color: var(--income); }
     .tx-amt-expense { color: var(--expense); }
     .tx-amt-transfer { color: var(--transfer); }
+
+    /* View More / Show Less Footer */
+    .tx-view-more-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding-top: 14px;
+      margin-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .btn-tx-view-more {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--emerald-500);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 16px;
+      border-radius: var(--radius-sm);
+      transition: all 0.2s ease;
+      letter-spacing: 0.2px;
+    }
+    .btn-tx-view-more:hover {
+      background: rgba(16, 185, 129, 0.08);
+      border-color: rgba(16, 185, 129, 0.25);
+      color: var(--emerald-400);
+      transform: translateY(-1px);
+    }
 
     /* Account Card */
     .account-card {
@@ -1291,7 +1369,8 @@
       .sidebar { width: 100%; height: auto; position: static; flex-direction: row; align-items: center; border-right: none; border-bottom: 1px solid var(--border); overflow-x: auto; }
       .nav-menu { flex-direction: row; }
       .summary-grid { grid-template-columns: 1fr; }
-      .breakdown-body { flex-direction: column; align-items: flex-start; }
+      .breakdown-body { flex-direction: column; align-items: center; gap: 16px; }
+      .breakdown-legend { width: 100%; }
       .budget-row { grid-template-columns: 1fr; gap: 8px; }
       .tx-item { flex-direction: column; align-items: flex-start; gap: 8px; }
       .tx-right { width: 100%; justify-content: space-between; }
@@ -1586,6 +1665,7 @@
             <div style="font-size: 12px; color: var(--text-muted); padding: 8px 0;">No expense data for this period.</div>
           </div>
         </div>
+        <div id="expense-breakdown-footer"></div>
       </div>
 
       <!-- Income Breakdown -->
@@ -1608,6 +1688,7 @@
             <div style="font-size: 12px; color: var(--text-muted); padding: 8px 0;">No income data for this period.</div>
           </div>
         </div>
+        <div id="income-breakdown-footer"></div>
       </div>
     </section>
 
@@ -1905,6 +1986,13 @@
         <input type="number" id="modal-acc-balance" step="0.01" min="0" placeholder="0.00" value="0">
       </div>
 
+      <div class="form-group">
+        <label>Bank Institution (Optional)</label>
+        <select id="modal-acc-bank">
+          <option value="">Auto-detect from Account Name</option>
+        </select>
+      </div>
+
       <button type="submit" class="form-submit-btn">Create Account</button>
     </form>
   </div>
@@ -1993,6 +2081,13 @@
       <div class="form-group">
         <label>Currency</label>
         <input type="text" id="edit-acc-currency" required>
+      </div>
+
+      <div class="form-group">
+        <label>Associated Bank</label>
+        <select id="edit-acc-bank">
+          <option value="">Unlinked (None)</option>
+        </select>
       </div>
 
       <div class="form-group">
@@ -2204,8 +2299,46 @@
   let categories = [];
   let transactions = [];
   let budgets = [];
+  let merchants = [];
+  let banks = [];
   let currentMonth = '2026-09';
   let pendingConfirmAction = null;
+  let isTransactionsExpanded = false;
+  let currentCategorySummary = null;
+  let isExpenseBreakdownExpanded = false;
+  let isIncomeBreakdownExpanded = false;
+
+  function getBankBadge(bank, size = 22) {
+    if (!bank) return '';
+    const bName = bank.canonicalName || '';
+    // Prefer safe backend-resolved logoUrl; fallback to domain CDN or local key if present
+    const logoUrl = bank.logoUrl || (bank.domain ? `https://unavatar.io/${encodeURIComponent(bank.domain)}` : (bank.logoKey ? `/assets/banks/${bank.logoKey}.svg` : null));
+    if (!logoUrl) return '';
+
+    return `
+      <img src="${escapeHtml(logoUrl)}"
+           alt="${escapeHtml(bName)}"
+           title="${escapeHtml(bName)}"
+           class="bank-badge-img"
+           style="width: ${size}px; height: ${size}px; border-radius: 5px; object-fit: contain; vertical-align: middle; flex-shrink: 0; box-shadow: 0 1px 3px rgba(0,0,0,0.25);"
+           onerror="this.style.display='none';" />
+    `;
+  }
+
+  function toggleTransactionsExpand() {
+    isTransactionsExpanded = !isTransactionsExpanded;
+    renderRecentTransactions();
+  }
+
+  function toggleExpenseBreakdownExpand() {
+    isExpenseBreakdownExpanded = !isExpenseBreakdownExpanded;
+    if (currentCategorySummary) renderBreakdowns(currentCategorySummary);
+  }
+
+  function toggleIncomeBreakdownExpand() {
+    isIncomeBreakdownExpanded = !isIncomeBreakdownExpanded;
+    if (currentCategorySummary) renderBreakdowns(currentCategorySummary);
+  }
 
   // =========================================================================
   // THEME SYSTEM & PERSISTENCE
@@ -2442,11 +2575,20 @@
   }
 
   function openAccountsModal() {
+    const bankSelect = document.getElementById('modal-acc-bank');
+    if (bankSelect) {
+      bankSelect.innerHTML = '<option value="">Auto-detect from Account Name</option>' +
+        '<option value="none">Unlinked (None)</option>' +
+        (banks || []).map(b => `<option value="${b.id}">${escapeHtml(b.canonicalName)}</option>`).join('');
+    }
     document.getElementById('account-modal').style.display = 'flex';
   }
 
   function onMonthChange() {
     currentMonth = document.getElementById('month-select').value;
+    isTransactionsExpanded = false;
+    isExpenseBreakdownExpanded = false;
+    isIncomeBreakdownExpanded = false;
     loadDashboardData();
   }
 
@@ -2467,14 +2609,16 @@
     try {
       const { startDate, endDate } = getMonthDateRange(currentMonth);
 
-      const [accRes, catRes, txRes, cfRes, csRes, bgRes, capRes] = await Promise.all([
+      const [accRes, catRes, txRes, cfRes, csRes, bgRes, capRes, merRes, bnkRes] = await Promise.all([
         fetch('/api/accounts'),
         fetch('/api/categories'),
         fetch('/api/transactions'),
         fetch(`/api/cash-flow?startDate=${startDate}&endDate=${endDate}`),
         fetch(`/api/category-summary?startDate=${startDate}&endDate=${endDate}`),
         fetch(`/api/budgets?month=${currentMonth}&progress=true`),
-        fetch(`/api/budgets/capacity?month=${currentMonth}`)
+        fetch(`/api/budgets/capacity?month=${currentMonth}`),
+        fetch('/api/merchants'),
+        fetch('/api/banks')
       ]);
 
       accounts = await accRes.json();
@@ -2483,6 +2627,16 @@
       const cashFlow = await cfRes.json();
       const categorySummary = await csRes.json();
       budgets = await bgRes.json();
+      try {
+        merchants = await merRes.json();
+      } catch (e) {
+        merchants = [];
+      }
+      try {
+        banks = await bnkRes.json();
+      } catch (e) {
+        banks = [];
+      }
       try {
         currentBudgetCapacity = await capRes.json();
       } catch (e) {
@@ -2529,13 +2683,23 @@
       return;
     }
 
+    const bankMap = new Map((banks || []).map(b => [b.id, b]));
+
     container.innerHTML = accounts.map(a => {
+      const bank = a.bankId ? bankMap.get(a.bankId) : null;
+      const bankBadge = bank ? getBankBadge(bank, 26) : '';
+
       return `
         <div class="account-card">
           <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
-            <div>
-              <div style="font-size: 13px; font-weight: 700; color: var(--text-bright);">${escapeHtml(a.name)}</div>
-              <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px;">${a.type} • ${a.currency}</div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              ${bankBadge}
+              <div>
+                <div style="font-size: 13px; font-weight: 700; color: var(--text-bright);">${escapeHtml(a.name)}</div>
+                <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px;">
+                  ${bank ? `<span style="color: var(--emerald-500); font-weight: 600;">${escapeHtml(bank.canonicalName)}</span> • ` : ''}${a.type} • ${a.currency}
+                </div>
+              </div>
             </div>
             <div class="row-actions">
               <button class="btn-action-icon" title="Edit Account" onclick="openEditAccountModal('${a.id}')">
@@ -2557,52 +2721,95 @@
 
   // 3. Render Expense and Income Breakdowns with Donut charts (Derived read-only)
   function renderBreakdowns(cs) {
+    currentCategorySummary = cs;
     const colors = ['#10b981', '#f59e0b', '#38bdf8', '#ec4899', '#8b5cf6', '#14b8a6', '#6366f1'];
 
-    function renderDonutAndList(items, totalPaise, donutElId, totalTextId, listId) {
+    function renderDonutAndList(items, totalPaise, donutElId, totalTextId, listId, footerId, isExpanded, toggleFnName) {
       const donutEl = document.getElementById(donutElId);
       const totalText = document.getElementById(totalTextId);
       const listEl = document.getElementById(listId);
+      const footerEl = document.getElementById(footerId);
 
       totalText.textContent = formatPaise(totalPaise).replace('.00', '');
 
       if (!items || items.length === 0 || totalPaise === 0) {
         donutEl.style.background = 'var(--donut-track-bg)';
         listEl.innerHTML = '<div style="font-size: 12px; color: var(--text-muted); padding: 8px 0;">No records for this month.</div>';
+        if (footerEl) footerEl.innerHTML = '';
         return;
       }
 
       let gradientParts = [];
       let currentAngle = 0;
 
-      const listHtml = items.map((item, idx) => {
+      // Always compute donut chart from ALL categories for accurate representation
+      items.forEach((item, idx) => {
         const color = colors[idx % colors.length];
         const percent = (item.totalAmountPaise / totalPaise) * 100;
         const nextAngle = currentAngle + percent;
 
         gradientParts.push(`${color} ${currentAngle.toFixed(1)}% ${nextAngle.toFixed(1)}%`);
         currentAngle = nextAngle;
+      });
+
+      donutEl.style.background = `conic-gradient(${gradientParts.join(', ')})`;
+
+      // Display maximum 5 categories initially unless expanded
+      const displayItems = isExpanded ? items : items.slice(0, 5);
+
+      const listHtml = displayItems.map((item, idx) => {
+        const color = colors[idx % colors.length];
+        const percent = (item.totalAmountPaise / totalPaise) * 100;
 
         return `
           <div class="legend-item">
-            <div class="legend-left">
-              <span class="legend-dot" style="background: ${color};"></span>
-              <span class="legend-name">${escapeHtml(item.categoryName)}</span>
-            </div>
-            <div class="legend-right">
-              <span class="legend-percent">${Math.round(percent)}%</span>
-              <span class="legend-amount">${formatPaise(item.totalAmountPaise).replace('.00', '')}</span>
-            </div>
+            <span class="legend-dot" style="background: ${color};"></span>
+            <span class="legend-name" title="${escapeHtml(item.categoryName)}">${escapeHtml(item.categoryName)}</span>
+            <span class="legend-percent">${Math.round(percent)}%</span>
+            <span class="legend-amount">${formatPaise(item.totalAmountPaise).replace('.00', '')}</span>
           </div>
         `;
       }).join('');
 
-      donutEl.style.background = `conic-gradient(${gradientParts.join(', ')})`;
       listEl.innerHTML = listHtml;
+
+      // Render View More / Show Less footer
+      if (footerEl) {
+        if (items.length > 5) {
+          footerEl.innerHTML = `
+            <div class="tx-view-more-row" style="margin-top: 12px;">
+              <button class="btn-tx-view-more" onclick="${toggleFnName}()">
+                ${isExpanded ? 'Show Less' : 'View More →'}
+              </button>
+            </div>
+          `;
+        } else {
+          footerEl.innerHTML = '';
+        }
+      }
     }
 
-    renderDonutAndList(cs.expenseCategories, cs.totalExpensePaise, 'expense-donut', 'expense-donut-total', 'expense-legend-list');
-    renderDonutAndList(cs.incomeCategories, cs.totalIncomePaise, 'income-donut', 'income-donut-total', 'income-legend-list');
+    renderDonutAndList(
+      cs.expenseCategories,
+      cs.totalExpensePaise,
+      'expense-donut',
+      'expense-donut-total',
+      'expense-legend-list',
+      'expense-breakdown-footer',
+      isExpenseBreakdownExpanded,
+      'toggleExpenseBreakdownExpand'
+    );
+
+    renderDonutAndList(
+      cs.incomeCategories,
+      cs.totalIncomePaise,
+      'income-donut',
+      'income-donut-total',
+      'income-legend-list',
+      'income-breakdown-footer',
+      isIncomeBreakdownExpanded,
+      'toggleIncomeBreakdownExpand'
+    );
   }
 
   // 4. Render Budget Status Rows (with Edit & Delete envelope controls)
@@ -2708,6 +2915,46 @@
     }).join('');
   }
 
+  function getMerchantBadge(merchantOrName, fallbackLetter, fallbackClass) {
+    if (!merchantOrName) {
+      return `<div class="tx-avatar ${fallbackClass}">${fallbackLetter}</div>`;
+    }
+    const merchant = typeof merchantOrName === 'string'
+      ? { canonicalName: merchantOrName }
+      : merchantOrName;
+
+    if (!merchant.canonicalName || merchant.canonicalName === 'Unknown') {
+      return `<div class="tx-avatar ${fallbackClass}">${fallbackLetter}</div>`;
+    }
+
+    const mName = merchant.canonicalName;
+    const mLower = mName.toLowerCase();
+    const logoKey = merchant.logoKey || (
+      mLower === 'swiggy' ? 'swiggy' :
+      mLower === 'zomato' ? 'zomato' :
+      mLower === 'uber' ? 'uber' :
+      mLower === 'amazon' ? 'amazon' :
+      mLower === 'flipkart' ? 'flipkart' : null
+    );
+
+    const logoUrl = merchant.logoUrl || (logoKey ? `/assets/merchants/${logoKey}.svg` : null);
+
+    if (!logoUrl) {
+      return `<div class="tx-avatar ${fallbackClass}">${fallbackLetter}</div>`;
+    }
+
+    return `
+      <div class="tx-badge-wrapper" style="position: relative; width: 36px; height: 36px; flex-shrink: 0;" title="${escapeHtml(mName)}">
+        <img src="${escapeHtml(logoUrl)}"
+             alt="${escapeHtml(mName)}"
+             class="tx-merchant-logo"
+             style="width: 36px; height: 36px; border-radius: 8px; object-fit: contain; display: block; box-shadow: 0 2px 5px rgba(0,0,0,0.25);"
+             onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" />
+        <div class="tx-avatar ${fallbackClass}" style="display: none; position: absolute; top: 0; left: 0; width: 36px; height: 36px;">${fallbackLetter}</div>
+      </div>
+    `;
+  }
+
   // 5. Render Recent Transactions List (with Edit & Void/Delete controls)
   function renderRecentTransactions() {
     const container = document.getElementById('transactions-list-container');
@@ -2723,10 +2970,14 @@
     }
 
     const catMap = new Map(categories.map(c => [c.id, c.name]));
-    const accMap = new Map(accounts.map(a => [a.id, a.name]));
+    const accObjMap = new Map(accounts.map(a => [a.id, a]));
+    const merchantMap = new Map(merchants.map(m => [m.id, m]));
+    const bankMap = new Map((banks || []).map(b => [b.id, b]));
 
-    container.innerHTML = monthlyTxs.slice(0, 10).map(t => {
-      const catName = t.categoryId ? (catMap.get(t.categoryId) || 'General') : 'Transfer';
+    const displayTxs = isTransactionsExpanded ? monthlyTxs : monthlyTxs.slice(0, 5);
+
+    const listHtml = displayTxs.map(t => {
+      const catName = t.categoryId ? (catMap.get(t.categoryId) || 'General') : 'Uncategorized';
       const isIncome = t.type === 'INCOME';
       const isExpense = t.type === 'EXPENSE';
 
@@ -2735,19 +2986,41 @@
       let avatarClass = isIncome ? 'avatar-income' : (isExpense ? 'avatar-expense' : 'avatar-transfer');
       let avatarLetter = t.description ? t.description.charAt(0).toUpperCase() : 'T';
 
-      const accName = accMap.get(t.accountId) || '';
-      const toAccName = t.toAccountId ? ` → ${accMap.get(t.toAccountId) || ''}` : '';
+      const merchant = t.merchantId ? merchantMap.get(t.merchantId) : null;
+      const merchantName = merchant ? merchant.canonicalName : 'Unknown';
+      const badgeHtml = getMerchantBadge(merchant, avatarLetter, avatarClass);
+      const isTransfer = t.type === 'TRANSFER' || !!t.toAccountId;
+      const acc = accObjMap.get(t.accountId);
+      const accName = acc ? acc.name : '';
+      const accBank = acc && acc.bankId ? bankMap.get(acc.bankId) : null;
+      const bankBadge = accBank ? getBankBadge(accBank, 16) : '';
+
+      let accountSpanHtml = '';
+      if (isTransfer) {
+        const toAcc = t.toAccountId ? accObjMap.get(t.toAccountId) : null;
+        const toAccName = toAcc ? toAcc.name : 'Unknown Account';
+        const toAccBank = toAcc && toAcc.bankId ? bankMap.get(toAcc.bankId) : null;
+        const toBankBadge = toAccBank ? getBankBadge(toAccBank, 16) : '';
+
+        accountSpanHtml = `<span style="display: inline-flex; align-items: center; gap: 4px;">${bankBadge}<span>${escapeHtml(accName)}</span></span><span style="color: var(--text-muted); margin: 0 2px;">→</span><span style="display: inline-flex; align-items: center; gap: 4px;">${toBankBadge}<span>${escapeHtml(toAccName)}</span></span>`;
+      } else {
+        accountSpanHtml = `<span style="display: inline-flex; align-items: center; gap: 4px;">${bankBadge}<span>${escapeHtml(accName)}</span></span>`;
+      }
 
       return `
         <div class="tx-item">
           <div class="tx-left">
-            <div class="tx-avatar ${avatarClass}">${avatarLetter}</div>
+            ${badgeHtml}
             <div>
               <div class="tx-desc">
-                ${escapeHtml(t.description)}
+                <span>Merchant: <strong style="color: var(--text-bright);">${escapeHtml(merchantName)}</strong></span>
                 <span class="tx-cat-badge">${escapeHtml(catName)}</span>
               </div>
-              <div style="font-size: 11px; color: var(--text-dim); margin-top: 2px;">${escapeHtml(accName)}${escapeHtml(toAccName)}</div>
+              <div style="font-size: 11px; color: var(--text-dim); margin-top: 2px; display: flex; align-items: center; flex-wrap: wrap; gap: 4px;">
+                <span>Description: <span style="color: var(--text-muted);">${escapeHtml(t.description)}</span></span>
+                <span>•</span>
+                <span style="display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px;">${accountSpanHtml}</span>
+              </div>
             </div>
           </div>
           <div class="tx-right">
@@ -2765,6 +3038,19 @@
         </div>
       `;
     }).join('');
+
+    let footerHtml = '';
+    if (monthlyTxs.length > 5) {
+      footerHtml = `
+        <div class="tx-view-more-row">
+          <button class="btn-tx-view-more" onclick="toggleTransactionsExpand()">
+            ${isTransactionsExpanded ? 'Show Less' : 'View More →'}
+          </button>
+        </div>
+      `;
+    }
+
+    container.innerHTML = listHtml + footerHtml;
   }
 
   // Populate dropdowns for new transaction
@@ -2945,6 +3231,12 @@
     document.getElementById('edit-acc-currency').value = acc.currency || 'INR';
     document.getElementById('edit-acc-balance-display').value = formatPaise(acc.balancePaise);
 
+    const bankSelect = document.getElementById('edit-acc-bank');
+    if (bankSelect) {
+      bankSelect.innerHTML = '<option value="">Unlinked (None)</option>' +
+        (banks || []).map(b => `<option value="${b.id}" ${b.id === acc.bankId ? 'selected' : ''}>${escapeHtml(b.canonicalName)}</option>`).join('');
+    }
+
     document.getElementById('edit-account-modal').style.display = 'flex';
   }
 
@@ -2954,12 +3246,13 @@
     const name = document.getElementById('edit-acc-name').value;
     const type = document.getElementById('edit-acc-type').value;
     const currency = document.getElementById('edit-acc-currency').value;
+    const bankVal = document.getElementById('edit-acc-bank')?.value;
 
     try {
       const res = await fetch(`/api/accounts/${id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, type, currency })
+        body: JSON.stringify({ name, type, currency, bankId: bankVal || null })
       });
 
       const data = await res.json();
@@ -3429,12 +3722,20 @@
     const name = document.getElementById('modal-acc-name').value;
     const type = document.getElementById('modal-acc-type').value;
     const initialBalancePaise = parseToPaise(document.getElementById('modal-acc-balance').value);
+    const bankVal = document.getElementById('modal-acc-bank')?.value;
+
+    const payload = { name, type, initialBalancePaise };
+    if (bankVal === 'none') {
+      payload.bankId = null;
+    } else if (bankVal) {
+      payload.bankId = bankVal;
+    }
 
     try {
       const res = await fetch('/api/accounts', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, type, initialBalancePaise })
+        body: JSON.stringify(payload)
       });
 
       const data = await res.json();

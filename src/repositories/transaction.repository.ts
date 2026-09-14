@@ -51,8 +51,9 @@ export class InMemoryTransactionRepository implements ITransactionRepository {
       amountPaise: data.amountPaise,
       currency: data.currency || 'INR',
       date: data.date,
-      description: data.description.trim(),
+      description: data.description,
       categoryId: data.categoryId,
+      merchantId: data.merchantId,
       notes: data.notes?.trim(),
       createdAt: now,
       updatedAt: now
@@ -115,7 +116,7 @@ export class InMemoryTransactionRepository implements ITransactionRepository {
       if (!updates.description || updates.description.trim() === '') {
         throw new ValidationError('Transaction description cannot be empty.');
       }
-      tx.description = updates.description.trim();
+      tx.description = updates.description;
     }
 
     if (updates.toAccountId !== undefined) {
@@ -135,12 +136,16 @@ export class InMemoryTransactionRepository implements ITransactionRepository {
       }
     }
 
-    if (updates.categoryId !== undefined) {
+    if ('categoryId' in updates) {
       tx.categoryId = updates.categoryId ? updates.categoryId.trim() : undefined;
     }
 
     if (updates.notes !== undefined) {
       tx.notes = updates.notes ? updates.notes.trim() : undefined;
+    }
+
+    if ('merchantId' in updates) {
+      tx.merchantId = updates.merchantId ? updates.merchantId.trim() : undefined;
     }
 
     if (updates.currency !== undefined) {
