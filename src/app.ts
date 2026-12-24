@@ -7,6 +7,13 @@ import { InMemoryTransactionRepository } from './repositories/transaction.reposi
 import { InMemoryBudgetRepository } from './repositories/budget.repository';
 import { InMemoryMerchantRepository } from './repositories/merchant.repository';
 import { InMemoryBankRepository } from './repositories/bank.repository';
+import { loadEnv, getLogoDevPublishableToken, getLogoDevSecretKey } from './config/env';
+import {
+  CompositeMerchantLogoResolver,
+  KNOWN_MERCHANT_DOMAINS,
+  findKnownMerchantDomain
+} from './services/merchant-logo-resolver';
+import { normalizeMerchantName } from './services/merchant-normalizer';
 import {
   ValidationError,
   NotFoundError,
@@ -16,6 +23,7 @@ import {
 import { AccountType, TransactionType } from './domain/types';
 
 export function createApp() {
+  loadEnv();
   const app = express();
   app.use(express.json());
   app.use(express.static(path.join(__dirname, 'public')));
@@ -24,17 +32,20 @@ export function createApp() {
   const categoryRepo = new InMemoryCategoryRepository();
   const transactionRepo = new InMemoryTransactionRepository();
   const budgetRepo = new InMemoryBudgetRepository();
-  const merchantRepo = new InMemoryMerchantRepository();
+  const merchantLogoResolver = new CompositeMerchantLogoResolver();
+  const merchantRepo = new InMemoryMerchantRepository(merchantLogoResolver);
   merchantRepo.seedDefaults();
+  merchantRepo.seedExtendedCatalog();
   const bankRepo = new InMemoryBankRepository();
   bankRepo.seedDefaults();
+  bankRepo.seedGlobalCatalog();
   const ledgerService = new LedgerService(
     accountRepo,
     categoryRepo,
     transactionRepo,
     budgetRepo,
     merchantRepo,
-    undefined,
+    merchantLogoResolver,
     bankRepo
   );
 
@@ -127,15 +138,106 @@ export function createApp() {
     }
   });
 
+  // Helper: extract clean domain from a Logo.dev image URL
+  function extractLogoDevDomain(url?: string | null): string | null {
+    if (!url || typeof url !== 'string') return null;
+    const m = /^https:\/\/img\.logo\.dev\/([a-z0-9.-]+\.[a-z]{2,})(?:\?|$)/i.exec(url.trim());
+    return m ? m[1].toLowerCase() : null;
+  }
+
+  // Helper: ensure a user-selected live brand (domain + logo) is persisted as a canonical Merchant
+  function resolveOrCreateBrandMerchant(body: any): string | undefined {
+    const rawDomain = typeof body?.brandDomain === 'string' ? body.brandDomain.trim().toLowerCase() : '';
+    if (!rawDomain || !/^[a-z0-9.-]+\.[a-z]{2,}$/i.test(rawDomain)) {
+      return undefined;
+    }
+
+    const pkToken = getLogoDevPublishableToken();
+    const safeLogoUrl = pkToken
+      ? `https://img.logo.dev/${encodeURIComponent(rawDomain)}?token=${encodeURIComponent(pkToken)}&format=png&fallback=404`
+      : `https://logos.hunter.io/${encodeURIComponent(rawDomain)}`;
+
+    const rawName = (typeof body?.brandName === 'string' && body.brandName.trim())
+      ? body.brandName.trim()
+      : (typeof body?.description === 'string' && body.description.trim() ? body.description.trim() : rawDomain);
+
+    const normKey = normalizeMerchantName(rawName);
+    if (!normKey) return undefined;
+
+    const existing = merchantRepo.findByNormalizedKey(normKey);
+    if (existing) {
+      if (!existing.logoUrl) {
+        merchantRepo.update(existing.id, {
+          logoKey: `logodev_domain_${rawDomain.replace(/[^a-z0-9]/gi, '_')}`,
+          logoUrl: safeLogoUrl
+        });
+      }
+      return existing.id;
+    }
+
+    try {
+      const created = merchantRepo.create({
+        canonicalName: rawName,
+        logoKey: `logodev_domain_${rawDomain.replace(/[^a-z0-9]/gi, '_')}`,
+        logoUrl: safeLogoUrl
+      });
+      return created.id;
+    } catch {
+      return undefined;
+    }
+  }
+
   // 3. Transactions API
+  app.post('/api/transactions/backfill-merchants', (_req: Request, res: Response) => {
+    const result = ledgerService.backfillTransactionMerchants();
+    res.json(result);
+  });
+
   app.get('/api/transactions', (req: Request, res: Response) => {
     const accountId = req.query.accountId as string | undefined;
-    res.json(ledgerService.getTransactions(accountId));
+    const txs = ledgerService.getTransactions(accountId);
+    const merchantMap = new Map(ledgerService.getMerchants().map(m => [m.id, m]));
+    const enriched = txs.map(tx => {
+      if (tx.type === TransactionType.TRANSFER) {
+        return { ...tx, merchantName: null, merchantLogoUrl: null, merchantDomain: null };
+      }
+      let merchant = tx.merchantId ? merchantMap.get(tx.merchantId) : undefined;
+      if (!merchant && tx.description) {
+        const rec = ledgerService.recognizeMerchant(tx.description);
+        if (rec.merchantId) {
+          merchant = merchantMap.get(rec.merchantId);
+        }
+      }
+      let resolvedLogo = merchant
+        ? (merchant.logoUrl ? { logoKey: merchant.logoKey || merchant.normalizedKey, logoUrl: merchant.logoUrl } : ledgerService.resolveMerchantLogo(merchant))
+        : null;
+      const matchedDomain =
+        extractLogoDevDomain(resolvedLogo?.logoUrl) ||
+        (merchant ? findKnownMerchantDomain(merchant.canonicalName) : null) ||
+        (tx.description ? findKnownMerchantDomain(tx.description) : null);
+      if (!resolvedLogo && matchedDomain && tx.description) {
+        resolvedLogo = ledgerService.resolveMerchantLogo({ canonicalName: tx.description });
+      }
+      return {
+        ...tx,
+        merchantName: merchant ? merchant.canonicalName : null,
+        merchantLogoUrl: resolvedLogo ? resolvedLogo.logoUrl : null,
+        merchantDomain: matchedDomain || null
+      };
+    });
+    res.json(enriched);
   });
 
   app.post('/api/transactions', (req: Request, res: Response) => {
     try {
-      const tx = ledgerService.recordTransaction(req.body);
+      const dto = { ...req.body };
+      if (!dto.merchantId && dto.brandDomain && dto.type !== TransactionType.TRANSFER) {
+        const resolvedBrandId = resolveOrCreateBrandMerchant(dto);
+        if (resolvedBrandId) {
+          dto.merchantId = resolvedBrandId;
+        }
+      }
+      const tx = ledgerService.recordTransaction(dto);
       res.status(201).json(tx);
     } catch (err: any) {
       if (err instanceof InsufficientFundsError) {
@@ -155,7 +257,14 @@ export function createApp() {
 
   app.patch('/api/transactions/:id', (req: Request, res: Response) => {
     try {
-      const updated = ledgerService.updateTransaction(req.params.id as string, req.body);
+      const dto = { ...req.body };
+      if (!dto.merchantId && dto.brandDomain && dto.type !== TransactionType.TRANSFER) {
+        const resolvedBrandId = resolveOrCreateBrandMerchant(dto);
+        if (resolvedBrandId) {
+          dto.merchantId = resolvedBrandId;
+        }
+      }
+      const updated = ledgerService.updateTransaction(req.params.id as string, dto);
       res.json(updated);
     } catch (err: any) {
       if (err instanceof InsufficientFundsError) {
@@ -284,8 +393,87 @@ export function createApp() {
     }
   });
 
+  // Live Brand Search Proxy (Logo.dev v2 Search API — uses server-side sk_ secret key, never exposed to client)
+  const brandSearchCache = new Map<string, { expiresAt: number; data: Array<{ name: string; domain: string; logo_url: string }> }>();
+  const BRAND_SEARCH_TTL_MS = 5 * 60 * 1000;
+
+  app.get('/api/brands/search', async (req: Request, res: Response) => {
+    const q = typeof req.query?.q === 'string' ? req.query.q.trim() : '';
+    if (q.length < 2) {
+      return res.json({ data: [] });
+    }
+
+    const cacheKey = q.toLowerCase();
+    const cached = brandSearchCache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) {
+      return res.json({ data: cached.data });
+    }
+
+    const secretKey = getLogoDevSecretKey();
+    const pkToken = getLogoDevPublishableToken();
+
+    if (!secretKey) {
+      return res.json({ data: [] });
+    }
+
+    try {
+      const url = `https://api.logo.dev/v2/search?q=${encodeURIComponent(q)}&method=typeahead&limit=8`;
+      const upstream = await fetch(url, {
+        headers: {
+          Authorization: `Bearer ${secretKey}`,
+          Accept: 'application/json'
+        }
+      });
+
+      if (!upstream.ok) {
+        return res.json({ data: [] });
+      }
+
+      const payload: any = await upstream.json();
+      const rawItems: any[] = Array.isArray(payload?.data) ? payload.data : [];
+
+      const items = rawItems
+        .filter(item => item && typeof item.domain === 'string' && item.domain.trim() !== '')
+        .map(item => {
+          const domain = item.domain.trim().toLowerCase();
+          const name = (typeof item.name === 'string' && item.name.trim()) ? item.name.trim() : domain;
+          // Always construct browser-safe logo_url using publishable pk_ token (never sk_)
+          const logo_url = pkToken
+            ? `https://img.logo.dev/${encodeURIComponent(domain)}?token=${encodeURIComponent(pkToken)}&format=png&fallback=404`
+            : `https://logos.hunter.io/${encodeURIComponent(domain)}`;
+          return { name, domain, logo_url };
+        });
+
+      brandSearchCache.set(cacheKey, {
+        expiresAt: Date.now() + BRAND_SEARCH_TTL_MS,
+        data: items
+      });
+
+      return res.json({ data: items });
+    } catch {
+      // Non-blocking: upstream network failures never break the app
+      return res.json({ data: [] });
+    }
+  });
+
   // 5. Merchants API (Milestone 3 & 3.1)
-  // IMPORTANT: /api/merchants/recognize and /api/merchants/categorize MUST be registered BEFORE /api/merchants/:id
+  // IMPORTANT: /api/merchants/recognize, /api/merchants/categorize, and /api/merchants/logo MUST be registered BEFORE /api/merchants/:id
+  app.get('/api/config/logos', (_req: Request, res: Response) => {
+    res.json({
+      logoDevToken: getLogoDevPublishableToken(),
+      merchantDomains: KNOWN_MERCHANT_DOMAINS
+    });
+  });
+
+  app.get('/api/merchants/logo', (req: Request, res: Response) => {
+    const name = typeof req.query?.name === 'string' ? req.query.name.trim() : '';
+    if (!name) {
+      return res.json({ logoKey: null, logoUrl: null });
+    }
+    const resolved = ledgerService.resolveMerchantLogo({ canonicalName: name });
+    return res.json(resolved || { logoKey: null, logoUrl: null });
+  });
+
   app.post('/api/merchants/recognize', (req: Request, res: Response) => {
     const description = typeof req.body?.description === 'string' ? req.body.description : '';
     const result = ledgerService.recognizeMerchant(description);

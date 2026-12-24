@@ -88,6 +88,36 @@ export function mapMerchantToCategory(
     return cat ? { categoryId: cat.id, categoryName: cat.name } : { categoryId: null, categoryName: null };
   }
 
+  // 6. Food & Dining brands
+  if (mName === 'dominos' || mName === "mcdonald's" || mName === 'mcdonalds' || mName === 'starbucks') {
+    const cat = findCategory(['Food & Dining', 'Food and Dining', 'Dining']);
+    return cat ? { categoryId: cat.id, categoryName: cat.name } : { categoryId: null, categoryName: null };
+  }
+
+  // 7. Groceries brands
+  if (mName === 'blinkit' || mName === 'zepto' || mName === 'bigbasket' || mName === 'dmart') {
+    const cat = findCategory(['Groceries', 'Grocery']);
+    return cat ? { categoryId: cat.id, categoryName: cat.name } : { categoryId: null, categoryName: null };
+  }
+
+  // 8. Digital Entertainment / Subscriptions
+  if (
+    mName === 'netflix' ||
+    mName === 'spotify' ||
+    mName === 'youtube' ||
+    mName === 'hotstar' ||
+    mName === 'prime video'
+  ) {
+    const cat = findCategory(['Entertainment', 'Subscriptions']);
+    return cat ? { categoryId: cat.id, categoryName: cat.name } : { categoryId: null, categoryName: null };
+  }
+
+  // 9. Utilities & Telecom
+  if (mName === 'jio' || mName === 'airtel' || mName === 'bescom' || mName === 'google one') {
+    const cat = findCategory(['Utilities', 'Bills', 'Digital Services']);
+    return cat ? { categoryId: cat.id, categoryName: cat.name } : { categoryId: null, categoryName: null };
+  }
+
   // Fallback / Unknown merchant
   return { categoryId: null, categoryName: null };
 }

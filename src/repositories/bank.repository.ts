@@ -2,6 +2,11 @@ import { Bank } from '../domain/types';
 import { ValidationError, NotFoundError } from '../domain/errors';
 import { normalizeBankName } from '../services/bank-normalizer';
 import { IBankLogoResolver, CompositeBankLogoResolver } from '../services/bank-logo-resolver';
+import {
+  DEFAULT_GLOBAL_BANK_LOGOS_BASE_URL,
+  GLOBAL_BANK_CATALOG,
+  buildGlobalBankLogoUrl
+} from '../services/global-bank-catalog';
 
 export interface IBankRepository {
   create(data: { canonicalName: string; aliases?: string[]; domain?: string; logoKey?: string; logoUrl?: string }): Bank;
@@ -12,6 +17,7 @@ export interface IBankRepository {
   delete(id: string): boolean;
   clear(): void;
   seedDefaults(): void;
+  seedGlobalCatalog?(baseUrl?: string): void;
 }
 
 export class InMemoryBankRepository implements IBankRepository {
@@ -201,6 +207,26 @@ export class InMemoryBankRepository implements IBankRepository {
 
     for (const d of defaults) {
       this.create(d);
+    }
+  }
+
+  /**
+   * Seeds all remaining verified Indian & International banks from auraveni/global-bank-logos
+   * using jsDelivr CDN SVG URLs without overwriting already-seeded banks.
+   */
+  seedGlobalCatalog(baseUrl: string = DEFAULT_GLOBAL_BANK_LOGOS_BASE_URL): void {
+    for (const entry of GLOBAL_BANK_CATALOG) {
+      const normKey = normalizeBankName(entry.canonicalName);
+      if (this.findByNormalizedKey(normKey)) {
+        continue;
+      }
+      this.create({
+        canonicalName: entry.canonicalName,
+        aliases: entry.aliases,
+        domain: entry.domain,
+        logoKey: entry.slug,
+        logoUrl: buildGlobalBankLogoUrl(entry, baseUrl)
+      });
     }
   }
 }

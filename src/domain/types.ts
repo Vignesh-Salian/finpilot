@@ -196,5 +196,31 @@ export interface Subscription {
   updatedAt: string;
 }
 
+export interface SubscriptionReadModel extends Subscription {
+  nextPaymentDate: string | null; // Derived, never persisted
+  accountName: string;
+  bankId?: string;
+  categoryName: string | null;
+  merchantName: string | null;
+}
+
+export interface UpcomingPayment {
+  subscriptionId: string;
+  name: string;
+  amountPaise: number;
+  currency: string;
+  dueDate: string; // Derived ISO YYYY-MM-DD
+  frequency: SubscriptionFrequency;
+  status: SubscriptionStatus;
+  accountId: string;
+  accountName: string;
+  bankId?: string;
+  categoryId: string | null;
+  categoryName: string | null;
+  merchantId: string | null;
+  merchantName: string | null;
+  daysUntilDue: number; // 0 = due today, >0 = upcoming days
+}
+
 
 

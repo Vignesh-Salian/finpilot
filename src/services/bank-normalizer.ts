@@ -118,43 +118,76 @@ export function matchBank(
     }
   }
 
-  // Pass 3: Token-level unambiguous deterministic match
+  // Pass 3: Deterministic word-boundary phrase and token-level unambiguous match
   const filteredKey = normalizeBankKey(nameOrDescription);
+  const paddedRaw = ` ${rawNormalized} `;
+  const paddedFiltered = filteredKey ? ` ${filteredKey} ` : '';
   const descTokens = rawNormalized.split(' ');
   const filteredTokens = filteredKey ? filteredKey.split(' ') : [];
   const allTokens = new Set([...descTokens, ...filteredTokens]);
 
-  const matchedBanks: Bank[] = [];
+  const candidates: Array<{ bank: Bank; phrase: string }> = [];
 
   for (const b of banks) {
+    const candidatePhrases: string[] = [];
     const bKey = b.normalizedKey;
     const bKeyFiltered = normalizeBankKey(b.canonicalName);
 
-    // Check if canonical key matches any token or token sequence
-    let matches = allTokens.has(bKey) || (bKeyFiltered !== '' && allTokens.has(bKeyFiltered));
+    if (bKey) candidatePhrases.push(bKey);
+    // Avoid using overly generic single-token filtered keys like "indian" when canonical name has multiple words
+    if (bKeyFiltered && bKeyFiltered !== 'indian' && bKeyFiltered !== 'central' && bKeyFiltered !== 'union' && bKeyFiltered !== 'state' && bKeyFiltered !== 'city') {
+      candidatePhrases.push(bKeyFiltered);
+    }
 
-    // Check aliases
-    if (!matches && b.aliases) {
+    if (b.aliases) {
       for (const a of b.aliases) {
         const normAlias = normalizeBankName(a);
         const normAliasFiltered = normalizeBankKey(a);
-        if (allTokens.has(normAlias) || (normAliasFiltered !== '' && allTokens.has(normAliasFiltered))) {
-          matches = true;
-          break;
+        if (normAlias) candidatePhrases.push(normAlias);
+        if (
+          normAliasFiltered &&
+          normAliasFiltered !== 'indian' &&
+          normAliasFiltered !== 'central' &&
+          normAliasFiltered !== 'union' &&
+          normAliasFiltered !== 'state' &&
+          normAliasFiltered !== 'city'
+        ) {
+          candidatePhrases.push(normAliasFiltered);
         }
       }
     }
 
-    if (matches) {
-      matchedBanks.push(b);
+    let bestPhrase = '';
+    for (const phrase of candidatePhrases) {
+      const matched =
+        allTokens.has(phrase) ||
+        paddedRaw.includes(` ${phrase} `) ||
+        (paddedFiltered !== '' && paddedFiltered.includes(` ${phrase} `));
+      if (matched && phrase.length > bestPhrase.length) {
+        bestPhrase = phrase;
+      }
+    }
+
+    if (bestPhrase) {
+      candidates.push({ bank: b, phrase: bestPhrase });
     }
   }
 
+  // Drop strict sub-phrase matches (e.g., "indian bank" contained inside "south indian bank")
+  const maximal = candidates.filter(c =>
+    !candidates.some(
+      other =>
+        other.bank.id !== c.bank.id &&
+        ` ${other.phrase} `.includes(` ${c.phrase} `) &&
+        other.phrase.length > c.phrase.length
+    )
+  );
+
   // Only return a match if EXACTLY one bank is unambiguously identified
-  if (matchedBanks.length === 1) {
+  if (maximal.length === 1) {
     return {
-      bankId: matchedBanks[0].id,
-      canonicalName: matchedBanks[0].canonicalName
+      bankId: maximal[0].bank.id,
+      canonicalName: maximal[0].bank.canonicalName
     };
   }
 

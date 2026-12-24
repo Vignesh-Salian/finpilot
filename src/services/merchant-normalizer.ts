@@ -117,15 +117,48 @@ export function normalizeMerchantName(name: string): string {
 }
 
 /**
+ * Computes Damerau-Levenshtein edit distance between two short strings.
+ * Used conservatively for single-character typo tolerance (e.g. "zomoto" -> "zomato").
+ */
+export function damerauLevenshteinDistance(a: string, b: string): number {
+  if (a === b) return 0;
+  const lenA = a.length;
+  const lenB = b.length;
+  if (lenA === 0) return lenB;
+  if (lenB === 0) return lenA;
+  if (Math.abs(lenA - lenB) > 2) return 3;
+
+  const dp: number[][] = Array.from({ length: lenA + 1 }, () => new Array<number>(lenB + 1).fill(0));
+  for (let i = 0; i <= lenA; i++) dp[i][0] = i;
+  for (let j = 0; j <= lenB; j++) dp[0][j] = j;
+
+  for (let i = 1; i <= lenA; i++) {
+    for (let j = 1; j <= lenB; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      let val = Math.min(
+        dp[i - 1][j] + 1,
+        dp[i][j - 1] + 1,
+        dp[i - 1][j - 1] + cost
+      );
+      if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+        val = Math.min(val, dp[i - 2][j - 2] + 1);
+      }
+      dp[i][j] = val;
+    }
+  }
+  return dp[lenA][lenB];
+}
+
+/**
  * Deterministically recognizes a merchant from a transaction description given a list of known merchants.
  *
  * Follows conservative recognition rules:
  * 1. Exact match against canonical normalizedKey.
  * 2. Exact match against any normalized alias.
- * 3. Token-based unambiguous match:
- *    - If the cleaned description tokens match a merchant's normalizedKey or alias as a complete token,
- *      and exactly one registered merchant matches, resolve to that merchant.
- *    - If 0 or >1 merchants match, returns null (prefers UNKNOWN over false positive).
+ * 3. Phrase / token-based unambiguous match (including multi-word names like "Google One", "Prime Video").
+ * 4. Conservative single-typo tolerance (Damerau-Levenshtein distance <= 1 for tokens length >= 5,
+ *    e.g. "Zomoto" -> "Zomato"), ONLY when exactly one merchant uniquely matches.
+ *    If 0 or >1 merchants match, returns null (prefers UNKNOWN over false positive).
  */
 export function matchMerchant(
   description: string,
@@ -136,13 +169,14 @@ export function matchMerchant(
   }
 
   const normalizedDesc = normalizeKey(description);
-  if (!normalizedDesc) {
+  const normalizedRaw = normalizeMerchantName(description);
+  if (!normalizedDesc && !normalizedRaw) {
     return { merchantId: null, canonicalName: null };
   }
 
   // Pass 1: Exact match against normalizedKey
   for (const m of merchants) {
-    if (m.normalizedKey === normalizedDesc) {
+    if (m.normalizedKey === normalizedDesc || m.normalizedKey === normalizedRaw) {
       return { merchantId: m.id, canonicalName: m.canonicalName };
     }
   }
@@ -151,45 +185,112 @@ export function matchMerchant(
   for (const m of merchants) {
     if (m.aliases && m.aliases.length > 0) {
       for (const alias of m.aliases) {
-        if (normalizeKey(alias) === normalizedDesc || normalizeMerchantName(alias) === normalizedDesc) {
+        const ak = normalizeKey(alias);
+        const an = normalizeMerchantName(alias);
+        if (
+          (normalizedDesc && (ak === normalizedDesc || an === normalizedDesc)) ||
+          (normalizedRaw && (ak === normalizedRaw || an === normalizedRaw))
+        ) {
           return { merchantId: m.id, canonicalName: m.canonicalName };
         }
       }
     }
   }
 
-  // Pass 3: Token-level unambiguous deterministic match
-  // Tokens from the normalized description
-  const descTokens = normalizedDesc.split(' ');
-  const matchedMerchants: Merchant[] = [];
+  // Pass 3: Phrase & token-level unambiguous deterministic match
+  const descTokens = normalizedDesc ? normalizedDesc.split(' ') : [];
+  const paddedDesc = normalizedDesc ? ` ${normalizedDesc} ` : '';
+  const paddedRaw = normalizedRaw ? ` ${normalizedRaw} ` : '';
+  const candidates: Array<{ merchant: Merchant; phrase: string }> = [];
 
   for (const m of merchants) {
-    const mKey = m.normalizedKey;
-    // Check if the merchant's key matches any token in the description
-    const hasKeyToken = descTokens.includes(mKey);
-
-    // Check if any alias matches any token in the description
-    let hasAliasToken = false;
+    const phrases: string[] = [m.normalizedKey];
     if (m.aliases) {
       for (const a of m.aliases) {
-        const aKey = normalizeKey(a) || normalizeMerchantName(a);
-        if (aKey && descTokens.includes(aKey)) {
-          hasAliasToken = true;
-          break;
+        const ak = normalizeKey(a);
+        const an = normalizeMerchantName(a);
+        if (ak) phrases.push(ak);
+        if (an && an !== ak) phrases.push(an);
+      }
+    }
+
+    let bestPhrase = '';
+    for (const phrase of phrases) {
+      if (!phrase) continue;
+      const matched =
+        descTokens.includes(phrase) ||
+        (paddedDesc !== '' && paddedDesc.includes(` ${phrase} `)) ||
+        (paddedRaw !== '' && paddedRaw.includes(` ${phrase} `));
+      if (matched && phrase.length > bestPhrase.length) {
+        bestPhrase = phrase;
+      }
+    }
+
+    if (bestPhrase) {
+      candidates.push({ merchant: m, phrase: bestPhrase });
+    }
+  }
+
+  if (candidates.length > 0) {
+    // Drop strict sub-phrase matches (e.g., "amazon" inside "amazon prime")
+    const maximal = candidates.filter(c =>
+      !candidates.some(
+        other =>
+          other.merchant.id !== c.merchant.id &&
+          ` ${other.phrase} `.includes(` ${c.phrase} `) &&
+          other.phrase.length > c.phrase.length
+      )
+    );
+
+    if (maximal.length === 1) {
+      return {
+        merchantId: maximal[0].merchant.id,
+        canonicalName: maximal[0].merchant.canonicalName
+      };
+    }
+
+    // Multiple disjoint merchants matched -> ambiguous, do not guess
+    return { merchantId: null, canonicalName: null };
+  }
+
+  // Pass 4: Conservative single-character typo tolerance (distance <= 1 for tokens length >= 5)
+  const fuzzyMatches: Merchant[] = [];
+  for (const m of merchants) {
+    const targetWords = new Set<string>();
+    if (!m.normalizedKey.includes(' ') && m.normalizedKey.length >= 5) {
+      targetWords.add(m.normalizedKey);
+    }
+    if (m.aliases) {
+      for (const a of m.aliases) {
+        const an = normalizeMerchantName(a);
+        if (an && !an.includes(' ') && an.length >= 5) {
+          targetWords.add(an);
         }
       }
     }
 
-    if (hasKeyToken || hasAliasToken) {
-      matchedMerchants.push(m);
+    let matchedTypo = false;
+    for (const token of descTokens) {
+      if (token.length < 5) continue;
+      for (const target of targetWords) {
+        if (Math.abs(token.length - target.length) > 1) continue;
+        if (damerauLevenshteinDistance(token, target) <= 1) {
+          matchedTypo = true;
+          break;
+        }
+      }
+      if (matchedTypo) break;
+    }
+
+    if (matchedTypo) {
+      fuzzyMatches.push(m);
     }
   }
 
-  // Only return a match if EXACTLY one merchant is unambiguously identified
-  if (matchedMerchants.length === 1) {
+  if (fuzzyMatches.length === 1) {
     return {
-      merchantId: matchedMerchants[0].id,
-      canonicalName: matchedMerchants[0].canonicalName
+      merchantId: fuzzyMatches[0].id,
+      canonicalName: fuzzyMatches[0].canonicalName
     };
   }
 

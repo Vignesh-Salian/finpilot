@@ -12,6 +12,7 @@ export interface IMerchantRepository {
   delete(id: string): boolean;
   clear(): void;
   seedDefaults(): void;
+  seedExtendedCatalog?(): void;
 }
 
 export class InMemoryMerchantRepository implements IMerchantRepository {
@@ -187,15 +188,54 @@ export class InMemoryMerchantRepository implements IMerchantRepository {
     this.idCounter = 1;
 
     const defaults = [
-      { canonicalName: 'Swiggy', aliases: ['swiggy instamart'], logoKey: 'swiggy', logoUrl: '/assets/merchants/swiggy.svg' },
+      { canonicalName: 'Swiggy', aliases: ['swiggy instamart', 'swigy'], logoKey: 'swiggy', logoUrl: '/assets/merchants/swiggy.svg' },
       { canonicalName: 'Amazon', aliases: ['amzn', 'amzn mktp', 'amazon pay'], logoKey: 'amazon', logoUrl: '/assets/merchants/amazon.svg' },
       { canonicalName: 'Uber', aliases: ['uber trip', 'uber india'], logoKey: 'uber', logoUrl: '/assets/merchants/uber.svg' },
-      { canonicalName: 'Zomato', aliases: ['zomato order'], logoKey: 'zomato', logoUrl: '/assets/merchants/zomato.svg' },
+      { canonicalName: 'Zomato', aliases: ['zomato order', 'zomoto'], logoKey: 'zomato', logoUrl: '/assets/merchants/zomato.svg' },
       { canonicalName: 'Flipkart', aliases: ['flipkart order', 'flipkart internet'], logoKey: 'flipkart', logoUrl: '/assets/merchants/flipkart.svg' }
     ];
 
     for (const d of defaults) {
       this.create(d);
+    }
+  }
+
+  /**
+   * Seeds additional canonical Indian & global merchants for live recognition & autocomplete,
+   * automatically resolving Logo.dev CDN URLs via the configured IMerchantLogoResolver.
+   */
+  seedExtendedCatalog(): void {
+    const extended: Array<{ canonicalName: string; aliases: string[] }> = [
+      // Food & Dining
+      { canonicalName: 'Dominos', aliases: ["domino's", 'dominos pizza'] },
+      { canonicalName: "McDonald's", aliases: ['mcdonalds', 'mcd'] },
+      { canonicalName: 'Starbucks', aliases: ['starbucks india', 'tata starbucks'] },
+      // Groceries
+      { canonicalName: 'Blinkit', aliases: ['blinkt', 'grofers', 'blinkit grocery'] },
+      { canonicalName: 'Zepto', aliases: ['zeptonow', 'zepto now'] },
+      { canonicalName: 'BigBasket', aliases: ['big basket', 'bbdaily'] },
+      { canonicalName: 'DMart', aliases: ['d mart', 'dmart ready'] },
+      // Subscriptions & Digital
+      { canonicalName: 'Netflix', aliases: ['netflix.com', 'nflx', 'netflx'] },
+      { canonicalName: 'Spotify', aliases: ['spotify india', 'spotfy'] },
+      { canonicalName: 'Google One', aliases: ['google storage', 'g.co/helppay'] },
+      { canonicalName: 'YouTube', aliases: ['youtube premium', 'yt premium'] },
+      { canonicalName: 'Hotstar', aliases: ['disney hotstar', 'jiohotstar'] },
+      { canonicalName: 'Prime Video', aliases: ['amazon prime', 'amazon prime video'] },
+      { canonicalName: 'Jio', aliases: ['jio recharge', 'reliance jio', 'jiofiber'] },
+      { canonicalName: 'Airtel', aliases: ['airtel recharge', 'bharti airtel'] },
+      // Investments & Utilities
+      { canonicalName: 'Zerodha', aliases: ['zerodha broking', 'kite zerodha', 'coin zerodha'] },
+      { canonicalName: 'HDFC Mutual Fund', aliases: ['hdfc mf', 'hdfc amc'] },
+      { canonicalName: 'BESCOM', aliases: ['bescom electricity', 'bescom bangalore'] }
+    ];
+
+    for (const item of extended) {
+      const normKey = normalizeMerchantName(item.canonicalName);
+      if (this.findByNormalizedKey(normKey)) {
+        continue;
+      }
+      this.create(item);
     }
   }
 }

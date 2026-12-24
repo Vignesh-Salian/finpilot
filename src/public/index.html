@@ -16,6 +16,7 @@
        DESIGN TOKENS & DUAL-THEME SYSTEM
        ========================================================================== */
     :root, [data-theme="dark"] {
+      color-scheme: dark;
       --bg: #060b08;
       --bg-radial: radial-gradient(circle at 10% 20%, rgba(16, 185, 129, 0.08) 0%, transparent 40%), radial-gradient(circle at 90% 80%, rgba(5, 150, 105, 0.05) 0%, transparent 40%);
       --bg-surface: #0a130f;
@@ -121,6 +122,7 @@
 
     /* Light Theme (Fintech Light Design) */
     [data-theme="light"] {
+      color-scheme: light;
       --bg: #f4f8f6;
       --bg-radial: radial-gradient(circle at 12% 16%, rgba(5, 150, 105, 0.07) 0%, transparent 45%), radial-gradient(circle at 88% 82%, rgba(16, 185, 129, 0.05) 0%, transparent 45%);
       --bg-surface: #ffffff;
@@ -395,23 +397,47 @@
       background: var(--pill-bg);
       border: 1px solid var(--border);
       border-radius: 20px;
-      padding: 7px 16px;
+      padding: 4px 10px;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 4px;
       color: var(--text-bright);
       font-size: 13px;
       font-weight: 500;
-      cursor: pointer;
     }
-    .month-picker-pill select {
+    .month-picker-pill input[type="month"] {
       background: transparent;
       border: none;
       color: var(--text-bright);
+      font-family: inherit;
       font-size: 13px;
       font-weight: 500;
       outline: none;
       cursor: pointer;
+      padding: 2px 4px;
+    }
+    .month-nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .month-nav-btn:hover:not(:disabled) {
+      background: var(--action-btn-hover-bg);
+      color: var(--text-bright);
+    }
+    .month-nav-btn:disabled {
+      opacity: 0.28;
+      cursor: not-allowed;
     }
 
     /* Compact Theme Toggle Pill (In Header) */
@@ -628,21 +654,24 @@
       border-radius: 12px;
       border: 1px solid var(--border-subtle);
     }
+    .breakdown-card {
+      container-type: inline-size;
+    }
     .breakdown-body {
       display: flex;
       align-items: center;
-      gap: 20px;
+      gap: 16px;
       width: 100%;
     }
     /* Donut Chart Container */
     .donut-container {
       position: relative;
-      width: 130px;
-      height: 130px;
-      min-width: 130px;
-      min-height: 130px;
-      max-width: 130px;
-      max-height: 130px;
+      width: 118px;
+      height: 118px;
+      min-width: 118px;
+      min-height: 118px;
+      max-width: 118px;
+      max-height: 118px;
       border-radius: 50%;
       flex-shrink: 0;
       display: flex;
@@ -654,8 +683,8 @@
     }
     .donut-hole {
       position: absolute;
-      width: 86px;
-      height: 86px;
+      width: 78px;
+      height: 78px;
       background: var(--donut-hole-bg);
       border-radius: 50%;
       display: flex;
@@ -667,14 +696,14 @@
       transition: background 0.25s ease;
     }
     .donut-total-text {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       color: var(--text-bright);
       font-family: monospace;
       white-space: nowrap;
     }
     .donut-sub-text {
-      font-size: 10px;
+      font-size: 9px;
       color: var(--text-muted);
       text-transform: uppercase;
       letter-spacing: 0.5px;
@@ -691,9 +720,9 @@
     }
     .legend-item {
       display: grid;
-      grid-template-columns: 8px minmax(0, 1fr) 42px max-content;
+      grid-template-columns: 8px minmax(0, 1fr) 34px max-content;
       align-items: center;
-      column-gap: 12px;
+      column-gap: 8px;
       font-size: 12px;
       line-height: 1.4;
       width: 100%;
@@ -727,8 +756,18 @@
       font-size: 12px;
       text-align: right;
       white-space: nowrap;
-      min-width: 68px;
       padding-right: 2px;
+    }
+    /* Stack donut above legend cleanly when card is narrow so category names never truncate to single letters */
+    @container (max-width: 410px) {
+      .breakdown-body {
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+      }
+      .breakdown-legend {
+        width: 100%;
+      }
     }
 
     /* Consistent Financial Metric Rows (Interest / Payment / Principal / EMI) */
@@ -1281,10 +1320,161 @@
     .form-group input:focus, .form-group select:focus {
       border-color: var(--border-focus);
     }
+    input[type="date"],
+    input[type="month"],
+    input[type="time"],
+    input[type="datetime-local"] {
+      color-scheme: dark;
+    }
+    [data-theme="light"] input[type="date"],
+    [data-theme="light"] input[type="month"],
+    [data-theme="light"] input[type="time"],
+    [data-theme="light"] input[type="datetime-local"] {
+      color-scheme: light;
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator,
+    input[type="month"]::-webkit-calendar-picker-indicator,
+    input[type="time"]::-webkit-calendar-picker-indicator,
+    input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+      cursor: pointer;
+      opacity: 0.9;
+      padding: 4px;
+      border-radius: 4px;
+      transition: opacity 0.15s ease, background 0.15s ease;
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator:hover,
+    input[type="month"]::-webkit-calendar-picker-indicator:hover,
+    input[type="time"]::-webkit-calendar-picker-indicator:hover,
+    input[type="datetime-local"]::-webkit-calendar-picker-indicator:hover {
+      opacity: 1;
+      background: rgba(16, 185, 129, 0.16);
+    }
     .form-group select option,
     .month-picker-pill select option {
       background: var(--bg-surface);
       color: var(--text-main);
+    }
+
+    /* Searchable Bank Autocomplete with Live Logo Preview */
+    .bank-autocomplete-wrapper {
+      position: relative;
+    }
+    .bank-input-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .bank-input-preview {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 24px;
+      height: 24px;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      color: var(--text-dim);
+      z-index: 2;
+    }
+    .bank-input-row input[type="text"] {
+      padding-left: 42px;
+    }
+    .bank-autocomplete-dropdown {
+      display: none;
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      max-height: 220px;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-focus);
+      border-radius: 8px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+      z-index: 200;
+      padding: 4px;
+    }
+    .bank-autocomplete-dropdown.drop-up {
+      top: auto;
+      bottom: calc(100% + 4px);
+    }
+    .bank-autocomplete-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.12s ease;
+    }
+    .bank-autocomplete-item:hover,
+    .bank-autocomplete-item.active {
+      background: var(--action-btn-hover-bg);
+    }
+    .bank-autocomplete-item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .bank-autocomplete-item-name {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-bright);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .bank-autocomplete-item-tag {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--emerald-400);
+      background: var(--pill-green-bg);
+      padding: 2px 6px;
+      border-radius: 4px;
+      flex-shrink: 0;
+    }
+    .bank-linked-chip {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 6px;
+      padding: 6px 10px;
+      border-radius: 6px;
+      background: var(--pill-green-bg);
+      border: 1px solid var(--nav-active-border);
+      font-size: 11px;
+      color: var(--text-bright);
+    }
+    .bank-linked-chip-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+    .bank-linked-chip-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .bank-linked-chip-btn {
+      background: transparent;
+      border: none;
+      color: var(--emerald-400);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+    .bank-linked-chip-btn:hover {
+      text-decoration: underline;
     }
     .form-submit-btn {
       width: 100%;
@@ -1500,20 +1690,11 @@
       </div>
 
       <div class="header-actions">
-        <!-- Month Picker Dropdown -->
-        <div class="month-picker-pill">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
-            <line x1="16" y1="2" x2="16" y2="6"></line>
-            <line x1="8" y1="2" x2="8" y2="6"></line>
-            <line x1="3" y1="10" x2="21" y2="10"></line>
-          </svg>
-          <select id="month-select" onchange="onMonthChange()">
-            <option value="2026-09" selected>Sep 2026</option>
-            <option value="2026-08">Aug 2026</option>
-            <option value="2026-07">Jul 2026</option>
-            <option value="2026-10">Oct 2026</option>
-          </select>
+        <!-- Month Picker Control (Past Months up to Current Month) -->
+        <div class="month-picker-pill" title="Select Reporting Month (up to current month)">
+          <button type="button" class="month-nav-btn" onclick="shiftMonth(-1)" aria-label="Previous Month" title="Previous Month">&#8249;</button>
+          <input type="month" id="month-select" aria-label="Reporting Month" oninput="onMonthChange()" onchange="onMonthChange()">
+          <button type="button" id="month-next-btn" class="month-nav-btn" onclick="shiftMonth(1)" aria-label="Next Month" title="Next Month">&#8250;</button>
         </div>
 
         <!-- Theme Toggle Switcher Pill (Compact) -->
@@ -1646,12 +1827,12 @@
     <!-- 4. Expense & Income Breakdowns -->
     <section class="breakdowns-grid">
       <!-- Expense Breakdown -->
-      <div class="glass-card">
+      <div class="glass-card breakdown-card">
         <div class="card-header-row">
           <div class="card-title">
             <span>Expense Breakdown</span>
           </div>
-          <span class="card-tag">This Month</span>
+          <span class="card-tag" id="expense-month-tag">This Month</span>
         </div>
 
         <div class="breakdown-body">
@@ -1669,12 +1850,12 @@
       </div>
 
       <!-- Income Breakdown -->
-      <div class="glass-card">
+      <div class="glass-card breakdown-card">
         <div class="card-header-row">
           <div class="card-title">
             <span>Income Breakdown</span>
           </div>
-          <span class="card-tag">This Month</span>
+          <span class="card-tag" id="income-month-tag">This Month</span>
         </div>
 
         <div class="breakdown-body">
@@ -1886,7 +2067,7 @@
 
       <div class="form-group" id="category-group">
         <label>Category</label>
-        <select id="modal-tx-category"></select>
+        <select id="modal-tx-category" onchange="syncTxDescFieldForType('create')"></select>
       </div>
 
       <div class="form-group">
@@ -1900,8 +2081,18 @@
       </div>
 
       <div class="form-group">
-        <label>Description / Merchant</label>
-        <input type="text" id="modal-tx-desc" placeholder="e.g. Zomato, Rent, Salary" required>
+        <label id="modal-tx-desc-label">Description / Merchant</label>
+        <input type="hidden" id="modal-tx-merchant-id">
+        <input type="hidden" id="modal-tx-brand-domain">
+        <input type="hidden" id="modal-tx-brand-name">
+        <input type="hidden" id="modal-tx-brand-logo">
+        <div class="bank-autocomplete-wrapper">
+          <div class="bank-input-row">
+            <span class="bank-input-preview" id="modal-tx-logo-preview"></span>
+            <input type="text" id="modal-tx-desc" placeholder="Search merchant or type description (e.g. Blinkit, Zomato, Netflix)" autocomplete="off" required>
+          </div>
+          <div class="bank-autocomplete-dropdown drop-up" id="modal-tx-merchant-suggestions" role="listbox"></div>
+        </div>
       </div>
 
       <button type="submit" class="form-submit-btn">Save Transaction</button>
@@ -1924,7 +2115,7 @@
 
       <div class="form-group">
         <label>Month</label>
-        <input type="month" id="modal-budget-month" required onchange="onBudgetModalMonthChange()">
+        <input type="month" id="modal-budget-month" required oninput="onBudgetModalMonthChange()" onchange="onBudgetModalMonthChange()">
       </div>
 
       <div class="form-group">
@@ -1968,7 +2159,14 @@
     <form id="account-form">
       <div class="form-group">
         <label>Account Name</label>
-        <input type="text" id="modal-acc-name" placeholder="e.g. HDFC Savings, SBI, Cash Wallet" required>
+        <div class="bank-autocomplete-wrapper">
+          <div class="bank-input-row">
+            <span class="bank-input-preview" id="modal-acc-logo-preview"></span>
+            <input type="text" id="modal-acc-name" placeholder="Search bank or type name (e.g. Karnataka, HDFC, Cash Wallet)" autocomplete="off" required>
+          </div>
+          <div class="bank-autocomplete-dropdown" id="modal-acc-bank-suggestions" role="listbox"></div>
+        </div>
+        <div class="bank-linked-chip" id="modal-acc-linked-chip"></div>
       </div>
 
       <div class="form-group">
@@ -1986,12 +2184,7 @@
         <input type="number" id="modal-acc-balance" step="0.01" min="0" placeholder="0.00" value="0">
       </div>
 
-      <div class="form-group">
-        <label>Bank Institution (Optional)</label>
-        <select id="modal-acc-bank">
-          <option value="">Auto-detect from Account Name</option>
-        </select>
-      </div>
+      <input type="hidden" id="modal-acc-bank">
 
       <button type="submit" class="form-submit-btn">Create Account</button>
     </form>
@@ -2028,7 +2221,7 @@
 
       <div class="form-group" id="edit-category-group">
         <label>Category</label>
-        <select id="edit-tx-category"></select>
+        <select id="edit-tx-category" onchange="syncTxDescFieldForType('edit')"></select>
       </div>
 
       <div class="form-group">
@@ -2042,8 +2235,18 @@
       </div>
 
       <div class="form-group">
-        <label>Description</label>
-        <input type="text" id="edit-tx-desc" required>
+        <label id="edit-tx-desc-label">Description / Merchant</label>
+        <input type="hidden" id="edit-tx-merchant-id">
+        <input type="hidden" id="edit-tx-brand-domain">
+        <input type="hidden" id="edit-tx-brand-name">
+        <input type="hidden" id="edit-tx-brand-logo">
+        <div class="bank-autocomplete-wrapper">
+          <div class="bank-input-row">
+            <span class="bank-input-preview" id="edit-tx-logo-preview"></span>
+            <input type="text" id="edit-tx-desc" placeholder="Search merchant or type description" autocomplete="off" required>
+          </div>
+          <div class="bank-autocomplete-dropdown drop-up" id="edit-tx-merchant-suggestions" role="listbox"></div>
+        </div>
       </div>
 
       <div class="modal-btn-row">
@@ -2065,7 +2268,14 @@
       <input type="hidden" id="edit-acc-id">
       <div class="form-group">
         <label>Account Name</label>
-        <input type="text" id="edit-acc-name" required>
+        <div class="bank-autocomplete-wrapper">
+          <div class="bank-input-row">
+            <span class="bank-input-preview" id="edit-acc-logo-preview"></span>
+            <input type="text" id="edit-acc-name" placeholder="Search bank or type custom name" autocomplete="off" required>
+          </div>
+          <div class="bank-autocomplete-dropdown" id="edit-acc-bank-suggestions" role="listbox"></div>
+        </div>
+        <div class="bank-linked-chip" id="edit-acc-linked-chip"></div>
       </div>
 
       <div class="form-group">
@@ -2083,12 +2293,7 @@
         <input type="text" id="edit-acc-currency" required>
       </div>
 
-      <div class="form-group">
-        <label>Associated Bank</label>
-        <select id="edit-acc-bank">
-          <option value="">Unlinked (None)</option>
-        </select>
-      </div>
+      <input type="hidden" id="edit-acc-bank">
 
       <div class="form-group">
         <label>Account Balance (Derived)</label>
@@ -2120,7 +2325,7 @@
 
       <div class="form-group">
         <label>Month</label>
-        <input type="month" id="edit-budget-month" required onchange="onEditBudgetModalMonthChange()">
+        <input type="month" id="edit-budget-month" required oninput="onEditBudgetModalMonthChange()" onchange="onEditBudgetModalMonthChange()">
       </div>
 
       <div class="form-group">
@@ -2301,27 +2506,56 @@
   let budgets = [];
   let merchants = [];
   let banks = [];
-  let currentMonth = '2026-09';
+  let logoConfig = { logoDevToken: null, merchantDomains: {} };
+  function getLocalTodayISO() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+
+  function getLocalCurrentMonth() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    return `${y}-${m}`;
+  }
+
+  let currentMonth = getLocalCurrentMonth();
   let pendingConfirmAction = null;
   let isTransactionsExpanded = false;
   let currentCategorySummary = null;
   let isExpenseBreakdownExpanded = false;
   let isIncomeBreakdownExpanded = false;
 
+  function getBankLogoDevFallbackUrl(bank) {
+    const token = logoConfig && logoConfig.logoDevToken;
+    if (!bank || !bank.domain || !token || /^sk_/i.test(token)) return null;
+    return `https://img.logo.dev/${encodeURIComponent(bank.domain)}?token=${encodeURIComponent(token)}&format=png&fallback=404`;
+  }
+
   function getBankBadge(bank, size = 22) {
     if (!bank) return '';
     const bName = bank.canonicalName || '';
-    // Prefer safe backend-resolved logoUrl; fallback to domain CDN or local key if present
-    const logoUrl = bank.logoUrl || (bank.domain ? `https://unavatar.io/${encodeURIComponent(bank.domain)}` : (bank.logoKey ? `/assets/banks/${bank.logoKey}.svg` : null));
+    const logoDevFallback = getBankLogoDevFallbackUrl(bank);
+    // Prefer backend-resolved auraveni/local logoUrl; fallback to Logo.dev domain if available
+    const logoUrl = bank.logoUrl || logoDevFallback || (bank.domain ? `https://unavatar.io/${encodeURIComponent(bank.domain)}` : (bank.logoKey ? `/assets/banks/${bank.logoKey}.svg` : null));
     if (!logoUrl) return '';
+
+    const isRemote = /^https?:\/\//i.test(logoUrl);
+    const bgStyle = isRemote ? 'background: #ffffff; padding: 2px; box-sizing: border-box;' : '';
+    const fallbackAttr = logoDevFallback && logoDevFallback !== logoUrl
+      ? `data-fallback-src="${escapeHtml(logoDevFallback)}" onerror="if(this.dataset.fallbackSrc && !this.dataset.triedFallback){this.dataset.triedFallback='1';this.style.background='#ffffff';this.style.padding='2px';this.style.boxSizing='border-box';this.src=this.dataset.fallbackSrc;}else{this.style.display='none';}"`
+      : `onerror="this.style.display='none';"`;
 
     return `
       <img src="${escapeHtml(logoUrl)}"
            alt="${escapeHtml(bName)}"
            title="${escapeHtml(bName)}"
            class="bank-badge-img"
-           style="width: ${size}px; height: ${size}px; border-radius: 5px; object-fit: contain; vertical-align: middle; flex-shrink: 0; box-shadow: 0 1px 3px rgba(0,0,0,0.25);"
-           onerror="this.style.display='none';" />
+           style="width: ${size}px; height: ${size}px; border-radius: 5px; object-fit: contain; vertical-align: middle; flex-shrink: 0; ${bgStyle} box-shadow: 0 1px 3px rgba(0,0,0,0.25);"
+           ${fallbackAttr} />
     `;
   }
 
@@ -2432,6 +2666,10 @@
 
   function closeModals() {
     document.querySelectorAll('.modal-overlay').forEach(m => m.style.display = 'none');
+    hideBankSuggestions('create');
+    hideBankSuggestions('edit');
+    hideMerchantSuggestions('create');
+    hideMerchantSuggestions('edit');
     pendingConfirmAction = null;
   }
 
@@ -2452,8 +2690,16 @@
   });
 
   function openTxModal() {
-    document.getElementById('modal-tx-date').value = new Date().toISOString().split('T')[0];
-    populateTxDropdowns();
+    document.getElementById('modal-tx-date').value = getLocalTodayISO();
+    const descEl = document.getElementById('modal-tx-desc');
+    const merIdEl = document.getElementById('modal-tx-merchant-id');
+    if (descEl) descEl.value = '';
+    if (merIdEl) merIdEl.value = '';
+    clearTxBrandFields('create');
+    onTxTypeChange();
+    initMerchantAutocomplete('create');
+    hideMerchantSuggestions('create');
+    updateTxMerchantLogoPreview('create');
     document.getElementById('tx-modal').style.display = 'flex';
   }
 
@@ -2574,42 +2820,388 @@
     }
   }
 
-  function openAccountsModal() {
-    const bankSelect = document.getElementById('modal-acc-bank');
-    if (bankSelect) {
-      bankSelect.innerHTML = '<option value="">Auto-detect from Account Name</option>' +
-        '<option value="none">Unlinked (None)</option>' +
-        (banks || []).map(b => `<option value="${b.id}">${escapeHtml(b.canonicalName)}</option>`).join('');
+  const GENERIC_BANK_PREVIEW_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"></path><path d="M3 10h18"></path><path d="M5 6l7-3 7 3"></path><path d="M4 10v11"></path><path d="M20 10v11"></path><path d="M8 14v3"></path><path d="M12 14v3"></path><path d="M16 14v3"></path></svg>';
+
+  const bankAutocompleteState = {
+    create: { matches: [], activeIndex: -1 },
+    edit: { matches: [], activeIndex: -1 }
+  };
+
+  function getAccountModalElements(mode) {
+    if (mode === 'edit') {
+      return {
+        input: document.getElementById('edit-acc-name'),
+        select: document.getElementById('edit-acc-bank'),
+        linkedChip: document.getElementById('edit-acc-linked-chip'),
+        preview: document.getElementById('edit-acc-logo-preview'),
+        dropdown: document.getElementById('edit-acc-bank-suggestions')
+      };
     }
+    return {
+      input: document.getElementById('modal-acc-name'),
+      select: document.getElementById('modal-acc-bank'),
+      linkedChip: document.getElementById('modal-acc-linked-chip'),
+      preview: document.getElementById('modal-acc-logo-preview'),
+      dropdown: document.getElementById('modal-acc-bank-suggestions')
+    };
+  }
+
+  function isIndianBankEntry(bank) {
+    if (!bank) return false;
+    const url = bank.logoUrl || '';
+    return url.includes('/indian-bank/') || url.startsWith('/assets/banks/');
+  }
+
+  function normalizeBankSearchText(str) {
+    return (str || '')
+      .toLowerCase()
+      .replace(/[.,&\-_/()]/g, ' ')
+      .replace(/\b(ltd|limited|pvt|private|inc|corp|corporation)\b/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function filterMatchingBanks(query) {
+    const cleanQuery = normalizeBankSearchText(query);
+    if (!cleanQuery || !Array.isArray(banks) || banks.length === 0) {
+      return [];
+    }
+
+    const shortQuery = cleanQuery.length <= 2;
+    const scored = [];
+
+    for (const bank of banks) {
+      const normName = normalizeBankSearchText(bank.canonicalName);
+      const nameWords = normName.split(' ').filter(w => w && w !== 'bank' && w !== 'of' && w !== 'and' && w !== 'the');
+      const normAliases = (bank.aliases || []).map(a => normalizeBankSearchText(a)).filter(Boolean);
+      const normKey = (bank.logoKey || '').toLowerCase();
+
+      let score = 0;
+      if (normName === cleanQuery || normKey === cleanQuery || normAliases.includes(cleanQuery)) {
+        score = 100;
+      } else if (normName.startsWith(cleanQuery) || normKey.startsWith(cleanQuery)) {
+        score = 90;
+      } else if (nameWords.some(w => w.startsWith(cleanQuery)) || normAliases.some(a => a.startsWith(cleanQuery))) {
+        score = 80;
+      } else if (!shortQuery && (normName.includes(cleanQuery) || normAliases.some(a => a.includes(cleanQuery)) || normKey.includes(cleanQuery))) {
+        score = 60;
+      }
+
+      if (score > 0) {
+        // Prioritize Indian banks cleanly on ties so typing "K" surfaces Karnataka, Karur Vysya, Kotak first
+        const regionBoost = isIndianBankEntry(bank) ? 5 : 0;
+        scored.push({ bank, score: score + regionBoost });
+      }
+    }
+
+    scored.sort((a, b) => {
+      if (b.score !== a.score) return b.score - a.score;
+      return a.bank.canonicalName.localeCompare(b.bank.canonicalName);
+    });
+
+    return scored.slice(0, 25).map(s => s.bank);
+  }
+
+  function findExactOrUniqueBankForInput(rawInput) {
+    const clean = normalizeBankSearchText(rawInput);
+    if (!clean || !Array.isArray(banks) || banks.length === 0) return null;
+    for (const b of banks) {
+      const nName = normalizeBankSearchText(b.canonicalName);
+      const nKey = (b.logoKey || '').toLowerCase();
+      const aliases = (b.aliases || []).map(a => normalizeBankSearchText(a));
+      if (nName === clean || nKey === clean || aliases.includes(clean)) {
+        return b;
+      }
+    }
+    // Check whole-phrase match inside account name like "Canara Bank Savings"
+    const padded = ` ${clean} `;
+    const matched = [];
+    for (const b of banks) {
+      const phrases = [normalizeBankSearchText(b.canonicalName), ...(b.aliases || []).map(a => normalizeBankSearchText(a))];
+      if (phrases.some(p => p && p.length >= 3 && padded.includes(` ${p} `))) {
+        matched.push(b);
+      }
+    }
+    return matched.length === 1 ? matched[0] : null;
+  }
+
+  function syncAccountBankUI(mode) {
+    const { input, select, linkedChip, preview } = getAccountModalElements(mode);
+    const bankVal = select ? select.value : '';
+    let bank = bankVal && bankVal !== 'none'
+      ? (banks || []).find(b => b.id === bankVal)
+      : null;
+
+    // Live preview auto-match even before clicking dropdown (unless explicitly unlinked)
+    if (!bank && bankVal !== 'none' && input && input.value.trim()) {
+      bank = findExactOrUniqueBankForInput(input.value);
+    }
+
+    if (preview) {
+      preview.innerHTML = bank ? (getBankBadge(bank, 22) || GENERIC_BANK_PREVIEW_SVG) : GENERIC_BANK_PREVIEW_SVG;
+    }
+
+    if (linkedChip) {
+      if (bank) {
+        linkedChip.innerHTML = `
+          <div class="bank-linked-chip-left">
+            ${getBankBadge(bank, 16)}
+            <span>Linked to <strong>${escapeHtml(bank.canonicalName)}</strong></span>
+          </div>
+          <div class="bank-linked-chip-actions">
+            <button type="button" class="bank-linked-chip-btn" style="color: var(--text-muted);" onclick="unlinkAccountBank('${mode}')">Unlink</button>
+          </div>
+        `;
+        linkedChip.style.display = 'flex';
+      } else {
+        linkedChip.style.display = 'none';
+        linkedChip.innerHTML = '';
+      }
+    }
+  }
+
+  function updateAccountLogoPreview(mode) {
+    syncAccountBankUI(mode);
+  }
+
+  function unlinkAccountBank(mode) {
+    const { select } = getAccountModalElements(mode);
+    if (select) {
+      select.value = 'none';
+    }
+    syncAccountBankUI(mode);
+  }
+
+  function hideBankSuggestions(mode) {
+    const { dropdown } = getAccountModalElements(mode);
+    if (dropdown) {
+      dropdown.style.display = 'none';
+      dropdown.innerHTML = '';
+    }
+    bankAutocompleteState[mode].matches = [];
+    bankAutocompleteState[mode].activeIndex = -1;
+  }
+
+  function renderBankSuggestions(mode, query) {
+    const { dropdown } = getAccountModalElements(mode);
+    if (!dropdown) return;
+
+    const matches = filterMatchingBanks(query);
+    bankAutocompleteState[mode].matches = matches;
+    bankAutocompleteState[mode].activeIndex = -1;
+
+    if (matches.length === 0) {
+      dropdown.style.display = 'none';
+      dropdown.innerHTML = '';
+      return;
+    }
+
+    dropdown.innerHTML = matches.map((b, idx) => {
+      const badge = getBankBadge(b, 22) || `<span style="width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; color: var(--text-muted);">${GENERIC_BANK_PREVIEW_SVG}</span>`;
+      const shortCode = b.logoKey && b.logoKey.length <= 6 ? b.logoKey.toUpperCase() : '';
+      return `
+        <div class="bank-autocomplete-item" role="option" data-index="${idx}" onmousedown="event.preventDefault(); selectBankSuggestion('${mode}', '${b.id}')">
+          <div class="bank-autocomplete-item-left">
+            ${badge}
+            <span class="bank-autocomplete-item-name">${escapeHtml(b.canonicalName)}</span>
+          </div>
+          ${shortCode ? `<span class="bank-autocomplete-item-tag">${escapeHtml(shortCode)}</span>` : ''}
+        </div>
+      `;
+    }).join('');
+
+    dropdown.style.display = 'block';
+  }
+
+  function highlightBankSuggestion(mode) {
+    const { dropdown } = getAccountModalElements(mode);
+    if (!dropdown) return;
+    const activeIdx = bankAutocompleteState[mode].activeIndex;
+    const items = dropdown.querySelectorAll('.bank-autocomplete-item');
+    items.forEach((el, idx) => {
+      el.classList.toggle('active', idx === activeIdx);
+      if (idx === activeIdx) {
+        el.scrollIntoView({ block: 'nearest' });
+      }
+    });
+  }
+
+  function selectBankSuggestion(mode, bankId) {
+    const { input, select } = getAccountModalElements(mode);
+    const bank = (banks || []).find(b => b.id === bankId);
+    if (!bank) return;
+
+    if (input) {
+      input.value = bank.canonicalName;
+    }
+    if (select) {
+      select.value = bank.id;
+    }
+    updateAccountLogoPreview(mode);
+    hideBankSuggestions(mode);
+    if (input) {
+      input.focus();
+      input.setSelectionRange(input.value.length, input.value.length);
+    }
+  }
+
+  function initBankAutocomplete(mode) {
+    const { input } = getAccountModalElements(mode);
+    if (!input || input.dataset.autocompleteBound === 'true') return;
+    input.dataset.autocompleteBound = 'true';
+
+    input.addEventListener('input', () => {
+      const { select } = getAccountModalElements(mode);
+      if (select && select.value === 'none') {
+        select.value = '';
+      }
+      renderBankSuggestions(mode, input.value);
+      syncAccountBankUI(mode);
+    });
+
+    input.addEventListener('focus', () => {
+      if (input.value.trim().length > 0) {
+        renderBankSuggestions(mode, input.value);
+      }
+    });
+
+    input.addEventListener('blur', () => {
+      setTimeout(() => hideBankSuggestions(mode), 120);
+    });
+
+    input.addEventListener('keydown', (e) => {
+      const state = bankAutocompleteState[mode];
+      if (!state.matches.length) return;
+
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        state.activeIndex = (state.activeIndex + 1) % state.matches.length;
+        highlightBankSuggestion(mode);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        state.activeIndex = (state.activeIndex - 1 + state.matches.length) % state.matches.length;
+        highlightBankSuggestion(mode);
+      } else if (e.key === 'Enter' && state.activeIndex >= 0) {
+        e.preventDefault();
+        const chosen = state.matches[state.activeIndex];
+        if (chosen) selectBankSuggestion(mode, chosen.id);
+      } else if (e.key === 'Escape') {
+        hideBankSuggestions(mode);
+      }
+    });
+  }
+
+  async function openAccountsModal() {
+    if (!banks || banks.length <= 5) {
+      try {
+        const res = await fetch('/api/banks');
+        if (res.ok) banks = await res.json();
+      } catch (e) {
+        // Non-blocking
+      }
+    }
+    const nameInput = document.getElementById('modal-acc-name');
+    const balInput = document.getElementById('modal-acc-balance');
+    const bankHidden = document.getElementById('modal-acc-bank');
+    if (nameInput) nameInput.value = '';
+    if (balInput) balInput.value = '0';
+    if (bankHidden) bankHidden.value = '';
+    initBankAutocomplete('create');
+    hideBankSuggestions('create');
+    updateAccountLogoPreview('create');
     document.getElementById('account-modal').style.display = 'flex';
+    if (nameInput) nameInput.focus();
+  }
+
+  function formatMonthLabel(monthStr) {
+    if (monthStr === getLocalCurrentMonth()) return 'This Month';
+    const [yearStr, mStr] = monthStr.split('-');
+    const d = new Date(parseInt(yearStr, 10), parseInt(mStr, 10) - 1, 1);
+    return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
+  }
+
+  function updateMonthPickerBounds() {
+    const maxMonth = getLocalCurrentMonth();
+    const inputEl = document.getElementById('month-select');
+    const nextBtn = document.getElementById('month-next-btn');
+    if (inputEl) {
+      inputEl.max = maxMonth;
+      if (currentMonth > maxMonth) {
+        currentMonth = maxMonth;
+      }
+      inputEl.value = currentMonth;
+    }
+    if (nextBtn) {
+      nextBtn.disabled = currentMonth >= maxMonth;
+    }
+    const label = formatMonthLabel(currentMonth);
+    const expTag = document.getElementById('expense-month-tag');
+    const incTag = document.getElementById('income-month-tag');
+    if (expTag) expTag.textContent = label;
+    if (incTag) incTag.textContent = label;
   }
 
   function onMonthChange() {
-    currentMonth = document.getElementById('month-select').value;
+    const maxMonth = getLocalCurrentMonth();
+    const inputEl = document.getElementById('month-select');
+    const val = inputEl ? inputEl.value : '';
+    if (!val || !/^\d{4}-\d{2}$/.test(val)) {
+      updateMonthPickerBounds();
+      return;
+    }
+    let nextMonth = val;
+    if (val > maxMonth) {
+      nextMonth = maxMonth;
+      showToast('Upcoming months cannot be selected — showing current month up to today.', true);
+    }
+    const changed = nextMonth !== currentMonth;
+    currentMonth = nextMonth;
+    updateMonthPickerBounds();
+    if (!changed) {
+      return;
+    }
     isTransactionsExpanded = false;
     isExpenseBreakdownExpanded = false;
     isIncomeBreakdownExpanded = false;
     loadDashboardData();
   }
 
-  // Calculate start and end date for current selected month (e.g. 2026-09)
+  function shiftMonth(delta) {
+    const maxMonth = getLocalCurrentMonth();
+    const [yearStr, monthStr] = currentMonth.split('-');
+    const d = new Date(parseInt(yearStr, 10), parseInt(monthStr, 10) - 1 + delta, 1);
+    const nextMonth = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    if (nextMonth > maxMonth) {
+      return;
+    }
+    const inputEl = document.getElementById('month-select');
+    if (inputEl) inputEl.value = nextMonth;
+    onMonthChange();
+  }
+
+  // Calculate start and end date for selected month (past months: full month; current month: month-to-date up to today)
   function getMonthDateRange(monthStr) {
     const [yearStr, mStr] = monthStr.split('-');
     const year = parseInt(yearStr, 10);
     const month = parseInt(mStr, 10);
     const lastDay = new Date(year, month, 0).getDate();
+    const fullEndDate = `${monthStr}-${lastDay.toString().padStart(2, '0')}`;
+    const today = getLocalTodayISO();
+    const endDate = monthStr === getLocalCurrentMonth() && today < fullEndDate ? today : fullEndDate;
     return {
       startDate: `${monthStr}-01`,
-      endDate: `${monthStr}-${lastDay.toString().padStart(2, '0')}`
+      endDate
     };
   }
+
+  let hasAttemptedMerchantBackfill = false;
 
   // Master Data Loader
   async function loadDashboardData() {
     try {
       const { startDate, endDate } = getMonthDateRange(currentMonth);
 
-      const [accRes, catRes, txRes, cfRes, csRes, bgRes, capRes, merRes, bnkRes] = await Promise.all([
+      const [accRes, catRes, txRes, cfRes, csRes, bgRes, capRes, merRes, bnkRes, logoCfgRes] = await Promise.all([
         fetch('/api/accounts'),
         fetch('/api/categories'),
         fetch('/api/transactions'),
@@ -2618,7 +3210,8 @@
         fetch(`/api/budgets?month=${currentMonth}&progress=true`),
         fetch(`/api/budgets/capacity?month=${currentMonth}`),
         fetch('/api/merchants'),
-        fetch('/api/banks')
+        fetch('/api/banks'),
+        logoConfig.logoDevToken ? Promise.resolve(null) : fetch('/api/config/logos').catch(() => null)
       ]);
 
       accounts = await accRes.json();
@@ -2641,6 +3234,38 @@
         currentBudgetCapacity = await capRes.json();
       } catch (e) {
         currentBudgetCapacity = null;
+      }
+      if (logoCfgRes && logoCfgRes.ok) {
+        try {
+          const parsedCfg = await logoCfgRes.json();
+          if (parsedCfg && typeof parsedCfg === 'object') {
+            logoConfig = {
+              logoDevToken: parsedCfg.logoDevToken || null,
+              merchantDomains: parsedCfg.merchantDomains || {}
+            };
+          }
+        } catch (e) {
+          // Non-blocking fallback
+        }
+      }
+
+      // Auto-backfill any existing Unknown-merchant transactions on first load
+      if (!hasAttemptedMerchantBackfill && transactions.some(t => t.type !== 'TRANSFER' && !t.merchantId)) {
+        hasAttemptedMerchantBackfill = true;
+        try {
+          const bfRes = await fetch('/api/transactions/backfill-merchants', { method: 'POST' });
+          if (bfRes.ok) {
+            const bfData = await bfRes.json();
+            if (bfData && bfData.updated > 0) {
+              const refreshedTxRes = await fetch('/api/transactions');
+              if (refreshedTxRes.ok) {
+                transactions = await refreshedTxRes.json();
+              }
+            }
+          }
+        } catch (e) {
+          // Non-blocking
+        }
       }
 
       renderSummaryCards(cashFlow);
@@ -2915,42 +3540,670 @@
     }).join('');
   }
 
-  function getMerchantBadge(merchantOrName, fallbackLetter, fallbackClass) {
-    if (!merchantOrName) {
-      return `<div class="tx-avatar ${fallbackClass}">${fallbackLetter}</div>`;
+  function getCategoryFallbackIcon(categoryName) {
+    const cat = (categoryName || '').toLowerCase();
+
+    // Food & Dining
+    if (cat.includes('food') || cat.includes('dining') || cat.includes('restaurant') || cat.includes('cafe')) {
+      return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path><path d="M7 2v20"></path><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path></svg>';
     }
+    // Groceries
+    if (cat.includes('grocer') || cat.includes('supermarket') || cat.includes('mart')) {
+      return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>';
+    }
+    // Subscriptions & Digital / Entertainment
+    if (cat.includes('subscrip') || cat.includes('entertain') || cat.includes('stream') || cat.includes('digital')) {
+      return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>';
+    }
+    // Utilities & Bills
+    if (cat.includes('utilit') || cat.includes('bill') || cat.includes('electric') || cat.includes('telecom') || cat.includes('internet') || cat.includes('mobile') || cat.includes('rent')) {
+      return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>';
+    }
+    // Investments
+    if (cat.includes('invest') || cat.includes('stock') || cat.includes('mutual') || cat.includes('sip') || cat.includes('gold') || cat.includes('deposit')) {
+      return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>';
+    }
+    // Default transaction icon
+    return '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"></path><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"></path><path d="M12 17.5v-11"></path></svg>';
+  }
+
+  function clientEditDistance(a, b) {
+    if (a === b) return 0;
+    const la = a.length, lb = b.length;
+    if (Math.abs(la - lb) > 2) return 3;
+    const dp = Array.from({ length: la + 1 }, () => new Array(lb + 1).fill(0));
+    for (let i = 0; i <= la; i++) dp[i][0] = i;
+    for (let j = 0; j <= lb; j++) dp[0][j] = j;
+    for (let i = 1; i <= la; i++) {
+      for (let j = 1; j <= lb; j++) {
+        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        let val = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+        if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+          val = Math.min(val, dp[i - 2][j - 2] + 1);
+        }
+        dp[i][j] = val;
+      }
+    }
+    return dp[la][lb];
+  }
+
+  function resolveClientMerchantLogoUrl(merchant, rawDescription, txType = 'EXPENSE') {
+    if (merchant && merchant.logoUrl) {
+      return merchant.logoUrl;
+    }
+
+    const token = logoConfig && logoConfig.logoDevToken;
+    if (!token || /^sk_/i.test(token)) {
+      return null;
+    }
+
+    const hasResolvedMerchant = Boolean(
+      merchant && merchant.canonicalName && merchant.canonicalName !== 'Unknown'
+    );
+    const candidateText = hasResolvedMerchant ? merchant.canonicalName : (rawDescription || '');
+
+    const normalized = candidateText
+      .toLowerCase()
+      .replace(/[*#/\\@\-_:;,|~()&^%$!+=[\]{}?<>]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    if (!normalized) return null;
+
+    // 1. Pre-mapped canonical merchant domain lookup (longest phrase first)
+    const domainMap = (logoConfig && logoConfig.merchantDomains) || {};
+    const keys = Object.keys(domainMap).sort((a, b) => b.length - a.length);
+    const normNoQuote = normalized.replace(/[']/g, '');
+    for (const k of keys) {
+      const nk = k.toLowerCase().replace(/[']/g, '').replace(/\s+/g, ' ').trim();
+      if (normNoQuote === nk || ` ${normNoQuote} `.includes(` ${nk} `)) {
+        const domain = domainMap[k];
+        return `https://img.logo.dev/${encodeURIComponent(domain)}?token=${encodeURIComponent(token)}&format=png&fallback=404`;
+      }
+    }
+
+    // 2. Never send unmapped person names or free-text descriptions (e.g. "Rahul Bhimpay") to Logo.dev /name/
+    if (!hasResolvedMerchant || txType === 'INCOME') {
+      return null;
+    }
+
+    const stopwords = new Set(['upi', 'pos', 'neft', 'imps', 'ach', 'order', 'orders', 'txn', 'tx', 'ref', 'pay', 'payment', 'payments', 'bill', 'india', 'pvt', 'ltd', 'limited', 'trip']);
+    const cleanedTokens = normalized
+      .split(' ')
+      .filter(t => t && !/^\d+$/.test(t) && !stopwords.has(t));
+    const cleanedName = cleanedTokens.join(' ').trim();
+    if (!cleanedName) return null;
+
+    return `https://img.logo.dev/name/${encodeURIComponent(cleanedName)}?token=${encodeURIComponent(token)}&format=png&fallback=404`;
+  }
+
+  function extractClientLogoDomain(url) {
+    if (!url || typeof url !== 'string') return null;
+    const m = /^https:\/\/img\.logo\.dev\/([a-z0-9.-]+\.[a-z]{2,})(?:\?|$)/i.exec(url.trim());
+    return m ? m[1].toLowerCase() : null;
+  }
+
+  function findClientKnownDomain(text) {
+    if (!text) return null;
+    const normalized = String(text)
+      .toLowerCase()
+      .replace(/[*#/\\@\-_:;,|~()&^%$!+=[\]{}?<>]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (!normalized) return null;
+    const domainMap = (logoConfig && logoConfig.merchantDomains) || {};
+    const keys = Object.keys(domainMap).sort((a, b) => b.length - a.length);
+    const normNoQuote = normalized.replace(/[']/g, '');
+    for (const k of keys) {
+      const nk = k.toLowerCase().replace(/[']/g, '').replace(/\s+/g, ' ').trim();
+      if (normNoQuote === nk || ` ${normNoQuote} `.includes(` ${nk} `)) {
+        return domainMap[k];
+      }
+    }
+    return null;
+  }
+
+  function buildMerchantLogoFallbacks(primaryUrl, domain) {
+    const cleanDomain = (domain || extractClientLogoDomain(primaryUrl) || '').trim().toLowerCase();
+    const fallbacks = [];
+    const token = logoConfig && logoConfig.logoDevToken;
+    // Domain-specific alternate Logo.dev fallback (slice.bank.in -> sliceit.com)
+    if (cleanDomain === 'slice.bank.in' && token && !/^sk_/i.test(token)) {
+      const altUrl = `https://img.logo.dev/sliceit.com?token=${encodeURIComponent(token)}&format=png&fallback=404`;
+      if (altUrl !== primaryUrl) fallbacks.push(altUrl);
+    }
+    // Secondary Hunter.io domain logo fallback before showing initials/category badge
+    if (cleanDomain && /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(cleanDomain)) {
+      const hunterUrl = `https://logos.hunter.io/${encodeURIComponent(cleanDomain)}`;
+      if (hunterUrl !== primaryUrl) fallbacks.push(hunterUrl);
+      if (cleanDomain === 'slice.bank.in') {
+        fallbacks.push('https://logos.hunter.io/sliceit.com');
+      }
+    }
+    return fallbacks;
+  }
+
+  function handleMerchantLogoError(imgEl) {
+    if (!imgEl) return;
+    const rawList = imgEl.dataset.fallbacks || '';
+    const fallbacks = rawList ? rawList.split('|').filter(Boolean) : [];
+    const idx = parseInt(imgEl.dataset.fallbackIdx || '0', 10);
+    if (idx < fallbacks.length) {
+      imgEl.dataset.fallbackIdx = String(idx + 1);
+      imgEl.style.background = '#ffffff';
+      imgEl.style.padding = imgEl.dataset.thumbSize === 'sm' ? '2px' : '3px';
+      imgEl.style.boxSizing = 'border-box';
+      imgEl.src = fallbacks[idx];
+      return;
+    }
+    imgEl.style.display = 'none';
+    if (imgEl.nextElementSibling) {
+      imgEl.nextElementSibling.style.display = 'flex';
+    }
+  }
+
+  const merchantAutocompleteState = {
+    create: { matches: [], activeIndex: -1, debounceTimer: null, requestSeq: 0 },
+    edit: { matches: [], activeIndex: -1, debounceTimer: null, requestSeq: 0 }
+  };
+
+  function getTxModalElements(mode) {
+    if (mode === 'edit') {
+      return {
+        input: document.getElementById('edit-tx-desc'),
+        merchantIdInput: document.getElementById('edit-tx-merchant-id'),
+        brandDomainInput: document.getElementById('edit-tx-brand-domain'),
+        brandNameInput: document.getElementById('edit-tx-brand-name'),
+        brandLogoInput: document.getElementById('edit-tx-brand-logo'),
+        preview: document.getElementById('edit-tx-logo-preview'),
+        dropdown: document.getElementById('edit-tx-merchant-suggestions')
+      };
+    }
+    return {
+      input: document.getElementById('modal-tx-desc'),
+      merchantIdInput: document.getElementById('modal-tx-merchant-id'),
+      brandDomainInput: document.getElementById('modal-tx-brand-domain'),
+      brandNameInput: document.getElementById('modal-tx-brand-name'),
+      brandLogoInput: document.getElementById('modal-tx-brand-logo'),
+      preview: document.getElementById('modal-tx-logo-preview'),
+      dropdown: document.getElementById('modal-tx-merchant-suggestions')
+    };
+  }
+
+  function clearTxBrandFields(mode) {
+    const { brandDomainInput, brandNameInput, brandLogoInput } = getTxModalElements(mode);
+    if (brandDomainInput) brandDomainInput.value = '';
+    if (brandNameInput) brandNameInput.value = '';
+    if (brandLogoInput) brandLogoInput.value = '';
+  }
+
+  function filterMatchingMerchants(query) {
+    const clean = (query || '').toLowerCase().replace(/[*#/\\@\-_:;,|~()]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!clean || !Array.isArray(merchants) || merchants.length === 0) return [];
+
+    const scored = [];
+    for (const m of merchants) {
+      const mName = (m.canonicalName || '').toLowerCase();
+      const mNoQuote = mName.replace(/[']/g, '');
+      const aliases = (m.aliases || []).map(a => a.toLowerCase());
+
+      let score = 0;
+      if (mName === clean || mNoQuote === clean || aliases.includes(clean)) {
+        score = 100;
+      } else if (mName.startsWith(clean) || mNoQuote.startsWith(clean) || aliases.some(a => a.startsWith(clean))) {
+        score = 85;
+      } else if (mName.includes(clean) || mNoQuote.includes(clean) || aliases.some(a => a.includes(clean))) {
+        score = 70;
+      } else if (clean.length >= 4 && !clean.includes(' ')) {
+        // Typo-tolerant match (e.g., "zomoto" -> "zomato")
+        const targets = [mNoQuote, ...aliases.filter(a => !a.includes(' '))];
+        for (const t of targets) {
+          if (t.length >= 4 && clientEditDistance(clean, t) <= 1) {
+            score = 60;
+            break;
+          }
+        }
+      }
+
+      if (score > 0) {
+        scored.push({ merchant: m, score });
+      }
+    }
+
+    scored.sort((a, b) => {
+      if (b.score !== a.score) return b.score - a.score;
+      return a.merchant.canonicalName.localeCompare(b.merchant.canonicalName);
+    });
+
+    return scored.slice(0, 8).map(s => s.merchant);
+  }
+
+  function renderSmallMerchantThumb(itemOrMerchant, size = 22) {
+    const name = itemOrMerchant ? (itemOrMerchant.name || itemOrMerchant.canonicalName || '') : '';
+    const domain = itemOrMerchant ? (itemOrMerchant.domain || extractClientLogoDomain(itemOrMerchant.logoUrl) || findClientKnownDomain(name)) : null;
+    const url = (itemOrMerchant && itemOrMerchant.logoUrl) || resolveClientMerchantLogoUrl(itemOrMerchant, name);
+    if (!url) {
+      return getCategoryFallbackIcon('');
+    }
+    const isRemote = /^https?:\/\//i.test(url);
+    const bgStyle = isRemote ? 'background: #ffffff; padding: 2px; box-sizing: border-box;' : '';
+    const fallbacks = buildMerchantLogoFallbacks(url, domain).join('|');
+    const initial = name && /^[a-zA-Z0-9]/.test(name.trim()) ? escapeHtml(name.trim().charAt(0).toUpperCase()) : '•';
+    return `<span style="position: relative; display: inline-flex; width: ${size}px; height: ${size}px; flex-shrink: 0; align-items: center; justify-content: center;"><img src="${escapeHtml(url)}" alt="${escapeHtml(name)}" data-thumb-size="sm" data-fallbacks="${escapeHtml(fallbacks)}" data-fallback-idx="0" style="width: ${size}px; height: ${size}px; border-radius: 5px; object-fit: contain; display: block; ${bgStyle}" onerror="handleMerchantLogoError(this)" /><span style="display: none; width: ${size}px; height: ${size}px; border-radius: 5px; background: var(--badge-bg); color: var(--text-bright); font-size: 11px; font-weight: 700; align-items: center; justify-content: center;">${initial}</span></span>`;
+  }
+
+  function getTxModalCategoryName(mode) {
+    const catEl = document.getElementById(mode === 'edit' ? 'edit-tx-category' : 'modal-tx-category');
+    if (!catEl || !catEl.value) return '';
+    const cat = (categories || []).find(c => c.id === catEl.value);
+    return cat ? cat.name : (catEl.options[catEl.selectedIndex]?.text || '');
+  }
+
+  function getIncomeFieldMeta(categoryName) {
+    const c = (categoryName || '').toLowerCase();
+    if (c.includes('salary') || c.includes('wage') || c.includes('payroll') || c.includes('bonus')) {
+      return {
+        label: 'Company / Employer (Optional)',
+        placeholder: `Search company (e.g. LTM, TCS, Infosys — or leave blank for "${categoryName || 'Salary'}")`,
+        icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>'
+      };
+    }
+    if (c.includes('freelance') || c.includes('business') || c.includes('consult') || c.includes('client')) {
+      return {
+        label: 'Client / Source (Optional)',
+        placeholder: 'Search client or brand (e.g. Upwork, Stripe, Acme Corp)',
+        icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>'
+      };
+    }
+    if (c.includes('invest') || c.includes('dividend') || c.includes('interest') || c.includes('stock') || c.includes('mutual') || c.includes('fd') || c.includes('rd')) {
+      return {
+        label: 'Institution / Broker (Optional)',
+        placeholder: 'Search broker or institution (e.g. Zerodha, HDFC, SBI)',
+        icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>'
+      };
+    }
+    return {
+      label: 'Received From (Optional)',
+      placeholder: 'Search brand or type name (e.g. slice, Rahul, Amazon Refund)',
+      icon: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>'
+    };
+  }
+
+  function updateTxMerchantLogoPreview(mode) {
+    const { input, merchantIdInput, brandDomainInput, brandNameInput, brandLogoInput, preview } = getTxModalElements(mode);
+    if (!preview) return;
+    const type = getTxModalType(mode);
+    if (type === 'TRANSFER') {
+      preview.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"></polyline><line x1="3" y1="5" x2="21" y2="5"></line><polyline points="7 23 3 19 7 15"></polyline><line x1="21" y1="19" x2="3" y2="19"></line></svg>';
+      return;
+    }
+
+    // 1. User-selected live brand or pinned brand logo (works for both EXPENSE and INCOME)
+    const pinnedBrandLogo = brandLogoInput ? brandLogoInput.value : '';
+    const pinnedBrandDomain = brandDomainInput ? brandDomainInput.value : '';
+    const pinnedBrandName = brandNameInput ? brandNameInput.value : (input ? input.value : '');
+    if (pinnedBrandLogo || pinnedBrandDomain) {
+      const token = logoConfig && logoConfig.logoDevToken;
+      const resolvedUrl = pinnedBrandLogo || (
+        pinnedBrandDomain && token && !/^sk_/i.test(token)
+          ? `https://img.logo.dev/${encodeURIComponent(pinnedBrandDomain)}?token=${encodeURIComponent(token)}&format=png&fallback=404`
+          : `https://logos.hunter.io/${encodeURIComponent(pinnedBrandDomain)}`
+      );
+      preview.innerHTML = renderSmallMerchantThumb({ name: pinnedBrandName, domain: pinnedBrandDomain, logoUrl: resolvedUrl }, 22);
+      return;
+    }
+
+    // 2. Pinned local merchant
+    const pinnedId = merchantIdInput ? merchantIdInput.value : '';
+    let matched = pinnedId ? (merchants || []).find(m => m.id === pinnedId) : null;
+
+    if (!matched && input && input.value.trim()) {
+      const candidates = filterMatchingMerchants(input.value);
+      if (candidates.length === 1 && type === 'EXPENSE') {
+        matched = candidates[0];
+      } else if (candidates.length > 0) {
+        const clean = input.value.toLowerCase().trim();
+        const exact = candidates.find(m =>
+          m.canonicalName.toLowerCase() === clean ||
+          (m.aliases || []).some(a => a.toLowerCase() === clean)
+        );
+        if (exact) matched = exact;
+      }
+    }
+
+    if (matched) {
+      preview.innerHTML = renderSmallMerchantThumb(matched, 22);
+      return;
+    }
+
+    // 3. Direct known domain match (e.g. typing "slice", "LTM", "Infosys", "Google Pay")
+    if (input && input.value.trim()) {
+      const knownDomain = findClientKnownDomain(input.value);
+      if (knownDomain) {
+        const knownUrl = resolveClientMerchantLogoUrl(null, input.value, type);
+        if (knownUrl) {
+          preview.innerHTML = renderSmallMerchantThumb({ name: input.value.trim(), domain: knownDomain, logoUrl: knownUrl }, 22);
+          return;
+        }
+      }
+    }
+
+    // 4. Clean category/income fallback icon for unmapped free-text names like "Rahul"
+    if (type === 'INCOME') {
+      const catName = getTxModalCategoryName(mode);
+      const meta = getIncomeFieldMeta(catName);
+      preview.innerHTML = meta.icon;
+    } else {
+      preview.innerHTML = getCategoryFallbackIcon('');
+    }
+  }
+
+  function hideMerchantSuggestions(mode) {
+    const { dropdown } = getTxModalElements(mode);
+    if (dropdown) {
+      dropdown.style.display = 'none';
+      dropdown.innerHTML = '';
+    }
+    const state = merchantAutocompleteState[mode];
+    if (state) {
+      if (state.debounceTimer) {
+        clearTimeout(state.debounceTimer);
+        state.debounceTimer = null;
+      }
+      state.matches = [];
+      state.activeIndex = -1;
+    }
+  }
+
+  function buildUnifiedBrandSuggestions(mode, query, remoteItems = []) {
+    const type = getTxModalType(mode);
+    const items = [];
+    const seenDomains = new Set();
+    const seenNames = new Set();
+
+    // 1. Live Logo.dev Search API results first for INCOME, or merged with local matches for EXPENSE
+    const localMatches = filterMatchingMerchants(query).map(m => {
+      const url = resolveClientMerchantLogoUrl(m, m.canonicalName, type);
+      const domain = extractClientLogoDomain(url) || findClientKnownDomain(m.canonicalName) || '';
+      return {
+        name: m.canonicalName,
+        domain,
+        logoUrl: url || '',
+        merchantId: m.id,
+        tag: domain || 'Merchant'
+      };
+    });
+
+    const normalizedRemote = (remoteItems || [])
+      .filter(r => r && r.domain)
+      .map(r => ({
+        name: r.name || r.domain,
+        domain: String(r.domain).trim().toLowerCase(),
+        logoUrl: r.logo_url || '',
+        merchantId: '',
+        tag: String(r.domain).trim().toLowerCase()
+      }));
+
+    // Merge: exact local matches first, then live Logo.dev results, then remaining local matches
+    const cleanQ = (query || '').trim().toLowerCase();
+    const exactLocal = localMatches.filter(l => l.name.toLowerCase() === cleanQ);
+    const otherLocal = localMatches.filter(l => l.name.toLowerCase() !== cleanQ);
+    const ordered = type === 'INCOME'
+      ? [...exactLocal, ...normalizedRemote, ...otherLocal]
+      : [...exactLocal, ...otherLocal, ...normalizedRemote];
+
+    for (const item of ordered) {
+      const dKey = (item.domain || '').toLowerCase();
+      const nKey = (item.name || '').toLowerCase().trim();
+      if (dKey && seenDomains.has(dKey)) continue;
+      if (!dKey && seenNames.has(nKey)) continue;
+      if (dKey) seenDomains.add(dKey);
+      if (nKey) seenNames.add(nKey);
+      items.push(item);
+      if (items.length >= 10) break;
+    }
+    return items;
+  }
+
+  function renderMerchantSuggestions(mode, query, remoteItems = []) {
+    const { dropdown } = getTxModalElements(mode);
+    if (!dropdown) return;
+    if (getTxModalType(mode) === 'TRANSFER') {
+      dropdown.style.display = 'none';
+      dropdown.innerHTML = '';
+      return;
+    }
+
+    const matches = buildUnifiedBrandSuggestions(mode, query, remoteItems);
+    merchantAutocompleteState[mode].matches = matches;
+    merchantAutocompleteState[mode].activeIndex = -1;
+
+    if (matches.length === 0) {
+      dropdown.style.display = 'none';
+      dropdown.innerHTML = '';
+      return;
+    }
+
+    dropdown.innerHTML = matches.map((item, idx) => `
+      <div class="bank-autocomplete-item" role="option" data-index="${idx}" onmousedown="event.preventDefault(); selectMerchantSuggestion('${mode}', ${idx})">
+        <div class="bank-autocomplete-item-left">
+          ${renderSmallMerchantThumb(item, 22)}
+          <span class="bank-autocomplete-item-name">${escapeHtml(item.name)}</span>
+        </div>
+        <span class="bank-autocomplete-item-tag">${escapeHtml(item.tag)}</span>
+      </div>
+    `).join('');
+
+    dropdown.style.display = 'block';
+  }
+
+  function scheduleLiveBrandSearch(mode, rawQuery) {
+    const state = merchantAutocompleteState[mode];
+    if (!state) return;
+    if (state.debounceTimer) {
+      clearTimeout(state.debounceTimer);
+      state.debounceTimer = null;
+    }
+    const q = (rawQuery || '').trim();
+    if (q.length < 2 || getTxModalType(mode) === 'TRANSFER') {
+      return;
+    }
+
+    const reqSeq = ++state.requestSeq;
+    state.debounceTimer = setTimeout(async () => {
+      try {
+        const res = await fetch(`/api/brands/search?q=${encodeURIComponent(q)}`);
+        if (!res.ok) return;
+        const json = await res.json();
+        // Guard against stale responses or closed input
+        const { input } = getTxModalElements(mode);
+        if (state.requestSeq !== reqSeq || !input || document.activeElement !== input) {
+          return;
+        }
+        if (input.value.trim().toLowerCase() !== q.toLowerCase()) {
+          return;
+        }
+        const remoteItems = Array.isArray(json?.data) ? json.data : [];
+        renderMerchantSuggestions(mode, input.value, remoteItems);
+      } catch {
+        // Non-blocking: live brand search failure never breaks transaction entry
+      }
+    }, 260);
+  }
+
+  function highlightMerchantSuggestion(mode) {
+    const { dropdown } = getTxModalElements(mode);
+    if (!dropdown) return;
+    const activeIdx = merchantAutocompleteState[mode].activeIndex;
+    const items = dropdown.querySelectorAll('.bank-autocomplete-item');
+    items.forEach((el, idx) => {
+      el.classList.toggle('active', idx === activeIdx);
+      if (idx === activeIdx) el.scrollIntoView({ block: 'nearest' });
+    });
+  }
+
+  function selectMerchantSuggestion(mode, indexOrId) {
+    const { input, merchantIdInput, brandDomainInput, brandNameInput, brandLogoInput } = getTxModalElements(mode);
+    const state = merchantAutocompleteState[mode];
+    let chosen = null;
+    if (typeof indexOrId === 'number' && state && state.matches[indexOrId]) {
+      chosen = state.matches[indexOrId];
+    } else if (typeof indexOrId === 'string') {
+      const m = (merchants || []).find(item => item.id === indexOrId);
+      if (m) {
+        const url = resolveClientMerchantLogoUrl(m, m.canonicalName, getTxModalType(mode));
+        chosen = {
+          name: m.canonicalName,
+          domain: extractClientLogoDomain(url) || findClientKnownDomain(m.canonicalName) || '',
+          logoUrl: url || '',
+          merchantId: m.id
+        };
+      }
+    }
+    if (!chosen) return;
+
+    if (input) input.value = chosen.name;
+    if (merchantIdInput) merchantIdInput.value = chosen.merchantId || '';
+    if (brandDomainInput) brandDomainInput.value = chosen.domain || '';
+    if (brandNameInput) brandNameInput.value = chosen.name || '';
+    if (brandLogoInput) brandLogoInput.value = chosen.logoUrl || '';
+    updateTxMerchantLogoPreview(mode);
+    hideMerchantSuggestions(mode);
+    if (input) {
+      input.focus();
+      input.setSelectionRange(input.value.length, input.value.length);
+    }
+  }
+
+  function getTxModalType(mode) {
+    const el = document.getElementById(mode === 'edit' ? 'edit-tx-type' : 'modal-tx-type');
+    return el ? el.value : 'EXPENSE';
+  }
+
+  function syncTxDescFieldForType(mode) {
+    const type = getTxModalType(mode);
+    const labelEl = document.getElementById(mode === 'edit' ? 'edit-tx-desc-label' : 'modal-tx-desc-label');
+    const { input, merchantIdInput } = getTxModalElements(mode);
+
+    if (type === 'INCOME') {
+      const catName = getTxModalCategoryName(mode);
+      const meta = getIncomeFieldMeta(catName);
+      if (labelEl) labelEl.textContent = meta.label;
+      if (input) {
+        input.placeholder = meta.placeholder;
+        input.required = false;
+      }
+      hideMerchantSuggestions(mode);
+    } else if (type === 'TRANSFER') {
+      if (labelEl) labelEl.textContent = 'Note (Optional)';
+      if (input) {
+        input.placeholder = 'e.g. Monthly savings transfer';
+        input.required = false;
+      }
+      if (merchantIdInput) merchantIdInput.value = '';
+      clearTxBrandFields(mode);
+      hideMerchantSuggestions(mode);
+    } else {
+      if (labelEl) labelEl.textContent = 'Merchant / Paid To';
+      if (input) {
+        input.placeholder = 'Search merchant or brand (e.g. Blinkit, slice, Zomato, Netflix)';
+        input.required = true;
+      }
+    }
+    updateTxMerchantLogoPreview(mode);
+  }
+
+  function initMerchantAutocomplete(mode) {
+    const { input, merchantIdInput } = getTxModalElements(mode);
+    if (!input || input.dataset.merchantAutocompleteBound === 'true') return;
+    input.dataset.merchantAutocompleteBound = 'true';
+
+    input.addEventListener('input', () => {
+      // Typing clears any previously selected dropdown brand so free-text names like "Rahul" stay unlinked
+      if (merchantIdInput) merchantIdInput.value = '';
+      clearTxBrandFields(mode);
+      if (getTxModalType(mode) === 'TRANSFER') {
+        hideMerchantSuggestions(mode);
+        updateTxMerchantLogoPreview(mode);
+        return;
+      }
+      renderMerchantSuggestions(mode, input.value);
+      scheduleLiveBrandSearch(mode, input.value);
+      updateTxMerchantLogoPreview(mode);
+    });
+
+    input.addEventListener('focus', () => {
+      if (getTxModalType(mode) !== 'TRANSFER' && input.value.trim().length >= 2) {
+        renderMerchantSuggestions(mode, input.value);
+        scheduleLiveBrandSearch(mode, input.value);
+      }
+    });
+
+    input.addEventListener('blur', () => {
+      setTimeout(() => hideMerchantSuggestions(mode), 140);
+    });
+
+    input.addEventListener('keydown', (e) => {
+      const state = merchantAutocompleteState[mode];
+      if (!state.matches.length) return;
+
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        state.activeIndex = (state.activeIndex + 1) % state.matches.length;
+        highlightMerchantSuggestion(mode);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        state.activeIndex = (state.activeIndex - 1 + state.matches.length) % state.matches.length;
+        highlightMerchantSuggestion(mode);
+      } else if (e.key === 'Enter' && state.activeIndex >= 0) {
+        e.preventDefault();
+        selectMerchantSuggestion(mode, state.activeIndex);
+      } else if (e.key === 'Escape') {
+        hideMerchantSuggestions(mode);
+      }
+    });
+  }
+
+  function getMerchantBadge(merchantOrName, rawDescription, categoryName, fallbackClass, isTransfer = false, explicitLogoUrl = null, txType = 'EXPENSE', explicitDomain = null) {
+    const fallbackIcon = isTransfer
+      ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"></polyline><line x1="3" y1="5" x2="21" y2="5"></line><polyline points="7 23 3 19 7 15"></polyline><line x1="21" y1="19" x2="3" y2="19"></line></svg>'
+      : (txType === 'INCOME' && rawDescription && /^[a-zA-Z]/.test(rawDescription.trim())
+          ? `<span style="font-size: 14px; font-weight: 700;">${escapeHtml(rawDescription.trim().charAt(0).toUpperCase())}</span>`
+          : getCategoryFallbackIcon(categoryName));
+
+    if (isTransfer) {
+      return `<div class="tx-avatar ${fallbackClass}" title="Transfer">${fallbackIcon}</div>`;
+    }
+
     const merchant = typeof merchantOrName === 'string'
       ? { canonicalName: merchantOrName }
       : merchantOrName;
 
-    if (!merchant.canonicalName || merchant.canonicalName === 'Unknown') {
-      return `<div class="tx-avatar ${fallbackClass}">${fallbackLetter}</div>`;
-    }
+    const displayName = (merchant && merchant.canonicalName && merchant.canonicalName !== 'Unknown')
+      ? merchant.canonicalName
+      : (rawDescription || categoryName || 'Transaction');
 
-    const mName = merchant.canonicalName;
-    const mLower = mName.toLowerCase();
-    const logoKey = merchant.logoKey || (
-      mLower === 'swiggy' ? 'swiggy' :
-      mLower === 'zomato' ? 'zomato' :
-      mLower === 'uber' ? 'uber' :
-      mLower === 'amazon' ? 'amazon' :
-      mLower === 'flipkart' ? 'flipkart' : null
-    );
-
-    const logoUrl = merchant.logoUrl || (logoKey ? `/assets/merchants/${logoKey}.svg` : null);
+    const logoUrl = explicitLogoUrl || resolveClientMerchantLogoUrl(merchant, rawDescription, txType);
+    const resolvedDomain = explicitDomain || extractClientLogoDomain(logoUrl) || findClientKnownDomain(displayName) || findClientKnownDomain(rawDescription);
 
     if (!logoUrl) {
-      return `<div class="tx-avatar ${fallbackClass}">${fallbackLetter}</div>`;
+      return `<div class="tx-avatar ${fallbackClass}" title="${escapeHtml(categoryName || displayName)}">${fallbackIcon}</div>`;
     }
 
+    const isRemote = /^https?:\/\//i.test(logoUrl);
+    const bgStyle = isRemote ? 'background: #ffffff; padding: 3px; box-sizing: border-box;' : '';
+    const fallbacks = buildMerchantLogoFallbacks(logoUrl, resolvedDomain).join('|');
+
     return `
-      <div class="tx-badge-wrapper" style="position: relative; width: 36px; height: 36px; flex-shrink: 0;" title="${escapeHtml(mName)}">
+      <div class="tx-badge-wrapper" style="position: relative; width: 36px; height: 36px; flex-shrink: 0;" title="${escapeHtml(displayName)}">
         <img src="${escapeHtml(logoUrl)}"
-             alt="${escapeHtml(mName)}"
+             alt="${escapeHtml(displayName)}"
              class="tx-merchant-logo"
-             style="width: 36px; height: 36px; border-radius: 8px; object-fit: contain; display: block; box-shadow: 0 2px 5px rgba(0,0,0,0.25);"
-             onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='flex';" />
-        <div class="tx-avatar ${fallbackClass}" style="display: none; position: absolute; top: 0; left: 0; width: 36px; height: 36px;">${fallbackLetter}</div>
+             data-fallbacks="${escapeHtml(fallbacks)}"
+             data-fallback-idx="0"
+             style="width: 36px; height: 36px; border-radius: 8px; object-fit: contain; display: block; ${bgStyle} box-shadow: 0 2px 5px rgba(0,0,0,0.25);"
+             onerror="handleMerchantLogoError(this)" />
+        <div class="tx-avatar ${fallbackClass}" style="display: none; position: absolute; top: 0; left: 0; width: 36px; height: 36px;" title="${escapeHtml(categoryName || 'Default')}">${fallbackIcon}</div>
       </div>
     `;
   }
@@ -2987,9 +4240,28 @@
       let avatarLetter = t.description ? t.description.charAt(0).toUpperCase() : 'T';
 
       const merchant = t.merchantId ? merchantMap.get(t.merchantId) : null;
-      const merchantName = merchant ? merchant.canonicalName : 'Unknown';
-      const badgeHtml = getMerchantBadge(merchant, avatarLetter, avatarClass);
+      const merchantName = t.merchantName || (merchant ? merchant.canonicalName : 'Unknown');
       const isTransfer = t.type === 'TRANSFER' || !!t.toAccountId;
+      const badgeHtml = getMerchantBadge(
+        merchant || (t.merchantName ? { canonicalName: t.merchantName, logoUrl: t.merchantLogoUrl } : null),
+        t.description,
+        catName,
+        avatarClass,
+        isTransfer,
+        t.merchantLogoUrl || null,
+        t.type,
+        t.merchantDomain || null
+      );
+
+      let primaryTitleHtml = '';
+      if (isTransfer) {
+        primaryTitleHtml = `<strong style="color: var(--text-bright);">Account Transfer</strong><span class="tx-cat-badge">Transfer</span>`;
+      } else if (isIncome) {
+        const incomeTitle = (t.description && t.description.trim()) ? t.description.trim() : catName;
+        primaryTitleHtml = `<strong style="color: var(--text-bright);">${escapeHtml(incomeTitle)}</strong><span class="tx-cat-badge">${escapeHtml(catName)}</span>`;
+      } else {
+        primaryTitleHtml = `<span>Merchant: <strong style="color: var(--text-bright);">${escapeHtml(merchantName)}</strong></span><span class="tx-cat-badge">${escapeHtml(catName)}</span>`;
+      }
       const acc = accObjMap.get(t.accountId);
       const accName = acc ? acc.name : '';
       const accBank = acc && acc.bankId ? bankMap.get(acc.bankId) : null;
@@ -3013,8 +4285,7 @@
             ${badgeHtml}
             <div>
               <div class="tx-desc">
-                <span>Merchant: <strong style="color: var(--text-bright);">${escapeHtml(merchantName)}</strong></span>
-                <span class="tx-cat-badge">${escapeHtml(catName)}</span>
+                ${primaryTitleHtml}
               </div>
               <div style="font-size: 11px; color: var(--text-dim); margin-top: 2px; display: flex; align-items: center; flex-wrap: wrap; gap: 4px;">
                 <span>Description: <span style="color: var(--text-muted);">${escapeHtml(t.description)}</span></span>
@@ -3060,9 +4331,13 @@
     const catSelect = document.getElementById('modal-tx-category');
     const type = document.getElementById('modal-tx-type').value;
 
+    const prevAccVal = accSelect.value;
+    const prevToAccVal = toAccSelect.value;
     const accOptions = accounts.map(a => `<option value="${a.id}">${escapeHtml(a.name)} (${formatPaise(a.balancePaise)})</option>`).join('');
     accSelect.innerHTML = accOptions;
     toAccSelect.innerHTML = accOptions;
+    if (prevAccVal && accounts.some(a => a.id === prevAccVal)) accSelect.value = prevAccVal;
+    if (prevToAccVal && accounts.some(a => a.id === prevToAccVal)) toAccSelect.value = prevToAccVal;
 
     const filteredCats = categories.filter(c => c.type === type);
     catSelect.innerHTML = filteredCats.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
@@ -3089,6 +4364,7 @@
       document.getElementById('modal-tx-to-account').required = false;
       populateTxDropdowns();
     }
+    syncTxDescFieldForType('create');
   }
 
   // =========================================================================
@@ -3124,8 +4400,19 @@
     document.getElementById('edit-tx-amount').value = (tx.amountPaise / 100).toFixed(2);
     document.getElementById('edit-tx-date').value = tx.date;
     document.getElementById('edit-tx-desc').value = tx.description;
+    const editMerEl = document.getElementById('edit-tx-merchant-id');
+    if (editMerEl) editMerEl.value = tx.merchantId || '';
+    const editDomEl = document.getElementById('edit-tx-brand-domain');
+    const editBrandNameEl = document.getElementById('edit-tx-brand-name');
+    const editBrandLogoEl = document.getElementById('edit-tx-brand-logo');
+    if (editDomEl) editDomEl.value = tx.merchantDomain || '';
+    if (editBrandNameEl) editBrandNameEl.value = tx.merchantName || '';
+    if (editBrandLogoEl) editBrandLogoEl.value = tx.merchantLogoUrl || '';
 
     onEditTxTypeChange();
+    initMerchantAutocomplete('edit');
+    hideMerchantSuggestions('edit');
+    updateTxMerchantLogoPreview('edit');
     document.getElementById('edit-tx-modal').style.display = 'flex';
   }
 
@@ -3150,6 +4437,7 @@
         document.getElementById('edit-tx-category').value = currentCatVal;
       }
     }
+    syncTxDescFieldForType('edit');
   }
 
   document.getElementById('edit-tx-form').addEventListener('submit', async (e) => {
@@ -3161,18 +4449,43 @@
     const categoryId = type !== 'TRANSFER' ? document.getElementById('edit-tx-category').value : undefined;
     const amountPaise = parseToPaise(document.getElementById('edit-tx-amount').value);
     const date = document.getElementById('edit-tx-date').value;
-    const description = document.getElementById('edit-tx-desc').value;
+    let description = document.getElementById('edit-tx-desc').value.trim();
+    const pinnedMerchantId = document.getElementById('edit-tx-merchant-id')?.value;
+    const pinnedBrandDomain = document.getElementById('edit-tx-brand-domain')?.value;
+    const pinnedBrandName = document.getElementById('edit-tx-brand-name')?.value;
+    const pinnedBrandLogo = document.getElementById('edit-tx-brand-logo')?.value;
+
+    if (!description) {
+      if (type === 'INCOME') {
+        const cat = categories.find(c => c.id === categoryId);
+        description = cat ? cat.name : 'Income';
+      } else if (type === 'TRANSFER') {
+        const destAcc = accounts.find(a => a.id === toAccountId);
+        description = destAcc ? `Transfer to ${destAcc.name}` : 'Account Transfer';
+      }
+    }
 
     if (type === 'TRANSFER' && accountId === toAccountId) {
       showToast('Source and destination accounts must be distinct.', true);
       return;
     }
 
+    const editPayload = { type, accountId, toAccountId, categoryId, amountPaise, date, description };
+    if (type !== 'TRANSFER') {
+      if (pinnedMerchantId) {
+        editPayload.merchantId = pinnedMerchantId;
+      } else if (pinnedBrandDomain) {
+        editPayload.brandDomain = pinnedBrandDomain;
+        editPayload.brandName = pinnedBrandName || description;
+        if (pinnedBrandLogo) editPayload.brandLogoUrl = pinnedBrandLogo;
+      }
+    }
+
     try {
       const res = await fetch(`/api/transactions/${id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ type, accountId, toAccountId, categoryId, amountPaise, date, description })
+        body: JSON.stringify(editPayload)
       });
 
       const data = await res.json();
@@ -3218,11 +4531,19 @@
   // =========================================================================
   // ACCOUNT EDIT & DELETE WORKFLOWS
   // =========================================================================
-  function openEditAccountModal(id) {
+  async function openEditAccountModal(id) {
     const acc = accounts.find(a => a.id === id);
     if (!acc) {
       showToast('Account not found', true);
       return;
+    }
+    if (!banks || banks.length <= 5) {
+      try {
+        const res = await fetch('/api/banks');
+        if (res.ok) banks = await res.json();
+      } catch (e) {
+        // Non-blocking
+      }
     }
 
     document.getElementById('edit-acc-id').value = acc.id;
@@ -3231,12 +4552,14 @@
     document.getElementById('edit-acc-currency').value = acc.currency || 'INR';
     document.getElementById('edit-acc-balance-display').value = formatPaise(acc.balancePaise);
 
-    const bankSelect = document.getElementById('edit-acc-bank');
-    if (bankSelect) {
-      bankSelect.innerHTML = '<option value="">Unlinked (None)</option>' +
-        (banks || []).map(b => `<option value="${b.id}" ${b.id === acc.bankId ? 'selected' : ''}>${escapeHtml(b.canonicalName)}</option>`).join('');
+    const bankHidden = document.getElementById('edit-acc-bank');
+    if (bankHidden) {
+      bankHidden.value = acc.bankId || '';
     }
 
+    initBankAutocomplete('edit');
+    hideBankSuggestions('edit');
+    updateAccountLogoPreview('edit');
     document.getElementById('edit-account-modal').style.display = 'flex';
   }
 
@@ -3248,11 +4571,21 @@
     const currency = document.getElementById('edit-acc-currency').value;
     const bankVal = document.getElementById('edit-acc-bank')?.value;
 
+    const patchPayload = { name, type, currency };
+    if (bankVal === 'none') {
+      patchPayload.bankId = null;
+    } else if (bankVal) {
+      patchPayload.bankId = bankVal;
+    } else {
+      const inferred = findExactOrUniqueBankForInput(name);
+      patchPayload.bankId = inferred ? inferred.id : null;
+    }
+
     try {
       const res = await fetch(`/api/accounts/${id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, type, currency, bankId: bankVal || null })
+        body: JSON.stringify(patchPayload)
       });
 
       const data = await res.json();
@@ -3659,18 +4992,43 @@
     const categoryId = type !== 'TRANSFER' ? document.getElementById('modal-tx-category').value : undefined;
     const amountPaise = parseToPaise(document.getElementById('modal-tx-amount').value);
     const date = document.getElementById('modal-tx-date').value;
-    const description = document.getElementById('modal-tx-desc').value;
+    let description = document.getElementById('modal-tx-desc').value.trim();
+    const pinnedMerchantId = document.getElementById('modal-tx-merchant-id')?.value;
+    const pinnedBrandDomain = document.getElementById('modal-tx-brand-domain')?.value;
+    const pinnedBrandName = document.getElementById('modal-tx-brand-name')?.value;
+    const pinnedBrandLogo = document.getElementById('modal-tx-brand-logo')?.value;
+
+    if (!description) {
+      if (type === 'INCOME') {
+        const cat = categories.find(c => c.id === categoryId);
+        description = cat ? cat.name : 'Income';
+      } else if (type === 'TRANSFER') {
+        const destAcc = accounts.find(a => a.id === toAccountId);
+        description = destAcc ? `Transfer to ${destAcc.name}` : 'Account Transfer';
+      }
+    }
 
     if (type === 'TRANSFER' && accountId === toAccountId) {
       showToast('Source and destination accounts must be distinct.', true);
       return;
     }
 
+    const txPayload = { type, accountId, toAccountId, categoryId, amountPaise, date, description };
+    if (type !== 'TRANSFER') {
+      if (pinnedMerchantId) {
+        txPayload.merchantId = pinnedMerchantId;
+      } else if (pinnedBrandDomain) {
+        txPayload.brandDomain = pinnedBrandDomain;
+        txPayload.brandName = pinnedBrandName || description;
+        if (pinnedBrandLogo) txPayload.brandLogoUrl = pinnedBrandLogo;
+      }
+    }
+
     try {
       const res = await fetch('/api/transactions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ type, accountId, toAccountId, categoryId, amountPaise, date, description })
+        body: JSON.stringify(txPayload)
       });
 
       const data = await res.json();
@@ -3683,6 +5041,9 @@
       showToast('Transaction recorded successfully.');
       document.getElementById('modal-tx-amount').value = '';
       document.getElementById('modal-tx-desc').value = '';
+      const merIdEl = document.getElementById('modal-tx-merchant-id');
+      if (merIdEl) merIdEl.value = '';
+      clearTxBrandFields('create');
       await loadDashboardData();
     } catch (err) {
       showToast(err.message, true);
@@ -3755,6 +5116,7 @@
 
   // Initial Boot
   initTheme();
+  updateMonthPickerBounds();
   loadDashboardData();
 </script>
 

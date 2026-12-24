@@ -1,4 +1,9 @@
 import { Bank } from '../domain/types';
+import {
+  DEFAULT_GLOBAL_BANK_LOGOS_BASE_URL,
+  buildGlobalBankLogoUrl,
+  findGlobalBankCatalogEntry
+} from './global-bank-catalog';
 
 export interface BankLogoInfo {
   logoKey: string;
@@ -126,6 +131,50 @@ export class ExternalProviderBankLogoResolver implements IBankLogoResolver {
   }
 }
 
+export interface GlobalBankLogosConfig {
+  baseUrl?: string;
+  enabled?: boolean;
+}
+
+/**
+ * CDN-backed bank logo resolver powered by auraveni/global-bank-logos (MIT).
+ *
+ * Deterministically resolves 91 verified Indian & International bank SVG logos
+ * directly from jsDelivr CDN by bank name/alias without storing SVG files locally.
+ * Non-blocking: returns null safely for unknown banks or when disabled.
+ */
+export class GlobalBankLogosResolver implements IBankLogoResolver {
+  private baseUrl: string;
+  private enabled: boolean;
+
+  constructor(config?: GlobalBankLogosConfig) {
+    this.enabled = config?.enabled ?? (process.env.GLOBAL_BANK_LOGOS_ENABLED !== 'false');
+    this.baseUrl =
+      config?.baseUrl ||
+      process.env.GLOBAL_BANK_LOGOS_BASE_URL ||
+      DEFAULT_GLOBAL_BANK_LOGOS_BASE_URL;
+  }
+
+  resolve(bank: BankLogoResolvable | null | undefined): BankLogoInfo | null {
+    if (!this.enabled || !bank || !bank.canonicalName) {
+      return null;
+    }
+
+    const entry =
+      (bank.logoKey ? findGlobalBankCatalogEntry(bank.logoKey) : null) ||
+      findGlobalBankCatalogEntry(bank.canonicalName);
+
+    if (!entry) {
+      return null;
+    }
+
+    return {
+      logoKey: entry.slug,
+      logoUrl: buildGlobalBankLogoUrl(entry, this.baseUrl)
+    };
+  }
+}
+
 /**
  * Generic fallback resolver.
  * Can provide a default icon or return null.
@@ -213,6 +262,7 @@ export class CompositeBankLogoResolver implements IBankLogoResolver {
     this.resolvers = resolvers || [
       new LocalBankLogoResolver(),
       new ExternalProviderBankLogoResolver(),
+      new GlobalBankLogosResolver(),
       new GenericFallbackBankLogoResolver()
     ];
     this.cache = new CachedBankLogoResolver({

@@ -29,11 +29,12 @@ import { IBudgetRepository } from '../repositories/budget.repository';
 import { IMerchantRepository } from '../repositories/merchant.repository';
 import { matchMerchant } from './merchant-normalizer';
 import { mapMerchantToCategory } from './merchant-category-mapper';
-import { IMerchantLogoResolver, LocalMerchantLogoResolver, MerchantLogoInfo } from './merchant-logo-resolver';
+import { IMerchantLogoResolver, LocalMerchantLogoResolver, MerchantLogoInfo, MerchantLogoResolvable } from './merchant-logo-resolver';
 import { Bank, BankIdentificationResult, CreateBankDTO, UpdateBankDTO } from '../domain/types';
 import { IBankRepository } from '../repositories/bank.repository';
 import { matchBank } from './bank-normalizer';
 import { IBankLogoResolver, CompositeBankLogoResolver, BankLogoInfo } from './bank-logo-resolver';
+import { ISubscriptionRepository } from '../repositories/subscription.repository';
 
 export interface CreateAccountDTO {
   name: string;
@@ -119,7 +120,8 @@ export class LedgerService {
     private merchantRepo?: IMerchantRepository,
     logoResolver?: IMerchantLogoResolver,
     private bankRepo?: IBankRepository,
-    bankLogoResolver?: IBankLogoResolver
+    bankLogoResolver?: IBankLogoResolver,
+    private subscriptionRepo?: ISubscriptionRepository
   ) {
     this.logoResolver = logoResolver || new LocalMerchantLogoResolver();
     this.bankLogoResolver = bankLogoResolver || new CompositeBankLogoResolver();
@@ -216,6 +218,14 @@ export class LedgerService {
     const txs = this.transactionRepo.findByAccountId(id);
     if (txs.length > 0) {
       throw new ValidationError(`Cannot delete account '${acc.name}' with existing transaction history (${txs.length} transactions).`);
+    }
+    if (this.subscriptionRepo) {
+      const subCount = this.subscriptionRepo.countByAccountId(id);
+      if (subCount > 0) {
+        throw new ValidationError(
+          `Cannot delete account '${acc.name}' because it is referenced by ${subCount} subscription(s).`
+        );
+      }
     }
     return this.accountRepo.delete(id);
   }
@@ -330,7 +340,11 @@ export class LedgerService {
       );
     }
 
-    return this.categoryRepo.delete(id);
+    const deleted = this.categoryRepo.delete(id);
+    if (deleted && this.subscriptionRepo) {
+      this.subscriptionRepo.clearCategoryReferences(id);
+    }
+    return deleted;
   }
 
   recordTransaction(dto: CreateTransactionDTO): Transaction {
@@ -1189,7 +1203,11 @@ export class LedgerService {
     if (isReferenced) {
       throw new ValidationError('Cannot delete merchant: referenced by existing transactions.');
     }
-    return this.merchantRepo.delete(id);
+    const deleted = this.merchantRepo.delete(id);
+    if (deleted && this.subscriptionRepo) {
+      this.subscriptionRepo.clearMerchantReferences(id);
+    }
+    return deleted;
   }
 
   recognizeMerchant(description: string): MerchantRecognitionResult {
@@ -1198,6 +1216,33 @@ export class LedgerService {
     }
     const merchants = this.merchantRepo.findAll();
     return matchMerchant(description, merchants);
+  }
+
+  /**
+   * Re-runs merchant recognition on existing non-transfer transactions where merchantId is missing (Unknown).
+   * Strictly metadata-only: never alters amounts, balances, dates, categories, or raw descriptions.
+   */
+  backfillTransactionMerchants(): { scanned: number; updated: number; updatedIds: string[] } {
+    if (!this.merchantRepo) {
+      return { scanned: 0, updated: 0, updatedIds: [] };
+    }
+    const allTxs = this.transactionRepo.findAll();
+    const updatedIds: string[] = [];
+    let scanned = 0;
+
+    for (const tx of allTxs) {
+      if (tx.type === TransactionType.TRANSFER || tx.merchantId) {
+        continue;
+      }
+      scanned++;
+      const rec = this.recognizeMerchant(tx.description);
+      if (rec.merchantId) {
+        this.transactionRepo.update(tx.id, { merchantId: rec.merchantId });
+        updatedIds.push(tx.id);
+      }
+    }
+
+    return { scanned, updated: updatedIds.length, updatedIds };
   }
 
   categorizeMerchant(description: string): {
@@ -1234,7 +1279,7 @@ export class LedgerService {
     };
   }
 
-  resolveMerchantLogo(merchantOrId: string | Merchant): MerchantLogoInfo | null {
+  resolveMerchantLogo(merchantOrId: string | MerchantLogoResolvable): MerchantLogoInfo | null {
     if (!merchantOrId) return null;
     if (typeof merchantOrId === 'string') {
       if (!this.merchantRepo) return null;
