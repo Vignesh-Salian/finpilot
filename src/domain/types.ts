@@ -173,4 +173,28 @@ export interface UpdateBankDTO {
   logoUrl?: string;
 }
 
+// ===== Subscriptions (M4) =====
+
+export type SubscriptionFrequency = 'WEEKLY' | 'MONTHLY' | 'QUARTERLY' | 'YEARLY';
+
+export type SubscriptionStatus = 'ACTIVE' | 'PAUSED' | 'CANCELLED';
+
+export interface Subscription {
+  id: string;
+  name: string;
+  merchantId?: string | null;
+  amountPaise: number;
+  currency: string;
+  frequency: SubscriptionFrequency;
+  startDate: string;      // ISO YYYY-MM-DD
+  endDate?: string | null; // ISO YYYY-MM-DD
+  accountId: string;
+  categoryId?: string | null;
+  status: SubscriptionStatus;
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+
 
