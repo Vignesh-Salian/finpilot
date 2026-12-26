@@ -248,5 +248,108 @@ export interface UpcomingPayment {
   isUrgent: boolean;
 }
 
+// ===== Bank Deposits — FD & RD (Milestone 5) =====
+
+export type DepositType = 'FD' | 'RD';
+
+export type CompoundingFrequency = 'QUARTERLY' | 'MONTHLY' | 'ANNUAL' | 'SIMPLE_INTEREST';
+
+export type DepositPayoutType = 'CUMULATIVE' | 'MONTHLY_PAYOUT' | 'QUARTERLY_PAYOUT';
+
+export type DepositStatus = 'ACTIVE' | 'MATURED' | 'PREMATURELY_CLOSED';
+
+export interface Deposit {
+  id: string;
+  type: DepositType;
+  name: string;
+  institutionName: string;
+  bankId?: string | null;
+  linkedAccountId?: string | null;
+  referenceNumber?: string;
+  principalPaise: number;            // FD: lump-sum principal; RD: monthly installment (integer paise)
+  interestRateBps: number;           // Annual interest rate in basis points (e.g. 710 = 7.10%)
+  startDate: string;                 // ISO YYYY-MM-DD
+  maturityDate: string;              // ISO YYYY-MM-DD (strictly > startDate)
+  tenureMonths?: number;             // Required for RD; optional for FD
+  compoundingFrequency: CompoundingFrequency;
+  payoutType: DepositPayoutType;
+  installmentsPaidCount?: number;    // Optional explicit RD installments paid override
+  tdsDeductedPaise: number;          // Non-negative integer paise reported by bank
+  autoRenewal: boolean;
+  status: DepositStatus;
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface DepositReadModel extends Deposit {
+  tenureDays: number;
+  daysRemaining: number;
+  isMaturingSoon: boolean;
+  totalInvestedPaise: number;
+  effectiveInstallmentsPaid: number;
+  installmentsRemaining: number;
+  accruedInterestPaise: number;
+  currentValuePaise: number;
+  projectedMaturityAmountPaise: number;
+  projectedMaturityInterestPaise: number;
+  effectiveAnnualYieldBps: number;
+  linkedAccountName: string | null;
+  bankName: string | null;
+  bankLogoKey?: string | null;
+  bankLogoUrl?: string | null;
+}
+
+export interface DepositsSummary {
+  activeCount: number;
+  fdCount: number;
+  rdCount: number;
+  totalInvestedPaise: number;
+  totalAccruedInterestPaise: number;
+  totalCurrentValuePaise: number;
+  totalProjectedMaturityPaise: number;
+  totalTdsDeductedPaise: number;
+  maturingSoonCount: number;
+  maturingSoonValuePaise: number;
+}
+
+export interface DepositInterestTelemetryItem {
+  depositId: string;
+  type: DepositType;
+  name: string;
+  institutionName: string;
+  bankId: string | null;
+  status: DepositStatus;
+  startDate: string;
+  maturityDate: string;
+  principalPaise: number;
+  interestRateBps: number;
+  accruedInterestPaise: number;
+  fyAccruedInterestPaise: number;
+  tdsDeductedPaise: number;
+}
+
+export interface DepositInterestTelemetryResponse {
+  financialYear: string;
+  fyStartDate: string;
+  fyEndDate: string;
+  asOfDate: string;
+  totalAccruedInterestPaise: number;
+  totalFyAccruedInterestPaise: number;
+  totalTdsDeductedPaise: number;
+  deposits: DepositInterestTelemetryItem[];
+}
+
+export interface NetWorthSummary {
+  asOfDate: string;
+  liquidBalancePaise: number;
+  depositsInvestedPaise: number;
+  depositsAccruedInterestPaise: number;
+  depositsCurrentValuePaise: number;
+  totalAssetsPaise: number;
+  liabilitiesPaise: number;
+  netWorthPaise: number;
+}
+
 
 
