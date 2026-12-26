@@ -349,6 +349,9 @@ export interface NetWorthSummary {
   investmentsInvestedPaise: number;
   investmentsCurrentValuePaise: number;
   investmentsUnrealizedPnlPaise: number;
+  propertyCostBasisPaise: number;
+  propertyCurrentValuePaise: number;
+  propertyUnrealizedGainPaise: number;
   totalAssetsPaise: number;
   liabilitiesPaise: number;
   netWorthPaise: number;
@@ -521,6 +524,133 @@ export interface InvestmentTradesTelemetryResponse {
   realizedTrades: RealizedTradeMatch[];
   openLots: OpenLotTelemetryItem[];
   ipoListingEvents: IpoApplicationReadModel[];
+}
+
+// ===== Real Estate & Plot Investments (Milestone 7) =====
+
+export type PropertyType =
+  | 'RESIDENTIAL_APARTMENT'
+  | 'RESIDENTIAL_VILLA'
+  | 'COMMERCIAL_OFFICE'
+  | 'COMMERCIAL_RETAIL'
+  | 'LAND_PLOT'
+  | 'AGRICULTURAL_LAND'
+  | 'REIT';
+
+export type PropertyStatus =
+  | 'OWNED_SELF_OCCUPIED'
+  | 'OWNED_RENTED_OUT'
+  | 'UNDER_CONSTRUCTION'
+  | 'SOLD';
+
+export interface PropertyLocation {
+  city: string;
+  state?: string;
+  pinCode?: string;
+  surveyOrKhataNumber?: string;
+}
+
+export interface PropertyImprovement {
+  id: string;
+  propertyId: string;
+  expenseDate: string; // ISO YYYY-MM-DD
+  amountPaise: number; // Positive integer paise
+  description: string;
+  invoiceDocumentRef?: string;
+  createdAt: string;
+}
+
+export interface PropertyAsset {
+  id: string;
+  name: string;
+  type: PropertyType;
+  location: PropertyLocation;
+  purchaseDate: string; // ISO YYYY-MM-DD
+  basePurchasePricePaise: number;           // Positive integer paise
+  stampDutyAndRegistrationPaise: number;    // Non-negative integer paise
+  currentEstimatedValuePaise: number | null; // User/appraisal estimate (never invented)
+  valuationDate: string | null;             // ISO YYYY-MM-DD
+  linkedMortgageLoanId?: string | null;     // Future FK to Loans (Step 9)
+  monthlyRentalIncomePaise: number;         // Non-negative integer paise
+  annualMunicipalTaxPaise: number;          // Non-negative integer paise
+  status: PropertyStatus;
+  saleDate?: string | null;                 // ISO YYYY-MM-DD when status === SOLD
+  saleProceedsPaise?: number | null;        // Gross sale proceeds in integer paise when SOLD
+  saleExpensesPaise?: number;               // Brokerage/legal sale expenses in paise
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PropertyReadModel extends PropertyAsset {
+  accumulatedImprovementsPaise: number;
+  totalCostBasisPaise: number;
+  hasMarketValuation: boolean;
+  isValuationStale: boolean;
+  effectiveCurrentValuePaise: number;
+  unrealizedGainPaise: number;
+  unrealizedGainPercentBps: number;
+  realizedGainPaise: number | null;
+  holdingDays: number;
+  annualRentalIncomePaise: number;
+  grossRentalYieldBps: number;
+  improvementsCount: number;
+  improvements: PropertyImprovement[];
+}
+
+export interface PropertiesSummary {
+  ownedCount: number;
+  soldCount: number;
+  rentedCount: number;
+  unappraisedCount: number;
+  totalCostBasisPaise: number;
+  totalCurrentValuePaise: number;
+  totalUnrealizedGainPaise: number;
+  totalUnrealizedGainPercentBps: number;
+  totalRealizedGainPaise: number;
+  totalMonthlyRentalPaise: number;
+  totalAnnualRentalPaise: number;
+  totalAnnualMunicipalTaxPaise: number;
+}
+
+export interface RealEstateSaleTelemetryItem {
+  propertyId: string;
+  propertyName: string;
+  propertyType: PropertyType;
+  location: PropertyLocation;
+  purchaseDate: string;
+  saleDate: string;
+  holdingDays: number;
+  basePurchasePricePaise: number;
+  stampDutyAndRegistrationPaise: number;
+  accumulatedImprovementsPaise: number;
+  totalCostBasisPaise: number;
+  improvements: PropertyImprovement[];
+  grossSaleProceedsPaise: number;
+  saleExpensesPaise: number;
+  realizedGainPaise: number;
+}
+
+export interface RealEstateRentalTelemetryItem {
+  propertyId: string;
+  propertyName: string;
+  propertyType: PropertyType;
+  monthlyRentalIncomePaise: number;
+  annualGrossRentalIncomePaise: number;
+  annualMunicipalTaxPaise: number;
+  linkedMortgageLoanId: string | null;
+}
+
+export interface RealEstateTradesTelemetryResponse {
+  financialYear: string;
+  fyStartDate: string;
+  fyEndDate: string;
+  asOfDate: string;
+  totalRealizedGainPaise: number;
+  realizedSales: RealEstateSaleTelemetryItem[];
+  totalAnnualGrossRentalPaise: number;
+  totalAnnualMunicipalTaxPaise: number;
+  rentalProperties: RealEstateRentalTelemetryItem[];
 }
 
 

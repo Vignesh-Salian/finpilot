@@ -13,6 +13,8 @@ import { InMemoryDepositRepository } from './repositories/deposit.repository';
 import { DepositService } from './services/deposit.service';
 import { InMemoryInvestmentRepository } from './repositories/investment.repository';
 import { InvestmentService } from './services/investment.service';
+import { InMemoryPropertyRepository } from './repositories/property.repository';
+import { PropertyService } from './services/property.service';
 import { CompositeBankLogoResolver } from './services/bank-logo-resolver';
 import { loadEnv, getLogoDevPublishableToken, getLogoDevSecretKey } from './config/env';
 import {
@@ -32,6 +34,8 @@ import {
   DepositStatus,
   DepositType,
   InvestmentAssetClass,
+  PropertyStatus,
+  PropertyType,
   SubscriptionStatus,
   TransactionType
 } from './domain/types';
@@ -82,6 +86,8 @@ export function createApp() {
   );
   const investmentRepo = new InMemoryInvestmentRepository();
   const investmentService = new InvestmentService(investmentRepo);
+  const propertyRepo = new InMemoryPropertyRepository();
+  const propertyService = new PropertyService(propertyRepo);
 
   // Seed standard dev accounts: link HDFC Savings to HDFC Bank, leave Cash Wallet unlinked
   ledgerService.createAccount({ name: 'HDFC Savings', type: AccountType.SAVINGS, initialBalancePaise: 0, currency: 'INR' });
@@ -1062,19 +1068,172 @@ export function createApp() {
     }
   });
 
-  // 15. Derived Net Worth Summary (Liquid Accounts + Active Bank Deposits + Investments - Liabilities)
+  // 15. Real Estate & Plot Investments API (Milestone 7)
+  app.get('/api/properties', (req: Request, res: Response) => {
+    try {
+      const type = typeof req.query.type === 'string' && req.query.type.trim() !== ''
+        ? (req.query.type.trim().toUpperCase() as PropertyType)
+        : undefined;
+      const status = typeof req.query.status === 'string' && req.query.status.trim() !== ''
+        ? (req.query.status.trim().toUpperCase() as PropertyStatus)
+        : undefined;
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+      res.json(propertyService.getPropertiesOverview({ type, status, asOfDate }));
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.post('/api/properties', (req: Request, res: Response) => {
+    try {
+      const created = propertyService.createProperty(req.body);
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+      res.status(201).json(propertyService.getPropertyReadModel(created.id, asOfDate));
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/properties/:id', (req: Request, res: Response) => {
+    try {
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+      res.json(propertyService.getPropertyReadModel(req.params.id as string, asOfDate));
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.patch('/api/properties/:id', (req: Request, res: Response) => {
+    try {
+      const updated = propertyService.updateProperty(req.params.id as string, req.body);
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+      res.json(propertyService.getPropertyReadModel(updated.id, asOfDate));
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.patch('/api/properties/:id/valuation', (req: Request, res: Response) => {
+    try {
+      const { currentEstimatedValuePaise, valuationDate } = req.body || {};
+      const updated = propertyService.updateValuation(
+        req.params.id as string,
+        currentEstimatedValuePaise === undefined ? null : currentEstimatedValuePaise,
+        valuationDate
+      );
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+      res.json(propertyService.getPropertyReadModel(updated.id, asOfDate));
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.post('/api/properties/:id/sell', (req: Request, res: Response) => {
+    try {
+      const updated = propertyService.recordSale(req.params.id as string, req.body);
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+      res.json(propertyService.getPropertyReadModel(updated.id, asOfDate));
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.delete('/api/properties/:id', (req: Request, res: Response) => {
+    try {
+      propertyService.deleteProperty(req.params.id as string);
+      res.json({ success: true });
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.post('/api/properties/:id/improvements', (req: Request, res: Response) => {
+    try {
+      const imp = propertyService.addImprovement(req.params.id as string, req.body);
+      res.status(201).json(imp);
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.delete('/api/properties/:id/improvements/:improvementId', (req: Request, res: Response) => {
+    try {
+      propertyService.deleteImprovement(
+        req.params.id as string,
+        req.params.improvementId as string
+      );
+      res.json({ success: true });
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  // 16. Vignesh -> Nidhish Real Estate & Rental Tax Telemetry Contract
+  app.get('/api/v1/internal/cfo/real-estate-trades', (req: Request, res: Response) => {
+    try {
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+      const scope = req.query.scope === 'all' ? 'all' : 'fy';
+      res.json(propertyService.getRealEstateTradesTelemetry(asOfDate, scope));
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  // 17. Derived Net Worth Summary (Liquid Accounts + Deposits + Investments + Real Estate - Liabilities)
   app.get('/api/net-worth', (req: Request, res: Response) => {
     try {
       const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
         ? req.query.asOfDate.trim()
         : undefined;
       const invSummary = investmentService.getPortfolioOverview({ asOfDate }).summary;
+      const propSummary = propertyService.getPropertiesOverview({ asOfDate }).summary;
       res.json(
-        depositService.getNetWorthSummary(asOfDate, {
-          investedPaise: invSummary.totalInvestedCostPaise,
-          currentValuePaise: invSummary.totalCurrentValuePaise,
-          unrealizedPnlPaise: invSummary.totalUnrealizedPnlPaise
-        })
+        depositService.getNetWorthSummary(
+          asOfDate,
+          {
+            investedPaise: invSummary.totalInvestedCostPaise,
+            currentValuePaise: invSummary.totalCurrentValuePaise,
+            unrealizedPnlPaise: invSummary.totalUnrealizedPnlPaise
+          },
+          {
+            costBasisPaise: propSummary.totalCostBasisPaise,
+            currentValuePaise: propSummary.totalCurrentValuePaise,
+            unrealizedGainPaise: propSummary.totalUnrealizedGainPaise
+          }
+        )
       );
     } catch (err: any) {
       if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
@@ -1093,6 +1252,7 @@ export function createApp() {
     subscriptionService,
     depositService,
     investmentService,
+    propertyService,
     accountRepo,
     categoryRepo,
     transactionRepo,
@@ -1101,6 +1261,7 @@ export function createApp() {
     bankRepo,
     subscriptionRepo,
     depositRepo,
-    investmentRepo
+    investmentRepo,
+    propertyRepo
   };
 }
