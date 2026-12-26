@@ -7,6 +7,8 @@ import { InMemoryTransactionRepository } from './repositories/transaction.reposi
 import { InMemoryBudgetRepository } from './repositories/budget.repository';
 import { InMemoryMerchantRepository } from './repositories/merchant.repository';
 import { InMemoryBankRepository } from './repositories/bank.repository';
+import { InMemorySubscriptionRepository } from './repositories/subscription.repository';
+import { SubscriptionService } from './services/subscription.service';
 import { loadEnv, getLogoDevPublishableToken, getLogoDevSecretKey } from './config/env';
 import {
   CompositeMerchantLogoResolver,
@@ -20,7 +22,7 @@ import {
   InsufficientFundsError,
   BudgetCapacityExceededError
 } from './domain/errors';
-import { AccountType, TransactionType } from './domain/types';
+import { AccountType, SubscriptionStatus, TransactionType } from './domain/types';
 
 export function createApp() {
   loadEnv();
@@ -39,6 +41,7 @@ export function createApp() {
   const bankRepo = new InMemoryBankRepository();
   bankRepo.seedDefaults();
   bankRepo.seedGlobalCatalog();
+  const subscriptionRepo = new InMemorySubscriptionRepository();
   const ledgerService = new LedgerService(
     accountRepo,
     categoryRepo,
@@ -46,12 +49,29 @@ export function createApp() {
     budgetRepo,
     merchantRepo,
     merchantLogoResolver,
-    bankRepo
+    bankRepo,
+    undefined,
+    subscriptionRepo
+  );
+  const subscriptionService = new SubscriptionService(
+    subscriptionRepo,
+    accountRepo,
+    categoryRepo,
+    merchantRepo
   );
 
   // Seed standard dev accounts: link HDFC Savings to HDFC Bank, leave Cash Wallet unlinked
   ledgerService.createAccount({ name: 'HDFC Savings', type: AccountType.SAVINGS, initialBalancePaise: 0, currency: 'INR' });
   ledgerService.createAccount({ name: 'Cash Wallet', type: AccountType.CASH_WALLET, initialBalancePaise: 0, currency: 'INR' });
+
+  // 0. Session-Ready Current User Endpoint (Lightweight dev profile — no login wall yet)
+  app.get('/api/auth/me', (_req: Request, res: Response) => {
+    const rawName = process.env.FINPILOT_DEV_USER_NAME;
+    const displayName = rawName !== undefined ? (rawName.trim() || null) : 'Vignesh';
+    const role = (process.env.FINPILOT_DEV_USER_ROLE || 'USER').toUpperCase();
+    const email = process.env.FINPILOT_DEV_USER_EMAIL || null;
+    res.json({ displayName, role, email });
+  });
 
   // 1. Accounts API
   app.get('/api/accounts', (req: Request, res: Response) => {
@@ -610,10 +630,178 @@ export function createApp() {
     }
   });
 
+  // 7. Subscriptions & Upcoming Payments API (Milestone 4 — Slice 3)
+  function enrichSubscriptionLogoMetadata<T extends { merchantId?: string | null; merchantName?: string | null; name: string }>(
+    item: T
+  ): T & { merchantLogoUrl: string | null; merchantDomain: string | null } {
+    try {
+      const merchant = item.merchantId ? merchantRepo.findById(item.merchantId) : undefined;
+      let resolvedLogo = merchant
+        ? (merchant.logoUrl ? { logoKey: merchant.logoKey || merchant.normalizedKey, logoUrl: merchant.logoUrl } : ledgerService.resolveMerchantLogo(merchant))
+        : null;
+      const matchedDomain =
+        extractLogoDevDomain(resolvedLogo?.logoUrl) ||
+        (merchant ? findKnownMerchantDomain(merchant.canonicalName) : null) ||
+        (item.name ? findKnownMerchantDomain(item.name) : null);
+      if (!resolvedLogo && matchedDomain && item.name) {
+        resolvedLogo = ledgerService.resolveMerchantLogo({ canonicalName: item.name });
+      }
+      return {
+        ...item,
+        merchantLogoUrl: resolvedLogo ? resolvedLogo.logoUrl : null,
+        merchantDomain: matchedDomain || null
+      };
+    } catch {
+      return {
+        ...item,
+        merchantLogoUrl: null,
+        merchantDomain: null
+      };
+    }
+  }
+
+  app.get('/api/subscriptions', (req: Request, res: Response) => {
+    try {
+      const status = typeof req.query.status === 'string' && req.query.status.trim() !== ''
+        ? (req.query.status.trim() as SubscriptionStatus)
+        : undefined;
+      const accountId = typeof req.query.accountId === 'string' && req.query.accountId.trim() !== ''
+        ? req.query.accountId.trim()
+        : undefined;
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+
+      const models = subscriptionService.getSubscriptionReadModels({ status, accountId, asOfDate });
+      res.json(models.map(m => enrichSubscriptionLogoMetadata(m)));
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.post('/api/subscriptions', (req: Request, res: Response) => {
+    try {
+      const dto = { ...req.body };
+      if (!('merchantId' in dto) && dto.brandDomain) {
+        const resolvedBrandId = resolveOrCreateBrandMerchant({
+          brandDomain: dto.brandDomain,
+          brandName: dto.brandName || dto.name,
+          description: dto.name
+        });
+        if (resolvedBrandId) {
+          dto.merchantId = resolvedBrandId;
+        }
+      }
+      const created = subscriptionService.createSubscription(dto);
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+      const readModel = subscriptionService.getSubscriptionReadModel(created.id, asOfDate);
+      res.status(201).json(enrichSubscriptionLogoMetadata(readModel));
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/subscriptions/:id', (req: Request, res: Response) => {
+    try {
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+      const readModel = subscriptionService.getSubscriptionReadModel(req.params.id as string, asOfDate);
+      res.json(enrichSubscriptionLogoMetadata(readModel));
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.patch('/api/subscriptions/:id', (req: Request, res: Response) => {
+    try {
+      const dto = { ...req.body };
+      if (!('merchantId' in dto) && dto.brandDomain) {
+        const resolvedBrandId = resolveOrCreateBrandMerchant({
+          brandDomain: dto.brandDomain,
+          brandName: dto.brandName || dto.name,
+          description: dto.name
+        });
+        if (resolvedBrandId) {
+          dto.merchantId = resolvedBrandId;
+        }
+      }
+      const updated = subscriptionService.updateSubscription(req.params.id as string, dto);
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+      const readModel = subscriptionService.getSubscriptionReadModel(updated.id, asOfDate);
+      res.json(enrichSubscriptionLogoMetadata(readModel));
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.delete('/api/subscriptions/:id', (req: Request, res: Response) => {
+    try {
+      subscriptionService.deleteSubscription(req.params.id as string);
+      res.json({ success: true });
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  // Read-only derived Upcoming Payments projection (never mutates balances or transactions)
+  app.get('/api/upcoming-payments', (req: Request, res: Response) => {
+    try {
+      const rawWindow = req.query.windowDays !== undefined ? req.query.windowDays : req.query.days;
+      let windowDays: number | undefined = undefined;
+      if (rawWindow !== undefined && String(rawWindow).trim() !== '') {
+        const parsed = Number(rawWindow);
+        if (!Number.isInteger(parsed) || parsed < 0) {
+          throw new ValidationError(`windowDays must be a non-negative integer, received: ${rawWindow}`);
+        }
+        windowDays = parsed;
+      }
+
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+      const accountId = typeof req.query.accountId === 'string' && req.query.accountId.trim() !== ''
+        ? req.query.accountId.trim()
+        : undefined;
+
+      const payments = subscriptionService.getUpcomingPayments({ windowDays, asOfDate, accountId });
+      res.json(payments.map(p => enrichSubscriptionLogoMetadata(p)));
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
   // Health check
   app.get('/api/health', (req: Request, res: Response) => {
     res.json({ status: 'OK', timestamp: new Date().toISOString() });
   });
 
-  return { app, ledgerService, accountRepo, categoryRepo, transactionRepo, budgetRepo, merchantRepo, bankRepo };
+  return {
+    app,
+    ledgerService,
+    subscriptionService,
+    accountRepo,
+    categoryRepo,
+    transactionRepo,
+    budgetRepo,
+    merchantRepo,
+    bankRepo,
+    subscriptionRepo
+  };
 }

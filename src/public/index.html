@@ -495,6 +495,14 @@
       font-weight: 600;
       color: var(--text-bright);
     }
+    .user-profile-pill {
+      cursor: pointer;
+      transition: border-color 0.18s ease, background 0.18s ease;
+    }
+    .user-profile-pill:hover {
+      border-color: var(--emerald-500);
+      background: var(--card-hover);
+    }
     .user-avatar-circle {
       width: 26px;
       height: 26px;
@@ -506,6 +514,21 @@
       justify-content: center;
       font-size: 11px;
       font-weight: 800;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+    .user-role-badge {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.45px;
+      text-transform: uppercase;
+      color: var(--emerald-400);
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.32);
+      padding: 2px 6px;
+      border-radius: 999px;
+      line-height: 1.2;
+      white-space: nowrap;
     }
 
     .btn-emerald {
@@ -1111,23 +1134,814 @@
       transform: translateY(-1px);
     }
 
-    /* Account Card */
-    .account-card {
-      background: var(--row-bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 14px 16px;
+    /* ==========================================================================
+       ACCOUNTS & WALLETS — PHYSICAL CARD MATERIALITY (APPLE WALLET / CRED)
+       ========================================================================== */
+    .accounts-header-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    @media (min-width: 1200px) {
+      .accounts-header-row {
+        flex-wrap: nowrap;
+      }
+    }
+    .accounts-header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .accounts-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+    .accounts-total-pill {
+      font-size: 11px;
+      font-weight: 600;
+      font-family: monospace;
+      color: var(--emerald-400);
+      background: rgba(16, 185, 129, 0.09);
+      border: 1px solid rgba(16, 185, 129, 0.24);
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .btn-privacy-eye {
+      background: var(--tag-bg);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      border-radius: 999px;
+      padding: 3px 9px;
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+      transition: all 0.18s ease;
+    }
+    .btn-privacy-eye:hover {
+      border-color: var(--emerald-500);
+      color: var(--text-bright);
+      background: rgba(16, 185, 129, 0.10);
+    }
+    .btn-privacy-eye.active {
+      border-color: rgba(16, 185, 129, 0.45);
+      color: var(--emerald-400);
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .accounts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      width: 100%;
+      align-items: stretch;
+      margin-top: 16px;
+    }
+
+    /* Strict ISO/IEC 7810 ID-1 physical card proportion (85.60 × 53.98 mm = 1.586:1) */
+    .wallet-card {
+      position: relative;
+      aspect-ratio: 1.586 / 1;
+      width: 100%;
+      min-width: 0;
+      border-radius: 15px;
+      padding: clamp(14px, 1.5vw, 18px) clamp(15px, 1.6vw, 20px) clamp(13px, 1.4vw, 16px);
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      transition: all 0.2s ease;
-      box-shadow: 0 1px 3px rgba(12, 36, 24, 0.02);
+      color: #f8fafc;
+      background: var(--wc-bg, linear-gradient(135deg, #161e2b 0%, #232f42 52%, #0f1520 100%));
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.45),
+        0 16px 36px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+      cursor: pointer;
+      user-select: none;
+      isolation: isolate;
+      transform-style: preserve-3d;
+      will-change: transform;
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
     }
-    .account-card:hover {
-      background: var(--card-hover);
-      border-color: var(--border-focus);
+    .wallet-card.is-tilting {
+      transition: transform 0.06s linear, box-shadow 0.24s ease, border-color 0.24s ease;
+    }
+    /* Diagonal specular light streak across top-left to center */
+    .wallet-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        124deg,
+        rgba(255, 255, 255, 0.18) 0%,
+        rgba(255, 255, 255, 0.06) 24%,
+        rgba(255, 255, 255, 0.0) 48%,
+        rgba(255, 255, 255, 0.025) 76%,
+        rgba(255, 255, 255, 0.07) 100%
+      );
+      pointer-events: none;
+      z-index: 1;
+    }
+    /* Subtle micro-grain noise texture (SVG feTurbulence) for satin metal / plastic materiality */
+    .wallet-card-grain {
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 160px 160px;
+      opacity: 0.055;
+      mix-blend-mode: overlay;
+      pointer-events: none;
+      z-index: 2;
+    }
+    /* Bank-specific bespoke SVG artwork layer */
+    .wallet-card-artwork {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    /* Dynamic radial glare light spot following cursor on 3D tilt */
+    .wallet-card-glare {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        circle 190px at var(--glare-x, 50%) var(--glare-y, 50%),
+        rgba(255, 255, 255, 0.22) 0%,
+        rgba(255, 255, 255, 0.06) 38%,
+        transparent 72%
+      );
+      opacity: var(--glare-opacity, 0);
+      mix-blend-mode: soft-light;
+      pointer-events: none;
+      z-index: 3;
+      transition: opacity 0.26s ease;
+    }
+    .wallet-card:hover,
+    .wallet-card:focus-visible {
+      border-color: rgba(255, 255, 255, 0.26);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.34),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.50),
+        0 22px 44px rgba(0, 0, 0, 0.65);
+      outline: none;
+    }
+    /* Subtle active/selected emerald rim highlight */
+    .wallet-card.is-selected {
+      border-color: rgba(16, 185, 129, 0.72);
+      box-shadow:
+        inset 0 1px 0 rgba(167, 243, 208, 0.34),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.50),
+        0 0 0 1px rgba(16, 185, 129, 0.35),
+        0 18px 40px rgba(0, 0, 0, 0.60);
+    }
+
+    /* ==========================================================================
+       CASH WALLET — STITCHED MATTE DARK-EMERALD LEATHER SLEEVE
+       ========================================================================== */
+    .wallet-card.is-cash-wallet {
+      background: linear-gradient(148deg, #15261f 0%, #0c241a 52%, #071610 100%);
+      border-color: rgba(110, 231, 183, 0.16);
+      box-shadow:
+        inset 0 1px 0 rgba(167, 243, 208, 0.18),
+        inset 0 -2px 4px rgba(0, 0, 0, 0.58),
+        0 16px 36px rgba(0, 0, 0, 0.55);
+    }
+    .wallet-card.is-cash-wallet::before {
+      /* Matte leather sheen instead of plastic gloss */
+      background:
+        radial-gradient(ellipse 95% 58% at 18% 12%, rgba(167, 243, 208, 0.08) 0%, transparent 62%),
+        linear-gradient(160deg, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.24) 100%);
+    }
+    .wallet-card.is-cash-wallet .wallet-card-grain {
+      /* Pebble leather micro-grain */
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
+      background-size: 120px 120px;
+      opacity: 0.095;
+    }
+    .wallet-card.is-cash-wallet .wallet-card-glare {
+      background: radial-gradient(
+        circle 180px at var(--glare-x, 50%) var(--glare-y, 50%),
+        rgba(167, 243, 208, 0.14) 0%,
+        rgba(16, 185, 129, 0.04) 40%,
+        transparent 72%
+      );
+    }
+    .wallet-leather-stitch {
+      position: absolute;
+      inset: 9px;
+      border-radius: 10px;
+      border: 1.5px dashed rgba(167, 243, 208, 0.22);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.38);
+      pointer-events: none;
+      z-index: 2;
+    }
+    .wallet-leather-fold {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .wallet-debossed-emblem {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(167, 243, 208, 0.56);
+      background: rgba(3, 12, 8, 0.42);
+      border: 1px solid rgba(167, 243, 208, 0.14);
+      box-shadow:
+        inset 0 2px 5px rgba(0, 0, 0, 0.68),
+        0 1px 0 rgba(167, 243, 208, 0.14);
+    }
+    .wallet-leather-title {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.1px;
+      color: rgba(236, 253, 245, 0.94);
+      text-shadow: 0 -1px 1px rgba(0, 0, 0, 0.65), 0 1px 0 rgba(167, 243, 208, 0.12);
+    }
+    .wallet-leather-sub {
+      font-size: 10.5px;
+      font-weight: 500;
+      letter-spacing: 0.4px;
+      color: rgba(167, 243, 208, 0.56);
+      margin-top: 2px;
+      text-shadow: 0 -1px 1px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Dotted "+ Link New Account / Card" tile (strict 1.586:1 parity) */
+    .wallet-card-add {
+      position: relative;
+      aspect-ratio: 1.586 / 1;
+      width: 100%;
+      min-width: 0;
+      border-radius: 15px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-align: center;
+      background: rgba(16, 185, 129, 0.025);
+      border: 1.5px dashed var(--border-focus);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.22s ease;
+    }
+    .wallet-card-add:hover,
+    .wallet-card-add:focus-visible {
+      background: rgba(16, 185, 129, 0.07);
+      border-color: var(--emerald-500);
+      color: var(--text-bright);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 26px rgba(16, 185, 129, 0.12);
+      outline: none;
+    }
+    .wallet-card-add-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(16, 185, 129, 0.11);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      color: var(--emerald-400);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .wallet-card-add:hover .wallet-card-add-icon {
+      transform: scale(1.08);
+      background: rgba(16, 185, 129, 0.20);
+    }
+    .wallet-card-add-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-bright);
+    }
+    .wallet-card-add-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Authentic Physical Card Face Typography & Layout */
+    .wallet-card-top,
+    .wallet-card-chip-row,
+    .wallet-card-digits-row,
+    .wallet-card-bottom {
+      position: relative;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .wallet-card-brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    /* Crisp minimal translucent logo chip for contrast on dark brushed metal */
+    .wallet-card-logo-chip {
+      width: 28px;
+      height: 28px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.90);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      padding: 2px;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+    }
+    .wallet-card-logo-chip.chip-generic {
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: rgba(255, 255, 255, 0.85);
+    }
+    .wallet-card-wordmark {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.1px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.90);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+    }
+    /* Plain tracked small-caps tier text — NO pill background, NO border */
+    .wallet-card-tier {
+      font-size: 9.5px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.64);
+      white-space: nowrap;
+      flex-shrink: 0;
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
+    }
+
+    .wallet-card-chip-group {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 2px;
+    }
+    .wallet-card-nfc {
+      transform: rotate(10deg);
+      opacity: 0.68;
+      filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.45));
+    }
+
+    /* Embossed / debossed monospace wide-tracked masked digits */
+    .wallet-card-digits {
+      font-family: 'Courier New', ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: clamp(12px, 1.15vw, 14.5px);
+      font-weight: 700;
+      letter-spacing: clamp(2px, 0.24vw, 3.4px);
+      color: rgba(255, 255, 255, 0.80);
+      text-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.22),
+        0 -1px 1px rgba(0, 0, 0, 0.65);
+      white-space: nowrap;
+    }
+
+    .wallet-card-bottom {
+      align-items: flex-end;
+    }
+    .wallet-card-holder {
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.55px;
+      color: rgba(255, 255, 255, 0.90);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.16),
+        0 -1px 1px rgba(0, 0, 0, 0.58);
+      min-width: 0;
+    }
+    .wallet-card-bottom-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      flex-shrink: 0;
+    }
+    /* Subtle monochrome currency small-caps — no arrow, no pill */
+    .wallet-card-currency {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.58);
+      text-shadow: 0 1px 1px rgba(0, 0, 0, 0.45);
+    }
+    /* Crisp subtle balance readout shown only when "Show balances" toggle is ON */
+    .wallet-card-balance-readout {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.1px;
+      color: #ffffff;
+      text-shadow:
+        0 1px 0 rgba(255, 255, 255, 0.20),
+        0 2px 6px rgba(0, 0, 0, 0.55);
+      white-space: nowrap;
+    }
+    .wallet-card-balance-readout.is-negative {
+      color: #fca5a5;
+    }
+
+    /* Account Detail Slide-Over Drawer (Modal on mobile) */
+    .account-drawer-overlay {
+      justify-content: flex-end !important;
+      align-items: stretch !important;
+      padding: 0 !important;
+    }
+    .account-drawer-panel {
+      width: 100%;
+      max-width: 450px;
+      height: 100vh;
+      background: var(--modal-bg);
+      border-left: 1px solid var(--border);
+      box-shadow: -14px 0 44px rgba(0, 0, 0, 0.58);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: drawerSlideIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes drawerSlideIn {
+      from { transform: translateX(32px); opacity: 0.6; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    .account-drawer-header-card {
+      position: relative;
+      padding: 20px 22px 18px;
+      color: #f8fafc;
+      background: var(--wc-bg, linear-gradient(135deg, #1a2433 0%, #273449 52%, #111827 100%));
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .account-drawer-header-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(125deg, rgba(255, 255, 255, 0.14) 0%, transparent 55%);
+      pointer-events: none;
+    }
+    .account-drawer-close {
+      background: rgba(0, 0, 0, 0.28);
+      border: 1px solid rgba(255, 255, 255, 0.20);
+      color: #ffffff;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s ease;
+    }
+    .account-drawer-close:hover {
+      background: rgba(0, 0, 0, 0.50);
+    }
+    .account-drawer-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px 22px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .account-detail-balance-box {
+      background: linear-gradient(145deg, rgba(16, 185, 129, 0.08) 0%, var(--row-bg) 100%);
+      border: 1px solid rgba(16, 185, 129, 0.26);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .account-detail-balance-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .account-detail-balance-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--text-muted);
+    }
+    .account-detail-balanced-badge {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--emerald-400);
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .account-detail-balance-amount {
+      font-family: monospace;
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--text-bright);
+    }
+    .account-detail-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .btn-drawer-edit {
+      background: var(--btn-emerald-bg);
+      border: none;
+      color: var(--btn-emerald-text);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      box-shadow: var(--btn-emerald-shadow);
+      transition: all 0.15s ease;
+    }
+    .btn-drawer-edit:hover {
+      opacity: 0.94;
       transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(12, 36, 24, 0.05);
+    }
+    .btn-drawer-delete {
+      background: transparent;
+      border: 1px solid var(--over-budget-border);
+      color: var(--expense);
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.15s ease;
+    }
+    .btn-drawer-delete:hover {
+      background: var(--over-budget-bg);
+      border-color: var(--expense);
+    }
+    .account-detail-tx-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .account-detail-tx-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--row-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+    }
+    .account-detail-tx-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .account-detail-tx-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-bright);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .account-detail-tx-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .account-detail-tx-amt {
+      font-family: monospace;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* ==========================================================================
+       MILESTONE 4 — SUBSCRIPTIONS & UPCOMING PAYMENTS
+       ========================================================================== */
+    .subscriptions-section {
+      margin-bottom: 24px;
+    }
+    .subscriptions-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+      align-items: start;
+    }
+    .sub-filter-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .sub-filter-tab {
+      background: var(--tag-bg);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .sub-filter-tab:hover {
+      border-color: var(--emerald-500);
+      color: var(--text-bright);
+    }
+    .sub-filter-tab.active {
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.45);
+      color: var(--emerald-400);
+    }
+    .sub-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .sub-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      background: var(--row-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .sub-row:hover {
+      background: var(--row-hover-bg);
+      border-color: var(--border);
+    }
+    .sub-row.is-upcoming {
+      border-left: 3px solid rgba(56, 189, 248, 0.65);
+    }
+    .sub-row.is-due-soon {
+      border-left: 3px solid rgba(245, 158, 11, 0.85);
+    }
+    .sub-row.is-paused {
+      opacity: 0.78;
+    }
+    .sub-row.is-cancelled {
+      opacity: 0.58;
+    }
+    .sub-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .sub-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .sub-title-line {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-bright);
+    }
+    .sub-meta-line {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .sub-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+    .sub-amount-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+    }
+    .sub-amount {
+      font-family: monospace;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-bright);
+      white-space: nowrap;
+    }
+    .sub-due-chip {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+      background: rgba(56, 189, 248, 0.14);
+      color: #38bdf8;
+    }
+    .sub-due-chip.due-today {
+      background: rgba(245, 158, 11, 0.18);
+      color: var(--warning);
+    }
+    .sub-freq-badge {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background: var(--tag-bg);
+      border: 1px solid var(--border-subtle);
+      padding: 1px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .sub-status-badge {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+      padding: 1px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }
+    .sub-status-active {
+      background: var(--pill-green-bg);
+      color: var(--income);
+    }
+    .sub-status-paused {
+      background: var(--pill-amber-bg);
+      color: var(--warning);
+    }
+    .sub-status-cancelled {
+      background: var(--pill-red-bg);
+      color: var(--expense);
+    }
+    .sub-derived-note {
+      font-size: 10.5px;
+      color: var(--text-dim);
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     /* ==========================================================================
@@ -1551,6 +2365,7 @@
       .brand-title span, .brand-tagline, .nav-item span, .sidebar-promo { display: none; }
       .summary-grid { grid-template-columns: repeat(2, 1fr); }
       .breakdowns-grid { grid-template-columns: 1fr; }
+      .subscriptions-grid { grid-template-columns: 1fr; }
       .budget-row { grid-template-columns: 140px 1fr 100px 90px; }
       .budget-row .budget-spent-total { display: none; }
     }
@@ -1559,6 +2374,10 @@
       .sidebar { width: 100%; height: auto; position: static; flex-direction: row; align-items: center; border-right: none; border-bottom: 1px solid var(--border); overflow-x: auto; }
       .nav-menu { flex-direction: row; }
       .summary-grid { grid-template-columns: 1fr; }
+      .accounts-grid { grid-template-columns: 1fr; }
+      .wallet-card, .wallet-card-add { max-width: 100%; }
+      .account-drawer-overlay { justify-content: center !important; align-items: center !important; padding: 14px !important; }
+      .account-drawer-panel { height: auto; max-height: 90vh; border-left: none; border: 1px solid var(--border); border-radius: 16px; }
       .breakdown-body { flex-direction: column; align-items: center; gap: 16px; }
       .breakdown-legend { width: 100%; }
       .budget-row { grid-template-columns: 1fr; gap: 8px; }
@@ -1625,6 +2444,16 @@
           <span>Budgets</span>
         </a>
 
+        <a class="nav-item" id="nav-subscriptions" onclick="document.querySelector('.subscriptions-section').scrollIntoView({ behavior: 'smooth' })">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+          </svg>
+          <span>Subscriptions</span>
+        </a>
+
         <div class="nav-divider"></div>
 
         <a class="nav-item">
@@ -1685,7 +2514,7 @@
     <!-- Header Row -->
     <header class="dashboard-header">
       <div class="header-greeting">
-        <h1>Hello! ☀️</h1>
+        <h1 id="dashboard-greeting">Good morning, Vignesh</h1>
         <div class="subtitle">Here's your financial snapshot for today.</div>
       </div>
 
@@ -1719,11 +2548,12 @@
           </div>
         </div>
 
-        <!-- Profile Pill -->
-        <div class="user-profile-pill">
-          <span class="user-avatar-circle">FP</span>
-          <span class="user-name">FinPilot</span>
-        </div>
+        <!-- Profile Pill (Session-ready: displays currentUser initials, displayName, and Owner badge when role === ADMIN) -->
+        <button type="button" class="user-profile-pill" id="header-profile-pill" onclick="openSettingsModal(true)" title="Edit display name & preferences" aria-label="Edit display name and preferences">
+          <span class="user-avatar-circle" id="header-user-initials">FP</span>
+          <span class="user-name" id="header-user-name">Guest</span>
+          <span class="user-role-badge" id="header-user-role" style="display: none;">Owner</span>
+        </button>
 
         <button class="btn-subtle" onclick="openBudgetModal()">+ Set Budget</button>
         <button class="btn-emerald" onclick="openTxModal()">
@@ -1809,17 +2639,24 @@
 
     <!-- 3. Accounts & Wallets (Source Data) -->
     <section class="accounts-section glass-card" style="margin-bottom: 24px;">
-      <div class="card-header-row">
-        <div class="card-title">
-          <span>Accounts & Wallets</span>
-          <span class="card-tag" id="accounts-count-badge">Active</span>
+      <div class="accounts-header-row">
+        <div class="accounts-header-left">
+          <div class="card-title">
+            <span>Accounts & Wallets</span>
+            <span class="card-tag" id="accounts-count-badge">Active</span>
+          </div>
+          <span class="accounts-total-pill" id="accounts-total-balance-text" title="Combined derived balance across all accounts">Total: ₹ 0.00</span>
+          <button type="button" class="btn-privacy-eye" id="toggle-card-balances-btn" onclick="toggleCardBalances()" title="Show balances on cards" aria-label="Show balances on cards" aria-pressed="false">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+            <span>Show balances</span>
+          </button>
         </div>
-        <div style="display: flex; gap: 10px; align-items: center;">
-          <button class="btn-subtle" style="padding: 4px 12px; font-size: 11px;" onclick="openCategoriesModal()">Manage Categories</button>
-          <button class="btn-subtle" style="padding: 4px 12px; font-size: 11px;" onclick="openAccountsModal()">+ Add Account</button>
+        <div class="accounts-header-actions">
+          <button class="btn-subtle" style="padding: 4px 11px; font-size: 11px; white-space: nowrap;" onclick="openCategoriesModal()">Manage Categories</button>
+          <button class="btn-subtle" style="padding: 4px 11px; font-size: 11px; white-space: nowrap;" onclick="openAccountsModal()">+ Add Account</button>
         </div>
       </div>
-      <div class="accounts-grid" id="accounts-grid-container" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 14px;">
+      <div class="accounts-grid" id="accounts-grid-container">
         <div style="font-size: 12px; color: var(--text-muted); padding: 12px 0;">Loading accounts...</div>
       </div>
     </section>
@@ -1888,6 +2725,49 @@
 
       <div class="budget-list" id="budget-rows-container">
         <div style="font-size: 12px; color: var(--text-muted); padding: 12px 0;">No budget envelopes set for this month.</div>
+      </div>
+    </section>
+
+    <!-- 5.5. Subscriptions (Source) & Upcoming Payments (Derived Read-Only) — Milestone 4 -->
+    <section class="subscriptions-section">
+      <div class="subscriptions-grid">
+        <!-- Upcoming Payments (Derived, Read-Only) -->
+        <div class="glass-card">
+          <div class="card-header-row" style="flex-wrap: wrap; gap: 8px;">
+            <div class="card-title">
+              <span>Upcoming Payments</span>
+              <span class="card-tag" style="color: #38bdf8; border-color: rgba(56, 189, 248, 0.28);">Next 30 Days</span>
+            </div>
+            <span class="card-tag" id="upcoming-total-pill" style="font-family: monospace; font-weight: 700;">₹ 0.00 due</span>
+          </div>
+          <div class="sub-list" id="upcoming-payments-container">
+            <div style="font-size: 12px; color: var(--text-muted); padding: 12px 0;">No upcoming payments scheduled in the next 30 days.</div>
+          </div>
+          <div class="sub-derived-note">
+            <span>Derived from active subscriptions • Read-only projection</span>
+            <span>Does not auto-deduct balances</span>
+          </div>
+        </div>
+
+        <!-- Subscriptions (Source, Editable) -->
+        <div class="glass-card">
+          <div class="card-header-row" style="flex-wrap: wrap; gap: 8px;">
+            <div class="card-title">
+              <span>Subscriptions</span>
+              <span class="card-tag" id="subscriptions-count-badge">0 Active</span>
+            </div>
+            <button class="btn-subtle" style="padding: 4px 12px; font-size: 11px;" onclick="openSubscriptionModal()">+ Add Subscription</button>
+          </div>
+          <div class="sub-filter-tabs" id="sub-filter-tabs">
+            <button type="button" class="sub-filter-tab active" data-filter="ALL" onclick="setSubscriptionFilter('ALL')">All</button>
+            <button type="button" class="sub-filter-tab" data-filter="ACTIVE" onclick="setSubscriptionFilter('ACTIVE')">Active</button>
+            <button type="button" class="sub-filter-tab" data-filter="PAUSED" onclick="setSubscriptionFilter('PAUSED')">Paused</button>
+            <button type="button" class="sub-filter-tab" data-filter="CANCELLED" onclick="setSubscriptionFilter('CANCELLED')">Cancelled</button>
+          </div>
+          <div class="sub-list" id="subscriptions-list-container">
+            <div style="font-size: 12px; color: var(--text-muted); padding: 12px 0;">No recurring subscriptions added yet. Click "+ Add Subscription" to track bills &amp; renewals.</div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -2465,6 +3345,14 @@
       <button class="modal-close" onclick="closeModals()">&times;</button>
     </div>
     <div style="margin-bottom: 20px;">
+      <div style="font-size: 11px; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.5px; font-weight: 700; margin-bottom: 10px;">Profile & Personal Greeting</div>
+      <div class="form-group" style="margin-bottom: 0;">
+        <label for="settings-display-name">Display Name</label>
+        <input type="text" id="settings-display-name" maxlength="40" placeholder="e.g. Vignesh (leave blank for greeting only)" oninput="onDisplayNameInput(this.value)">
+        <div style="font-size: 10.5px; color: var(--text-dim); margin-top: 4px;">Used in the dashboard greeting and top-right profile badge. Saved locally in your browser.</div>
+      </div>
+    </div>
+    <div style="margin-bottom: 20px;">
       <div style="font-size: 11px; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.5px; font-weight: 700; margin-bottom: 10px;">Appearance & Theme</div>
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
         <div class="theme-card-option" id="opt-theme-dark" onclick="setTheme('dark')">
@@ -2493,6 +3381,103 @@
   </div>
 </div>
 
+<!-- Modal 11: Account Detail Drawer (Reveal Balance, Info & Account Transactions) -->
+<div class="modal-overlay account-drawer-overlay" id="account-detail-modal" onclick="if(event.target === this) closeModals()">
+  <div class="account-drawer-panel" role="dialog" aria-modal="true" aria-labelledby="account-detail-title">
+    <div class="account-drawer-header-card" id="account-detail-header">
+      <!-- Populated dynamically with matched bank/wallet gradient theme -->
+    </div>
+    <div class="account-drawer-body" id="account-detail-body">
+      <!-- Populated dynamically with Derived Balance, metadata, Edit/Delete, and recent transactions -->
+    </div>
+  </div>
+</div>
+
+<!-- Modal 12: Create / Edit Subscription (Milestone 4) -->
+<div class="modal-overlay" id="subscription-modal" onclick="if(event.target === this) closeModals()">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title" id="sub-modal-title">Add Subscription</div>
+      <button class="modal-close" onclick="closeModals()">&times;</button>
+    </div>
+    <form id="subscription-form">
+      <input type="hidden" id="sub-edit-id">
+      <input type="hidden" id="sub-merchant-id">
+      <input type="hidden" id="sub-brand-domain">
+      <input type="hidden" id="sub-brand-name">
+      <input type="hidden" id="sub-brand-logo">
+
+      <div class="form-group">
+        <label for="sub-name">Subscription / Service Name</label>
+        <div class="bank-autocomplete-wrapper">
+          <div class="bank-input-row">
+            <span class="bank-input-preview" id="sub-logo-preview"></span>
+            <input type="text" id="sub-name" placeholder="Search brand or type name (e.g. Netflix, Spotify, Jio)" autocomplete="off" required>
+          </div>
+          <div class="bank-autocomplete-dropdown" id="sub-brand-suggestions" role="listbox"></div>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div class="form-group">
+          <label for="sub-amount">Amount in Rupees (₹)</label>
+          <input type="number" id="sub-amount" step="0.01" min="0.01" placeholder="e.g. 649" required>
+        </div>
+        <div class="form-group">
+          <label for="sub-frequency">Billing Frequency</label>
+          <select id="sub-frequency" required>
+            <option value="MONTHLY">Monthly</option>
+            <option value="WEEKLY">Weekly</option>
+            <option value="QUARTERLY">Quarterly</option>
+            <option value="YEARLY">Yearly</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div class="form-group">
+          <label for="sub-start-date">Start / Anchor Date</label>
+          <input type="date" id="sub-start-date" required>
+        </div>
+        <div class="form-group">
+          <label for="sub-end-date">End Date (Optional)</label>
+          <input type="date" id="sub-end-date">
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div class="form-group">
+          <label for="sub-account">Account</label>
+          <select id="sub-account" required></select>
+        </div>
+        <div class="form-group">
+          <label for="sub-category">Expense Category</label>
+          <select id="sub-category"></select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="sub-status">Status</label>
+        <select id="sub-status" required>
+          <option value="ACTIVE">Active</option>
+          <option value="PAUSED">Paused</option>
+          <option value="CANCELLED">Cancelled</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="sub-notes">Notes (Optional)</label>
+        <input type="text" id="sub-notes" placeholder="e.g. 4K Family plan, auto-pay mandate">
+      </div>
+
+      <div class="modal-btn-row">
+        <button type="button" class="btn-cancel" onclick="closeModals()">Cancel</button>
+        <button type="submit" class="form-submit-btn" id="sub-submit-btn" style="flex: 1; margin-top: 0;">Save Subscription</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <!-- Toast for alerts -->
 <div id="toast-msg"></div>
 
@@ -2506,6 +3491,11 @@
   let budgets = [];
   let merchants = [];
   let banks = [];
+  let subscriptions = [];
+  let upcomingPayments = [];
+  let subscriptionStatusFilter = 'ALL';
+  let isSubscriptionsExpanded = false;
+  let isUpcomingExpanded = false;
   let logoConfig = { logoDevToken: null, merchantDomains: {} };
   function getLocalTodayISO() {
     const now = new Date();
@@ -2528,6 +3518,10 @@
   let currentCategorySummary = null;
   let isExpenseBreakdownExpanded = false;
   let isIncomeBreakdownExpanded = false;
+  let showCardBalances = false;
+  let lastCashFlowSummary = null;
+  let selectedAccountId = null;
+  let activeAccountDetailId = null;
 
   function getBankLogoDevFallbackUrl(bank) {
     const token = logoConfig && logoConfig.logoDevToken;
@@ -2575,6 +3569,110 @@
   }
 
   // =========================================================================
+  // SESSION-READY USER PROFILE & TIME-AWARE GREETING
+  // =========================================================================
+  const DISPLAY_NAME_KEY = 'finpilot-display-name';
+  let currentUser = {
+    displayName: null,
+    role: 'USER',
+    email: null
+  };
+
+  function getTimeOfDayGreeting(dateObj = new Date()) {
+    const hour = dateObj.getHours();
+    if (hour >= 5 && hour < 12) return 'Good morning';
+    if (hour >= 12 && hour < 17) return 'Good afternoon';
+    return 'Good evening';
+  }
+
+  function getProfileInitials(name) {
+    const clean = (name || '').trim();
+    if (!clean) return 'FP';
+    const parts = clean.split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) {
+      return (parts[0].charAt(0) + parts[parts.length - 1].charAt(0)).toUpperCase();
+    }
+    return parts[0].charAt(0).toUpperCase();
+  }
+
+  function updatePersonalGreeting() {
+    const displayName = (currentUser && typeof currentUser.displayName === 'string')
+      ? currentUser.displayName.trim()
+      : '';
+    const greeting = getTimeOfDayGreeting();
+
+    const headingEl = document.getElementById('dashboard-greeting');
+    if (headingEl) {
+      headingEl.textContent = displayName ? `${greeting}, ${displayName}` : greeting;
+    }
+
+    const initialsEl = document.getElementById('header-user-initials');
+    if (initialsEl) {
+      initialsEl.textContent = getProfileInitials(displayName);
+    }
+
+    const nameEl = document.getElementById('header-user-name');
+    if (nameEl) {
+      if (!displayName) {
+        nameEl.textContent = 'Guest';
+      } else {
+        const parts = displayName.split(/\s+/).filter(Boolean);
+        nameEl.textContent = displayName.length <= 16 ? displayName : parts[0];
+      }
+    }
+
+    const roleEl = document.getElementById('header-user-role');
+    if (roleEl) {
+      const isAdmin = Boolean(currentUser && currentUser.role === 'ADMIN');
+      roleEl.style.display = isAdmin ? 'inline-flex' : 'none';
+    }
+  }
+
+  function onDisplayNameInput(val) {
+    const trimmed = String(val || '').trim();
+    localStorage.setItem(DISPLAY_NAME_KEY, trimmed);
+    currentUser = {
+      ...currentUser,
+      displayName: trimmed || null
+    };
+    updatePersonalGreeting();
+  }
+
+  async function loadCurrentUser() {
+    // Default local dev profile before /api/auth/me resolves
+    let profile = { displayName: 'Vignesh', role: 'USER', email: null };
+    try {
+      const res = await fetch('/api/auth/me');
+      if (res.ok) {
+        const data = await res.json();
+        if (data && typeof data === 'object') {
+          profile = {
+            displayName: typeof data.displayName === 'string' && data.displayName.trim() ? data.displayName.trim() : null,
+            role: typeof data.role === 'string' && data.role.trim() ? data.role.trim().toUpperCase() : 'USER',
+            email: typeof data.email === 'string' && data.email.trim() ? data.email.trim() : null
+          };
+        }
+      }
+    } catch {
+      // Non-blocking fallback to local dev profile
+    }
+
+    // Respect explicit local browser display-name preference if previously customized in Settings
+    const localOverride = localStorage.getItem(DISPLAY_NAME_KEY);
+    if (localOverride !== null) {
+      profile.displayName = localOverride.trim() || null;
+    }
+
+    currentUser = profile;
+    updatePersonalGreeting();
+  }
+
+  function initProfileGreeting() {
+    loadCurrentUser();
+    setInterval(updatePersonalGreeting, 60 * 1000);
+  }
+
+  // =========================================================================
   // THEME SYSTEM & PERSISTENCE
   // =========================================================================
   const THEME_KEY = 'finpilot-theme';
@@ -2614,7 +3712,7 @@
     setTheme(current === 'dark' ? 'light' : 'dark');
   }
 
-  function openSettingsModal() {
+  function openSettingsModal(focusName = false) {
     const current = document.documentElement.getAttribute('data-theme') || 'dark';
     const darkOpt = document.getElementById('opt-theme-dark');
     const lightOpt = document.getElementById('opt-theme-light');
@@ -2627,7 +3725,17 @@
         darkOpt.classList.remove('selected');
       }
     }
+    const nameInput = document.getElementById('settings-display-name');
+    if (nameInput) {
+      nameInput.value = (currentUser && currentUser.displayName) ? currentUser.displayName : '';
+    }
     document.getElementById('settings-modal').style.display = 'flex';
+    if (focusName && nameInput) {
+      setTimeout(() => {
+        nameInput.focus();
+        nameInput.select();
+      }, 40);
+    }
   }
 
   function escapeHtml(str) {
@@ -2670,7 +3778,9 @@
     hideBankSuggestions('edit');
     hideMerchantSuggestions('create');
     hideMerchantSuggestions('edit');
+    hideSubBrandSuggestions();
     pendingConfirmAction = null;
+    activeAccountDetailId = null;
   }
 
   function openConfirmModal(title, msg, warning, onConfirm) {
@@ -3201,7 +4311,7 @@
     try {
       const { startDate, endDate } = getMonthDateRange(currentMonth);
 
-      const [accRes, catRes, txRes, cfRes, csRes, bgRes, capRes, merRes, bnkRes, logoCfgRes] = await Promise.all([
+      const [accRes, catRes, txRes, cfRes, csRes, bgRes, capRes, merRes, bnkRes, subRes, upRes, logoCfgRes] = await Promise.all([
         fetch('/api/accounts'),
         fetch('/api/categories'),
         fetch('/api/transactions'),
@@ -3211,6 +4321,8 @@
         fetch(`/api/budgets/capacity?month=${currentMonth}`),
         fetch('/api/merchants'),
         fetch('/api/banks'),
+        fetch('/api/subscriptions'),
+        fetch('/api/upcoming-payments?windowDays=30'),
         logoConfig.logoDevToken ? Promise.resolve(null) : fetch('/api/config/logos').catch(() => null)
       ]);
 
@@ -3229,6 +4341,16 @@
         banks = await bnkRes.json();
       } catch (e) {
         banks = [];
+      }
+      try {
+        subscriptions = subRes.ok ? await subRes.json() : [];
+      } catch (e) {
+        subscriptions = [];
+      }
+      try {
+        upcomingPayments = upRes.ok ? await upRes.json() : [];
+      } catch (e) {
+        upcomingPayments = [];
       }
       try {
         currentBudgetCapacity = await capRes.json();
@@ -3272,6 +4394,8 @@
       renderAccounts();
       renderBreakdowns(categorySummary);
       renderBudgetStatus(budgets);
+      renderUpcomingPayments();
+      renderSubscriptions();
       renderRecentTransactions();
     } catch (err) {
       showToast('Error loading dashboard: ' + err.message, true);
@@ -3280,69 +4404,655 @@
 
   // 1. Render Financial Summary Cards (Read-only derived totals)
   function renderSummaryCards(cf) {
+    if (cf) lastCashFlowSummary = cf;
+    const activeCf = cf || lastCashFlowSummary || { grossIncomePaise: 0, totalExpensesPaise: 0, netCashFlowPaise: 0, totalTransfersPaise: 0 };
     const totalBalancePaise = accounts.reduce((sum, a) => sum + a.balancePaise, 0);
     document.getElementById('card-total-balance').textContent = formatPaise(totalBalancePaise);
     document.getElementById('card-accounts-count').textContent = `${accounts.length} active account${accounts.length === 1 ? '' : 's'}`;
 
-    document.getElementById('card-total-income').textContent = formatPaise(cf.grossIncomePaise);
-    document.getElementById('card-total-expense').textContent = formatPaise(cf.totalExpensesPaise);
+    document.getElementById('card-total-income').textContent = formatPaise(activeCf.grossIncomePaise);
+    document.getElementById('card-total-expense').textContent = formatPaise(activeCf.totalExpensesPaise);
 
     const netEl = document.getElementById('card-net-cashflow');
-    netEl.textContent = formatPaise(cf.netCashFlowPaise);
-    netEl.style.color = cf.netCashFlowPaise >= 0 ? 'var(--income)' : 'var(--expense)';
+    netEl.textContent = formatPaise(activeCf.netCashFlowPaise);
+    netEl.style.color = activeCf.netCashFlowPaise >= 0 ? 'var(--income)' : 'var(--expense)';
 
     const transferNote = document.getElementById('card-transfers-note');
-    transferNote.textContent = cf.totalTransfersPaise > 0 
-      ? `Transfers (${formatPaise(cf.totalTransfersPaise)}) excluded` 
+    transferNote.textContent = activeCf.totalTransfersPaise > 0
+      ? `Transfers (${formatPaise(activeCf.totalTransfersPaise)}) excluded`
       : 'Transfers excluded';
   }
 
-  // 2. Render Accounts Grid (Source data with Edit/Delete controls)
-  function renderAccounts() {
+  // Bank-themed physical card finishes, bespoke motifs & EMV chip metallurgy
+  const BANK_CARD_THEMES = [
+    {
+      match: ['hdfc', 'bank_hdfc'],
+      motif: 'hdfc',
+      chipFinish: 'silver',
+      bg: 'linear-gradient(135deg, #071430 0%, #0d2557 54%, #091a3d 100%)'
+    },
+    {
+      match: ['canara', 'bank_canara'],
+      motif: 'canara',
+      chipFinish: 'gold',
+      bg: 'linear-gradient(135deg, #06254a 0%, #0b487d 52%, #062040 100%)'
+    },
+    {
+      match: ['karnataka', 'bank_karnataka'],
+      motif: 'karnataka',
+      chipFinish: 'champagne',
+      bg: 'linear-gradient(135deg, #1f0c3f 0%, #371564 54%, #17092e 100%)'
+    },
+    {
+      match: ['axis', 'bank_axis'],
+      motif: 'axis',
+      chipFinish: 'silver',
+      bg: 'linear-gradient(135deg, #3a0a21 0%, #631138 54%, #240514 100%)'
+    },
+    {
+      match: ['state bank of india', 'sbi', 'bank_sbi'],
+      motif: 'sbi',
+      chipFinish: 'silver',
+      bg: 'linear-gradient(135deg, #071f54 0%, #0b408c 54%, #05163b 100%)'
+    },
+    {
+      match: ['icici', 'bank_icici'],
+      motif: 'icici',
+      chipFinish: 'gold',
+      bg: 'linear-gradient(135deg, #381006 0%, #69240e 52%, #210802 100%)'
+    },
+    {
+      match: ['kotak', 'bank_kotak'],
+      motif: 'kotak',
+      chipFinish: 'silver',
+      bg: 'linear-gradient(135deg, #0c1638 0%, #2d0e28 54%, #5e0c1b 100%)'
+    }
+  ];
+
+  function getAccountCardTheme(account, bank) {
+    if (account && account.type === 'CASH_WALLET') {
+      return {
+        isWallet: true,
+        motif: 'leather',
+        chipFinish: null,
+        bg: 'linear-gradient(148deg, #15261f 0%, #0c241a 52%, #071610 100%)'
+      };
+    }
+    const haystack = [
+      bank && bank.id,
+      bank && bank.logoKey,
+      bank && bank.canonicalName,
+      account && account.name
+    ]
+      .filter(Boolean)
+      .join(' ')
+      .toLowerCase();
+
+    for (const theme of BANK_CARD_THEMES) {
+      if (theme.match.some(token => haystack.includes(token))) {
+        return {
+          isWallet: false,
+          motif: theme.motif,
+          chipFinish: theme.chipFinish,
+          bg: theme.bg
+        };
+      }
+    }
+    return {
+      isWallet: false,
+      motif: 'slate',
+      chipFinish: 'silver',
+      bg: 'linear-gradient(135deg, #161e2b 0%, #232f42 52%, #0f1520 100%)'
+    };
+  }
+
+  function getBankCardArtworkSvg(motif) {
+    if (motif === 'hdfc') {
+      // Satin midnight-navy with intersecting crimson diagonal foil ribbons
+      return `
+        <svg class="wallet-card-artwork" viewBox="0 0 340 214" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="hdfcFoilA" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#e11d48" stop-opacity="0"/>
+              <stop offset="50%" stop-color="#e11d48" stop-opacity="0.32"/>
+              <stop offset="100%" stop-color="#9f1239" stop-opacity="0.06"/>
+            </linearGradient>
+            <linearGradient id="hdfcFoilB" x1="1" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#fb7185" stop-opacity="0.22"/>
+              <stop offset="55%" stop-color="#be123c" stop-opacity="0.10"/>
+              <stop offset="100%" stop-color="#0a1e4a" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <polygon points="158,0 226,0 340,148 340,214 282,214" fill="url(#hdfcFoilA)"/>
+          <polygon points="246,0 318,0 198,214 140,214" fill="url(#hdfcFoilB)"/>
+          <line x1="158" y1="0" x2="314" y2="214" stroke="rgba(251,113,133,0.28)" stroke-width="0.9"/>
+          <line x1="252" y1="0" x2="146" y2="214" stroke="rgba(255,255,255,0.10)" stroke-width="0.7"/>
+        </svg>
+      `;
+    }
+    if (motif === 'canara') {
+      // Deep cobalt metallic with sweeping translucent cyan & amber curved foil bands
+      return `
+        <svg class="wallet-card-artwork" viewBox="0 0 340 214" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="canaraCyan" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.28"/>
+              <stop offset="100%" stop-color="#0284c7" stop-opacity="0.03"/>
+            </linearGradient>
+            <linearGradient id="canaraAmber" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0%" stop-color="#f59e0b" stop-opacity="0.02"/>
+              <stop offset="55%" stop-color="#fbbf24" stop-opacity="0.26"/>
+              <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.08"/>
+            </linearGradient>
+          </defs>
+          <path d="M-20,175 C85,120 190,155 360,48 L360,122 C200,198 92,165 -20,214 Z" fill="url(#canaraCyan)"/>
+          <path d="M90,224 C178,136 250,140 360,82 L360,148 C256,195 194,185 134,224 Z" fill="url(#canaraAmber)"/>
+          <path d="M-10,168 C95,112 194,148 355,44" fill="none" stroke="rgba(125,211,252,0.30)" stroke-width="1"/>
+          <path d="M105,220 C190,140 256,142 355,92" fill="none" stroke="rgba(251,191,36,0.34)" stroke-width="0.9"/>
+        </svg>
+      `;
+    }
+    if (motif === 'karnataka') {
+      // Deep royal plum/violet matte card with delicate concentric/diamond guilloché linework
+      return `
+        <svg class="wallet-card-artwork" viewBox="0 0 340 214" preserveAspectRatio="none" aria-hidden="true">
+          <g fill="none" stroke="rgba(243,217,164,0.13)" stroke-width="0.75">
+            <ellipse cx="268" cy="112" rx="46" ry="30"/>
+            <ellipse cx="268" cy="112" rx="68" ry="44"/>
+            <ellipse cx="268" cy="112" rx="92" ry="60"/>
+            <ellipse cx="268" cy="112" rx="118" ry="77"/>
+            <ellipse cx="268" cy="112" rx="146" ry="96"/>
+            <ellipse cx="268" cy="112" rx="176" ry="116"/>
+          </g>
+          <g fill="none" stroke="rgba(232,198,173,0.09)" stroke-width="0.65">
+            <polygon points="268,22 332,112 268,202 204,112"/>
+            <polygon points="268,42 318,112 268,182 218,112"/>
+            <polygon points="268,62 304,112 268,162 232,112"/>
+            <path d="M0,156 Q85,116 170,156 T340,156"/>
+            <path d="M0,170 Q85,130 170,170 T340,170"/>
+            <path d="M0,184 Q85,144 170,184 T340,184"/>
+          </g>
+        </svg>
+      `;
+    }
+    if (motif === 'axis') {
+      return `
+        <svg class="wallet-card-artwork" viewBox="0 0 340 214" preserveAspectRatio="none" aria-hidden="true">
+          <polygon points="210,0 340,0 340,145 255,214 145,214" fill="rgba(236,72,153,0.12)"/>
+          <polyline points="172,214 265,98 340,158" fill="none" stroke="rgba(244,114,182,0.24)" stroke-width="1"/>
+          <polyline points="205,214 282,118 340,166" fill="none" stroke="rgba(255,255,255,0.10)" stroke-width="0.7"/>
+        </svg>
+      `;
+    }
+    if (motif === 'sbi') {
+      return `
+        <svg class="wallet-card-artwork" viewBox="0 0 340 214" preserveAspectRatio="none" aria-hidden="true">
+          <g fill="none" stroke="rgba(56,189,248,0.18)" stroke-width="0.9">
+            <circle cx="290" cy="112" r="44"/>
+            <circle cx="290" cy="112" r="74"/>
+            <circle cx="290" cy="112" r="106"/>
+            <circle cx="290" cy="112" r="142"/>
+          </g>
+        </svg>
+      `;
+    }
+    if (motif === 'icici') {
+      return `
+        <svg class="wallet-card-artwork" viewBox="0 0 340 214" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M120,214 C180,126 245,98 340,26 L340,114 C252,158 206,178 168,214 Z" fill="rgba(249,115,22,0.18)"/>
+          <path d="M120,214 C180,126 245,98 340,26" fill="none" stroke="rgba(253,186,116,0.28)" stroke-width="0.9"/>
+        </svg>
+      `;
+    }
+    if (motif === 'kotak') {
+      return `
+        <svg class="wallet-card-artwork" viewBox="0 0 340 214" preserveAspectRatio="none" aria-hidden="true">
+          <polygon points="180,0 340,0 340,214 96,214" fill="rgba(239,68,68,0.12)"/>
+          <line x1="184" y1="0" x2="100" y2="214" stroke="rgba(248,113,113,0.28)" stroke-width="1"/>
+          <line x1="196" y1="0" x2="112" y2="214" stroke="rgba(255,255,255,0.10)" stroke-width="0.7"/>
+        </svg>
+      `;
+    }
+    // Metallic dark-slate subtle brushed geometric band
+    return `
+      <svg class="wallet-card-artwork" viewBox="0 0 340 214" preserveAspectRatio="none" aria-hidden="true">
+        <polygon points="205,0 340,0 340,214 140,214" fill="rgba(255,255,255,0.035)"/>
+        <line x1="205" y1="0" x2="140" y2="214" stroke="rgba(255,255,255,0.09)" stroke-width="0.8"/>
+      </svg>
+    `;
+  }
+
+  function getEmvChipSvg(finish, uid) {
+    const gradId = `fpChip_${uid}`;
+    const palettes = {
+      silver: ['#f8fafc', '#d5dde7', '#94a3b8', '#cbd5e1', '#64748b'],
+      gold: ['#fef9c3', '#f5cb42', '#b8860b', '#eab308', '#854d0e'],
+      champagne: ['#faf0e6', '#e8c6ad', '#be9170', '#dfb89c', '#8a6246']
+    };
+    const [c0, c1, c2, c3, c4] = palettes[finish] || palettes.silver;
+    return `
+      <svg width="38" height="28" viewBox="0 0 42 32" fill="none" aria-hidden="true" style="filter: drop-shadow(0 1px 2px rgba(0,0,0,0.45));">
+        <defs>
+          <linearGradient id="${gradId}" x1="0" y1="0" x2="42" y2="32" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="${c0}"/>
+            <stop offset="28%" stop-color="${c1}"/>
+            <stop offset="56%" stop-color="${c2}"/>
+            <stop offset="80%" stop-color="${c3}"/>
+            <stop offset="100%" stop-color="${c4}"/>
+          </linearGradient>
+        </defs>
+        <rect x="1" y="1" width="40" height="30" rx="5.5" fill="url(#${gradId})" stroke="rgba(255,255,255,0.50)" stroke-width="0.9"/>
+        <path d="M1 11H13.5M1 21H13.5M28.5 11H41M28.5 21H41M15 1V9.5C15 11.4 16.6 13 18.5 13H23.5C25.4 13 27 11.4 27 9.5V1M15 31V22.5C15 20.6 16.6 19 18.5 19H23.5C25.4 19 27 20.6 27 22.5V31M13.5 11V21M28.5 11V21M18 16H24" stroke="rgba(15,23,42,0.44)" stroke-width="0.9" stroke-linecap="round"/>
+      </svg>
+    `;
+  }
+
+  function formatAccountTierText(type) {
+    if (type === 'CREDIT_CARD') return 'CREDIT';
+    if (type === 'SAVINGS') return 'SAVINGS';
+    if (type === 'CHECKING') return 'CHECKING';
+    if (type === 'CASH_WALLET') return 'CASH';
+    return String(type || 'ACCOUNT').replace(/_/g, ' ');
+  }
+
+  function getDistinctAccountHolderLabel(account, bank) {
+    const rawName = (account && account.name ? account.name : '').trim();
+    if (!bank || !bank.canonicalName) return rawName || 'Account';
+    const norm = (s) => s.toLowerCase().replace(/\b(ltd|limited|bank|the)\b/g, '').replace(/[^a-z0-9]/g, '');
+    // Avoid repeating the exact bank name on the bottom if top-left already prints it
+    if (norm(rawName) && norm(rawName) === norm(bank.canonicalName)) {
+      if (account.type === 'SAVINGS') return 'Savings Account';
+      if (account.type === 'CHECKING') return 'Checking Account';
+      if (account.type === 'CREDIT_CARD') return 'Credit Card';
+      return 'Primary Account';
+    }
+    return rawName;
+  }
+
+  const CARD_CONTACTLESS_SVG = `
+    <svg class="wallet-card-nfc" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.78)" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+      <path d="M6.5 9.2a4.5 4.5 0 0 1 0 5.6"/>
+      <path d="M10.2 6.4a8.2 8.2 0 0 1 0 11.2"/>
+      <path d="M14 3.8a12 12 0 0 1 0 16.4"/>
+    </svg>
+  `;
+
+  const WALLET_ICON_SVG = `
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M20 7H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2Z"/>
+      <path d="M16 14h2"/>
+      <path d="M6 7V5a2 2 0 0 1 2-2h10"/>
+    </svg>
+  `;
+
+  const GENERIC_CARD_BANK_SVG = `
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M3 21h18"/><path d="M3 10h18"/><path d="M5 6l7-3 7 3"/><path d="M4 10v11"/><path d="M20 10v11"/><path d="M8 14v3"/><path d="M12 14v3"/><path d="M16 14v3"/>
+    </svg>
+  `;
+
+  function updateCardBalancesToggleUI() {
+    const btn = document.getElementById('toggle-card-balances-btn');
+    const totalText = document.getElementById('accounts-total-balance-text');
+    if (totalText) {
+      const totalBalancePaise = (accounts || []).reduce((sum, a) => sum + (a.balancePaise || 0), 0);
+      totalText.textContent = `Total: ${formatPaise(totalBalancePaise)}`;
+    }
+    if (!btn) return;
+    btn.classList.toggle('active', showCardBalances);
+    btn.setAttribute('aria-pressed', showCardBalances ? 'true' : 'false');
+    const title = showCardBalances ? 'Hide balances on cards' : 'Show balances on cards';
+    btn.title = title;
+    btn.setAttribute('aria-label', title);
+    btn.innerHTML = showCardBalances
+      ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg><span>Hide balances</span>`
+      : `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg><span>Show balances</span>`;
+  }
+
+  function toggleCardBalances() {
+    showCardBalances = !showCardBalances;
+    updateCardBalancesToggleUI();
+    renderAccounts(false);
+  }
+
+  // Tactile 3D hover tilt (±5deg max) + cursor-following radial glare light spot
+  function bindWalletCardTilt() {
+    const cards = document.querySelectorAll('#accounts-grid-container .wallet-card');
+    cards.forEach(card => {
+      if (card.dataset.tiltBound === 'true') return;
+      card.dataset.tiltBound = 'true';
+
+      card.addEventListener('mousemove', (e) => {
+        const rect = card.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const px = (e.clientX - rect.left) / rect.width;
+        const py = (e.clientY - rect.top) / rect.height;
+        const rotY = ((px - 0.5) * 10).toFixed(2); // ±5deg max
+        const rotX = ((0.5 - py) * 10).toFixed(2); // ±5deg max
+        card.classList.add('is-tilting');
+        card.style.transform = `perspective(900px) rotateX(${rotX}deg) rotateY(${rotY}deg) translateY(-3px)`;
+        card.style.setProperty('--glare-x', `${(px * 100).toFixed(1)}%`);
+        card.style.setProperty('--glare-y', `${(py * 100).toFixed(1)}%`);
+        card.style.setProperty('--glare-opacity', '1');
+      });
+
+      card.addEventListener('mouseleave', () => {
+        card.classList.remove('is-tilting');
+        card.style.transform = 'perspective(900px) rotateX(0deg) rotateY(0deg)';
+        card.style.setProperty('--glare-opacity', '0');
+      });
+    });
+  }
+
+  // 2. Render Accounts Grid (Physical Apple Wallet / CRED cards + Leather Cash Sleeve + Link New tile)
+  function renderAccounts(syncDrawer = true) {
     const container = document.getElementById('accounts-grid-container');
     const badge = document.getElementById('accounts-count-badge');
     if (badge) badge.textContent = `${accounts.length} Active`;
-
-    if (!accounts || accounts.length === 0) {
-      container.innerHTML = '<div style="font-size: 12px; color: var(--text-muted); padding: 12px 0;">No accounts found. Click "+ Add Account" to create one.</div>';
-      return;
-    }
+    updateCardBalancesToggleUI();
 
     const bankMap = new Map((banks || []).map(b => [b.id, b]));
 
-    container.innerHTML = accounts.map(a => {
-      const bank = a.bankId ? bankMap.get(a.bankId) : null;
-      const bankBadge = bank ? getBankBadge(bank, 26) : '';
+    if (accounts && accounts.length > 0) {
+      if (!selectedAccountId || !accounts.some(a => a.id === selectedAccountId)) {
+        selectedAccountId = accounts[0].id;
+      }
+    } else {
+      selectedAccountId = null;
+    }
 
-      return `
-        <div class="account-card">
-          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px;">
-            <div style="display: flex; align-items: center; gap: 10px;">
-              ${bankBadge}
-              <div>
-                <div style="font-size: 13px; font-weight: 700; color: var(--text-bright);">${escapeHtml(a.name)}</div>
-                <div style="font-size: 10px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-top: 2px;">
-                  ${bank ? `<span style="color: var(--emerald-500); font-weight: 600;">${escapeHtml(bank.canonicalName)}</span> • ` : ''}${a.type} • ${a.currency}
-                </div>
-              </div>
+    const cardsHtml = (accounts || []).map((a, idx) => {
+      const bank = a.bankId ? bankMap.get(a.bankId) : null;
+      const theme = getAccountCardTheme(a, bank);
+      const isSelected = a.id === selectedAccountId;
+      const currency = escapeHtml(a.currency || 'INR');
+
+      const bottomRightHtml = showCardBalances
+        ? `<div class="wallet-card-bottom-right"><span class="wallet-card-balance-readout ${a.balancePaise < 0 ? 'is-negative' : ''}">${formatPaise(a.balancePaise)}</span></div>`
+        : `<div class="wallet-card-bottom-right"><span class="wallet-card-currency">${currency}</span></div>`;
+
+      // CASH_WALLET renders as a stitched matte dark-emerald leather sleeve (NO EMV chip, NO NFC, NO •••• digits)
+      if (theme.isWallet) {
+        return `
+          <div class="wallet-card is-cash-wallet ${isSelected ? 'is-selected' : ''}"
+               role="button"
+               tabindex="0"
+               aria-label="Open details for ${escapeHtml(a.name)}"
+               style="--wc-bg: ${theme.bg};"
+               onclick="openAccountDetailModal('${a.id}')"
+               onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openAccountDetailModal('${a.id}');}">
+            <svg class="wallet-leather-fold" viewBox="0 0 340 214" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M0,74 Q170,96 340,74 L340,214 L0,214 Z" fill="rgba(4,14,10,0.22)"/>
+              <path d="M12,74 Q170,94 328,74" fill="none" stroke="rgba(167,243,208,0.12)" stroke-width="1"/>
+            </svg>
+            <div class="wallet-leather-stitch"></div>
+            <div class="wallet-card-grain"></div>
+            <div class="wallet-card-glare"></div>
+
+            <div class="wallet-card-top">
+              <span class="wallet-debossed-emblem">${WALLET_ICON_SVG}</span>
+              <span class="wallet-card-tier" style="color: rgba(167,243,208,0.46);">WALLET</span>
             </div>
-            <div class="row-actions">
-              <button class="btn-action-icon" title="Edit Account" onclick="openEditAccountModal('${a.id}')">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
-              </button>
-              <button class="btn-action-icon btn-action-delete" title="Delete Account" onclick="openDeleteAccountConfirm('${a.id}')">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
-              </button>
+
+            <div class="wallet-card-bottom">
+              <div style="min-width: 0;">
+                <div class="wallet-leather-title" title="${escapeHtml(a.name)}">${escapeHtml(a.name)}</div>
+                <div class="wallet-leather-sub">Cash on hand</div>
+              </div>
+              ${bottomRightHtml}
             </div>
           </div>
-          <div style="display: flex; justify-content: space-between; align-items: baseline; margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--border-subtle);">
-            <span style="font-size: 10px; color: var(--text-dim);">Derived Balance</span>
-            <span style="font-family: monospace; font-size: 14px; font-weight: 700; color: ${a.balancePaise >= 0 ? 'var(--text-bright)' : 'var(--expense)'};">${formatPaise(a.balancePaise)}</span>
+        `;
+      }
+
+      // Physical Bank Debit / Credit Card
+      const tierText = formatAccountTierText(a.type);
+      const bankBadge = bank ? getBankBadge(bank, 22) : '';
+      const wordmark = bank ? bank.canonicalName : 'FinPilot';
+      const holderLabel = getDistinctAccountHolderLabel(a, bank);
+      const logoChipHtml = bank && bankBadge
+        ? `<span class="wallet-card-logo-chip">${bankBadge}</span>`
+        : `<span class="wallet-card-logo-chip chip-generic">${GENERIC_CARD_BANK_SVG}</span>`;
+
+      return `
+        <div class="wallet-card ${isSelected ? 'is-selected' : ''}"
+             role="button"
+             tabindex="0"
+             aria-label="Open details for ${escapeHtml(a.name)}"
+             style="--wc-bg: ${theme.bg};"
+             onclick="openAccountDetailModal('${a.id}')"
+             onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openAccountDetailModal('${a.id}');}">
+          ${getBankCardArtworkSvg(theme.motif)}
+          <div class="wallet-card-grain"></div>
+          <div class="wallet-card-glare"></div>
+
+          <div class="wallet-card-top">
+            <div class="wallet-card-brand">
+              ${logoChipHtml}
+              <span class="wallet-card-wordmark" title="${escapeHtml(wordmark)}">${escapeHtml(wordmark)}</span>
+            </div>
+            <span class="wallet-card-tier">${escapeHtml(tierText)}</span>
+          </div>
+
+          <div class="wallet-card-chip-row">
+            <div class="wallet-card-chip-group">
+              ${getEmvChipSvg(theme.chipFinish, `${idx}_${a.id.replace(/[^a-z0-9]/gi, '')}`)}
+              ${CARD_CONTACTLESS_SVG}
+            </div>
+          </div>
+
+          <div class="wallet-card-digits-row">
+            <span class="wallet-card-digits" aria-hidden="true">••••  ••••  ••••</span>
+          </div>
+
+          <div class="wallet-card-bottom">
+            <div class="wallet-card-holder" title="${escapeHtml(holderLabel)}">${escapeHtml(holderLabel)}</div>
+            ${bottomRightHtml}
           </div>
         </div>
       `;
     }).join('');
+
+    const linkNewCardHtml = `
+      <button type="button" class="wallet-card-add" onclick="openAccountsModal()" aria-label="Link New Account or Card">
+        <span class="wallet-card-add-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        </span>
+        <div>
+          <div class="wallet-card-add-title">+ Link New Account / Card</div>
+          <div class="wallet-card-add-sub">Add a bank account, card, or wallet</div>
+        </div>
+      </button>
+    `;
+
+    container.innerHTML = cardsHtml + linkNewCardHtml;
+    bindWalletCardTilt();
+
+    // Keep open account detail drawer in sync if data reloaded
+    if (syncDrawer && activeAccountDetailId) {
+      const stillExists = accounts.some(a => a.id === activeAccountDetailId);
+      const modalEl = document.getElementById('account-detail-modal');
+      if (stillExists && modalEl && modalEl.style.display === 'flex') {
+        openAccountDetailModal(activeAccountDetailId);
+      } else {
+        activeAccountDetailId = null;
+      }
+    }
   }
+
+  function openAccountDetailModal(accountId) {
+    const acc = (accounts || []).find(a => a.id === accountId);
+    if (!acc) {
+      showToast('Account not found', true);
+      return;
+    }
+
+    const selectionChanged = selectedAccountId !== acc.id;
+    selectedAccountId = acc.id;
+    activeAccountDetailId = acc.id;
+    if (selectionChanged) {
+      renderAccounts(false);
+    }
+
+    const bankMap = new Map((banks || []).map(b => [b.id, b]));
+    const catMap = new Map((categories || []).map(c => [c.id, c.name]));
+    const accMap = new Map((accounts || []).map(a => [a.id, a]));
+    const merchantMap = new Map((merchants || []).map(m => [m.id, m]));
+
+    const bank = acc.bankId ? bankMap.get(acc.bankId) : null;
+    const theme = getAccountCardTheme(acc, bank);
+    const tierText = formatAccountTierText(acc.type);
+    const bankBadge = bank ? getBankBadge(bank, 24) : '';
+
+    const logoChipHtml = bank && bankBadge
+      ? `<span class="wallet-card-logo-chip" style="width:32px;height:32px;border-radius:8px;">${bankBadge}</span>`
+      : (theme.isWallet
+          ? `<span class="wallet-debossed-emblem" style="width:34px;height:34px;border-radius:9px;">${WALLET_ICON_SVG}</span>`
+          : `<span class="wallet-card-logo-chip chip-generic" style="width:32px;height:32px;border-radius:8px;">${GENERIC_CARD_BANK_SVG}</span>`);
+
+    const metaLine = theme.isWallet
+      ? `CASH ON HAND • ${acc.currency || 'INR'}`
+      : `${(bank ? bank.canonicalName : 'UNLINKED BANK').toUpperCase()} • ${tierText} • ${acc.currency || 'INR'}`;
+
+    const headerEl = document.getElementById('account-detail-header');
+    headerEl.style.setProperty('--wc-bg', theme.bg);
+    headerEl.innerHTML = `
+      <div style="position: relative; z-index: 1; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;">
+        <div style="display: flex; align-items: center; gap: 12px; min-width: 0;">
+          ${logoChipHtml}
+          <div style="min-width: 0;">
+            <h3 id="account-detail-title" style="margin: 0; font-size: 17px; font-weight: 800; color: #ffffff; letter-spacing: -0.2px;">${escapeHtml(acc.name)}</h3>
+            <div style="font-size: 10.5px; font-weight: 600; letter-spacing: 0.6px; color: rgba(255, 255, 255, 0.78); margin-top: 4px;">
+              ${escapeHtml(metaLine)}
+            </div>
+          </div>
+        </div>
+        <button type="button" class="account-drawer-close" onclick="closeModals()" aria-label="Close account details">&times;</button>
+      </div>
+    `;
+
+    // Filter recent transactions belonging to this account (including incoming transfer legs)
+    const accountTxs = (transactions || [])
+      .filter(t => t.accountId === acc.id || t.toAccountId === acc.id)
+      .sort((a, b) => b.date.localeCompare(a.date));
+
+    const recentAccountTxs = accountTxs.slice(0, 12);
+
+    const txRowsHtml = recentAccountTxs.length === 0
+      ? `<div style="font-size: 12px; color: var(--text-muted); padding: 16px; text-align: center; background: var(--row-bg); border: 1px dashed var(--border); border-radius: 10px;">
+           No transactions recorded for this account yet.
+         </div>`
+      : recentAccountTxs.map(t => {
+          const isTransfer = t.type === 'TRANSFER' || !!t.toAccountId;
+          const isIncomingTransfer = isTransfer && t.toAccountId === acc.id && t.accountId !== acc.id;
+          const isIncome = t.type === 'INCOME';
+          const catName = t.categoryId ? (catMap.get(t.categoryId) || 'General') : (isTransfer ? 'Transfer' : 'Uncategorized');
+
+          const merchant = t.merchantId ? merchantMap.get(t.merchantId) : null;
+          const avatarClass = isIncome ? 'avatar-income' : (isTransfer ? 'avatar-transfer' : 'avatar-expense');
+          const badgeHtml = getMerchantBadge(
+            merchant || (t.merchantName ? { canonicalName: t.merchantName, logoUrl: t.merchantLogoUrl } : null),
+            t.description,
+            catName,
+            avatarClass,
+            isTransfer,
+            t.merchantLogoUrl || null,
+            t.type,
+            t.merchantDomain || null
+          );
+
+          let title = t.description || catName;
+          let sub = `${t.date} • ${catName}`;
+          let sign = '− ';
+          let amtClass = 'tx-amt-expense';
+
+          if (isIncome) {
+            sign = '+ ';
+            amtClass = 'tx-amt-income';
+          } else if (isTransfer) {
+            if (isIncomingTransfer) {
+              const srcAcc = accMap.get(t.accountId);
+              title = srcAcc ? `From ${srcAcc.name}` : 'Incoming Transfer';
+              sign = '+ ';
+              amtClass = 'tx-amt-income';
+            } else {
+              const dstAcc = accMap.get(t.toAccountId);
+              title = dstAcc ? `To ${dstAcc.name}` : 'Outgoing Transfer';
+              sign = '− ';
+              amtClass = 'tx-amt-transfer';
+            }
+            sub = `${t.date} • ${t.description || 'Transfer'}`;
+          } else if (t.merchantName || (merchant && merchant.canonicalName)) {
+            title = t.merchantName || merchant.canonicalName;
+            sub = `${t.date} • ${catName}${t.description && t.description !== title ? ' • ' + t.description : ''}`;
+          }
+
+          return `
+            <div class="account-detail-tx-row">
+              <div class="account-detail-tx-left">
+                ${badgeHtml}
+                <div style="min-width: 0;">
+                  <div class="account-detail-tx-title" title="${escapeHtml(title)}">${escapeHtml(title)}</div>
+                  <div class="account-detail-tx-sub" title="${escapeHtml(sub)}">${escapeHtml(sub)}</div>
+                </div>
+              </div>
+              <div class="account-detail-tx-amt ${amtClass}">${sign}${formatPaise(t.amountPaise)}</div>
+            </div>
+          `;
+        }).join('');
+
+    const bodyEl = document.getElementById('account-detail-body');
+    bodyEl.innerHTML = `
+      <div class="account-detail-balance-box">
+        <div class="account-detail-balance-top">
+          <span class="account-detail-balance-label">Derived Balance</span>
+          <span class="account-detail-balanced-badge">✓ Balanced with ledger</span>
+        </div>
+        <span class="account-detail-balance-amount" style="color: ${acc.balancePaise >= 0 ? 'var(--text-bright)' : 'var(--expense)'};">
+          ${formatPaise(acc.balancePaise)}
+        </span>
+      </div>
+
+      <div>
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+          <span style="font-size: 12px; font-weight: 700; color: var(--text-bright);">Recent Transactions</span>
+          <span class="card-tag">${accountTxs.length} matching</span>
+        </div>
+        <div class="account-detail-tx-list">
+          ${txRowsHtml}
+        </div>
+      </div>
+
+      <div class="account-detail-actions" style="margin-top: auto; padding-top: 8px; border-top: 1px solid var(--border-subtle);">
+        <button type="button" class="btn-drawer-edit" onclick="launchAccountEditFromDetail('${acc.id}')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+          <span>Edit Account</span>
+        </button>
+        <button type="button" class="btn-drawer-delete" onclick="launchAccountDeleteFromDetail('${acc.id}')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+          <span>Delete Account</span>
+        </button>
+      </div>
+    `;
+
+    document.getElementById('account-detail-modal').style.display = 'flex';
+  }
+
+  function launchAccountEditFromDetail(accountId) {
+    closeModals();
+    openEditAccountModal(accountId);
+  }
+
+  function launchAccountDeleteFromDetail(accountId) {
+    closeModals();
+    openDeleteAccountConfirm(accountId);
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && activeAccountDetailId) {
+      closeModals();
+    }
+  });
 
   // 3. Render Expense and Income Breakdowns with Donut charts (Derived read-only)
   function renderBreakdowns(cs) {
@@ -5114,8 +6824,584 @@
     }
   });
 
+  // =========================================================================
+  // MILESTONE 4 — SUBSCRIPTIONS & UPCOMING PAYMENTS UI
+  // =========================================================================
+  const subBrandAutocompleteState = {
+    matches: [],
+    activeIndex: -1,
+    debounceTimer: null,
+    requestSeq: 0
+  };
+
+  function formatSubFrequency(freq) {
+    if (freq === 'WEEKLY') return 'Weekly';
+    if (freq === 'MONTHLY') return 'Monthly';
+    if (freq === 'QUARTERLY') return 'Quarterly';
+    if (freq === 'YEARLY') return 'Yearly';
+    return freq || 'Monthly';
+  }
+
+  function formatDueCountdown(daysUntilDue) {
+    if (daysUntilDue === 0) return 'Due today';
+    if (daysUntilDue === 1) return 'Tomorrow';
+    return `In ${daysUntilDue}d`;
+  }
+
+  function setSubscriptionFilter(filter) {
+    subscriptionStatusFilter = filter;
+    isSubscriptionsExpanded = false;
+    document.querySelectorAll('#sub-filter-tabs .sub-filter-tab').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.filter === filter);
+    });
+    renderSubscriptions();
+  }
+
+  function toggleSubscriptionsExpand() {
+    isSubscriptionsExpanded = !isSubscriptionsExpanded;
+    renderSubscriptions();
+  }
+
+  function toggleUpcomingExpand() {
+    isUpcomingExpanded = !isUpcomingExpanded;
+    renderUpcomingPayments();
+  }
+
+  function renderUpcomingPayments() {
+    const container = document.getElementById('upcoming-payments-container');
+    const totalPill = document.getElementById('upcoming-total-pill');
+    if (!container) return;
+
+    const list = Array.isArray(upcomingPayments) ? upcomingPayments : [];
+    const totalDuePaise = list.reduce((sum, p) => sum + (p.amountPaise || 0), 0);
+    if (totalPill) {
+      totalPill.textContent = `${formatPaise(totalDuePaise)} due`;
+    }
+
+    if (list.length === 0) {
+      container.innerHTML = '<div style="font-size: 12px; color: var(--text-muted); padding: 12px 0;">No upcoming payments scheduled in the next 30 days.</div>';
+      return;
+    }
+
+    const bankMap = new Map((banks || []).map(b => [b.id, b]));
+    const merchantMap = new Map((merchants || []).map(m => [m.id, m]));
+    const displayItems = isUpcomingExpanded ? list : list.slice(0, 5);
+
+    const rowsHtml = displayItems.map(p => {
+      const bank = p.bankId ? bankMap.get(p.bankId) : null;
+      const bankBadge = bank ? getBankBadge(bank, 14) : '';
+      const merchant = p.merchantId ? merchantMap.get(p.merchantId) : null;
+      const catName = p.categoryName || 'Subscription';
+      const badgeHtml = getMerchantBadge(
+        merchant || (p.merchantName ? { canonicalName: p.merchantName, logoUrl: p.merchantLogoUrl } : { canonicalName: p.name, logoUrl: p.merchantLogoUrl }),
+        p.name,
+        catName,
+        'avatar-transfer',
+        false,
+        p.merchantLogoUrl || null,
+        'EXPENSE',
+        p.merchantDomain || null
+      );
+      const isDueSoon = p.daysUntilDue <= 3;
+
+      return `
+        <div class="sub-row ${isDueSoon ? 'is-due-soon' : 'is-upcoming'}">
+          <div class="sub-left">
+            ${badgeHtml}
+            <div class="sub-info">
+              <div class="sub-title-line">
+                <span>${escapeHtml(p.name)}</span>
+                <span class="sub-freq-badge">${escapeHtml(formatSubFrequency(p.frequency))}</span>
+              </div>
+              <div class="sub-meta-line">
+                <span>${escapeHtml(p.dueDate)}</span>
+                <span>•</span>
+                <span>${escapeHtml(p.categoryName || 'Uncategorized')}</span>
+                <span>•</span>
+                <span style="display: inline-flex; align-items: center; gap: 4px;">${bankBadge}<span>${escapeHtml(p.accountName)}</span></span>
+              </div>
+            </div>
+          </div>
+          <div class="sub-right">
+            <div class="sub-amount-col">
+              <span class="sub-amount">${formatPaise(p.amountPaise)}</span>
+              <span class="sub-due-chip ${p.daysUntilDue === 0 ? 'due-today' : ''}">${escapeHtml(formatDueCountdown(p.daysUntilDue))}</span>
+            </div>
+            <button type="button" class="btn-action-icon" title="Record as actual transaction (manual)" onclick="prefillTxFromSubscription('${p.subscriptionId}')">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    const footerHtml = list.length > 5
+      ? `<div class="tx-view-more-row" style="margin-top: 8px; padding-top: 10px;"><button type="button" class="btn-tx-view-more" onclick="toggleUpcomingExpand()">${isUpcomingExpanded ? 'Show Less' : 'View More →'}</button></div>`
+      : '';
+
+    container.innerHTML = rowsHtml + footerHtml;
+  }
+
+  function renderSubscriptions() {
+    const container = document.getElementById('subscriptions-list-container');
+    const countBadge = document.getElementById('subscriptions-count-badge');
+    if (!container) return;
+
+    const allSubs = Array.isArray(subscriptions) ? subscriptions : [];
+    const activeCount = allSubs.filter(s => s.status === 'ACTIVE').length;
+    if (countBadge) {
+      countBadge.textContent = `${activeCount} Active`;
+    }
+
+    const filtered = subscriptionStatusFilter === 'ALL'
+      ? allSubs
+      : allSubs.filter(s => s.status === subscriptionStatusFilter);
+
+    if (filtered.length === 0) {
+      container.innerHTML = allSubs.length === 0
+        ? '<div style="font-size: 12px; color: var(--text-muted); padding: 12px 0;">No recurring subscriptions added yet. Click "+ Add Subscription" to track bills &amp; renewals.</div>'
+        : `<div style="font-size: 12px; color: var(--text-muted); padding: 12px 0;">No ${subscriptionStatusFilter.toLowerCase()} subscriptions.</div>`;
+      return;
+    }
+
+    const bankMap = new Map((banks || []).map(b => [b.id, b]));
+    const merchantMap = new Map((merchants || []).map(m => [m.id, m]));
+    const displaySubs = isSubscriptionsExpanded ? filtered : filtered.slice(0, 5);
+
+    const rowsHtml = displaySubs.map(s => {
+      const bank = s.bankId ? bankMap.get(s.bankId) : null;
+      const bankBadge = bank ? getBankBadge(bank, 14) : '';
+      const merchant = s.merchantId ? merchantMap.get(s.merchantId) : null;
+      const catName = s.categoryName || 'Subscription';
+      const badgeHtml = getMerchantBadge(
+        merchant || (s.merchantName ? { canonicalName: s.merchantName, logoUrl: s.merchantLogoUrl } : { canonicalName: s.name, logoUrl: s.merchantLogoUrl }),
+        s.name,
+        catName,
+        'avatar-expense',
+        false,
+        s.merchantLogoUrl || null,
+        'EXPENSE',
+        s.merchantDomain || null
+      );
+
+      const statusClass = s.status === 'ACTIVE'
+        ? 'sub-status-active'
+        : (s.status === 'PAUSED' ? 'sub-status-paused' : 'sub-status-cancelled');
+      const rowStateClass = s.status === 'PAUSED' ? 'is-paused' : (s.status === 'CANCELLED' ? 'is-cancelled' : '');
+      const nextText = s.nextPaymentDate
+        ? `Next: ${s.nextPaymentDate}`
+        : (s.status === 'PAUSED' ? 'Paused' : (s.status === 'CANCELLED' ? 'Cancelled' : 'Ended'));
+
+      const toggleBtnHtml = s.status !== 'CANCELLED'
+        ? `<button type="button" class="btn-action-icon" title="${s.status === 'ACTIVE' ? 'Pause Subscription' : 'Resume Subscription'}" onclick="toggleSubscriptionStatus('${s.id}', '${s.status === 'ACTIVE' ? 'PAUSED' : 'ACTIVE'}')">
+             ${s.status === 'ACTIVE'
+               ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>'
+               : '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>'}
+           </button>`
+        : '';
+
+      return `
+        <div class="sub-row ${rowStateClass}">
+          <div class="sub-left">
+            ${badgeHtml}
+            <div class="sub-info">
+              <div class="sub-title-line">
+                <span>${escapeHtml(s.name)}</span>
+                <span class="sub-status-badge ${statusClass}">${escapeHtml(s.status)}</span>
+                <span class="sub-freq-badge">${escapeHtml(formatSubFrequency(s.frequency))}</span>
+              </div>
+              <div class="sub-meta-line">
+                <span>${escapeHtml(nextText)}</span>
+                <span>•</span>
+                <span>${escapeHtml(s.categoryName || 'Uncategorized')}</span>
+                <span>•</span>
+                <span style="display: inline-flex; align-items: center; gap: 4px;">${bankBadge}<span>${escapeHtml(s.accountName)}</span></span>
+              </div>
+            </div>
+          </div>
+          <div class="sub-right">
+            <span class="sub-amount">${formatPaise(s.amountPaise)}</span>
+            <div class="row-actions">
+              ${toggleBtnHtml}
+              <button type="button" class="btn-action-icon" title="Edit Subscription" onclick="openSubscriptionModal('${s.id}')">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+              </button>
+              <button type="button" class="btn-action-icon btn-action-delete" title="Delete Subscription" onclick="openDeleteSubscriptionConfirm('${s.id}')">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    const footerHtml = filtered.length > 5
+      ? `<div class="tx-view-more-row" style="margin-top: 8px; padding-top: 10px;"><button type="button" class="btn-tx-view-more" onclick="toggleSubscriptionsExpand()">${isSubscriptionsExpanded ? 'Show Less' : 'View More →'}</button></div>`
+      : '';
+
+    container.innerHTML = rowsHtml + footerHtml;
+  }
+
+  function prefillTxFromSubscription(subscriptionId) {
+    const sub = (subscriptions || []).find(s => s.id === subscriptionId);
+    if (!sub) return;
+    openTxModal();
+    document.getElementById('modal-tx-type').value = 'EXPENSE';
+    onTxTypeChange();
+    const accEl = document.getElementById('modal-tx-account');
+    if (accEl && accounts.some(a => a.id === sub.accountId)) accEl.value = sub.accountId;
+    const catEl = document.getElementById('modal-tx-category');
+    if (catEl && sub.categoryId && categories.some(c => c.id === sub.categoryId)) catEl.value = sub.categoryId;
+    document.getElementById('modal-tx-amount').value = (sub.amountPaise / 100).toFixed(2);
+    document.getElementById('modal-tx-date').value = getLocalTodayISO();
+    document.getElementById('modal-tx-desc').value = sub.name;
+    if (sub.merchantId) document.getElementById('modal-tx-merchant-id').value = sub.merchantId;
+    if (sub.merchantDomain) document.getElementById('modal-tx-brand-domain').value = sub.merchantDomain;
+    if (sub.merchantName) document.getElementById('modal-tx-brand-name').value = sub.merchantName;
+    if (sub.merchantLogoUrl) document.getElementById('modal-tx-brand-logo').value = sub.merchantLogoUrl;
+    updateTxMerchantLogoPreview('create');
+  }
+
+  function clearSubBrandFields() {
+    const ids = ['sub-merchant-id', 'sub-brand-domain', 'sub-brand-name', 'sub-brand-logo'];
+    ids.forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+  }
+
+  function hideSubBrandSuggestions() {
+    const dropdown = document.getElementById('sub-brand-suggestions');
+    if (dropdown) {
+      dropdown.style.display = 'none';
+      dropdown.innerHTML = '';
+    }
+    if (subBrandAutocompleteState.debounceTimer) {
+      clearTimeout(subBrandAutocompleteState.debounceTimer);
+      subBrandAutocompleteState.debounceTimer = null;
+    }
+    subBrandAutocompleteState.matches = [];
+    subBrandAutocompleteState.activeIndex = -1;
+  }
+
+  function updateSubLogoPreview() {
+    const preview = document.getElementById('sub-logo-preview');
+    if (!preview) return;
+    const input = document.getElementById('sub-name');
+    const brandLogo = document.getElementById('sub-brand-logo')?.value || '';
+    const brandDomain = document.getElementById('sub-brand-domain')?.value || '';
+    const brandName = document.getElementById('sub-brand-name')?.value || (input ? input.value : '');
+    const merId = document.getElementById('sub-merchant-id')?.value || '';
+
+    if (brandLogo || brandDomain) {
+      const token = logoConfig && logoConfig.logoDevToken;
+      const url = brandLogo || (
+        brandDomain && token && !/^sk_/i.test(token)
+          ? `https://img.logo.dev/${encodeURIComponent(brandDomain)}?token=${encodeURIComponent(token)}&format=png&fallback=404`
+          : `https://logos.hunter.io/${encodeURIComponent(brandDomain)}`
+      );
+      preview.innerHTML = renderSmallMerchantThumb({ name: brandName, domain: brandDomain, logoUrl: url }, 22);
+      return;
+    }
+
+    let matched = merId ? (merchants || []).find(m => m.id === merId) : null;
+    if (!matched && input && input.value.trim()) {
+      const local = filterMatchingMerchants(input.value);
+      const clean = input.value.toLowerCase().trim();
+      matched = local.find(m => m.canonicalName.toLowerCase() === clean) || (local.length === 1 ? local[0] : null);
+    }
+    if (matched) {
+      preview.innerHTML = renderSmallMerchantThumb(matched, 22);
+      return;
+    }
+    if (input && input.value.trim()) {
+      const dom = findClientKnownDomain(input.value);
+      if (dom) {
+        const url = resolveClientMerchantLogoUrl(null, input.value, 'EXPENSE');
+        if (url) {
+          preview.innerHTML = renderSmallMerchantThumb({ name: input.value.trim(), domain: dom, logoUrl: url }, 22);
+          return;
+        }
+      }
+    }
+    preview.innerHTML = getCategoryFallbackIcon('Subscription');
+  }
+
+  function renderSubBrandSuggestions(query, remoteItems = []) {
+    const dropdown = document.getElementById('sub-brand-suggestions');
+    if (!dropdown) return;
+    const localMatches = filterMatchingMerchants(query).map(m => {
+      const url = resolveClientMerchantLogoUrl(m, m.canonicalName, 'EXPENSE');
+      const domain = extractClientLogoDomain(url) || findClientKnownDomain(m.canonicalName) || '';
+      return { name: m.canonicalName, domain, logoUrl: url || '', merchantId: m.id, tag: domain || 'Merchant' };
+    });
+    const normalizedRemote = (remoteItems || [])
+      .filter(r => r && r.domain)
+      .map(r => ({
+        name: r.name || r.domain,
+        domain: String(r.domain).trim().toLowerCase(),
+        logoUrl: r.logo_url || '',
+        merchantId: '',
+        tag: String(r.domain).trim().toLowerCase()
+      }));
+
+    const items = [];
+    const seenDomains = new Set();
+    const seenNames = new Set();
+    for (const item of [...localMatches, ...normalizedRemote]) {
+      const dKey = (item.domain || '').toLowerCase();
+      const nKey = (item.name || '').toLowerCase().trim();
+      if (dKey && seenDomains.has(dKey)) continue;
+      if (!dKey && seenNames.has(nKey)) continue;
+      if (dKey) seenDomains.add(dKey);
+      if (nKey) seenNames.add(nKey);
+      items.push(item);
+      if (items.length >= 8) break;
+    }
+
+    subBrandAutocompleteState.matches = items;
+    subBrandAutocompleteState.activeIndex = -1;
+
+    if (items.length === 0) {
+      dropdown.style.display = 'none';
+      dropdown.innerHTML = '';
+      return;
+    }
+
+    dropdown.innerHTML = items.map((item, idx) => `
+      <div class="bank-autocomplete-item" role="option" data-index="${idx}" onmousedown="event.preventDefault(); selectSubBrandSuggestion(${idx})">
+        <div class="bank-autocomplete-item-left">
+          ${renderSmallMerchantThumb(item, 22)}
+          <span class="bank-autocomplete-item-name">${escapeHtml(item.name)}</span>
+        </div>
+        <span class="bank-autocomplete-item-tag">${escapeHtml(item.tag)}</span>
+      </div>
+    `).join('');
+    dropdown.style.display = 'block';
+  }
+
+  function selectSubBrandSuggestion(idx) {
+    const chosen = subBrandAutocompleteState.matches[idx];
+    if (!chosen) return;
+    const input = document.getElementById('sub-name');
+    if (input) input.value = chosen.name;
+    document.getElementById('sub-merchant-id').value = chosen.merchantId || '';
+    document.getElementById('sub-brand-domain').value = chosen.domain || '';
+    document.getElementById('sub-brand-name').value = chosen.name || '';
+    document.getElementById('sub-brand-logo').value = chosen.logoUrl || '';
+    updateSubLogoPreview();
+    hideSubBrandSuggestions();
+    if (input) input.focus();
+  }
+
+  function initSubBrandAutocomplete() {
+    const input = document.getElementById('sub-name');
+    if (!input || input.dataset.subAutocompleteBound === 'true') return;
+    input.dataset.subAutocompleteBound = 'true';
+
+    input.addEventListener('input', () => {
+      clearSubBrandFields();
+      const q = input.value.trim();
+      renderSubBrandSuggestions(q);
+      updateSubLogoPreview();
+      if (subBrandAutocompleteState.debounceTimer) clearTimeout(subBrandAutocompleteState.debounceTimer);
+      if (q.length >= 2) {
+        const seq = ++subBrandAutocompleteState.requestSeq;
+        subBrandAutocompleteState.debounceTimer = setTimeout(async () => {
+          try {
+            const res = await fetch(`/api/brands/search?q=${encodeURIComponent(q)}`);
+            if (!res.ok) return;
+            const json = await res.json();
+            if (subBrandAutocompleteState.requestSeq !== seq || document.activeElement !== input) return;
+            renderSubBrandSuggestions(input.value, Array.isArray(json?.data) ? json.data : []);
+          } catch {
+            // Non-blocking
+          }
+        }, 260);
+      }
+    });
+
+    input.addEventListener('blur', () => {
+      setTimeout(() => hideSubBrandSuggestions(), 140);
+    });
+
+    input.addEventListener('keydown', (e) => {
+      const state = subBrandAutocompleteState;
+      if (!state.matches.length) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        state.activeIndex = (state.activeIndex + 1) % state.matches.length;
+        document.querySelectorAll('#sub-brand-suggestions .bank-autocomplete-item').forEach((el, i) => el.classList.toggle('active', i === state.activeIndex));
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        state.activeIndex = (state.activeIndex - 1 + state.matches.length) % state.matches.length;
+        document.querySelectorAll('#sub-brand-suggestions .bank-autocomplete-item').forEach((el, i) => el.classList.toggle('active', i === state.activeIndex));
+      } else if (e.key === 'Enter' && state.activeIndex >= 0) {
+        e.preventDefault();
+        selectSubBrandSuggestion(state.activeIndex);
+      } else if (e.key === 'Escape') {
+        hideSubBrandSuggestions();
+      }
+    });
+  }
+
+  function openSubscriptionModal(editId = null) {
+    const accSelect = document.getElementById('sub-account');
+    accSelect.innerHTML = accounts.map(a => `<option value="${a.id}">${escapeHtml(a.name)}</option>`).join('');
+
+    const catSelect = document.getElementById('sub-category');
+    const expenseCats = categories.filter(c => c.type === 'EXPENSE');
+    catSelect.innerHTML = '<option value="">Auto-detect from merchant</option>' +
+      '<option value="__NONE__">Uncategorized (None)</option>' +
+      expenseCats.map(c => `<option value="${c.id}">${escapeHtml(c.name)}</option>`).join('');
+
+    clearSubBrandFields();
+    initSubBrandAutocomplete();
+    hideSubBrandSuggestions();
+
+    const sub = editId ? (subscriptions || []).find(s => s.id === editId) : null;
+    document.getElementById('sub-edit-id').value = sub ? sub.id : '';
+    document.getElementById('sub-modal-title').textContent = sub ? 'Edit Subscription' : 'Add Subscription';
+    document.getElementById('sub-submit-btn').textContent = sub ? 'Save Changes' : 'Save Subscription';
+
+    if (sub) {
+      document.getElementById('sub-name').value = sub.name;
+      document.getElementById('sub-amount').value = (sub.amountPaise / 100).toFixed(2);
+      document.getElementById('sub-frequency').value = sub.frequency;
+      document.getElementById('sub-start-date').value = sub.startDate;
+      document.getElementById('sub-end-date').value = sub.endDate || '';
+      if (accounts.some(a => a.id === sub.accountId)) accSelect.value = sub.accountId;
+      catSelect.value = sub.categoryId ? sub.categoryId : '__NONE__';
+      document.getElementById('sub-status').value = sub.status;
+      document.getElementById('sub-notes').value = sub.notes || '';
+      if (sub.merchantId) document.getElementById('sub-merchant-id').value = sub.merchantId;
+      if (sub.merchantDomain) document.getElementById('sub-brand-domain').value = sub.merchantDomain;
+      if (sub.merchantName) document.getElementById('sub-brand-name').value = sub.merchantName;
+      if (sub.merchantLogoUrl) document.getElementById('sub-brand-logo').value = sub.merchantLogoUrl;
+    } else {
+      document.getElementById('sub-name').value = '';
+      document.getElementById('sub-amount').value = '';
+      document.getElementById('sub-frequency').value = 'MONTHLY';
+      document.getElementById('sub-start-date').value = getLocalTodayISO();
+      document.getElementById('sub-end-date').value = '';
+      catSelect.value = '';
+      document.getElementById('sub-status').value = 'ACTIVE';
+      document.getElementById('sub-notes').value = '';
+    }
+
+    updateSubLogoPreview();
+    document.getElementById('subscription-modal').style.display = 'flex';
+    document.getElementById('sub-name').focus();
+  }
+
+  async function toggleSubscriptionStatus(id, nextStatus) {
+    try {
+      const res = await fetch(`/api/subscriptions/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: nextStatus })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || 'Failed to update subscription status', true);
+        return;
+      }
+      showToast(`Subscription ${nextStatus === 'ACTIVE' ? 'resumed' : 'paused'}.`);
+      await loadDashboardData();
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  }
+
+  function openDeleteSubscriptionConfirm(id) {
+    const sub = (subscriptions || []).find(s => s.id === id);
+    if (!sub) return;
+    openConfirmModal(
+      'Delete Subscription',
+      `Are you sure you want to delete subscription "<strong>${escapeHtml(sub.name)}</strong>" (${formatPaise(sub.amountPaise)} / ${formatSubFrequency(sub.frequency)})?`,
+      'Deleting a subscription removes future upcoming payment projections. Historical transactions and account balances remain untouched.',
+      async () => {
+        try {
+          const res = await fetch(`/api/subscriptions/${id}`, { method: 'DELETE' });
+          const data = await res.json();
+          if (!res.ok) {
+            showToast(data.error || 'Failed to delete subscription', true);
+            return;
+          }
+          closeModals();
+          showToast('Subscription deleted.');
+          await loadDashboardData();
+        } catch (err) {
+          showToast(err.message, true);
+        }
+      }
+    );
+  }
+
+  document.getElementById('subscription-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const editId = document.getElementById('sub-edit-id').value;
+    const name = document.getElementById('sub-name').value.trim();
+    const amountPaise = parseToPaise(document.getElementById('sub-amount').value);
+    const frequency = document.getElementById('sub-frequency').value;
+    const startDate = document.getElementById('sub-start-date').value;
+    const endDateRaw = document.getElementById('sub-end-date').value;
+    const accountId = document.getElementById('sub-account').value;
+    const catVal = document.getElementById('sub-category').value;
+    const status = document.getElementById('sub-status').value;
+    const notes = document.getElementById('sub-notes').value.trim();
+    const merchantId = document.getElementById('sub-merchant-id').value;
+    const brandDomain = document.getElementById('sub-brand-domain').value;
+    const brandName = document.getElementById('sub-brand-name').value;
+
+    const payload = {
+      name,
+      amountPaise,
+      frequency,
+      startDate,
+      endDate: endDateRaw ? endDateRaw : null,
+      accountId,
+      status,
+      notes: notes || undefined
+    };
+
+    if (catVal === '__NONE__') {
+      payload.categoryId = null;
+    } else if (catVal) {
+      payload.categoryId = catVal;
+    }
+
+    if (merchantId) {
+      payload.merchantId = merchantId;
+    } else if (brandDomain) {
+      payload.brandDomain = brandDomain;
+      payload.brandName = brandName || name;
+    }
+
+    try {
+      const url = editId ? `/api/subscriptions/${editId}` : '/api/subscriptions';
+      const method = editId ? 'PATCH' : 'POST';
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || 'Failed to save subscription', true);
+        return;
+      }
+      closeModals();
+      showToast(editId ? 'Subscription updated.' : 'Subscription added.');
+      await loadDashboardData();
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
+
   // Initial Boot
   initTheme();
+  initProfileGreeting();
   updateMonthPickerBounds();
   loadDashboardData();
 </script>
