@@ -4,220 +4,252 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>FinPilot — Modern Financial Operating System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- Instant Theme Bootstrapping to prevent Flash of Unstyled Content (FOUC) -->
   <script>
     (function() {
-      const savedTheme = localStorage.getItem('finpilot-theme') || 'dark';
+      const savedTheme = localStorage.getItem('finpilot-theme') || 'light';
       document.documentElement.setAttribute('data-theme', savedTheme);
     })();
   </script>
   <style>
     /* ==========================================================================
-       DESIGN TOKENS & DUAL-THEME SYSTEM
+       DESIGN TOKENS & DUAL-THEME SYSTEM (Editorial Light Default + Matte Zinc Dark)
        ========================================================================== */
-    :root, [data-theme="dark"] {
-      color-scheme: dark;
-      --bg: #060b08;
-      --bg-radial: radial-gradient(circle at 10% 20%, rgba(16, 185, 129, 0.08) 0%, transparent 40%), radial-gradient(circle at 90% 80%, rgba(5, 150, 105, 0.05) 0%, transparent 40%);
-      --bg-surface: #0a130f;
-      --sidebar-bg: #08110c;
-      --ai-panel-bg: #08110c;
-      --card-bg: #0e1b15;
-      --card-hover: #12221b;
-      --card-gradient: linear-gradient(180deg, rgba(16, 31, 24, 0.85) 0%, rgba(10, 19, 15, 0.95) 100%);
-      --card-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-      --border: #182e22;
-      --border-subtle: #13241b;
-      --border-focus: #10b981;
-      
-      --emerald-50: #ecfdf5;
-      --emerald-100: #d1fae5;
-      --emerald-400: #34d399;
-      --emerald-500: #10b981;
-      --emerald-600: #059669;
-      --emerald-glow: rgba(16, 185, 129, 0.25);
-      
-      --text-bright: #f0fdf4;
-      --text-main: #e2e8f0;
-      --text-muted: #849a8d;
-      --text-dim: #4d6657;
-      
-      --income: #10b981;
-      --expense: #ef4444;
-      --expense-glow: rgba(239, 68, 68, 0.25);
-      --transfer: #38bdf8;
-      --warning: #f59e0b;
-
-      --btn-emerald-bg: linear-gradient(135deg, var(--emerald-500) 0%, var(--emerald-600) 100%);
-      --btn-emerald-text: #04120a;
-      --btn-emerald-shadow: 0 4px 14px rgba(16, 185, 129, 0.28);
-      --btn-emerald-shadow-hover: 0 6px 18px rgba(16, 185, 129, 0.35);
-
-      --nav-hover-bg: rgba(16, 185, 129, 0.08);
-      --nav-active-bg: linear-gradient(90deg, rgba(16, 185, 129, 0.22) 0%, rgba(16, 185, 129, 0.08) 100%);
-      --nav-active-text: #f0fdf4;
-      --nav-active-border: rgba(16, 185, 129, 0.35);
-      --nav-active-shadow: 0 0 16px rgba(16, 185, 129, 0.12);
-
-      --promo-bg: linear-gradient(180deg, #0f221a 0%, #091510 100%);
-      --promo-border: #182e22;
-
-      --pill-bg: #0e1b15;
-      --pill-text: #f0fdf4;
-      --pill-green-bg: rgba(16, 185, 129, 0.15);
-      --pill-amber-bg: rgba(245, 158, 11, 0.15);
-      --pill-red-bg: rgba(239, 68, 68, 0.2);
-
-      --row-bg: rgba(14, 27, 21, 0.6);
-      --row-hover-bg: rgba(18, 34, 27, 0.8);
-      --over-budget-bg: rgba(239, 68, 68, 0.05);
-      --over-budget-border: rgba(239, 68, 68, 0.4);
-
-      --progress-track-bg: #09130e;
-      --donut-track-bg: #13241b;
-      --donut-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
-      --donut-hole-bg: #0e1b15;
-      --donut-hole-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.4);
-
-      --ai-card-bg: rgba(14, 27, 21, 0.8);
-      --ai-brain-glow: drop-shadow(0 0 20px rgba(16, 185, 129, 0.4));
-      --ai-cta-bg: linear-gradient(135deg, var(--emerald-500) 0%, var(--emerald-600) 100%);
-      --ai-cta-text: #04120a;
-
-      --modal-overlay-bg: rgba(0, 0, 0, 0.75);
-      --modal-box-bg: #0d1a14;
-      --modal-shadow: 0 12px 36px rgba(0, 0, 0, 0.6);
-      --input-bg: #07100b;
-      --input-border: #182e22;
-
-      --action-btn-bg: rgba(255, 255, 255, 0.04);
-      --action-btn-hover-bg: rgba(16, 185, 129, 0.15);
-      --category-chip-bg: rgba(255, 255, 255, 0.03);
-      --tag-bg: rgba(255, 255, 255, 0.04);
-
-      --icon-box-balance-bg: rgba(16, 185, 129, 0.15);
-      --icon-box-balance-color: #34d399;
-      --icon-box-income-bg: rgba(16, 185, 129, 0.15);
-      --icon-box-income-color: #34d399;
-      --icon-box-expense-bg: rgba(239, 68, 68, 0.15);
-      --icon-box-expense-color: #ef4444;
-      --icon-box-flow-bg: rgba(56, 189, 248, 0.15);
-      --icon-box-flow-color: #38bdf8;
-      --budget-icon-bg: rgba(16, 185, 129, 0.12);
-      --budget-icon-color: #34d399;
-
-      --toast-bg: #0f241a;
-      --toast-border: #10b981;
-      --toast-text: #ecfdf5;
-      --toast-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
-      --toast-err-bg: #251011;
-      --toast-err-text: #fca5a5;
-
-      --sidebar-width: 240px;
-      --ai-panel-width: 330px;
-      --radius-sm: 8px;
-      --radius-md: 14px;
-      --radius-lg: 20px;
-    }
-
-    /* Light Theme (Fintech Light Design) */
-    [data-theme="light"] {
+    :root, [data-theme="light"] {
       color-scheme: light;
-      --bg: #f4f8f6;
-      --bg-radial: radial-gradient(circle at 12% 16%, rgba(5, 150, 105, 0.07) 0%, transparent 45%), radial-gradient(circle at 88% 82%, rgba(16, 185, 129, 0.05) 0%, transparent 45%);
+      --bg: #f4f4f1;
+      --bg-radial: none;
       --bg-surface: #ffffff;
-      --sidebar-bg: #f9fbf9;
-      --ai-panel-bg: #f9fbf9;
+      --surface-subtle: #f8f8f5;
+      --sidebar-bg: #ffffff;
       --card-bg: #ffffff;
-      --card-hover: #f3f8f5;
-      --card-gradient: linear-gradient(180deg, #ffffff 0%, #fafcfb 100%);
-      --card-shadow: 0 1px 3px rgba(12, 36, 24, 0.03), 0 4px 14px rgba(12, 36, 24, 0.04);
-      --border: #d7e4dc;
-      --border-subtle: #e5eee8;
-      --border-focus: #059669;
-      
+      --card-hover: #fafaf8;
+      --card-gradient: #ffffff;
+      --card-shadow: 0 1px 2px rgba(17, 17, 19, 0.04);
+      --border: #e6e6e1;
+      --border-subtle: #efefea;
+      --border-focus: #111113;
+
+      --accent: #ff4f17;
+      --signal-orange: #ff4f17;
+      --signal-orange-hover: #e5430f;
+      --obsidian: #111113;
+      --obsidian-border: #1c1d21;
+      --obsidian-muted: #8e9299;
+
       --emerald-50: #ecfdf5;
       --emerald-100: #d1fae5;
-      --emerald-400: #059669;
-      --emerald-500: #059669;
-      --emerald-600: #047857;
-      --emerald-glow: rgba(5, 150, 105, 0.18);
-      
-      --text-bright: #0c1712;
-      --text-main: #1e2e25;
-      --text-muted: #51685c;
-      --text-dim: #799184;
-      
-      --income: #059669;
+      --emerald-400: #15803d;
+      --emerald-500: #111113;
+      --emerald-600: #27272a;
+      --emerald-glow: transparent;
+
+      --text-bright: #111113;
+      --text-main: #2c2f34;
+      --text-muted: #6b7078;
+      --text-dim: #7b8088;
+
+      --income: #15803d;
+      --expense-calm: #111113;
       --expense: #dc2626;
-      --expense-glow: rgba(220, 38, 38, 0.15);
-      --transfer: #0284c7;
-      --warning: #d97706;
+      --expense-glow: transparent;
+      --transfer: #1d4ed8;
+      --warning: #b45309;
 
-      --btn-emerald-bg: linear-gradient(135deg, #059669 0%, #047857 100%);
+      --btn-emerald-bg: #111113;
       --btn-emerald-text: #ffffff;
-      --btn-emerald-shadow: 0 4px 14px rgba(5, 150, 105, 0.22);
-      --btn-emerald-shadow-hover: 0 6px 18px rgba(5, 150, 105, 0.3);
+      --btn-emerald-shadow: 0 1px 2px rgba(17, 17, 19, 0.12);
+      --btn-emerald-shadow-hover: 0 3px 10px rgba(17, 17, 19, 0.16);
 
-      --nav-hover-bg: rgba(5, 150, 105, 0.05);
-      --nav-active-bg: rgba(5, 150, 105, 0.1);
-      --nav-active-text: #047857;
-      --nav-active-border: rgba(5, 150, 105, 0.25);
-      --nav-active-shadow: 0 2px 8px rgba(5, 150, 105, 0.08);
-
-      --promo-bg: linear-gradient(180deg, #ecfdf5 0%, #e6f7ef 100%);
-      --promo-border: #c2e2d0;
+      --nav-hover-bg: #f6f6f2;
+      --nav-active-bg: #f1f1ec;
+      --nav-active-text: #111113;
+      --nav-active-border: #e6e6e1;
+      --nav-active-shadow: none;
 
       --pill-bg: #ffffff;
-      --pill-text: #0c1712;
-      --pill-green-bg: #e6f7ef;
+      --pill-text: #111113;
+      --pill-inactive-bg: #ecece7;
+      --pill-inactive-text: #52565c;
+      --pill-active-bg: #111113;
+      --pill-active-text: #ffffff;
+      --pill-green-bg: #dcfce7;
       --pill-amber-bg: #fef3c7;
       --pill-red-bg: #fee2e2;
+      --pill-blue-bg: #e0f2fe;
+      --pill-blue-text: #0369a1;
+      --pill-indigo-bg: #eef2ff;
+      --pill-indigo-text: #3730a3;
+      --pill-amber-text: #92400e;
+      --pill-red-text: #b91c1c;
 
       --row-bg: #ffffff;
-      --row-hover-bg: #f5f9f7;
-      --over-budget-bg: #fdf5f5;
-      --over-budget-border: #f8b4b4;
+      --row-hover-bg: #f9f9f6;
+      --over-budget-bg: #fef2f2;
+      --over-budget-border: #fecaca;
 
-      --progress-track-bg: #e2ede6;
-      --donut-track-bg: #e6efe9;
-      --donut-shadow: 0 2px 10px rgba(12, 36, 24, 0.04);
+      --progress-track-bg: #ecece7;
+      --donut-track-bg: #ecece7;
+      --donut-shadow: none;
       --donut-hole-bg: #ffffff;
-      --donut-hole-shadow: inset 0 1px 4px rgba(12, 36, 24, 0.05);
+      --donut-hole-shadow: none;
 
-      --ai-card-bg: #ffffff;
-      --ai-brain-glow: drop-shadow(0 0 16px rgba(5, 150, 105, 0.25));
-      --ai-cta-bg: linear-gradient(135deg, #059669 0%, #047857 100%);
-      --ai-cta-text: #ffffff;
-
-      --modal-overlay-bg: rgba(12, 24, 18, 0.45);
+      --modal-overlay-bg: rgba(17, 17, 19, 0.48);
       --modal-box-bg: #ffffff;
-      --modal-shadow: 0 20px 48px rgba(12, 28, 20, 0.12), 0 4px 12px rgba(12, 28, 20, 0.04);
-      --input-bg: #f8faf9;
-      --input-border: #cddad2;
+      --modal-shadow: 0 24px 56px rgba(17, 17, 19, 0.16), 0 4px 12px rgba(17, 17, 19, 0.06);
+      --input-bg: #f8f8f5;
+      --input-border: #d8d8d2;
 
-      --action-btn-bg: #f3f7f5;
-      --action-btn-hover-bg: #e6f5ee;
-      --category-chip-bg: #f8faf9;
-      --tag-bg: #f1f5f3;
+      --action-btn-bg: #ffffff;
+      --action-btn-hover-bg: #f1f1ec;
+      --category-chip-bg: #f8f8f5;
+      --tag-bg: #f1f1ec;
+      --badge-bg: #ecece7;
 
-      --icon-box-balance-bg: #e6f7ef;
-      --icon-box-balance-color: #059669;
-      --icon-box-income-bg: #e6f7ef;
-      --icon-box-income-color: #059669;
-      --icon-box-expense-bg: #fee2e2;
-      --icon-box-expense-color: #dc2626;
+      --icon-box-balance-bg: #1c1d21;
+      --icon-box-balance-color: #ffffff;
+      --icon-box-income-bg: #dcfce7;
+      --icon-box-income-color: #15803d;
+      --icon-box-expense-bg: #f1f1ec;
+      --icon-box-expense-color: #111113;
       --icon-box-flow-bg: #e0f2fe;
-      --icon-box-flow-color: #0284c7;
-      --budget-icon-bg: #e6f7ef;
-      --budget-icon-color: #059669;
+      --icon-box-flow-color: #0369a1;
+      --budget-icon-bg: #f1f1ec;
+      --budget-icon-color: #111113;
 
-      --toast-bg: #ffffff;
-      --toast-border: #059669;
-      --toast-text: #064e3b;
-      --toast-shadow: 0 8px 24px rgba(5, 150, 105, 0.16), 0 2px 6px rgba(0, 0, 0, 0.06);
-      --toast-err-bg: #fef2f2;
-      --toast-err-text: #991b1b;
+      --toast-bg: #111113;
+      --toast-border: #27272a;
+      --toast-text: #ffffff;
+      --toast-shadow: 0 10px 28px rgba(17, 17, 19, 0.22);
+      --toast-err-bg: #991b1b;
+      --toast-err-text: #ffffff;
+
+      --scrollbar-thumb: #d4d4ce;
+      --scrollbar-thumb-hover: #b8b8b0;
+      --scrollbar-track: transparent;
+
+      --sidebar-width: 236px;
+      --radius-sm: 10px;
+      --radius-md: 18px;
+      --radius-lg: 22px;
+    }
+
+    /* Clean Matte Neutral Zinc Dark Theme (Zero Neon Glow) */
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0c0d10;
+      --bg-radial: none;
+      --bg-surface: #111216;
+      --surface-subtle: #181a20;
+      --sidebar-bg: #101115;
+      --card-bg: #14161b;
+      --card-hover: #191c22;
+      --card-gradient: #14161b;
+      --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      --border: #23262e;
+      --border-subtle: #1c1f26;
+      --border-focus: #ff4f17;
+
+      --accent: #ff4f17;
+      --signal-orange: #ff4f17;
+      --signal-orange-hover: #ff6230;
+      --obsidian: #111113;
+      --obsidian-border: #262932;
+      --obsidian-muted: #8e9299;
+
+      --emerald-50: #ecfdf5;
+      --emerald-100: #d1fae5;
+      --emerald-400: #4ade80;
+      --emerald-500: #f4f4f5;
+      --emerald-600: #d4d4d8;
+      --emerald-glow: transparent;
+
+      --text-bright: #f4f4f5;
+      --text-main: #d4d4d8;
+      --text-muted: #9ca3af;
+      --text-dim: #71717a;
+
+      --income: #4ade80;
+      --expense-calm: #f4f4f5;
+      --expense: #f87171;
+      --expense-glow: transparent;
+      --transfer: #60a5fa;
+      --warning: #fbbf24;
+
+      --btn-emerald-bg: #f4f4f5;
+      --btn-emerald-text: #111113;
+      --btn-emerald-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+      --btn-emerald-shadow-hover: 0 2px 8px rgba(0, 0, 0, 0.5);
+
+      --nav-hover-bg: rgba(255, 255, 255, 0.045);
+      --nav-active-bg: rgba(255, 255, 255, 0.075);
+      --nav-active-text: #f4f4f5;
+      --nav-active-border: rgba(255, 255, 255, 0.1);
+      --nav-active-shadow: none;
+
+      --pill-bg: #181a20;
+      --pill-text: #f4f4f5;
+      --pill-inactive-bg: #1e2128;
+      --pill-inactive-text: #a1a1aa;
+      --pill-active-bg: #f4f4f5;
+      --pill-active-text: #111113;
+      --pill-green-bg: rgba(74, 222, 128, 0.14);
+      --pill-amber-bg: rgba(251, 191, 36, 0.14);
+      --pill-red-bg: rgba(248, 113, 113, 0.16);
+      --pill-blue-bg: rgba(96, 165, 250, 0.14);
+      --pill-blue-text: #93c5fd;
+      --pill-indigo-bg: rgba(129, 140, 248, 0.16);
+      --pill-indigo-text: #c7d2fe;
+      --pill-amber-text: #fbbf24;
+      --pill-red-text: #fca5a5;
+
+      --row-bg: #14161b;
+      --row-hover-bg: #1a1d24;
+      --over-budget-bg: rgba(248, 113, 113, 0.08);
+      --over-budget-border: rgba(248, 113, 113, 0.35);
+
+      --progress-track-bg: #23262e;
+      --donut-track-bg: #23262e;
+      --donut-shadow: none;
+      --donut-hole-bg: #14161b;
+      --donut-hole-shadow: none;
+
+      --modal-overlay-bg: rgba(0, 0, 0, 0.72);
+      --modal-box-bg: #14161b;
+      --modal-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      --input-bg: #0f1014;
+      --input-border: #2a2e38;
+
+      --action-btn-bg: #181a20;
+      --action-btn-hover-bg: #23262e;
+      --category-chip-bg: #181a20;
+      --tag-bg: #1e2128;
+      --badge-bg: #23262e;
+
+      --icon-box-balance-bg: #23262e;
+      --icon-box-balance-color: #ffffff;
+      --icon-box-income-bg: rgba(74, 222, 128, 0.14);
+      --icon-box-income-color: #4ade80;
+      --icon-box-expense-bg: rgba(255, 255, 255, 0.06);
+      --icon-box-expense-color: #f4f4f5;
+      --icon-box-flow-bg: rgba(96, 165, 250, 0.14);
+      --icon-box-flow-color: #60a5fa;
+      --budget-icon-bg: #1e2128;
+      --budget-icon-color: #f4f4f5;
+
+      --toast-bg: #1f222a;
+      --toast-border: #323744;
+      --toast-text: #f4f4f5;
+      --toast-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+      --toast-err-bg: #3b1518;
+      --toast-err-text: #fecaca;
+
+      --scrollbar-thumb: rgba(255, 255, 255, 0.16);
+      --scrollbar-thumb-hover: rgba(255, 255, 255, 0.28);
+      --scrollbar-track: transparent;
     }
 
     * {
@@ -226,15 +258,66 @@
       padding: 0;
     }
 
+    html {
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    }
+
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Inter", Helvetica, Arial, sans-serif;
+      font-family: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background-color: var(--bg);
-      background-image: var(--bg-radial);
       color: var(--text-main);
       line-height: 1.5;
       min-height: 100vh;
       overflow-x: clip;
-      transition: background-color 0.25s ease, color 0.25s ease;
+      -webkit-font-smoothing: antialiased;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar,
+    .sidebar::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    html::-webkit-scrollbar-track,
+    body::-webkit-scrollbar-track,
+    .sidebar::-webkit-scrollbar-track {
+      background: var(--scrollbar-track);
+    }
+    html::-webkit-scrollbar-thumb,
+    body::-webkit-scrollbar-thumb,
+    .sidebar::-webkit-scrollbar-thumb {
+      background: var(--scrollbar-thumb);
+      border-radius: 999px;
+    }
+    html::-webkit-scrollbar-thumb:hover,
+    body::-webkit-scrollbar-thumb:hover,
+    .sidebar::-webkit-scrollbar-thumb:hover {
+      background: var(--scrollbar-thumb-hover);
+    }
+
+    /* Tabular numerals across all financial figures & tables */
+    .summary-amount,
+    .deposit-kpi-value,
+    .deposit-metric-val,
+    .tx-amount,
+    .budget-spent-total,
+    .budget-limit,
+    .legend-amount,
+    .legend-pct,
+    .sub-amount,
+    .upcoming-amount,
+    .accounts-total-pill,
+    .prop-sold-summary-val,
+    .prop-imp-right,
+    .inv-alloc-pct,
+    .donut-total-val,
+    td,
+    th {
+      font-variant-numeric: tabular-nums;
     }
 
     /* Layout Shell */
@@ -245,7 +328,7 @@
     }
 
     /* ==========================================================================
-       1. LEFT SIDEBAR
+       1. LEFT SIDEBAR (Compact SaaS Shell)
        ========================================================================== */
     .sidebar {
       width: var(--sidebar-width);
@@ -253,107 +336,132 @@
       border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      padding: 24px 18px 20px 18px;
+      padding: 16px 12px 14px 12px;
       position: sticky;
       top: 0;
       height: 100vh;
       overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
       flex-shrink: 0;
-      transition: background 0.25s ease, border-color 0.25s ease;
+      transition: background 0.2s ease, border-color 0.2s ease, width 0.2s ease;
     }
 
     .brand {
-      padding: 0 8px 24px 8px;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      padding: 4px 10px 14px 10px;
+      margin-bottom: 4px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .brand-mark {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
     .brand-title {
-      font-size: 24px;
+      font-size: 17px;
       font-weight: 800;
-      letter-spacing: -0.5px;
+      letter-spacing: -0.03em;
       color: var(--text-bright);
       display: flex;
       align-items: center;
-      gap: 2px;
+      line-height: 1;
     }
     .brand-title .brand-accent {
-      color: var(--emerald-500);
+      color: var(--text-bright);
     }
-    .brand-tagline {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 4px;
-      letter-spacing: 0.2px;
+    .brand-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--signal-orange);
+      margin-left: 2px;
+      transform: translateY(-4px);
     }
 
-    .nav-menu {
+    .sidebar-nav-root {
       display: flex;
       flex-direction: column;
-      gap: 6px;
       flex: 1;
+      min-height: 0;
+    }
+    .nav-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-bottom: 10px;
+    }
+    .nav-group-system {
+      margin-top: auto;
+      margin-bottom: 0;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .nav-section-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      padding: 6px 10px 4px 10px;
+      user-select: none;
     }
     .nav-item {
+      position: relative;
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 11px 14px;
+      gap: 10px;
+      padding: 7px 10px;
       color: var(--text-muted);
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 500;
-      border-radius: var(--radius-sm);
+      line-height: 1.35;
+      border-radius: 7px;
+      border: 1px solid transparent;
       text-decoration: none;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .nav-item svg {
+      width: 16px;
+      height: 16px;
+      flex-shrink: 0;
+      opacity: 0.82;
+      transition: opacity 0.15s ease, color 0.15s ease;
     }
     .nav-item:hover {
       background: var(--nav-hover-bg);
       color: var(--text-bright);
     }
+    .nav-item:hover svg {
+      opacity: 1;
+    }
     .nav-item.active {
       background: var(--nav-active-bg);
       color: var(--nav-active-text);
       font-weight: 600;
-      border: 1px solid var(--nav-active-border);
-      box-shadow: var(--nav-active-shadow);
+      border-color: transparent;
+      box-shadow: none;
+    }
+    .nav-item.active::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 7px;
+      bottom: 7px;
+      width: 2.5px;
+      border-radius: 0 3px 3px 0;
+      background: var(--signal-orange);
     }
     .nav-item.active svg {
-      color: var(--emerald-500);
-    }
-    .nav-divider {
-      height: 1px;
-      background: var(--border-subtle);
-      margin: 14px 4px;
-    }
-
-    /* Sidebar Promo Card */
-    .sidebar-promo {
-      background: var(--promo-bg);
-      border: 1px solid var(--promo-border);
-      border-radius: var(--radius-md);
-      padding: 16px 14px;
-      text-align: center;
-      position: relative;
-      overflow: hidden;
-    }
-    .promo-graphic {
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: center;
-    }
-    .promo-title-small {
-      font-size: 12px;
-      color: var(--text-muted);
-      font-weight: 500;
-    }
-    .promo-title-bold {
-      font-size: 13px;
-      color: var(--emerald-500);
-      font-weight: 700;
-      margin-top: 2px;
-    }
-    .promo-sub {
-      font-size: 10px;
-      color: var(--text-dim);
-      margin-top: 6px;
+      color: var(--text-bright);
+      opacity: 1;
     }
 
     /* ==========================================================================
@@ -362,58 +470,101 @@
     .main-content {
       flex: 1;
       min-width: 0;
-      padding: 28px 32px;
-      max-width: 1240px;
+      width: 100%;
+      padding: 0;
     }
-    .main-content > section {
-      scroll-margin-top: 64px;
+    .main-workspace-inner {
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 24px 32px 44px 32px;
+    }
+    .main-workspace-inner > section {
+      scroll-margin-top: 68px;
     }
 
-    /* Slim Sticky Top-Right Bar (Global Privacy Toggle Always Visible Across All Sections) */
+    /* Crisp 52px Sticky Editorial SaaS Header Bar */
     .main-sticky-bar {
       position: sticky;
       top: 0;
       z-index: 45;
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 10px;
-      margin: -28px -32px 16px -32px;
-      padding: 8px 32px;
-      background: rgba(11, 18, 16, 0.82);
+      height: 52px;
+      width: 100%;
+      background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--border-subtle);
-      transition: background 0.25s ease, border-color 0.25s ease;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.2s ease, border-color 0.2s ease;
     }
-    [data-theme="light"] .main-sticky-bar {
-      background: rgba(244, 247, 246, 0.88);
+    [data-theme="dark"] .main-sticky-bar {
+      background: rgba(20, 22, 27, 0.9);
+    }
+    .main-sticky-bar-inner {
+      max-width: 1320px;
+      width: 100%;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .sticky-breadcrumb {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sticky-breadcrumb-root {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .sticky-breadcrumb-sep {
+      color: var(--text-dim);
+      opacity: 0.65;
+    }
+    .sticky-breadcrumb-active {
+      color: var(--text-bright);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    .sticky-bar-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
     }
     .global-privacy-btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 7px;
-      padding: 6px 13px;
+      padding: 6px 14px;
       border-radius: 999px;
-      background: var(--pill-bg);
+      background: var(--pill-inactive-bg);
       border: 1px solid var(--border);
       color: var(--text-bright);
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.2s ease;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
       white-space: nowrap;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
     }
     .global-privacy-btn:hover {
-      border-color: var(--emerald-500);
-      color: var(--emerald-500);
+      background: var(--card-hover);
+      border-color: var(--text-bright);
     }
     .global-privacy-btn.active {
-      background: rgba(16, 185, 129, 0.15);
-      border-color: rgba(16, 185, 129, 0.55);
-      color: var(--emerald-500);
+      background: var(--pill-active-bg);
+      border-color: var(--pill-active-bg);
+      color: var(--pill-active-text);
     }
 
     /* Header */
@@ -426,10 +577,18 @@
       gap: 16px;
     }
     .header-greeting h1 {
-      font-size: 26px;
+      font-size: 27px;
       font-weight: 700;
       color: var(--text-bright);
-      letter-spacing: -0.4px;
+      letter-spacing: -0.03em;
+    }
+    .heading-muted {
+      color: #8e9299;
+      font-weight: 500;
+    }
+    .paise-dec {
+      color: #8e9299;
+      font-weight: 600;
     }
     .header-greeting .subtitle {
       font-size: 13px;
@@ -445,27 +604,51 @@
 
     /* Controls & Buttons */
     .month-picker-pill {
+      position: relative;
       background: var(--pill-bg);
       border: 1px solid var(--border);
-      border-radius: 20px;
+      border-radius: 999px;
       padding: 4px 10px;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 4px;
       color: var(--text-bright);
       font-size: 13px;
-      font-weight: 500;
+      font-weight: 600;
+      box-shadow: var(--card-shadow);
     }
-    .month-picker-pill input[type="month"] {
+    .month-display-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .month-display-btn {
       background: transparent;
       border: none;
       color: var(--text-bright);
       font-family: inherit;
       font-size: 13px;
-      font-weight: 500;
-      outline: none;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      padding: 2px 8px;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
       cursor: pointer;
-      padding: 2px 4px;
+      white-space: nowrap;
+    }
+    .month-display-btn:hover {
+      background: var(--nav-hover-bg);
+    }
+    .month-picker-pill input[type="month"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      border: none;
     }
     .month-nav-btn {
       background: transparent;
@@ -491,80 +674,72 @@
       cursor: not-allowed;
     }
 
-    /* Compact Theme Toggle Pill (In Header) */
+    /* Compact Monochrome Theme Toggle Pill (In Sticky Top Bar) */
     .theme-toggle-pill {
       display: inline-flex;
       align-items: center;
-      background: var(--pill-bg);
+      background: var(--pill-inactive-bg);
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 3px;
+      border-radius: 999px;
+      padding: 2px;
       cursor: pointer;
-      gap: 3px;
-      transition: all 0.2s ease;
+      gap: 2px;
+      transition: border-color 0.15s ease;
       user-select: none;
     }
     .theme-toggle-pill:hover {
-      border-color: var(--border-focus);
+      border-color: var(--text-bright);
     }
     .theme-toggle-btn {
-      width: 26px;
-      height: 26px;
+      width: 24px;
+      height: 24px;
       border-radius: 50%;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: all 0.2s ease;
+      transition: all 0.15s ease;
     }
     [data-theme="light"] .theme-toggle-btn.btn-sun {
-      background: var(--emerald-500);
+      background: #111113;
       color: #ffffff;
-      box-shadow: 0 2px 6px rgba(16, 185, 129, 0.35);
     }
     [data-theme="light"] .theme-toggle-btn.btn-moon {
-      color: var(--text-dim);
+      color: var(--text-muted);
     }
     [data-theme="dark"] .theme-toggle-btn.btn-moon {
-      background: var(--emerald-500);
-      color: #04120a;
-      box-shadow: 0 2px 6px rgba(16, 185, 129, 0.35);
+      background: #f4f4f5;
+      color: #111113;
     }
     [data-theme="dark"] .theme-toggle-btn.btn-sun {
-      color: var(--text-dim);
+      color: var(--text-muted);
     }
 
-    /* User Profile Pill */
+    /* Compact Avatar Button in Sticky Bar */
     .user-profile-pill {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 8px;
-      background: var(--pill-bg);
+      justify-content: center;
+      background: transparent;
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 4px 12px 4px 5px;
-      font-size: 13px;
-      font-weight: 600;
-      color: var(--text-bright);
-    }
-    .user-profile-pill {
+      border-radius: 999px;
+      padding: 2px;
       cursor: pointer;
-      transition: border-color 0.18s ease, background 0.18s ease;
+      transition: border-color 0.15s ease, transform 0.15s ease;
     }
     .user-profile-pill:hover {
-      border-color: var(--emerald-500);
-      background: var(--card-hover);
+      border-color: var(--text-bright);
     }
     .user-avatar-circle {
       width: 26px;
       height: 26px;
       border-radius: 50%;
-      background: var(--emerald-500);
-      color: var(--btn-emerald-text);
+      background: var(--pill-active-bg);
+      color: var(--pill-active-text);
       display: flex;
       align-items: center;
       justify-content: center;
       font-size: 11px;
-      font-weight: 800;
+      font-weight: 700;
       text-transform: uppercase;
       flex-shrink: 0;
     }
@@ -573,9 +748,9 @@
       font-weight: 700;
       letter-spacing: 0.45px;
       text-transform: uppercase;
-      color: var(--emerald-400);
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(16, 185, 129, 0.32);
+      color: var(--text-bright);
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
       padding: 2px 6px;
       border-radius: 999px;
       line-height: 1.2;
@@ -629,33 +804,83 @@
       transition: background 0.25s ease, border-color 0.25s ease;
     }
 
-    /* 3. Four Financial Summary Cards */
+    /* 3. Editorial Hero + Secondary Financial Summary Cards + 4-Tile Quick Actions */
     .summary-grid {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
+      grid-template-columns: 1.35fr 1fr 1fr 1fr;
       gap: 16px;
-      margin-bottom: 24px;
+      margin-bottom: 16px;
     }
     .summary-card {
-      background: var(--card-gradient);
+      background: var(--card-bg);
       border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 18px;
+      border-radius: 20px;
+      padding: 20px 22px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 118px;
+      min-height: 132px;
       position: relative;
       overflow: hidden;
       box-shadow: var(--card-shadow);
-      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background 0.25s ease;
+      transition: border-color 0.18s ease, background 0.2s ease;
     }
     .summary-card:hover {
-      border-color: var(--emerald-500);
-      transform: translateY(-2px);
+      border-color: var(--text-dim);
     }
-    [data-theme="dark"] .summary-card:hover {
-      border-color: rgba(16, 185, 129, 0.4);
+    .summary-card-hero {
+      background: #111113;
+      border-color: #1c1d21;
+      color: #ffffff;
+      box-shadow: 0 6px 20px rgba(17, 17, 19, 0.12);
+    }
+    .summary-card-hero:hover {
+      border-color: #2c2e34;
+    }
+    .summary-card-hero .summary-label {
+      color: #a1a5ad;
+    }
+    .summary-card-hero .summary-amount {
+      color: #ffffff;
+      font-size: 28px;
+      letter-spacing: -0.03em;
+    }
+    .summary-card-hero .summary-sub {
+      color: #8e9299;
+    }
+    .summary-card-hero .summary-card-header {
+      justify-content: space-between;
+      width: 100%;
+    }
+    .hero-header-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .hero-inline-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #1c1d21;
+      border: 1px solid #2b2d34;
+      color: #a1a5ad;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+    .hero-inline-pill.is-pos {
+      color: #4ade80;
+      border-color: rgba(74, 222, 128, 0.25);
+    }
+    .hero-inline-pill.is-neg {
+      color: #f87171;
+      border-color: rgba(248, 113, 113, 0.25);
     }
     .summary-card-header {
       display: flex;
@@ -665,13 +890,13 @@
     .summary-icon-box {
       width: 34px;
       height: 34px;
-      border-radius: 8px;
+      border-radius: 10px;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
     }
-    .icon-box-balance { background: var(--icon-box-balance-bg); color: var(--icon-box-balance-color); }
+    .icon-box-balance { background: #1c1d21; color: #ffffff; border: 1px solid #2b2d34; }
     .icon-box-income { background: var(--icon-box-income-bg); color: var(--icon-box-income-color); }
     .icon-box-expense { background: var(--icon-box-expense-bg); color: var(--icon-box-expense-color); }
     .icon-box-flow { background: var(--icon-box-flow-bg); color: var(--icon-box-flow-color); }
@@ -680,31 +905,521 @@
       font-size: 12px;
       font-weight: 600;
       color: var(--text-muted);
-      letter-spacing: 0.2px;
+      letter-spacing: -0.01em;
     }
     .summary-amount {
-      font-size: 22px;
-      font-weight: 800;
+      font-size: 24px;
+      font-weight: 700;
       color: var(--text-bright);
-      margin: 8px 0 2px 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, monospace;
-      letter-spacing: -0.4px;
+      margin: 10px 0 4px 0;
+      font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+      letter-spacing: -0.03em;
+      line-height: 1.15;
     }
     .summary-sub {
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 500;
-      color: var(--emerald-500);
+      color: var(--text-muted);
       display: flex;
       align-items: center;
       gap: 4px;
+      flex-wrap: wrap;
     }
 
-    /* 4. Expense & Income Breakdowns */
+    /* Compact 3-Tile Quick-Action Row (+ Expense, + Income, Transfer) */
+    .quick-actions-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    @media (max-width: 640px) {
+      .quick-actions-row {
+        grid-template-columns: 1fr;
+      }
+    }
+    .quick-action-tile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 16px;
+      border-radius: 14px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      color: var(--text-bright);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      box-shadow: var(--card-shadow);
+      transition: transform 0.14s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .quick-action-tile:hover {
+      border-color: var(--text-bright);
+      transform: translateY(-1px);
+    }
+    .quick-action-tile.is-primary {
+      background: #ff4f17;
+      border-color: #ff4f17;
+      color: #ffffff;
+    }
+    .quick-action-tile.is-primary:hover {
+      background: #e5430f;
+      border-color: #e5430f;
+    }
+    .quick-action-tile.is-primary .qa-sub {
+      color: rgba(255, 255, 255, 0.85);
+    }
+    .quick-action-tile.is-primary .qa-icon {
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+    }
+    .qa-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--tag-bg);
+      color: var(--text-bright);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .qa-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    .qa-title {
+      font-size: 13px;
+      font-weight: 700;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+    .qa-sub {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-top: 1px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* 4. Editorial Dot-Matrix Spending Chart + Matte-Black Top Categories Card */
     .breakdowns-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1.25fr 1fr;
       gap: 18px;
       margin-bottom: 24px;
+    }
+    .dot-matrix-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding-top: 8px;
+    }
+    .dot-matrix-chart {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 176px;
+      padding: 34px 6px 4px 6px;
+    }
+    .dot-col {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      position: relative;
+      background: transparent;
+      border: none;
+      padding: 0;
+      font-family: inherit;
+    }
+    .dot-col-tooltip {
+      position: absolute;
+      top: -30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #111113;
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.15s ease;
+      font-variant-numeric: tabular-nums;
+      z-index: 3;
+    }
+    .dot-col.is-active .dot-col-tooltip,
+    .dot-col:hover .dot-col-tooltip {
+      opacity: 1;
+    }
+    /* Unified Segmented Pill Switch (Expense | Income) */
+    .segmented-switch-track {
+      display: inline-flex;
+      align-items: center;
+      background: var(--pill-inactive-bg);
+      border-radius: 999px;
+      padding: 3px;
+      gap: 2px;
+      border: 1px solid var(--border-subtle);
+    }
+    .segmented-switch-btn {
+      background: transparent;
+      border: none;
+      color: var(--pill-inactive-text);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+    }
+    .segmented-switch-btn:hover {
+      color: var(--text-bright);
+    }
+    .segmented-switch-btn.active {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-text);
+    }
+
+    .dot-stack {
+      display: flex;
+      flex-direction: column-reverse;
+      gap: 3px;
+      align-items: center;
+      height: 108px;
+      justify-content: flex-start;
+    }
+    .dot-row-trio {
+      display: flex;
+      gap: 3px;
+    }
+    .dot-pip {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #111113;
+      transition: background 0.15s ease;
+    }
+    [data-theme="dark"] .dot-pip {
+      background: #e4e4e7;
+    }
+    .dot-pip.is-empty {
+      background: var(--border);
+      opacity: 0.42;
+    }
+    .dot-col.is-active .dot-pip:not(.is-empty) {
+      background: #ff4f17;
+    }
+    .dot-col-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .dot-col.is-active .dot-col-label {
+      color: var(--text-bright);
+    }
+    .dot-matrix-footer-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .dot-matrix-footer-left {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .dot-matrix-avg {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .dot-matrix-total-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-bright);
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Matte-Black Top Categories Card */
+    .top-categories-card {
+      background: #111113 !important;
+      border: 1px solid #1c1d21 !important;
+      color: #ffffff;
+    }
+    .top-categories-card .card-title {
+      color: #ffffff;
+    }
+    .top-categories-card .card-tag {
+      background: #1c1d21;
+      border-color: #2b2d34;
+      color: #a1a5ad;
+    }
+    .top-cat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      margin-top: 4px;
+    }
+    .top-cat-row {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .top-cat-row-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+    .top-cat-name {
+      color: #f4f4f5;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+    .top-cat-vals {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .top-cat-pct {
+      font-size: 11px;
+      font-weight: 600;
+      color: #8e9299;
+    }
+    .top-cat-amt {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .top-cat-budget-denom {
+      color: #8e9299;
+      font-weight: 500;
+    }
+    .top-cat-chips-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #1c1d21;
+    }
+    .top-cat-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #1c1d21;
+      border: 1px solid #282a30;
+      color: #a1a5ad;
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: border-color 0.15s ease, color 0.15s ease;
+    }
+    button.top-cat-chip {
+      cursor: pointer;
+      font-family: inherit;
+    }
+    button.top-cat-chip:hover {
+      border-color: #ff4f17;
+      color: #ffffff;
+    }
+    .top-cat-bar-track {
+      height: 4px;
+      border-radius: 999px;
+      background: #23252b;
+      overflow: hidden;
+    }
+    .top-cat-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: #8e9299;
+      transition: width 0.25s ease;
+    }
+    .top-cat-bar-fill.is-lead {
+      background: #ff4f17;
+    }
+    .top-categories-card .btn-tx-view-more {
+      background: #1c1d21;
+      border-color: #2c2e34;
+      color: #f4f4f5;
+    }
+    .top-categories-card .btn-tx-view-more:hover {
+      border-color: #ff4f17;
+      color: #ffffff;
+    }
+
+    /* Crisp Tick-Ring & Dotted Track for Budgets */
+    .budget-tick-ring {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .progress-bar-capsule {
+      height: 6px;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--border) 0 4px,
+        transparent 4px 7px
+      );
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+    .fill-emerald {
+      background: var(--text-bright);
+      box-shadow: none;
+    }
+    .fill-amber {
+      background: #ff4f17;
+    }
+    .fill-red {
+      background: #dc2626;
+      box-shadow: none;
+    }
+
+    /* Clean Transaction Detail Sheet Modal */
+    .tx-detail-sheet {
+      max-width: 440px;
+      border-radius: 22px;
+      padding: 24px;
+    }
+    .tx-detail-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 8px;
+      padding: 6px 0 18px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .tx-detail-chip {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-bright);
+      overflow: hidden;
+    }
+    .tx-detail-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-bright);
+      letter-spacing: -0.02em;
+    }
+    .tx-detail-amount {
+      font-size: 30px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--text-bright);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+    .tx-detail-amount.is-income { color: var(--income); }
+    .tx-detail-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .tx-detail-action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      color: var(--text-bright);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .tx-detail-action-btn:hover {
+      background: var(--tag-bg);
+      border-color: var(--text-bright);
+    }
+    .tx-detail-action-btn.is-danger:hover {
+      background: var(--over-budget-bg);
+      border-color: var(--expense);
+      color: var(--expense);
+    }
+    .tx-detail-rows {
+      display: flex;
+      flex-direction: column;
+      margin-top: 8px;
+    }
+    .tx-detail-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--border-subtle);
+      font-size: 13px;
+    }
+    .tx-detail-row:last-child {
+      border-bottom: none;
+    }
+    .tx-detail-lbl {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+    .tx-detail-val {
+      color: var(--text-bright);
+      font-weight: 600;
+      text-align: right;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
     .card-header-row {
       display: flex;
@@ -1013,31 +1728,6 @@
       color: var(--text-muted);
     }
 
-    /* Progress Capsule */
-    .progress-bar-capsule {
-      height: 7px;
-      background: var(--progress-track-bg);
-      border-radius: 10px;
-      overflow: hidden;
-      position: relative;
-    }
-    .progress-bar-fill {
-      height: 100%;
-      border-radius: 10px;
-      transition: width 0.3s ease;
-    }
-    .fill-emerald {
-      background: linear-gradient(90deg, #059669 0%, #10b981 100%);
-      box-shadow: 0 0 8px rgba(16, 185, 129, 0.4);
-    }
-    .fill-amber {
-      background: linear-gradient(90deg, #d97706 0%, #f59e0b 100%);
-    }
-    .fill-red {
-      background: linear-gradient(90deg, #dc2626 0%, #ef4444 100%);
-      box-shadow: 0 0 8px rgba(239, 68, 68, 0.4);
-    }
-
     .budget-spent-total {
       font-size: 12px;
       font-family: monospace;
@@ -1093,14 +1783,16 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 14px;
+      padding: 11px 14px;
       background: var(--row-bg);
       border: 1px solid var(--border-subtle);
-      border-radius: var(--radius-sm);
-      transition: background 0.15s ease;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
     .tx-item:hover {
       background: var(--row-hover-bg);
+      border-color: var(--border);
     }
     .tx-left {
       display: flex;
@@ -1151,8 +1843,9 @@
       text-align: right;
     }
     .tx-amt-income { color: var(--income); }
-    .tx-amt-expense { color: var(--expense); }
-    .tx-amt-transfer { color: var(--transfer); }
+    .tx-amt-expense { color: var(--expense-calm); }
+    .tx-amt-transfer { color: var(--text-muted); }
+    .tx-amt-masked { color: var(--text-muted); }
 
     /* View More / Show Less Footer */
     .tx-view-more-row {
@@ -1254,11 +1947,16 @@
 
     .accounts-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(300px, 390px));
       gap: 18px;
       width: 100%;
       align-items: stretch;
       margin-top: 16px;
+    }
+    @media (max-width: 860px) {
+      .accounts-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
     }
 
     /* Strict ISO/IEC 7810 ID-1 physical card proportion (85.60 × 53.98 mm = 1.586:1) */
@@ -1351,44 +2049,44 @@
         0 22px 44px rgba(0, 0, 0, 0.65);
       outline: none;
     }
-    /* Subtle active/selected emerald rim highlight */
+    /* Subtle active/selected neutral rim highlight */
     .wallet-card.is-selected {
-      border-color: rgba(16, 185, 129, 0.72);
+      border-color: rgba(255, 255, 255, 0.42);
       box-shadow:
-        inset 0 1px 0 rgba(167, 243, 208, 0.34),
-        inset 0 -1px 0 rgba(0, 0, 0, 0.50),
-        0 0 0 1px rgba(16, 185, 129, 0.35),
-        0 18px 40px rgba(0, 0, 0, 0.60);
+        inset 0 1px 0 rgba(255, 255, 255, 0.3),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.5),
+        0 0 0 2px var(--signal-orange),
+        0 16px 34px rgba(17, 17, 19, 0.24);
     }
 
     /* ==========================================================================
-       CASH WALLET — STITCHED MATTE DARK-EMERALD LEATHER SLEEVE
+       CASH WALLET — STITCHED MATTE CHARCOAL OBSIDIAN LEATHER SLEEVE
        ========================================================================== */
     .wallet-card.is-cash-wallet {
-      background: linear-gradient(148deg, #15261f 0%, #0c241a 52%, #071610 100%);
-      border-color: rgba(110, 231, 183, 0.16);
+      background: linear-gradient(148deg, #232429 0%, #17181c 54%, #111113 100%);
+      border-color: rgba(255, 255, 255, 0.12);
       box-shadow:
-        inset 0 1px 0 rgba(167, 243, 208, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.16),
         inset 0 -2px 4px rgba(0, 0, 0, 0.58),
-        0 16px 36px rgba(0, 0, 0, 0.55);
+        0 14px 30px rgba(17, 17, 19, 0.22);
     }
     .wallet-card.is-cash-wallet::before {
       /* Matte leather sheen instead of plastic gloss */
       background:
-        radial-gradient(ellipse 95% 58% at 18% 12%, rgba(167, 243, 208, 0.08) 0%, transparent 62%),
-        linear-gradient(160deg, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.24) 100%);
+        radial-gradient(ellipse 95% 58% at 18% 12%, rgba(255, 255, 255, 0.06) 0%, transparent 62%),
+        linear-gradient(160deg, rgba(0, 0, 0, 0) 45%, rgba(0, 0, 0, 0.26) 100%);
     }
     .wallet-card.is-cash-wallet .wallet-card-grain {
       /* Pebble leather micro-grain */
       background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E");
       background-size: 120px 120px;
-      opacity: 0.095;
+      opacity: 0.09;
     }
     .wallet-card.is-cash-wallet .wallet-card-glare {
       background: radial-gradient(
         circle 180px at var(--glare-x, 50%) var(--glare-y, 50%),
-        rgba(167, 243, 208, 0.14) 0%,
-        rgba(16, 185, 129, 0.04) 40%,
+        rgba(255, 255, 255, 0.12) 0%,
+        rgba(255, 255, 255, 0.03) 40%,
         transparent 72%
       );
     }
@@ -1396,8 +2094,8 @@
       position: absolute;
       inset: 9px;
       border-radius: 10px;
-      border: 1.5px dashed rgba(167, 243, 208, 0.22);
-      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.38);
+      border: 1.5px dashed rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.35);
       pointer-events: none;
       z-index: 2;
     }
@@ -1416,82 +2114,78 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      color: rgba(167, 243, 208, 0.56);
-      background: rgba(3, 12, 8, 0.42);
-      border: 1px solid rgba(167, 243, 208, 0.14);
-      box-shadow:
-        inset 0 2px 5px rgba(0, 0, 0, 0.68),
-        0 1px 0 rgba(167, 243, 208, 0.14);
+      color: rgba(255, 255, 255, 0.78);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.45);
     }
     .wallet-leather-title {
       font-size: 15px;
       font-weight: 700;
-      letter-spacing: 0.1px;
-      color: rgba(236, 253, 245, 0.94);
-      text-shadow: 0 -1px 1px rgba(0, 0, 0, 0.65), 0 1px 0 rgba(167, 243, 208, 0.12);
+      letter-spacing: -0.01em;
+      color: #ffffff;
     }
     .wallet-leather-sub {
       font-size: 10.5px;
       font-weight: 500;
       letter-spacing: 0.4px;
-      color: rgba(167, 243, 208, 0.56);
+      color: #9ca3af;
       margin-top: 2px;
-      text-shadow: 0 -1px 1px rgba(0, 0, 0, 0.55);
     }
 
-    /* Dotted "+ Link New Account / Card" tile (strict 1.586:1 parity) */
+    /* Clean dashed empty-state card (shown ONLY when 0 accounts exist) */
     .wallet-card-add {
       position: relative;
-      aspect-ratio: 1.586 / 1;
       width: 100%;
       min-width: 0;
-      border-radius: 15px;
-      padding: 20px;
+      min-height: 88px;
+      border-radius: 14px;
+      padding: 18px 22px;
       display: flex;
-      flex-direction: column;
+      flex-direction: row;
       align-items: center;
       justify-content: center;
-      gap: 10px;
-      text-align: center;
-      background: rgba(16, 185, 129, 0.025);
-      border: 1.5px dashed var(--border-focus);
+      gap: 12px;
+      text-align: left;
+      background: var(--surface-subtle);
+      border: 1.5px dashed var(--border);
       color: var(--text-muted);
       cursor: pointer;
-      transition: all 0.22s ease;
+      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
     }
     .wallet-card-add:hover,
     .wallet-card-add:focus-visible {
-      background: rgba(16, 185, 129, 0.07);
-      border-color: var(--emerald-500);
+      background: var(--row-hover-bg);
+      border-color: var(--text-bright);
       color: var(--text-bright);
-      transform: translateY(-3px);
-      box-shadow: 0 12px 26px rgba(16, 185, 129, 0.12);
       outline: none;
     }
     .wallet-card-add-icon {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      background: rgba(16, 185, 129, 0.11);
-      border: 1px solid rgba(16, 185, 129, 0.28);
-      color: var(--emerald-400);
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      color: var(--text-bright);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.2s ease, background 0.2s ease;
+      flex-shrink: 0;
+      transition: background 0.18s ease;
     }
     .wallet-card-add:hover .wallet-card-add-icon {
-      transform: scale(1.08);
-      background: rgba(16, 185, 129, 0.20);
+      background: var(--pill-active-bg);
+      color: var(--pill-active-text);
     }
     .wallet-card-add-title {
       font-size: 13px;
-      font-weight: 700;
+      font-weight: 600;
       color: var(--text-bright);
     }
     .wallet-card-add-sub {
       font-size: 11px;
       color: var(--text-muted);
+      margin-top: 2px;
     }
 
     /* Authentic Physical Card Face Typography & Layout */
@@ -1690,9 +2384,9 @@
       gap: 18px;
     }
     .account-detail-balance-box {
-      background: linear-gradient(145deg, rgba(16, 185, 129, 0.08) 0%, var(--row-bg) 100%);
-      border: 1px solid rgba(16, 185, 129, 0.26);
-      border-radius: 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 14px;
       padding: 16px 18px;
       display: flex;
       flex-direction: column;
@@ -1714,9 +2408,9 @@
     .account-detail-balanced-badge {
       font-size: 11px;
       font-weight: 600;
-      color: var(--emerald-400);
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.28);
+      color: var(--income);
+      background: var(--pill-green-bg);
+      border: 1px solid var(--border);
       padding: 2px 8px;
       border-radius: 999px;
       white-space: nowrap;
@@ -1837,24 +2531,24 @@
       flex-wrap: wrap;
     }
     .sub-filter-tab {
-      background: var(--tag-bg);
-      border: 1px solid var(--border-subtle);
-      color: var(--text-muted);
-      font-size: 11px;
+      background: var(--pill-inactive-bg);
+      border: 1px solid transparent;
+      color: var(--pill-inactive-text);
+      font-size: 11.5px;
       font-weight: 600;
-      padding: 4px 10px;
+      padding: 5px 12px;
       border-radius: 999px;
       cursor: pointer;
       transition: all 0.15s ease;
     }
     .sub-filter-tab:hover {
-      border-color: var(--emerald-500);
+      border-color: var(--border);
       color: var(--text-bright);
     }
     .sub-filter-tab.active {
-      background: rgba(16, 185, 129, 0.14);
-      border-color: rgba(16, 185, 129, 0.45);
-      color: var(--emerald-400);
+      background: var(--pill-active-bg);
+      border-color: var(--pill-active-bg);
+      color: var(--pill-active-text);
     }
     .sub-list {
       display: flex;
@@ -1938,9 +2632,9 @@
       align-items: center;
       font-size: 10px;
       font-weight: 600;
-      color: #93c5fd;
-      background: rgba(59, 130, 246, 0.13);
-      border: 1px solid rgba(59, 130, 246, 0.3);
+      color: var(--pill-blue-text);
+      background: var(--pill-blue-bg);
+      border: 1px solid var(--border);
       padding: 1px 6px;
       border-radius: 999px;
       white-space: nowrap;
@@ -2000,15 +2694,15 @@
     .sub-due-chip {
       font-size: 10px;
       font-weight: 600;
-      padding: 1px 6px;
-      border-radius: 4px;
+      padding: 2px 7px;
+      border-radius: 999px;
       white-space: nowrap;
-      background: rgba(56, 189, 248, 0.14);
-      color: #38bdf8;
+      background: var(--pill-blue-bg);
+      color: var(--pill-blue-text);
     }
     .sub-due-chip.due-today {
-      background: rgba(245, 158, 11, 0.18);
-      color: var(--warning);
+      background: var(--pill-amber-bg);
+      color: var(--pill-amber-text);
     }
     .sub-freq-badge {
       font-size: 9.5px;
@@ -2037,11 +2731,11 @@
     }
     .sub-status-paused {
       background: var(--pill-amber-bg);
-      color: var(--warning);
+      color: var(--pill-amber-text);
     }
     .sub-status-cancelled {
       background: var(--pill-red-bg);
-      color: var(--expense);
+      color: var(--pill-red-text);
     }
     .sub-derived-note {
       font-size: 10.5px;
@@ -2091,19 +2785,20 @@
       flex-shrink: 0;
     }
     .btn-urgent-jump {
-      background: rgba(248, 113, 113, 0.18);
-      border: 1px solid rgba(248, 113, 113, 0.45);
-      color: #fca5a5;
+      background: var(--pill-red-bg);
+      border: 1px solid var(--over-budget-border);
+      color: var(--pill-red-text);
       font-size: 11px;
       font-weight: 600;
       padding: 4px 10px;
-      border-radius: 6px;
+      border-radius: 999px;
       cursor: pointer;
       white-space: nowrap;
       transition: all 0.15s ease;
     }
     .btn-urgent-jump:hover {
-      background: rgba(248, 113, 113, 0.28);
+      background: var(--expense);
+      border-color: var(--expense);
       color: #ffffff;
     }
     .btn-urgent-dismiss {
@@ -2133,22 +2828,22 @@
       line-height: 1.4;
     }
     .upcoming-shortfall-banner.is-amber {
-      background: rgba(245, 158, 11, 0.12);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      color: #fbbf24;
+      background: var(--pill-amber-bg);
+      border: 1px solid var(--border);
+      color: var(--pill-amber-text);
     }
     .upcoming-shortfall-banner.is-urgent {
-      background: rgba(239, 68, 68, 0.12);
-      border: 1px solid rgba(248, 113, 113, 0.42);
-      color: #fca5a5;
+      background: var(--pill-red-bg);
+      border: 1px solid var(--over-budget-border);
+      color: var(--pill-red-text);
     }
 
     .sub-row.is-shortfall {
-      border-left: 3px solid rgba(245, 158, 11, 0.85);
+      border-left: 3px solid var(--warning);
     }
     .sub-row.is-shortfall-urgent {
-      border-left: 3px solid rgba(248, 113, 113, 0.92);
-      background: rgba(239, 68, 68, 0.05);
+      border-left: 3px solid var(--expense);
+      background: var(--over-budget-bg);
     }
     .shortfall-badge {
       display: inline-flex;
@@ -2159,41 +2854,41 @@
       padding: 2px 7px;
       border-radius: 999px;
       white-space: nowrap;
-      background: rgba(245, 158, 11, 0.16);
-      border: 1px solid rgba(245, 158, 11, 0.36);
-      color: #fbbf24;
+      background: var(--pill-amber-bg);
+      border: 1px solid var(--border);
+      color: var(--pill-amber-text);
     }
     .shortfall-badge.is-urgent {
-      background: rgba(239, 68, 68, 0.16);
-      border-color: rgba(248, 113, 113, 0.42);
-      color: #fca5a5;
+      background: var(--pill-red-bg);
+      border-color: var(--over-budget-border);
+      color: var(--pill-red-text);
     }
     .sub-short-pill {
       font-size: 9.5px;
       font-weight: 700;
       letter-spacing: 0.3px;
       padding: 1px 6px;
-      border-radius: 4px;
+      border-radius: 999px;
       white-space: nowrap;
-      background: rgba(245, 158, 11, 0.16);
-      border: 1px solid rgba(245, 158, 11, 0.38);
-      color: #fbbf24;
+      background: var(--pill-amber-bg);
+      border: 1px solid var(--border);
+      color: var(--pill-amber-text);
     }
     .btn-topup-inline {
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      color: var(--emerald-400);
+      background: var(--pill-green-bg);
+      border: 1px solid var(--border);
+      color: var(--income);
       font-size: 10px;
       font-weight: 600;
       padding: 3px 8px;
-      border-radius: 5px;
+      border-radius: 999px;
       cursor: pointer;
       white-space: nowrap;
       transition: all 0.15s ease;
     }
     .btn-topup-inline:hover {
-      background: rgba(16, 185, 129, 0.22);
-      border-color: var(--emerald-400);
+      background: var(--income);
+      border-color: var(--income);
       color: #ffffff;
     }
 
@@ -2262,13 +2957,13 @@
       display: none;
       margin-top: 6px;
       padding: 8px 10px;
-      border-radius: 6px;
-      background: rgba(245, 158, 11, 0.11);
-      border: 1px solid rgba(245, 158, 11, 0.34);
-      color: #fbbf24;
+      border-radius: 8px;
+      background: var(--pill-amber-bg);
+      border: 1px solid var(--border);
+      color: var(--pill-amber-text);
       font-size: 11px;
       line-height: 1.4;
-      font-weight: 500;
+      font-weight: 600;
     }
     .form-field-hint {
       font-size: 10.5px;
@@ -2281,13 +2976,13 @@
       margin-top: -6px;
       margin-bottom: 12px;
       padding: 7px 10px;
-      border-radius: 6px;
-      background: rgba(244, 63, 94, 0.12);
-      border: 1px solid rgba(244, 63, 94, 0.36);
-      color: #fda4af;
+      border-radius: 8px;
+      background: var(--pill-red-bg);
+      border: 1px solid var(--over-budget-border);
+      color: var(--pill-red-text);
       font-size: 11px;
       line-height: 1.4;
-      font-weight: 500;
+      font-weight: 600;
     }
     input.input-error, select.input-error {
       border-color: rgba(244, 63, 94, 0.72) !important;
@@ -2371,9 +3066,9 @@
       }
     }
     .deposit-kpi-tile {
-      padding: 10px 12px;
-      border-radius: 10px;
-      background: var(--surface-subtle, rgba(255, 255, 255, 0.025));
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--surface-subtle);
       border: 1px solid var(--border);
       min-width: 0;
     }
@@ -2421,13 +3116,13 @@
       align-items: center;
       gap: 8px;
       padding: 9px 12px;
-      border-radius: 8px;
+      border-radius: 10px;
       margin-bottom: 12px;
-      background: rgba(245, 158, 11, 0.11);
-      border: 1px solid rgba(245, 158, 11, 0.34);
-      color: #fbbf24;
+      background: var(--pill-amber-bg);
+      border: 1px solid var(--border);
+      color: var(--pill-amber-text);
       font-size: 11.5px;
-      font-weight: 500;
+      font-weight: 600;
       line-height: 1.4;
     }
     .deposits-list {
@@ -2437,24 +3132,24 @@
       margin-top: 10px;
     }
     .deposit-card-row {
-      padding: 12px 14px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.02);
+      padding: 14px 16px;
+      border-radius: 14px;
+      background: var(--surface-subtle);
       border: 1px solid var(--border);
       display: flex;
       flex-direction: column;
       gap: 10px;
-      transition: border-color 0.2s ease, background 0.2s ease;
+      transition: border-color 0.18s ease, background 0.18s ease;
     }
     .deposit-card-row:hover {
-      border-color: rgba(16, 185, 129, 0.32);
+      border-color: var(--text-dim);
     }
     .deposit-card-row.is-maturing-soon {
-      border-color: rgba(245, 158, 11, 0.45);
-      background: rgba(245, 158, 11, 0.045);
+      border-color: var(--warning);
+      background: var(--pill-amber-bg);
     }
     .deposit-card-row.is-closed {
-      opacity: 0.72;
+      opacity: 0.8;
     }
     .deposit-card-top {
       display: flex;
@@ -2491,21 +3186,21 @@
       white-space: nowrap;
     }
     .deposit-type-pill.is-fd {
-      color: #34d399;
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(16, 185, 129, 0.34);
+      color: var(--income);
+      background: var(--pill-green-bg);
+      border: 1px solid var(--border);
     }
     .deposit-type-pill.is-rd {
-      color: #38bdf8;
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.34);
+      color: var(--pill-blue-text);
+      background: var(--pill-blue-bg);
+      border: 1px solid var(--border);
     }
     .deposit-rate-pill {
       font-family: monospace;
       font-size: 10px;
       font-weight: 600;
-      color: var(--text-muted);
-      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      background: var(--tag-bg);
       border: 1px solid var(--border);
       padding: 1px 6px;
       border-radius: 999px;
@@ -2514,9 +3209,9 @@
     .deposit-maturing-pill {
       font-size: 10px;
       font-weight: 600;
-      color: #fbbf24;
-      background: rgba(245, 158, 11, 0.15);
-      border: 1px solid rgba(245, 158, 11, 0.38);
+      color: var(--pill-amber-text);
+      background: var(--pill-amber-bg);
+      border: 1px solid var(--border);
       padding: 1px 7px;
       border-radius: 999px;
       white-space: nowrap;
@@ -2585,13 +3280,13 @@
     .deposit-rd-track {
       height: 5px;
       border-radius: 999px;
-      background: rgba(255, 255, 255, 0.08);
+      background: var(--progress-track-bg);
       overflow: hidden;
     }
     .deposit-rd-fill {
       height: 100%;
       border-radius: 999px;
-      background: linear-gradient(90deg, #0ea5e9, #10b981);
+      background: var(--text-bright);
     }
     .deposit-type-toggle {
       display: grid;
@@ -2601,19 +3296,19 @@
     }
     .deposit-type-btn {
       padding: 8px 10px;
-      border-radius: 8px;
+      border-radius: 999px;
       border: 1px solid var(--border);
-      background: rgba(255, 255, 255, 0.02);
-      color: var(--text-muted);
+      background: var(--pill-inactive-bg);
+      color: var(--pill-inactive-text);
       font-size: 12px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.18s ease;
+      transition: all 0.15s ease;
     }
     .deposit-type-btn.active {
-      border-color: rgba(16, 185, 129, 0.65);
-      background: rgba(16, 185, 129, 0.14);
-      color: var(--accent);
+      border-color: var(--pill-active-bg);
+      background: var(--pill-active-bg);
+      color: var(--pill-active-text);
     }
     .deposit-type-btn:disabled {
       opacity: 0.55;
@@ -2621,9 +3316,9 @@
     }
     .deposit-preview-box {
       padding: 10px 12px;
-      border-radius: 8px;
-      background: rgba(16, 185, 129, 0.08);
-      border: 1px solid rgba(16, 185, 129, 0.28);
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
       margin-bottom: 14px;
       display: grid;
       grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -2660,8 +3355,8 @@
       display: none;
       margin-bottom: 12px;
       padding: 10px 12px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.02);
+      border-radius: 12px;
+      background: var(--surface-subtle);
       border: 1px solid var(--border);
     }
     .inv-alloc-bar {
@@ -2669,7 +3364,7 @@
       height: 7px;
       border-radius: 999px;
       overflow: hidden;
-      background: rgba(255, 255, 255, 0.06);
+      background: var(--progress-track-bg);
       gap: 2px;
       margin-bottom: 8px;
     }
@@ -2678,7 +3373,7 @@
       flex-wrap: wrap;
       gap: 10px;
       font-size: 11px;
-      color: var(--text-dim);
+      color: var(--text-muted);
     }
     .inv-alloc-item {
       display: inline-flex;
@@ -2693,12 +3388,12 @@
       flex-shrink: 0;
     }
     .inv-symbol-badge {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      background: rgba(16, 185, 129, 0.14);
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      color: var(--accent);
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--obsidian);
+      border: 1px solid var(--obsidian-border);
+      color: #ffffff;
       font-family: monospace;
       font-size: 10px;
       font-weight: 700;
@@ -2711,21 +3406,21 @@
       font-size: 9.5px;
       font-weight: 700;
       letter-spacing: 0.04em;
-      padding: 1px 6px;
+      padding: 2px 7px;
       border-radius: 999px;
-      background: rgba(99, 102, 241, 0.14);
-      border: 1px solid rgba(99, 102, 241, 0.34);
-      color: #a5b4fc;
+      background: var(--pill-indigo-bg);
+      border: 1px solid var(--border);
+      color: var(--pill-indigo-text);
       white-space: nowrap;
     }
     .inv-stale-pill {
       font-size: 9.5px;
       font-weight: 600;
-      padding: 1px 6px;
+      padding: 2px 7px;
       border-radius: 999px;
-      background: rgba(245, 158, 11, 0.14);
-      border: 1px solid rgba(245, 158, 11, 0.34);
-      color: #fbbf24;
+      background: var(--pill-amber-bg);
+      border: 1px solid var(--border);
+      color: var(--pill-amber-text);
       white-space: nowrap;
     }
     .inv-pnl-pos {
@@ -2740,8 +3435,8 @@
       justify-content: space-between;
       gap: 10px;
       padding: 10px 12px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.02);
+      border-radius: 12px;
+      background: var(--surface-subtle);
       border: 1px solid var(--border);
     }
 
@@ -2769,10 +3464,10 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 10px 18px;
-      padding: 9px 12px;
+      padding: 10px 14px;
       margin-bottom: 10px;
-      border-radius: 10px;
-      background: rgba(255, 255, 255, 0.025);
+      border-radius: 12px;
+      background: var(--surface-subtle);
       border: 1px solid var(--border);
       font-size: 12px;
     }
@@ -2842,9 +3537,9 @@
     .prop-imp-del-btn {
       width: 24px !important;
       height: 24px !important;
-      color: #fda4af !important;
-      background: rgba(244, 63, 94, 0.1) !important;
-      border: 1px solid rgba(244, 63, 94, 0.35) !important;
+      color: var(--pill-red-text) !important;
+      background: var(--pill-red-bg) !important;
+      border: 1px solid var(--over-budget-border) !important;
       border-radius: 6px;
       display: inline-flex;
       align-items: center;
@@ -2852,127 +3547,9 @@
       flex-shrink: 0;
     }
     .prop-imp-del-btn:hover {
-      background: rgba(244, 63, 94, 0.22) !important;
-      border-color: rgba(244, 63, 94, 0.65) !important;
-      color: #ffe4e6 !important;
-    }
-
-    /* ==========================================================================
-       7. RIGHT AI / CFO PANEL
-       ========================================================================== */
-    .ai-panel {
-      width: var(--ai-panel-width);
-      background: var(--ai-panel-bg);
-      border-left: 1px solid var(--border);
-      padding: 28px 22px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      position: sticky;
-      top: 0;
-      height: 100vh;
-      flex-shrink: 0;
-      overflow-y: auto;
-      transition: background 0.25s ease, border-color 0.25s ease;
-    }
-
-    .ai-brain-graphic {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      margin-bottom: 20px;
-      position: relative;
-    }
-    .ai-brain-graphic svg {
-      filter: var(--ai-brain-glow);
-      animation: pulseGlow 4s ease-in-out infinite;
-    }
-    @keyframes pulseGlow {
-      0%, 100% { filter: drop-shadow(0 0 16px rgba(16, 185, 129, 0.35)); }
-      50% { filter: drop-shadow(0 0 28px rgba(16, 185, 129, 0.6)); }
-    }
-
-    .ai-header-title {
-      font-size: 20px;
-      font-weight: 800;
-      color: var(--text-bright);
-      line-height: 1.3;
-      letter-spacing: -0.3px;
-    }
-    .ai-header-title .highlight {
-      color: var(--emerald-500);
-    }
-    .ai-header-sub {
-      font-size: 12px;
-      color: var(--text-muted);
-      margin-top: 8px;
-      line-height: 1.5;
-    }
-
-    .ai-cards-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin: 22px 0;
-    }
-    .ai-feature-card {
-      background: var(--ai-card-bg);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 12px 14px;
-      display: flex;
-      align-items: flex-start;
-      gap: 12px;
-      transition: all 0.2s ease;
-    }
-    .ai-feature-card:hover {
-      border-color: rgba(16, 185, 129, 0.4);
-      transform: translateX(2px);
-    }
-    .ai-card-icon {
-      width: 32px;
-      height: 32px;
-      border-radius: 8px;
-      background: var(--budget-icon-bg);
-      color: var(--budget-icon-color);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .ai-card-title {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-bright);
-    }
-    .ai-card-desc {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 2px;
-      line-height: 1.35;
-    }
-
-    .ai-cta-btn {
-      background: var(--ai-cta-bg);
-      color: var(--ai-cta-text);
-      font-size: 13px;
-      font-weight: 700;
-      padding: 13px 18px;
-      border-radius: 12px;
-      border: none;
-      width: 100%;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      box-shadow: 0 4px 18px rgba(16, 185, 129, 0.3);
-      transition: all 0.2s ease;
-    }
-    .ai-cta-btn:hover {
-      opacity: 0.95;
-      transform: translateY(-1px);
-      box-shadow: 0 6px 22px rgba(16, 185, 129, 0.4);
+      background: var(--expense) !important;
+      border-color: var(--expense) !important;
+      color: #ffffff !important;
     }
 
     /* ==========================================================================
@@ -3269,23 +3846,31 @@
     }
 
     /* Responsive Breakpoints */
-    @media (max-width: 1280px) {
-      .ai-panel { display: none; }
-      .main-content { max-width: 100%; }
-    }
-    @media (max-width: 980px) {
-      .sidebar { width: 72px; padding: 20px 10px; }
-      .brand-title span, .brand-tagline, .nav-item span, .sidebar-promo { display: none; }
+    @media (max-width: 1024px) {
+      .sidebar { width: 68px; padding: 14px 8px; }
+      .brand { justify-content: center; padding: 4px 0 12px 0; }
+      .brand-title, .nav-section-label, .nav-item span { display: none; }
+      .nav-item { justify-content: center; padding: 9px 0; }
+      .main-sticky-bar-inner { padding: 0 20px; }
+      .main-workspace-inner { padding: 20px 20px 36px 20px; }
       .summary-grid { grid-template-columns: repeat(2, 1fr); }
-      .breakdowns-grid { grid-template-columns: 1fr; }
       .subscriptions-grid { grid-template-columns: 1fr; }
       .budget-row { grid-template-columns: 140px 1fr 100px 90px; }
       .budget-row .budget-spent-total { display: none; }
     }
+    @media (max-width: 860px) {
+      .breakdowns-grid { grid-template-columns: 1fr; }
+    }
     @media (max-width: 640px) {
       .app-shell { flex-direction: column; }
-      .sidebar { width: 100%; height: auto; position: static; flex-direction: row; align-items: center; border-right: none; border-bottom: 1px solid var(--border); overflow-x: auto; }
-      .nav-menu { flex-direction: row; }
+      .sidebar { width: 100%; height: auto; position: static; flex-direction: row; align-items: center; border-right: none; border-bottom: 1px solid var(--border); overflow-x: auto; padding: 10px 12px; gap: 6px; }
+      .brand { padding: 0 8px 0 0; margin-bottom: 0; border-bottom: none; }
+      .sidebar-nav-root { flex-direction: row; align-items: center; gap: 4px; }
+      .nav-group { flex-direction: row; margin-bottom: 0; gap: 4px; }
+      .nav-group-system { margin-top: 0; padding-top: 0; border-top: none; margin-left: auto; }
+      .nav-item { padding: 8px 10px; }
+      .main-sticky-bar-inner { padding: 0 14px; }
+      .main-workspace-inner { padding: 16px 14px 32px 14px; }
       .summary-grid { grid-template-columns: 1fr; }
       .accounts-grid { grid-template-columns: 1fr; }
       .wallet-card, .wallet-card-add { max-width: 100%; }
@@ -3303,34 +3888,43 @@
 
 <div class="app-shell">
   <!-- ========================================================================
-       1. LEFT SIDEBAR
+       1. LEFT SIDEBAR (Compact SaaS Navigation)
        ======================================================================== -->
   <aside class="sidebar">
-    <div>
-      <div class="brand">
-        <div class="brand-title">Fin<span class="brand-accent">Pilot</span></div>
-        <div class="brand-tagline">Your Money. A Brighter Tomorrow.</div>
-      </div>
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <rect x="2" y="2" width="20" height="20" rx="6" fill="#111113"/>
+          <path d="M7.5 15.5L11 10.5L13.5 12.8L16.5 8.5" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="16.5" cy="8.5" r="2" fill="#ff4f17"/>
+        </svg>
+      </span>
+      <div class="brand-title">Fin<span class="brand-accent">Pilot</span><span class="brand-dot" aria-hidden="true"></span></div>
+    </div>
 
-      <nav class="nav-menu">
-        <a class="nav-item active" id="nav-dashboard">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+    <nav class="sidebar-nav-root" aria-label="Primary Navigation">
+      <div class="nav-group">
+        <div class="nav-section-label">Overview</div>
+        <a class="nav-item active" id="nav-dashboard" title="Dashboard" onclick="scrollToDashboardSection('top', this, 'Dashboard')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="9" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="5" rx="1.5"></rect>
+            <rect x="14" y="12" width="7" height="9" rx="1.5"></rect>
+            <rect x="3" y="16" width="7" height="5" rx="1.5"></rect>
           </svg>
           <span>Dashboard</span>
         </a>
 
-        <a class="nav-item" id="nav-accounts" onclick="openAccountsModal()">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+        <a class="nav-item" id="nav-accounts" title="Accounts" onclick="openAccountsModal()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="5" width="20" height="14" rx="2"></rect>
             <line x1="2" y1="10" x2="22" y2="10"></line>
           </svg>
           <span>Accounts</span>
         </a>
 
-        <a class="nav-item" id="nav-transactions" onclick="document.querySelector('.transactions-card').scrollIntoView({ behavior: 'smooth' })">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <a class="nav-item" id="nav-transactions" title="Transactions" onclick="scrollToDashboardSection('.transactions-card', this, 'Transactions')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="17 1 21 5 17 9"></polyline>
             <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
             <polyline points="7 23 3 19 7 15"></polyline>
@@ -3339,26 +3933,27 @@
           <span>Transactions</span>
         </a>
 
-        <a class="nav-item" id="nav-categories" onclick="openCategoriesModal()">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="3" width="7" height="7"></rect>
-            <rect x="14" y="3" width="7" height="7"></rect>
-            <rect x="14" y="14" width="7" height="7"></rect>
-            <rect x="3" y="14" width="7" height="7"></rect>
+        <a class="nav-item" id="nav-categories" title="Categories" onclick="openCategoriesModal()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
+            <line x1="7" y1="7" x2="7.01" y2="7"></line>
           </svg>
           <span>Categories</span>
         </a>
+      </div>
 
-        <a class="nav-item" id="nav-budgets" onclick="document.querySelector('.budget-section').scrollIntoView({ behavior: 'smooth' })">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <div class="nav-group">
+        <div class="nav-section-label">Cash Flow</div>
+        <a class="nav-item" id="nav-budgets" title="Budgets" onclick="scrollToDashboardSection('.budget-section', this, 'Budgets')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path>
             <path d="M22 12A10 10 0 0 0 12 2v10z"></path>
           </svg>
           <span>Budgets</span>
         </a>
 
-        <a class="nav-item" id="nav-subscriptions" onclick="document.querySelector('.subscriptions-section').scrollIntoView({ behavior: 'smooth' })">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <a class="nav-item" id="nav-subscriptions" title="Subscriptions" onclick="scrollToDashboardSection('.subscriptions-section', this, 'Subscriptions')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
             <line x1="16" y1="2" x2="16" y2="6"></line>
             <line x1="8" y1="2" x2="8" y2="6"></line>
@@ -3366,36 +3961,43 @@
           </svg>
           <span>Subscriptions</span>
         </a>
+      </div>
 
-        <a class="nav-item" id="nav-deposits" onclick="document.querySelector('.deposits-section')?.scrollIntoView({ behavior: 'smooth' })">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 21h18"></path>
-            <path d="M5 21V7l7-4 7 4v14"></path>
-            <path d="M9 21v-6h6v6"></path>
+      <div class="nav-group">
+        <div class="nav-section-label">Wealth</div>
+        <a class="nav-item" id="nav-deposits" title="Deposits (FD/RD)" onclick="scrollToDashboardSection('.deposits-section', this, 'Deposits (FD/RD)')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="21" x2="21" y2="21"></line>
+            <line x1="5" y1="17" x2="5" y2="10"></line>
+            <line x1="9.5" y1="17" x2="9.5" y2="10"></line>
+            <line x1="14.5" y1="17" x2="14.5" y2="10"></line>
+            <line x1="19" y1="17" x2="19" y2="10"></line>
+            <polygon points="12 3 21 8 3 8"></polygon>
           </svg>
           <span>Deposits (FD/RD)</span>
         </a>
 
-        <a class="nav-item" id="nav-investments" onclick="document.querySelector('.investments-section')?.scrollIntoView({ behavior: 'smooth' })">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <a class="nav-item" id="nav-investments" title="Investments" onclick="scrollToDashboardSection('.investments-section', this, 'Investments')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
             <polyline points="16 7 22 7 22 13"></polyline>
           </svg>
           <span>Investments</span>
         </a>
 
-        <a class="nav-item" id="nav-property" onclick="document.querySelector('.property-section')?.scrollIntoView({ behavior: 'smooth' })">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+        <a class="nav-item" id="nav-property" title="Real Estate" onclick="scrollToDashboardSection('.property-section', this, 'Real Estate & Plots')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V10z"></path>
+            <polyline points="9 21 9 13 15 13 15 21"></polyline>
           </svg>
           <span>Real Estate</span>
         </a>
+      </div>
 
-        <div class="nav-divider"></div>
-
-        <a class="nav-item">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <div class="nav-group nav-group-system">
+        <div class="nav-section-label">System</div>
+        <a class="nav-item" id="nav-reports" title="Reports" onclick="scrollToDashboardSection('.breakdowns-grid', this, 'Reports')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
             <line x1="18" y1="20" x2="18" y2="10"></line>
             <line x1="12" y1="20" x2="12" y2="4"></line>
             <line x1="6" y1="20" x2="6" y2="14"></line>
@@ -3403,60 +4005,70 @@
           <span>Reports</span>
         </a>
 
-        <a class="nav-item" id="nav-settings" onclick="openSettingsModal()">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <a class="nav-item" id="nav-settings" title="Settings" onclick="openSettingsModal()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"></circle>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
           </svg>
           <span>Settings</span>
         </a>
-      </nav>
-    </div>
-
-    <!-- Sidebar Bottom Promo -->
-    <div class="sidebar-promo">
-      <div class="promo-graphic">
-        <svg width="70" height="52" viewBox="0 0 80 60" fill="none">
-          <!-- 3D Gold Coin -->
-          <circle cx="28" cy="38" r="18" fill="url(#coinGrad)" stroke="#f59e0b" stroke-width="1.5"/>
-          <circle cx="28" cy="38" r="13" fill="none" stroke="#d97706" stroke-width="1" stroke-dasharray="2 2"/>
-          <text x="28" y="44" font-family="monospace" font-size="16" font-weight="bold" fill="#78350f" text-anchor="middle">₹</text>
-          
-          <!-- Rising Emerald 3D Bars -->
-          <rect x="42" y="32" width="8" height="20" rx="2" fill="#059669"/>
-          <rect x="53" y="24" width="8" height="28" rx="2" fill="#10b981"/>
-          <rect x="64" y="14" width="8" height="38" rx="2" fill="#34d399"/>
-
-          <!-- Growth Arrow -->
-          <path d="M40 26 L68 8 M68 8 L58 8 M68 8 L68 18" stroke="#6ee7b7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-
-          <defs>
-            <linearGradient id="coinGrad" x1="10" y1="20" x2="46" y2="56" gradientUnits="userSpaceOnUse">
-              <stop stop-color="#fef08a"/>
-              <stop offset="0.5" stop-color="#fbbf24"/>
-              <stop offset="1" stop-color="#d97706"/>
-            </linearGradient>
-          </defs>
-        </svg>
       </div>
-      <div class="promo-title-small">Small Steps</div>
-      <div class="promo-title-bold">Big Financial Freedom</div>
-      <div class="promo-sub">Track. Plan. Grow.<br>All in one place.</div>
-    </div>
+    </nav>
   </aside>
 
   <!-- ========================================================================
        2. MAIN DASHBOARD CONTENT
        ======================================================================== -->
   <main class="main-content">
-    <!-- Slim Sticky Top-Right Utility Bar (Always Visible Across Every Section) -->
+    <!-- Crisp 52px Sticky SaaS Header Bar -->
     <div class="main-sticky-bar" id="main-sticky-bar">
-      <button type="button" class="global-privacy-btn" id="global-privacy-toggle-btn" data-privacy-toggle="true" onclick="toggleCardBalances()" title="Show balances across FinPilot" aria-label="Show balances across FinPilot" aria-pressed="false">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
-        <span>Show balances</span>
-      </button>
+      <div class="main-sticky-bar-inner">
+        <div class="sticky-breadcrumb" id="workspace-breadcrumb">
+          <span class="sticky-breadcrumb-root">FinPilot</span>
+          <span class="sticky-breadcrumb-sep">/</span>
+          <span class="sticky-breadcrumb-active" id="sticky-section-label">Dashboard</span>
+        </div>
+        <div class="sticky-bar-right">
+          <!-- Monochrome Theme Switcher -->
+          <div class="theme-toggle-pill" id="header-theme-toggle" onclick="toggleTheme()" title="Toggle Theme (Light / Dark)" role="button" tabindex="0" aria-label="Toggle Light or Dark Theme">
+            <div class="theme-toggle-btn btn-sun" id="header-sun-btn">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="5"></circle>
+                <line x1="12" y1="1" x2="12" y2="3"></line>
+                <line x1="12" y1="21" x2="12" y2="23"></line>
+                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                <line x1="1" y1="12" x2="3" y2="12"></line>
+                <line x1="21" y1="12" x2="23" y2="12"></line>
+                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+              </svg>
+            </div>
+            <div class="theme-toggle-btn btn-moon" id="header-moon-btn">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Single Global Privacy Toggle -->
+          <button type="button" class="global-privacy-btn" id="global-privacy-toggle-btn" data-privacy-toggle="true" onclick="toggleCardBalances()" title="Show balances across FinPilot" aria-label="Show balances across FinPilot" aria-pressed="false">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+            <span>Show balances</span>
+          </button>
+
+          <!-- Compact Avatar Shortcut to Profile / Settings -->
+          <button type="button" class="user-profile-pill" id="header-profile-pill" onclick="openSettingsModal(true)" title="Profile & preferences" aria-label="Profile and preferences">
+            <span class="user-avatar-circle" id="header-user-initials">V</span>
+            <span class="user-name" id="header-user-name" style="display: none;">Vignesh</span>
+            <span class="user-role-badge" id="header-user-role" style="display: none;">Owner</span>
+          </button>
+        </div>
+      </div>
     </div>
-    <!-- Header Row -->
+
+    <div class="main-workspace-inner">
+    <!-- Clean Decluttered Greeting Row (Greeting left, Month selector right ONLY) -->
     <header class="dashboard-header">
       <div class="header-greeting">
         <h1 id="dashboard-greeting">Good morning, Vignesh</h1>
@@ -3464,68 +4076,39 @@
       </div>
 
       <div class="header-actions">
-        <!-- Month Picker Control (Past Months up to Current Month) -->
+        <!-- Month Picker Control (Past Months up to Current Month, Clean "December 2026" Format) -->
         <div class="month-picker-pill" title="Select Reporting Month (up to current month)">
           <button type="button" class="month-nav-btn" onclick="shiftMonth(-1)" aria-label="Previous Month" title="Previous Month">&#8249;</button>
-          <input type="month" id="month-select" aria-label="Reporting Month" oninput="onMonthChange()" onchange="onMonthChange()">
+          <div class="month-display-wrap">
+            <button type="button" class="month-display-btn" id="month-display-btn" onclick="openNativeMonthPicker()" aria-label="Choose Reporting Month">
+              <span id="month-display-label">December 2026</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity: 0.65;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            </button>
+            <input type="month" id="month-select" aria-label="Reporting Month" oninput="onMonthChange()" onchange="onMonthChange()">
+          </div>
           <button type="button" id="month-next-btn" class="month-nav-btn" onclick="shiftMonth(1)" aria-label="Next Month" title="Next Month">&#8250;</button>
         </div>
-
-        <!-- Theme Toggle Switcher Pill (Compact) -->
-        <div class="theme-toggle-pill" id="header-theme-toggle" onclick="toggleTheme()" title="Toggle Theme (Dark / Light)">
-          <div class="theme-toggle-btn btn-sun" id="header-sun-btn">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <circle cx="12" cy="12" r="5"></circle>
-              <line x1="12" y1="1" x2="12" y2="3"></line>
-              <line x1="12" y1="21" x2="12" y2="23"></line>
-              <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
-              <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
-              <line x1="1" y1="12" x2="3" y2="12"></line>
-              <line x1="21" y1="12" x2="23" y2="12"></line>
-              <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
-              <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
-            </svg>
-          </div>
-          <div class="theme-toggle-btn btn-moon" id="header-moon-btn">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-            </svg>
-          </div>
-        </div>
-
-        <!-- Profile Pill (Session-ready: displays currentUser initials, displayName, and Owner badge when role === ADMIN) -->
-        <button type="button" class="user-profile-pill" id="header-profile-pill" onclick="openSettingsModal(true)" title="Edit display name & preferences" aria-label="Edit display name and preferences">
-          <span class="user-avatar-circle" id="header-user-initials">FP</span>
-          <span class="user-name" id="header-user-name">Guest</span>
-          <span class="user-role-badge" id="header-user-role" style="display: none;">Owner</span>
-        </button>
-
-        <button class="btn-subtle" onclick="openBudgetModal()">+ Set Budget</button>
-        <button class="btn-emerald" onclick="openTxModal()">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-            <line x1="12" y1="5" x2="12" y2="19"></line>
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-          </svg>
-          Record Transaction
-        </button>
       </div>
     </header>
 
-    <!-- 3. Four Financial Summary Cards -->
+    <!-- 3. Editorial Hero + Secondary Financial Summary Cards -->
     <section class="summary-grid">
-      <!-- Total Balance -->
-      <div class="summary-card">
+      <!-- Matte-Obsidian Hero Card: Total Balance -->
+      <div class="summary-card summary-card-hero">
         <div class="summary-card-header">
-          <div class="summary-icon-box icon-box-balance">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <rect x="2" y="4" width="20" height="16" rx="2"></rect>
-              <line x1="2" y1="10" x2="22" y2="10"></line>
-            </svg>
+          <div class="hero-header-left">
+            <div class="summary-icon-box icon-box-balance">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="2" y="4" width="20" height="16" rx="2"></rect>
+                <line x1="2" y1="10" x2="22" y2="10"></line>
+              </svg>
+            </div>
+            <span class="summary-label">Total Balance</span>
           </div>
-          <span class="summary-label">Total Balance</span>
+          <span class="hero-inline-pill" id="hero-trend-pill">Active</span>
         </div>
         <div>
-          <div class="summary-amount" id="card-total-balance">₹ 0.00</div>
+          <div class="summary-amount" id="card-total-balance">₹ ••••••</div>
           <div class="summary-sub" id="card-accounts-count">Across active accounts</div>
         </div>
       </div>
@@ -3534,7 +4117,7 @@
       <div class="summary-card">
         <div class="summary-card-header">
           <div class="summary-icon-box icon-box-income">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <line x1="7" y1="17" x2="17" y2="7"></line>
               <polyline points="7 7 17 7 17 17"></polyline>
             </svg>
@@ -3542,7 +4125,7 @@
           <span class="summary-label">Total Income</span>
         </div>
         <div>
-          <div class="summary-amount" id="card-total-income" style="color: var(--income);">₹ 0.00</div>
+          <div class="summary-amount" id="card-total-income">₹ ••••••</div>
           <div class="summary-sub">Operating inflows</div>
         </div>
       </div>
@@ -3551,7 +4134,7 @@
       <div class="summary-card">
         <div class="summary-card-header">
           <div class="summary-icon-box icon-box-expense">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <line x1="17" y1="7" x2="7" y2="17"></line>
               <polyline points="17 17 7 17 7 7"></polyline>
             </svg>
@@ -3559,8 +4142,8 @@
           <span class="summary-label">Total Expenses</span>
         </div>
         <div>
-          <div class="summary-amount" id="card-total-expense" style="color: var(--expense);">₹ 0.00</div>
-          <div class="summary-sub" style="color: var(--text-dim);">Operating outflows</div>
+          <div class="summary-amount" id="card-total-expense">₹ ••••••</div>
+          <div class="summary-sub">Operating outflows</div>
         </div>
       </div>
 
@@ -3568,7 +4151,7 @@
       <div class="summary-card">
         <div class="summary-card-header">
           <div class="summary-icon-box icon-box-flow">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
               <polyline points="17 6 23 6 23 12"></polyline>
             </svg>
@@ -3576,11 +4159,44 @@
           <span class="summary-label">Net Cash Flow</span>
         </div>
         <div>
-          <div class="summary-amount" id="card-net-cashflow">₹ 0.00</div>
+          <div class="summary-amount" id="card-net-cashflow">₹ ••••••</div>
           <div class="summary-sub" id="card-transfers-note">Transfers excluded</div>
         </div>
       </div>
     </section>
+
+    <!-- 3.1. Compact 3-Tile Quick Actions (1-Click Transaction Entry) -->
+    <div class="quick-actions-row" id="overview-quick-actions">
+      <button type="button" class="quick-action-tile is-primary" onclick="openTxModal('EXPENSE')">
+        <span class="qa-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+        </span>
+        <span class="qa-text">
+          <span class="qa-title">+ Expense</span>
+          <span class="qa-sub">Log debit or merchant spend</span>
+        </span>
+      </button>
+
+      <button type="button" class="quick-action-tile" onclick="openTxModal('INCOME')">
+        <span class="qa-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
+        </span>
+        <span class="qa-text">
+          <span class="qa-title">+ Income</span>
+          <span class="qa-sub">Salary, freelance, or credit</span>
+        </span>
+      </button>
+
+      <button type="button" class="quick-action-tile" onclick="openTxModal('TRANSFER')">
+        <span class="qa-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
+        </span>
+        <span class="qa-text">
+          <span class="qa-title">Transfer</span>
+          <span class="qa-sub">Move funds between accounts</span>
+        </span>
+      </button>
+    </div>
 
     <!-- 3a. Dashboard Urgent Shortfall Strip (Shown ONLY when urgentAtRiskCount > 0) -->
     <div class="urgent-shortfall-strip" id="urgent-shortfall-strip" role="alert">
@@ -3596,23 +4212,17 @@
       </div>
     </div>
 
-    <!-- 3. Accounts & Wallets (Source Data) -->
+    <!-- 3. Accounts & Wallets (Source Data — Clean Single Header Action) -->
     <section class="accounts-section glass-card" style="margin-bottom: 24px;">
       <div class="accounts-header-row">
         <div class="accounts-header-left">
           <div class="card-title">
             <span>Accounts & Wallets</span>
-            <span class="card-tag" id="accounts-count-badge">Active</span>
+            <span class="card-tag" id="accounts-count-badge" style="background: var(--pill-inactive-bg); color: var(--pill-inactive-text); border-color: transparent;">Active</span>
           </div>
-          <span class="accounts-total-pill" id="accounts-total-balance-text" title="Combined derived balance across all accounts">Total: ₹ 0.00</span>
-          <button type="button" class="btn-privacy-eye" id="toggle-card-balances-btn" data-privacy-toggle="true" onclick="toggleCardBalances()" title="Show balances across FinPilot" aria-label="Show balances across FinPilot" aria-pressed="false">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
-            <span>Show balances</span>
-          </button>
         </div>
         <div class="accounts-header-actions">
-          <button class="btn-subtle" style="padding: 4px 11px; font-size: 11px; white-space: nowrap;" onclick="openCategoriesModal()">Manage Categories</button>
-          <button class="btn-subtle" style="padding: 4px 11px; font-size: 11px; white-space: nowrap;" onclick="openAccountsModal()">+ Add Account</button>
+          <button class="btn-subtle" style="padding: 5px 13px; font-size: 12px; white-space: nowrap;" onclick="openAccountsModal()">+ Add Account</button>
         </div>
       </div>
       <div class="accounts-grid" id="accounts-grid-container">
@@ -3620,52 +4230,54 @@
       </div>
     </section>
 
-    <!-- 4. Expense & Income Breakdowns -->
+    <!-- 4. Editorial Dot-Matrix Breakdown + Matte-Black Top Categories -->
     <section class="breakdowns-grid">
-      <!-- Expense Breakdown -->
+      <!-- Dot-Matrix Vertical Bar Chart Card -->
       <div class="glass-card breakdown-card">
-        <div class="card-header-row">
+        <div class="card-header-row" style="flex-wrap: wrap; gap: 8px;">
           <div class="card-title">
-            <span>Expense Breakdown</span>
+            <span id="breakdown-chart-heading">Spending <span class="heading-muted">overview</span></span>
           </div>
-          <span class="card-tag" id="expense-month-tag">This Month</span>
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <div class="segmented-switch-track" id="breakdown-mode-tabs">
+              <button type="button" class="segmented-switch-btn active" data-mode="EXPENSE" onclick="setBreakdownMode('EXPENSE')">Expense</button>
+              <button type="button" class="segmented-switch-btn" data-mode="INCOME" onclick="setBreakdownMode('INCOME')">Income</button>
+            </div>
+            <span class="card-tag" id="expense-month-tag">This Month</span>
+          </div>
         </div>
 
-        <div class="breakdown-body">
-          <div class="donut-container" id="expense-donut">
-            <div class="donut-hole">
-              <span class="donut-total-text" id="expense-donut-total">₹ 0</span>
-              <span class="donut-sub-text">Total</span>
-            </div>
+        <div class="dot-matrix-wrap">
+          <div class="dot-matrix-chart" id="breakdown-dot-matrix">
+            <div style="font-size: 12px; color: var(--text-muted); width: 100%; text-align: center; padding: 36px 0;">No expense records for this period.</div>
           </div>
-          <div class="breakdown-legend" id="expense-legend-list">
-            <div style="font-size: 12px; color: var(--text-muted); padding: 8px 0;">No expense data for this period.</div>
+          <div class="dot-matrix-footer-meta">
+            <div class="dot-matrix-footer-left">
+              <span id="breakdown-total-label">Total spending</span>
+              <span class="dot-matrix-total-val" id="expense-donut-total">₹ ••••••</span>
+            </div>
+            <span class="dot-matrix-avg" id="breakdown-avg-display"></span>
           </div>
         </div>
-        <div id="expense-breakdown-footer"></div>
       </div>
 
-      <!-- Income Breakdown -->
-      <div class="glass-card breakdown-card">
+      <!-- Matte-Black Top Categories Card -->
+      <div class="glass-card breakdown-card top-categories-card">
         <div class="card-header-row">
           <div class="card-title">
-            <span>Income Breakdown</span>
+            <span>Top <span class="heading-muted">categories</span></span>
           </div>
           <span class="card-tag" id="income-month-tag">This Month</span>
         </div>
 
-        <div class="breakdown-body">
-          <div class="donut-container" id="income-donut">
-            <div class="donut-hole">
-              <span class="donut-total-text" id="income-donut-total">₹ 0</span>
-              <span class="donut-sub-text">Total</span>
-            </div>
-          </div>
-          <div class="breakdown-legend" id="income-legend-list">
-            <div style="font-size: 12px; color: var(--text-muted); padding: 8px 0;">No income data for this period.</div>
-          </div>
+        <div class="top-cat-list" id="expense-legend-list">
+          <div style="font-size: 12px; color: #8e9299; padding: 12px 0;">No category activity recorded for this period.</div>
         </div>
-        <div id="income-breakdown-footer"></div>
+        <div id="expense-breakdown-footer"></div>
+        <!-- Preserved hidden anchors for strict backwards ID compatibility -->
+        <span id="income-donut-total" style="display: none;"></span>
+        <div id="income-legend-list" style="display: none;"></div>
+        <div id="income-breakdown-footer" style="display: none;"></div>
       </div>
     </section>
 
@@ -3695,7 +4307,7 @@
           <div class="card-header-row" style="flex-wrap: wrap; gap: 8px;">
             <div class="card-title">
               <span>Upcoming Payments</span>
-              <span class="card-tag" style="color: #38bdf8; border-color: rgba(56, 189, 248, 0.28);">Next 30 Days</span>
+              <span class="card-tag" style="background: var(--pill-blue-bg); color: var(--pill-blue-text); border-color: var(--border);">Next 30 Days</span>
             </div>
             <span class="card-tag" id="upcoming-total-pill" style="font-family: monospace; font-weight: 700;">₹ 0.00 due</span>
           </div>
@@ -3905,139 +4517,24 @@
         <div style="font-size: 12px; color: var(--text-muted); padding: 12px 0;">Loading transactions...</div>
       </div>
     </section>
+    </div>
   </main>
-
-  <!-- ========================================================================
-       7. RIGHT AI / CFO PANEL
-       ======================================================================== -->
-  <aside class="ai-panel">
-    <div>
-      <!-- AI Brain Illustration (Vector SVG with Glowing Circuits) -->
-      <div class="ai-brain-graphic">
-        <svg width="180" height="150" viewBox="0 0 200 170" fill="none">
-          <defs>
-            <radialGradient id="brainGlow" cx="50%" cy="50%" r="50%">
-              <stop offset="0%" stop-color="#34d399" stop-opacity="0.8"/>
-              <stop offset="60%" stop-color="#10b981" stop-opacity="0.4"/>
-              <stop offset="100%" stop-color="#059669" stop-opacity="0"/>
-            </radialGradient>
-            <linearGradient id="neuralGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="#6ee7b7"/>
-              <stop offset="50%" stop-color="#10b981"/>
-              <stop offset="100%" stop-color="#047857"/>
-            </linearGradient>
-          </defs>
-
-          <!-- Outer Glow Circle -->
-          <circle cx="100" cy="85" r="75" fill="url(#brainGlow)"/>
-
-          <!-- Left Hemisphere Curves -->
-          <path d="M96 35 C70 35, 45 52, 45 80 C45 98, 55 110, 68 120 C76 126, 85 138, 96 142" 
-                stroke="url(#neuralGrad)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-          <path d="M96 50 C80 50, 60 62, 60 82 C60 95, 70 105, 80 114 C86 120, 92 128, 96 132" 
-                stroke="#34d399" stroke-width="1.8" fill="none" stroke-dasharray="3 3"/>
-          <path d="M75 65 C68 75, 68 90, 78 98 C86 104, 94 100, 96 90" 
-                stroke="#10b981" stroke-width="1.8" fill="none"/>
-
-          <!-- Right Hemisphere Curves -->
-          <path d="M104 35 C130 35, 155 52, 155 80 C155 98, 145 110, 132 120 C124 126, 115 138, 104 142" 
-                stroke="url(#neuralGrad)" stroke-width="2.5" fill="none" stroke-linecap="round"/>
-          <path d="M104 50 C120 50, 140 62, 140 82 C140 95, 130 105, 120 114 C114 120, 108 128, 104 132" 
-                stroke="#34d399" stroke-width="1.8" fill="none" stroke-dasharray="3 3"/>
-          <path d="M125 65 C132 75, 132 90, 122 98 C114 104, 106 100, 104 90" 
-                stroke="#10b981" stroke-width="1.8" fill="none"/>
-
-          <!-- Neural Synapse Nodes -->
-          <circle cx="68" cy="58" r="3.5" fill="#a7f3d0"/>
-          <circle cx="132" cy="58" r="3.5" fill="#a7f3d0"/>
-          <circle cx="50" cy="85" r="3.5" fill="#6ee7b7"/>
-          <circle cx="150" cy="85" r="3.5" fill="#6ee7b7"/>
-          <circle cx="75" cy="118" r="3" fill="#34d399"/>
-          <circle cx="125" cy="118" r="3" fill="#34d399"/>
-          <circle cx="100" cy="40" r="3" fill="#a7f3d0"/>
-          <circle cx="100" cy="138" r="3" fill="#10b981"/>
-
-          <!-- Interconnectors -->
-          <line x1="68" y1="58" x2="80" y2="78" stroke="#34d399" stroke-width="1"/>
-          <line x1="132" y1="58" x2="120" y2="78" stroke="#34d399" stroke-width="1"/>
-          <line x1="50" y1="85" x2="75" y2="98" stroke="#10b981" stroke-width="1"/>
-          <line x1="150" y1="85" x2="125" y2="98" stroke="#10b981" stroke-width="1"/>
-          <line x1="96" y1="75" x2="104" y2="75" stroke="#a7f3d0" stroke-width="1.5"/>
-          <line x1="96" y1="105" x2="104" y2="105" stroke="#a7f3d0" stroke-width="1.5"/>
-        </svg>
-      </div>
-
-      <div class="ai-header-title">
-        Smarter Financial Decisions with <span class="highlight">FinPilot</span>
-      </div>
-      <div class="ai-header-sub">
-        Track your money, understand your habits, and achieve your goals — all in one place.
-      </div>
-
-      <!-- 3 Product Conceptual Cards -->
-      <div class="ai-cards-stack">
-        <!-- Card 1 -->
-        <div class="ai-feature-card">
-          <div class="ai-card-icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <line x1="18" y1="20" x2="18" y2="10"></line>
-              <line x1="12" y1="20" x2="12" y2="4"></line>
-              <line x1="6" y1="20" x2="6" y2="14"></line>
-            </svg>
-          </div>
-          <div>
-            <div class="ai-card-title">Understand your spending</div>
-            <div class="ai-card-desc">Clear insights into where your money goes.</div>
-          </div>
-        </div>
-
-        <!-- Card 2 -->
-        <div class="ai-feature-card">
-          <div class="ai-card-icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <circle cx="12" cy="12" r="10"></circle>
-              <circle cx="12" cy="12" r="6"></circle>
-              <circle cx="12" cy="12" r="2"></circle>
-            </svg>
-          </div>
-          <div>
-            <div class="ai-card-title">Stay on budget</div>
-            <div class="ai-card-desc">Set limits and track progress in real time.</div>
-          </div>
-        </div>
-
-        <!-- Card 3 -->
-        <div class="ai-feature-card">
-          <div class="ai-card-icon">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"></path>
-              <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
-            </svg>
-          </div>
-          <div>
-            <div class="ai-card-title">Build a better tomorrow</div>
-            <div class="ai-card-desc">Make informed decisions for long-term growth.</div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Bottom CTA Button -->
-    <div>
-      <button class="ai-cta-btn" onclick="openTxModal()">
-        <span>Let's Build Your Financial Future</span>
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
-          <line x1="5" y1="12" x2="19" y2="12"></line>
-          <polyline points="12 5 19 12 12 19"></polyline>
-        </svg>
-      </button>
-    </div>
-  </aside>
 </div>
 
 <!-- ========================================================================
      MODALS FOR INTERACTIVE WORKFLOWS
      ======================================================================== -->
+
+<!-- Modal 0: Clean Transaction Detail Sheet -->
+<div class="modal-overlay" id="tx-detail-modal" onclick="if (event.target === this) closeModals()">
+  <div class="modal-box tx-detail-sheet">
+    <div class="modal-header" style="margin-bottom: 10px;">
+      <div class="modal-title" style="font-size: 14px; color: var(--text-muted); font-weight: 600;">Transaction Details</div>
+      <button class="modal-close" onclick="closeModals()">&times;</button>
+    </div>
+    <div id="tx-detail-body"></div>
+  </div>
+</div>
 
 <!-- Modal 1: Record Transaction -->
 <div class="modal-overlay" id="tx-modal">
@@ -5219,9 +5716,13 @@
   let pendingConfirmAction = null;
   let isTransactionsExpanded = false;
   let currentCategorySummary = null;
+  let breakdownMode = 'EXPENSE';
+  let selectedDotCategoryIdx = null;
+  let lastBudgetsList = [];
   let isExpenseBreakdownExpanded = false;
   let isIncomeBreakdownExpanded = false;
   const PRIVACY_SESSION_KEY = 'finpilot_show_balances';
+  let activeTxDetailId = null;
   function loadPrivacySessionState() {
     try {
       return window.sessionStorage.getItem(PRIVACY_SESSION_KEY) === 'true';
@@ -5396,7 +5897,7 @@
   const THEME_KEY = 'finpilot-theme';
 
   function initTheme() {
-    const savedTheme = localStorage.getItem(THEME_KEY) || 'dark';
+    const savedTheme = localStorage.getItem(THEME_KEY) || 'light';
     applyTheme(savedTheme);
   }
 
@@ -5426,12 +5927,12 @@
   }
 
   function toggleTheme() {
-    const current = document.documentElement.getAttribute('data-theme') || 'dark';
+    const current = document.documentElement.getAttribute('data-theme') || 'light';
     setTheme(current === 'dark' ? 'light' : 'dark');
   }
 
   function openSettingsModal(focusName = false) {
-    const current = document.documentElement.getAttribute('data-theme') || 'dark';
+    const current = document.documentElement.getAttribute('data-theme') || 'light';
     const darkOpt = document.getElementById('opt-theme-dark');
     const lightOpt = document.getElementById('opt-theme-light');
     if (darkOpt && lightOpt) {
@@ -5466,13 +5967,24 @@
       .replace(/'/g, '&#39;');
   }
 
-  // Format integer paise into INR formatted rupee string
+  // Format integer paise into INR formatted rupee string (consistent ₹0.00 spacing)
   function formatPaise(paise) {
     const isNegative = paise < 0;
     const abs = Math.abs(paise);
     const rupees = Math.floor(abs / 100);
     const remainder = abs % 100;
-    return `${isNegative ? '− ' : ''}₹ ${rupees.toLocaleString('en-IN')}.${remainder.toString().padStart(2, '0')}`;
+    return `${isNegative ? '−' : ''}₹${rupees.toLocaleString('en-IN')}.${remainder.toString().padStart(2, '0')}`;
+  }
+
+  // Format integer paise into editorial INR HTML with muted grey .00 decimals
+  function formatPaiseEditorialHtml(paise, opts = {}) {
+    if (!showCardBalances) return '₹ ••••••';
+    const isNegative = paise < 0;
+    const abs = Math.abs(paise);
+    const rupees = Math.floor(abs / 100);
+    const remainder = abs % 100;
+    const signPrefix = isNegative ? '−' : (opts.signed && paise > 0 ? '+' : '');
+    return `${signPrefix}₹${rupees.toLocaleString('en-IN')}<span class="paise-dec">.${remainder.toString().padStart(2, '0')}</span>`;
   }
 
   // Format rupee input to integer paise
@@ -5499,6 +6011,7 @@
     hideSubBrandSuggestions();
     pendingConfirmAction = null;
     activeAccountDetailId = null;
+    activeTxDetailId = null;
   }
 
   function openConfirmModal(title, msg, warning, onConfirm) {
@@ -5517,8 +6030,12 @@
     }
   });
 
-  function openTxModal() {
+  function openTxModal(presetType = null) {
     document.getElementById('modal-tx-date').value = getLocalTodayISO();
+    const typeEl = document.getElementById('modal-tx-type');
+    if (presetType && typeEl) {
+      typeEl.value = presetType;
+    }
     const descEl = document.getElementById('modal-tx-desc');
     const merIdEl = document.getElementById('modal-tx-merchant-id');
     if (descEl) descEl.value = '';
@@ -5641,7 +6158,7 @@
       const remainingAfter = maxAllowed - proposedTotal;
       if (statusEl) {
         statusEl.textContent = `✓ Budget within capacity (Remaining: ${formatPaise(remainingAfter)})`;
-        statusEl.style.background = 'rgba(16, 185, 129, 0.18)';
+        statusEl.style.background = 'var(--pill-green-bg)';
         statusEl.style.color = 'var(--income)';
       }
       if (submitBtn) submitBtn.disabled = false;
@@ -5948,16 +6465,39 @@
     return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
   }
 
+  function formatFullMonthDisplay(monthStr) {
+    const [yearStr, mStr] = (monthStr || getLocalCurrentMonth()).split('-');
+    const d = new Date(parseInt(yearStr, 10), parseInt(mStr, 10) - 1, 1);
+    return `${d.toLocaleDateString('en-US', { month: 'long' })} ${d.getFullYear()}`;
+  }
+
+  function openNativeMonthPicker() {
+    const inputEl = document.getElementById('month-select');
+    if (!inputEl) return;
+    if (typeof inputEl.showPicker === 'function') {
+      try {
+        inputEl.showPicker();
+        return;
+      } catch {}
+    }
+    inputEl.focus();
+    inputEl.click();
+  }
+
   function updateMonthPickerBounds() {
     const maxMonth = getLocalCurrentMonth();
     const inputEl = document.getElementById('month-select');
     const nextBtn = document.getElementById('month-next-btn');
+    const displayEl = document.getElementById('month-display-label');
     if (inputEl) {
       inputEl.max = maxMonth;
       if (currentMonth > maxMonth) {
         currentMonth = maxMonth;
       }
       inputEl.value = currentMonth;
+    }
+    if (displayEl) {
+      displayEl.textContent = formatFullMonthDisplay(currentMonth);
     }
     if (nextBtn) {
       nextBtn.disabled = currentMonth >= maxMonth;
@@ -6159,6 +6699,7 @@
         }
       }
 
+      lastBudgetsList = Array.isArray(budgets) ? budgets : [];
       renderSummaryCards(cashFlow);
       renderUrgentShortfallStrip();
       renderAccounts();
@@ -6175,12 +6716,14 @@
     }
   }
 
-  // 1. Render Financial Summary Cards (Read-only derived totals)
+  // 1. Render Financial Summary Cards (Read-only derived totals, Editorial Hero + Privacy-Safe)
   function renderSummaryCards(cf) {
     if (cf) lastCashFlowSummary = cf;
     const activeCf = cf || lastCashFlowSummary || { grossIncomePaise: 0, totalExpensesPaise: 0, netCashFlowPaise: 0, totalTransfersPaise: 0 };
     const totalBalancePaise = accounts.reduce((sum, a) => sum + a.balancePaise, 0);
-    document.getElementById('card-total-balance').textContent = formatPaise(totalBalancePaise);
+    const balEl = document.getElementById('card-total-balance');
+    balEl.innerHTML = formatPaiseEditorialHtml(totalBalancePaise);
+
     const activeDepCount = depositsSummary?.activeCount || 0;
     const activeDepVal = depositsSummary?.totalCurrentValuePaise || 0;
     const invCount = investmentPortfolio?.summary?.holdingsCount || 0;
@@ -6204,16 +6747,49 @@
       ? subParts.join(' • ')
       : `${accounts.length} active account${accounts.length === 1 ? '' : 's'}`;
 
-    document.getElementById('card-total-income').textContent = formatPaise(activeCf.grossIncomePaise);
-    document.getElementById('card-total-expense').textContent = formatPaise(activeCf.totalExpensesPaise);
+    const incEl = document.getElementById('card-total-income');
+    incEl.innerHTML = formatPaiseEditorialHtml(activeCf.grossIncomePaise);
+    incEl.style.color = showCardBalances && activeCf.grossIncomePaise > 0 ? 'var(--income)' : 'var(--text-bright)';
+
+    const expEl = document.getElementById('card-total-expense');
+    expEl.innerHTML = formatPaiseEditorialHtml(activeCf.totalExpensesPaise);
+    expEl.style.color = 'var(--text-bright)';
 
     const netEl = document.getElementById('card-net-cashflow');
-    netEl.textContent = formatPaise(activeCf.netCashFlowPaise);
-    netEl.style.color = activeCf.netCashFlowPaise >= 0 ? 'var(--income)' : 'var(--expense)';
+    netEl.innerHTML = formatPaiseEditorialHtml(activeCf.netCashFlowPaise, { signed: true });
+    if (!showCardBalances) {
+      netEl.style.color = 'var(--text-bright)';
+    } else if (activeCf.netCashFlowPaise > 0) {
+      netEl.style.color = 'var(--income)';
+    } else if (activeCf.netCashFlowPaise < 0) {
+      netEl.style.color = 'var(--expense)';
+    } else {
+      netEl.style.color = 'var(--text-bright)';
+    }
+
+    const heroPillEl = document.getElementById('hero-trend-pill');
+    if (heroPillEl) {
+      const netFlow = activeCf.netCashFlowPaise || 0;
+      if (!showCardBalances) {
+        heroPillEl.className = 'hero-inline-pill';
+        heroPillEl.textContent = netFlow !== 0
+          ? 'Net flow: ₹ ••••••'
+          : `${accounts.length} active`;
+      } else if (netFlow > 0) {
+        heroPillEl.className = 'hero-inline-pill is-pos';
+        heroPillEl.textContent = `+${formatPaise(netFlow).replace('.00', '')} this month`;
+      } else if (netFlow < 0) {
+        heroPillEl.className = 'hero-inline-pill is-neg';
+        heroPillEl.textContent = `${formatPaise(netFlow).replace('.00', '')} this month`;
+      } else {
+        heroPillEl.className = 'hero-inline-pill';
+        heroPillEl.textContent = `${accounts.length} active`;
+      }
+    }
 
     const transferNote = document.getElementById('card-transfers-note');
     transferNote.textContent = activeCf.totalTransfersPaise > 0
-      ? `Transfers (${formatPaise(activeCf.totalTransfersPaise)}) excluded`
+      ? (showCardBalances ? `Transfers (${formatPaise(activeCf.totalTransfersPaise)}) excluded` : 'Transfers excluded')
       : 'Transfers excluded';
   }
 
@@ -6269,7 +6845,7 @@
         isWallet: true,
         motif: 'leather',
         chipFinish: null,
-        bg: 'linear-gradient(148deg, #15261f 0%, #0c241a 52%, #071610 100%)'
+        bg: 'linear-gradient(148deg, #232429 0%, #17181c 54%, #111113 100%)'
       };
     }
     const haystack = [
@@ -6510,16 +7086,25 @@
     updateCardBalancesToggleUI();
     renderSummaryCards();
     renderAccounts(false);
+    if (currentCategorySummary) renderBreakdowns(currentCategorySummary);
+    renderBudgetStatus(lastBudgetsList);
     renderUrgentShortfallStrip();
     renderUpcomingPayments();
     renderSubscriptions();
     renderDeposits();
     renderInvestments();
     renderProperties();
+    renderRecentTransactions();
     if (activeAccountDetailId) {
       const modalEl = document.getElementById('account-detail-modal');
       if (modalEl && modalEl.style.display === 'flex') {
         openAccountDetailModal(activeAccountDetailId);
+      }
+    }
+    if (activeTxDetailId) {
+      const txModalEl = document.getElementById('tx-detail-modal');
+      if (txModalEl && txModalEl.style.display === 'flex') {
+        openTxDetailModal(activeTxDetailId);
       }
     }
     updateTxPreventiveNotice();
@@ -6661,8 +7246,8 @@
                onclick="openAccountDetailModal('${a.id}')"
                onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openAccountDetailModal('${a.id}');}">
             <svg class="wallet-leather-fold" viewBox="0 0 340 214" preserveAspectRatio="none" aria-hidden="true">
-              <path d="M0,74 Q170,96 340,74 L340,214 L0,214 Z" fill="rgba(4,14,10,0.22)"/>
-              <path d="M12,74 Q170,94 328,74" fill="none" stroke="rgba(167,243,208,0.12)" stroke-width="1"/>
+              <path d="M0,74 Q170,96 340,74 L340,214 L0,214 Z" fill="rgba(0,0,0,0.22)"/>
+              <path d="M12,74 Q170,94 328,74" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
             </svg>
             <div class="wallet-leather-stitch"></div>
             <div class="wallet-card-grain"></div>
@@ -6732,7 +7317,7 @@
       `;
     }).join('');
 
-    const linkNewCardHtml = `
+    const emptyStateCardHtml = `
       <button type="button" class="wallet-card-add" onclick="openAccountsModal()" aria-label="Link New Account or Card">
         <span class="wallet-card-add-icon">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
@@ -6744,7 +7329,7 @@
       </button>
     `;
 
-    container.innerHTML = cardsHtml + linkNewCardHtml;
+    container.innerHTML = (accounts && accounts.length > 0) ? cardsHtml : emptyStateCardHtml;
     bindWalletCardTilt();
 
     // Keep open account detail drawer in sync if data reloaded
@@ -6975,122 +7560,220 @@
     }
   });
 
-  // 3. Render Expense and Income Breakdowns with Donut charts (Derived read-only)
+  function setBreakdownMode(mode) {
+    breakdownMode = mode === 'INCOME' ? 'INCOME' : 'EXPENSE';
+    selectedDotCategoryIdx = null;
+    document.querySelectorAll('#breakdown-mode-tabs .segmented-switch-btn').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.mode === breakdownMode);
+    });
+    if (currentCategorySummary) renderBreakdowns(currentCategorySummary);
+  }
+
+  function selectDotMatrixColumn(idx) {
+    selectedDotCategoryIdx = idx;
+    if (currentCategorySummary) renderBreakdowns(currentCategorySummary);
+  }
+
+  function getElapsedDaysForMonth(monthStr) {
+    const [yStr, mStr] = (monthStr || getLocalCurrentMonth()).split('-');
+    const year = parseInt(yStr, 10);
+    const month = parseInt(mStr, 10);
+    const todayMonth = getLocalCurrentMonth();
+    if (monthStr === todayMonth) {
+      return Math.max(1, new Date().getDate());
+    }
+    return Math.max(1, new Date(year, month, 0).getDate());
+  }
+
+  // 3. Render Editorial 3-Dot-Wide Dot-Matrix Chart + Matte-Black Top Categories Card
   function renderBreakdowns(cs) {
+    if (!cs) return;
     currentCategorySummary = cs;
-    const colors = ['#10b981', '#f59e0b', '#38bdf8', '#ec4899', '#8b5cf6', '#14b8a6', '#6366f1'];
+    const isIncomeMode = breakdownMode === 'INCOME';
+    const items = isIncomeMode ? (cs.incomeCategories || []) : (cs.expenseCategories || []);
+    const totalPaise = isIncomeMode ? (cs.totalIncomePaise || 0) : (cs.totalExpensePaise || 0);
+    const isExpanded = isIncomeMode ? isIncomeBreakdownExpanded : isExpenseBreakdownExpanded;
+    const toggleFnName = isIncomeMode ? 'toggleIncomeBreakdownExpand' : 'toggleExpenseBreakdownExpand';
 
-    function renderDonutAndList(items, totalPaise, donutElId, totalTextId, listId, footerId, isExpanded, toggleFnName) {
-      const donutEl = document.getElementById(donutElId);
-      const totalText = document.getElementById(totalTextId);
-      const listEl = document.getElementById(listId);
-      const footerEl = document.getElementById(footerId);
+    const headingEl = document.getElementById('breakdown-chart-heading');
+    if (headingEl) {
+      headingEl.innerHTML = isIncomeMode
+        ? 'Income <span class="heading-muted">overview</span>'
+        : 'Spending <span class="heading-muted">overview</span>';
+    }
+    const totalLblEl = document.getElementById('breakdown-total-label');
+    if (totalLblEl) {
+      totalLblEl.textContent = isIncomeMode ? 'Total income' : 'Total spending';
+    }
+    const totalValEl = document.getElementById('expense-donut-total');
+    if (totalValEl) {
+      totalValEl.innerHTML = formatPaiseEditorialHtml(totalPaise);
+    }
+    const avgEl = document.getElementById('breakdown-avg-display');
+    const chartEl = document.getElementById('breakdown-dot-matrix');
+    const listEl = document.getElementById('expense-legend-list');
+    const footerEl = document.getElementById('expense-breakdown-footer');
 
-      totalText.textContent = formatPaise(totalPaise).replace('.00', '');
-
-      if (!items || items.length === 0 || totalPaise === 0) {
-        donutEl.style.background = 'var(--donut-track-bg)';
-        listEl.innerHTML = '<div style="font-size: 12px; color: var(--text-muted); padding: 8px 0;">No records for this month.</div>';
-        if (footerEl) footerEl.innerHTML = '';
-        return;
+    if (!items || items.length === 0 || totalPaise === 0) {
+      if (avgEl) avgEl.textContent = '';
+      if (chartEl) {
+        chartEl.innerHTML = `<div style="font-size: 12.5px; color: var(--text-muted); width: 100%; text-align: center; padding: 38px 0;">No ${isIncomeMode ? 'income' : 'expense'} records for this period.</div>`;
       }
+      if (listEl) {
+        listEl.innerHTML = '<div style="font-size: 12.5px; color: #8e9299; padding: 14px 0;">No category activity recorded for this period.</div>';
+      }
+      if (footerEl) footerEl.innerHTML = '';
+      return;
+    }
 
-      let gradientParts = [];
-      let currentAngle = 0;
+    // Daily average micro-stat (strictly privacy-masked when hidden)
+    if (avgEl) {
+      const days = getElapsedDaysForMonth(currentMonth);
+      const avgPerDayPaise = Math.round(totalPaise / days);
+      avgEl.textContent = showCardBalances
+        ? `Avg ${formatPaise(avgPerDayPaise).replace('.00', '')}/day`
+        : 'Avg ₹ ••••••/day';
+    }
 
-      // Always compute donut chart from ALL categories for accurate representation
-      items.forEach((item, idx) => {
-        const color = colors[idx % colors.length];
-        const percent = (item.totalAmountPaise / totalPaise) * 100;
-        const nextAngle = currentAngle + percent;
+    // 3-dot-wide x 13-row Dot-Matrix Vertical Bar Chart (up to 7 real categories)
+    const chartItems = items.slice(0, 7);
+    const maxPaise = Math.max(...chartItems.map(i => i.totalAmountPaise), 1);
+    const peakIdx = chartItems.reduce((best, cur, i) => cur.totalAmountPaise > chartItems[best].totalAmountPaise ? i : best, 0);
+    const activeIdx = (selectedDotCategoryIdx !== null && selectedDotCategoryIdx < chartItems.length)
+      ? selectedDotCategoryIdx
+      : peakIdx;
 
-        gradientParts.push(`${color} ${currentAngle.toFixed(1)}% ${nextAngle.toFixed(1)}%`);
-        currentAngle = nextAngle;
-      });
-
-      donutEl.style.background = `conic-gradient(${gradientParts.join(', ')})`;
-
-      // Display maximum 5 categories initially unless expanded
-      const displayItems = isExpanded ? items : items.slice(0, 5);
-
-      const listHtml = displayItems.map((item, idx) => {
-        const color = colors[idx % colors.length];
-        const percent = (item.totalAmountPaise / totalPaise) * 100;
-
+    const MAX_DOT_ROWS = 13;
+    if (chartEl) {
+      chartEl.innerHTML = chartItems.map((item, idx) => {
+        const filledRows = Math.max(1, Math.round((item.totalAmountPaise / maxPaise) * MAX_DOT_ROWS));
+        const isActive = idx === activeIdx;
+        const tooltipVal = showCardBalances
+          ? formatPaise(item.totalAmountPaise).replace('.00', '')
+          : '₹ ••••••';
+        let rowsHtml = '';
+        for (let r = 0; r < MAX_DOT_ROWS; r++) {
+          const cls = r < filledRows ? 'dot-pip' : 'dot-pip is-empty';
+          rowsHtml += `<div class="dot-row-trio"><span class="${cls}"></span><span class="${cls}"></span><span class="${cls}"></span></div>`;
+        }
+        const shortLbl = item.categoryName.length > 10 ? item.categoryName.slice(0, 9) + '…' : item.categoryName;
         return `
-          <div class="legend-item">
-            <span class="legend-dot" style="background: ${color};"></span>
-            <span class="legend-name" title="${escapeHtml(item.categoryName)}">${escapeHtml(item.categoryName)}</span>
-            <span class="legend-percent">${Math.round(percent)}%</span>
-            <span class="legend-amount">${formatPaise(item.totalAmountPaise).replace('.00', '')}</span>
-          </div>
+          <button type="button" class="dot-col ${isActive ? 'is-active' : ''}" onclick="selectDotMatrixColumn(${idx})" title="${escapeHtml(item.categoryName)}">
+            <span class="dot-col-tooltip">${escapeHtml(tooltipVal)}</span>
+            <div class="dot-stack">${rowsHtml}</div>
+            <span class="dot-col-label">${escapeHtml(shortLbl)}</span>
+          </button>
         `;
       }).join('');
+    }
 
-      listEl.innerHTML = listHtml;
-
-      // Render View More / Show Less footer
-      if (footerEl) {
-        if (items.length > 5) {
-          footerEl.innerHTML = `
-            <div class="tx-view-more-row" style="margin-top: 12px;">
-              <button class="btn-tx-view-more" onclick="${toggleFnName}()">
-                ${isExpanded ? 'Show Less' : 'View More →'}
-              </button>
-            </div>
-          `;
-        } else {
-          footerEl.innerHTML = '';
+    // Map active monthly budgets for Expense Top Categories ratio display (₹4,500 / ₹5,000)
+    const budgetByCat = new Map();
+    if (!isIncomeMode && Array.isArray(lastBudgetsList)) {
+      for (const b of lastBudgetsList) {
+        if (b && b.budgetedPaise > 0) {
+          if (b.categoryId) budgetByCat.set(b.categoryId, b.budgetedPaise);
+          if (b.categoryName) budgetByCat.set(b.categoryName.toLowerCase(), b.budgetedPaise);
         }
       }
     }
 
-    renderDonutAndList(
-      cs.expenseCategories,
-      cs.totalExpensePaise,
-      'expense-donut',
-      'expense-donut-total',
-      'expense-legend-list',
-      'expense-breakdown-footer',
-      isExpenseBreakdownExpanded,
-      'toggleExpenseBreakdownExpand'
-    );
+    // Matte-Black Top Categories Card (max 5 unless expanded)
+    const displayItems = isExpanded ? items : items.slice(0, 5);
+    if (listEl) {
+      listEl.innerHTML = displayItems.map((item, idx) => {
+        const sharePct = Math.round((item.totalAmountPaise / totalPaise) * 100);
+        const budgetPaise = !isIncomeMode
+          ? (budgetByCat.get(item.categoryId) || budgetByCat.get((item.categoryName || '').toLowerCase()) || 0)
+          : 0;
+        const barWidthPct = budgetPaise > 0
+          ? Math.min(100, Math.max(2, Math.round((item.totalAmountPaise / budgetPaise) * 100)))
+          : Math.max(2, sharePct);
 
-    renderDonutAndList(
-      cs.incomeCategories,
-      cs.totalIncomePaise,
-      'income-donut',
-      'income-donut-total',
-      'income-legend-list',
-      'income-breakdown-footer',
-      isIncomeBreakdownExpanded,
-      'toggleIncomeBreakdownExpand'
-    );
+        let amtHtml = '';
+        if (budgetPaise > 0) {
+          amtHtml = showCardBalances
+            ? `${escapeHtml(formatPaise(item.totalAmountPaise).replace('.00', ''))}<span class="top-cat-budget-denom"> / ${escapeHtml(formatPaise(budgetPaise).replace('.00', ''))}</span>`
+            : '₹ ••••••<span class="top-cat-budget-denom"> / ₹ ••••••</span>';
+        } else {
+          amtHtml = showCardBalances
+            ? escapeHtml(formatPaise(item.totalAmountPaise).replace('.00', ''))
+            : '₹ ••••••';
+        }
+
+        return `
+          <div class="top-cat-row">
+            <div class="top-cat-row-head">
+              <span class="top-cat-name" title="${escapeHtml(item.categoryName)}">${escapeHtml(item.categoryName)}</span>
+              <span class="top-cat-vals">
+                <span class="top-cat-pct">${sharePct}%</span>
+                <span class="top-cat-amt">${amtHtml}</span>
+              </span>
+            </div>
+            <div class="top-cat-bar-track">
+              <div class="top-cat-bar-fill ${idx === 0 ? 'is-lead' : ''}" style="width: ${barWidthPct}%;"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // Subtle #1C1D21 category chips + overflow toggle chip
+    if (footerEl) {
+      const previewChips = items.slice(0, 4).map((item, idx) => `
+        <button type="button" class="top-cat-chip" onclick="selectDotMatrixColumn(${idx})" title="Highlight ${escapeHtml(item.categoryName)}">${escapeHtml(item.categoryName)}</button>
+      `).join('');
+      const extraCount = items.length > 5 ? items.length - 5 : 0;
+      const expandChip = items.length > 5
+        ? `<button type="button" class="top-cat-chip" onclick="${toggleFnName}()">${isExpanded ? 'Show less' : `+${extraCount} more`}</button>`
+        : '';
+      footerEl.innerHTML = `<div class="top-cat-chips-row">${previewChips}${expandChip}</div>`;
+    }
   }
 
-  // 4. Render Budget Status Rows (with Edit & Delete envelope controls)
+  function renderBudgetTickRingSvg(utilizationPct, isOver) {
+    const totalTicks = 16;
+    const filledTicks = Math.min(totalTicks, Math.max(0, Math.round((Math.min(utilizationPct, 100) / 100) * totalTicks)));
+    const activeColor = isOver ? '#dc2626' : (utilizationPct >= 80 ? '#ff4f17' : 'currentColor');
+    let lines = '';
+    for (let i = 0; i < totalTicks; i++) {
+      const deg = (i * 360) / totalTicks;
+      const isFilled = i < filledTicks;
+      lines += `<line x1="18" y1="3.5" x2="18" y2="7.2" stroke="${isFilled ? activeColor : 'var(--border)'}" stroke-width="2" stroke-linecap="round" transform="rotate(${deg} 18 18)"/>`;
+    }
+    return `<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">${lines}<text x="18" y="21" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--text-bright)" style="font-variant-numeric: tabular-nums;">${Math.min(999, Math.round(utilizationPct))}%</text></svg>`;
+  }
+
+  // 4. Render Budget Status Rows (Tick-ring arc + dotted track + privacy-safe)
   function renderBudgetStatus(items) {
+    if (Array.isArray(items)) lastBudgetsList = items;
+    const list = Array.isArray(items) ? items : lastBudgetsList;
     const container = document.getElementById('budget-rows-container');
 
     const capacityPill = document.getElementById('budget-capacity-pill');
     if (capacityPill && currentBudgetCapacity) {
-      const planned = formatPaise(currentBudgetCapacity.alreadyPlannedPaise).replace('.00', '');
-      const maxAllowed = formatPaise(currentBudgetCapacity.maximumAllowedPaise).replace('.00', '');
-      const remaining = formatPaise(currentBudgetCapacity.remainingCapacityPaise).replace('.00', '');
-      capacityPill.textContent = `Planned: ${planned} / ${maxAllowed} available • Remaining: ${remaining}`;
-      capacityPill.title = `Monthly Income: ${formatPaise(currentBudgetCapacity.monthlyIncomePaise)} | Available Bank/Cash: ${formatPaise(currentBudgetCapacity.availableCashPaise)}`;
+      if (!showCardBalances) {
+        capacityPill.textContent = 'Planned: ₹ •••••• / ₹ •••••• available';
+        capacityPill.title = 'Click Show balances to view budget capacity';
+      } else {
+        const planned = formatPaise(currentBudgetCapacity.alreadyPlannedPaise).replace('.00', '');
+        const maxAllowed = formatPaise(currentBudgetCapacity.maximumAllowedPaise).replace('.00', '');
+        const remaining = formatPaise(currentBudgetCapacity.remainingCapacityPaise).replace('.00', '');
+        capacityPill.textContent = `Planned: ${planned} / ${maxAllowed} available • Remaining: ${remaining}`;
+        capacityPill.title = `Monthly Income: ${formatPaise(currentBudgetCapacity.monthlyIncomePaise)} | Available Bank/Cash: ${formatPaise(currentBudgetCapacity.availableCashPaise)}`;
+      }
     }
     const monthTag = document.getElementById('budget-month-tag');
     if (monthTag) {
       monthTag.textContent = currentMonth;
     }
 
-    if (!items || items.length === 0) {
+    if (!list || list.length === 0) {
       container.innerHTML = '<div style="font-size: 12px; color: var(--text-muted); padding: 12px 0;">No budget envelopes set for this month. Click "+ Set Budget" above to create one.</div>';
       return;
     }
 
-    container.innerHTML = items.map(b => {
+    container.innerHTML = list.map(b => {
       const budgetId = b.id || (b.budget && b.budget.id);
       const isOver = b.actualSpentPaise > b.budgetedPaise;
       const overspent = isOver ? (b.actualSpentPaise - b.budgetedPaise) : 0;
@@ -7106,36 +7789,29 @@
         pillClass = 'pill-amber';
       }
 
-      let iconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>`;
-      const nameLower = (b.categoryName || '').toLowerCase();
-      if (nameLower.includes('food') || nameLower.includes('dining')) {
-        iconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"></path><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path><line x1="6" y1="1" x2="6" y2="4"></line><line x1="10" y1="1" x2="10" y2="4"></line><line x1="14" y1="1" x2="14" y2="4"></line></svg>`;
-      } else if (nameLower.includes('shop')) {
-        iconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>`;
-      } else if (nameLower.includes('grocer')) {
-        iconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path><line x1="3" y1="6" x2="21" y2="6"></line><path d="M16 10a4 4 0 0 1-8 0"></path></svg>`;
-      } else if (nameLower.includes('health')) {
-        iconSvg = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path></svg>`;
-      }
+      const spentStr = showCardBalances ? formatPaise(b.actualSpentPaise).replace('.00', '') : '₹ ••••••';
+      const budgetedStr = showCardBalances ? formatPaise(b.budgetedPaise).replace('.00', '') : '₹ ••••••';
+      const overStr = showCardBalances ? `${formatPaise(overspent).replace('.00', '')} over` : 'Over limit';
+      const remStr = showCardBalances ? `${formatPaise(b.remainingPaise).replace('.00', '')} remaining` : '₹ •••••• remaining';
 
       return `
         <div class="budget-row ${isOver ? 'over-budget' : ''}">
           <div class="budget-cat-info">
-            <div class="budget-icon-circle">${iconSvg}</div>
+            <div class="budget-tick-ring" style="color: var(--text-bright);">${renderBudgetTickRingSvg(b.utilizationPercentage, isOver)}</div>
             <div class="budget-cat-names">
               <span class="budget-primary-name">${escapeHtml(b.categoryName)}</span>
               <span class="budget-sub-name">Expense Envelope</span>
             </div>
           </div>
 
-          <!-- Progress capsule -->
+          <!-- Dotted Progress Track -->
           <div class="progress-bar-capsule">
             <div class="progress-bar-fill ${fillClass}" style="width: ${clampedPercent}%;"></div>
           </div>
 
           <!-- Spent / Budget -->
           <div class="budget-spent-total">
-            <strong>${formatPaise(b.actualSpentPaise).replace('.00', '')}</strong> / ${formatPaise(b.budgetedPaise).replace('.00', '')}
+            <strong>${spentStr}</strong> / ${budgetedStr}
           </div>
 
           <!-- Utilization Pill -->
@@ -7147,12 +7823,12 @@
           <div class="budget-remaining-col">
             ${isOver ? `
               <div class="rem-negative">
-                <span class="alert-badge">⚠ Budget Exceeded</span>
-                <span>${formatPaise(overspent).replace('.00', '')} over</span>
+                <span class="alert-badge">Budget Exceeded</span>
+                <span>${overStr}</span>
               </div>
             ` : `
-              <div class="rem-positive">
-                ${formatPaise(b.remainingPaise).replace('.00', '')} remaining
+              <div class="${showCardBalances ? 'rem-positive' : ''}" style="${showCardBalances ? '' : 'color: var(--text-muted);'}">
+                ${remStr}
               </div>
             `}
           </div>
@@ -7910,8 +8586,13 @@
         accountSpanHtml = `<span style="display: inline-flex; align-items: center; gap: 4px;">${bankBadge}<span>${escapeHtml(accName)}</span></span>`;
       }
 
+      const amtDisplay = showCardBalances
+        ? `${sign.trim()}${formatPaise(t.amountPaise)}`
+        : '₹ ••••••';
+      const finalAmtClass = showCardBalances ? amtClass : 'tx-amt-masked';
+
       return `
-        <div class="tx-item">
+        <div class="tx-item" onclick="openTxDetailModal('${t.id}')">
           <div class="tx-left">
             ${badgeHtml}
             <div>
@@ -7927,12 +8608,12 @@
           </div>
           <div class="tx-right">
             <div class="tx-date">${t.date}</div>
-            <div class="tx-amount ${amtClass}">${sign}${formatPaise(t.amountPaise).replace('₹', '₹ ')}</div>
+            <div class="tx-amount ${finalAmtClass}">${amtDisplay}</div>
             <div class="row-actions">
-              <button class="btn-action-icon" title="Edit Transaction" onclick="openEditTxModal('${t.id}')">
+              <button class="btn-action-icon" title="Edit Transaction" onclick="event.stopPropagation(); openEditTxModal('${t.id}')">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
               </button>
-              <button class="btn-action-icon btn-action-delete" title="Void / Delete Transaction" onclick="openDeleteTxConfirm('${t.id}')">
+              <button class="btn-action-icon btn-action-delete" title="Void / Delete Transaction" onclick="event.stopPropagation(); openDeleteTxConfirm('${t.id}')">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
               </button>
             </div>
@@ -7953,6 +8634,96 @@
     }
 
     container.innerHTML = listHtml + footerHtml;
+  }
+
+  function openTxDetailModal(txId) {
+    const t = (transactions || []).find(item => item.id === txId);
+    if (!t) return;
+    activeTxDetailId = txId;
+
+    const catMap = new Map(categories.map(c => [c.id, c.name]));
+    const accObjMap = new Map(accounts.map(a => [a.id, a]));
+    const merchantMap = new Map(merchants.map(m => [m.id, m]));
+    const bankMap = new Map((banks || []).map(b => [b.id, b]));
+
+    const catName = t.categoryId ? (catMap.get(t.categoryId) || 'General') : 'Uncategorized';
+    const isIncome = t.type === 'INCOME';
+    const isTransfer = t.type === 'TRANSFER' || !!t.toAccountId;
+    const merchant = t.merchantId ? merchantMap.get(t.merchantId) : null;
+    const merchantName = t.merchantName || (merchant ? merchant.canonicalName : 'Unknown');
+    const titleText = isTransfer
+      ? 'Account Transfer'
+      : (isIncome ? ((t.description && t.description.trim()) || catName) : (merchantName !== 'Unknown' ? merchantName : (t.description || catName)));
+
+    const badgeHtml = getMerchantBadge(
+      merchant || (t.merchantName ? { canonicalName: t.merchantName, logoUrl: t.merchantLogoUrl } : null),
+      t.description,
+      catName,
+      isIncome ? 'avatar-income' : (isTransfer ? 'avatar-transfer' : 'avatar-expense'),
+      isTransfer,
+      t.merchantLogoUrl || null,
+      t.type,
+      t.merchantDomain || null
+    );
+
+    const acc = accObjMap.get(t.accountId);
+    const accBank = acc && acc.bankId ? bankMap.get(acc.bankId) : null;
+    const toAcc = t.toAccountId ? accObjMap.get(t.toAccountId) : null;
+    const toAccBank = toAcc && toAcc.bankId ? bankMap.get(toAcc.bankId) : null;
+    const accountDisplayHtml = isTransfer
+      ? `${accBank ? getBankBadge(accBank, 15) : ''}<span>${escapeHtml(acc ? acc.name : 'Unknown')}</span><span style="color:var(--text-muted);">→</span>${toAccBank ? getBankBadge(toAccBank, 15) : ''}<span>${escapeHtml(toAcc ? toAcc.name : 'Unknown')}</span>`
+      : `${accBank ? getBankBadge(accBank, 15) : ''}<span>${escapeHtml(acc ? acc.name : 'Unknown')}</span>`;
+
+    const headlineHtml = showCardBalances
+      ? `${isIncome ? '+' : (isTransfer ? '' : '−')}${formatPaiseEditorialHtml(t.amountPaise)}`
+      : '₹ ••••••';
+    const headlineCls = showCardBalances && isIncome ? 'tx-detail-amount is-income' : 'tx-detail-amount';
+
+    document.getElementById('tx-detail-body').innerHTML = `
+      <div class="tx-detail-hero">
+        <div class="tx-detail-chip">${badgeHtml}</div>
+        <div class="tx-detail-title">${escapeHtml(titleText)}</div>
+        <div class="${headlineCls}">${headlineHtml}</div>
+        <div class="tx-detail-actions">
+          <button type="button" class="tx-detail-action-btn" onclick="closeModals(); openEditTxModal('${t.id}')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+            <span>Edit</span>
+          </button>
+          <button type="button" class="tx-detail-action-btn is-danger" onclick="closeModals(); openDeleteTxConfirm('${t.id}')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+            <span>Delete</span>
+          </button>
+        </div>
+      </div>
+      <div class="tx-detail-rows">
+        <div class="tx-detail-row">
+          <span class="tx-detail-lbl">Type</span>
+          <span class="tx-detail-val">${escapeHtml(t.type)}</span>
+        </div>
+        <div class="tx-detail-row">
+          <span class="tx-detail-lbl">Category</span>
+          <span class="tx-detail-val">${escapeHtml(isTransfer ? 'Transfer' : catName)}</span>
+        </div>
+        <div class="tx-detail-row">
+          <span class="tx-detail-lbl">Account</span>
+          <span class="tx-detail-val">${accountDisplayHtml}</span>
+        </div>
+        <div class="tx-detail-row">
+          <span class="tx-detail-lbl">Date</span>
+          <span class="tx-detail-val">${escapeHtml(t.date)}</span>
+        </div>
+        ${!isTransfer && !isIncome ? `
+        <div class="tx-detail-row">
+          <span class="tx-detail-lbl">Merchant</span>
+          <span class="tx-detail-val">${escapeHtml(merchantName)}</span>
+        </div>` : ''}
+        <div class="tx-detail-row">
+          <span class="tx-detail-lbl">Description</span>
+          <span class="tx-detail-val">${escapeHtml(t.description || '—')}</span>
+        </div>
+      </div>
+    `;
+    document.getElementById('tx-detail-modal').style.display = 'flex';
   }
 
   // Populate dropdowns for new transaction
@@ -8438,7 +9209,7 @@
       const remainingAfter = maxAllowed - proposedTotal;
       if (statusEl) {
         statusEl.textContent = `✓ Budget within capacity (Remaining: ${formatPaise(remainingAfter)})`;
-        statusEl.style.background = 'rgba(16, 185, 129, 0.18)';
+        statusEl.style.background = 'var(--pill-green-bg)';
         statusEl.style.color = 'var(--income)';
       }
       if (submitBtn) submitBtn.disabled = false;
@@ -10343,7 +11114,7 @@
   function formatSignedPaiseMasked(paise) {
     // Strict privacy rule: when balances are hidden, show neutral mask with NO +/- sign
     if (!showCardBalances) return '₹ ••••••';
-    const sign = paise > 0 ? '+ ' : (paise < 0 ? '− ' : '');
+    const sign = paise > 0 ? '+' : (paise < 0 ? '−' : '');
     return `${sign}${formatPaise(Math.abs(paise))}`;
   }
 
@@ -11502,11 +12273,71 @@
     );
   }
 
+  // Sidebar navigation & sticky breadcrumb helpers
+  function setActiveNavItem(el, breadcrumbLabel) {
+    if (el) {
+      document.querySelectorAll('.sidebar .nav-item').forEach(item => item.classList.remove('active'));
+      el.classList.add('active');
+    }
+    const labelEl = document.getElementById('sticky-section-label');
+    if (labelEl && breadcrumbLabel) {
+      labelEl.textContent = breadcrumbLabel;
+    }
+  }
+
+  function scrollToDashboardSection(selector, navEl, label) {
+    setActiveNavItem(navEl, label);
+    if (selector === 'top') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    const target = document.querySelector(selector);
+    if (target) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
+  function initStickyBreadcrumbScrollSpy() {
+    const sections = [
+      { sel: '.transactions-card', navId: 'nav-transactions', label: 'Transactions' },
+      { sel: '.property-section', navId: 'nav-property', label: 'Real Estate & Plots' },
+      { sel: '.investments-section', navId: 'nav-investments', label: 'Investments' },
+      { sel: '.deposits-section', navId: 'nav-deposits', label: 'Deposits (FD/RD)' },
+      { sel: '.subscriptions-section', navId: 'nav-subscriptions', label: 'Subscriptions' },
+      { sel: '.budget-section', navId: 'nav-budgets', label: 'Budgets' },
+      { sel: '.breakdowns-grid', navId: 'nav-reports', label: 'Overview & Breakdowns' },
+      { sel: '.accounts-section', navId: 'nav-dashboard', label: 'Accounts & Wallets' }
+    ];
+    let ticking = false;
+    window.addEventListener('scroll', () => {
+      if (ticking) return;
+      ticking = true;
+      window.requestAnimationFrame(() => {
+        ticking = false;
+        const y = window.scrollY;
+        if (y < 140) {
+          setActiveNavItem(document.getElementById('nav-dashboard'), 'Dashboard');
+          return;
+        }
+        for (const s of sections) {
+          const el = document.querySelector(s.sel);
+          if (!el) continue;
+          const rect = el.getBoundingClientRect();
+          if (rect.top <= 160) {
+            setActiveNavItem(document.getElementById(s.navId), s.label);
+            return;
+          }
+        }
+      });
+    }, { passive: true });
+  }
+
   // Initial Boot
   initTheme();
   initProfileGreeting();
   updateCardBalancesToggleUI();
   updateMonthPickerBounds();
+  initStickyBreadcrumbScrollSpy();
   loadDashboardData();
 </script>
 
