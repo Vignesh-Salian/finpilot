@@ -22,6 +22,7 @@ export interface Account {
   type: AccountType;
   balancePaise: number; // Stored in integer paise (₹1.00 = 100 paise)
   currency: string;
+  bankId?: string; // Optional canonical bank reference
   createdAt: string;
   updatedAt: string;
 }
@@ -103,7 +104,149 @@ export interface Transaction {
   date: string; // ISO date string YYYY-MM-DD
   description: string;
   categoryId?: string; // Optional for transfer, required/recommended for income/expense
+  merchantId?: string; // Optional recognized or explicitly assigned merchant
   notes?: string;
   createdAt: string;
   updatedAt: string;
 }
+
+export interface Merchant {
+  id: string;
+  canonicalName: string;
+  normalizedKey: string;
+  aliases?: string[];
+  logoKey?: string;
+  logoUrl?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface MerchantRecognitionResult {
+  merchantId: string | null;
+  canonicalName: string | null;
+}
+
+export interface CreateMerchantDTO {
+  canonicalName: string;
+  aliases?: string[];
+  logoKey?: string;
+  logoUrl?: string;
+}
+
+export interface UpdateMerchantDTO {
+  canonicalName?: string;
+  aliases?: string[];
+  logoKey?: string;
+  logoUrl?: string;
+}
+
+export interface Bank {
+  id: string;
+  canonicalName: string;
+  normalizedKey: string;
+  aliases?: string[];
+  domain?: string; // Canonical bank domain (e.g. 'hdfcbank.com', 'sbi.co.in')
+  logoKey?: string;
+  logoUrl?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface BankIdentificationResult {
+  bankId: string | null;
+  canonicalName: string | null;
+}
+
+export interface CreateBankDTO {
+  canonicalName: string;
+  aliases?: string[];
+  domain?: string;
+  logoKey?: string;
+  logoUrl?: string;
+}
+
+export interface UpdateBankDTO {
+  canonicalName?: string;
+  aliases?: string[];
+  domain?: string;
+  logoKey?: string;
+  logoUrl?: string;
+}
+
+// ===== Subscriptions (M4) =====
+
+export type SubscriptionFrequency = 'WEEKLY' | 'MONTHLY' | 'QUARTERLY' | 'YEARLY';
+
+export type SubscriptionStatus = 'ACTIVE' | 'PAUSED' | 'CANCELLED';
+
+export interface Subscription {
+  id: string;
+  name: string;
+  merchantId?: string | null;
+  amountPaise: number;
+  currency: string;
+  frequency: SubscriptionFrequency;
+  startDate: string;      // ISO YYYY-MM-DD
+  endDate?: string | null; // ISO YYYY-MM-DD
+  resumeDate?: string | null; // ISO YYYY-MM-DD — skips occurrences strictly before this date while preserving startDate anchor
+  accountId: string;
+  categoryId?: string | null;
+  status: SubscriptionStatus;
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type PaymentCoverageStatus = 'COVERED' | 'INSUFFICIENT_BALANCE';
+
+export interface AccountShortfallSummary {
+  accountId: string;
+  accountName: string;
+  currentBalancePaise: number;
+  totalUpcomingPaise: number;
+  shortfallPaise: number;
+  earliestShortfallDate: string; // ISO YYYY-MM-DD
+  affectedPaymentCount: number;
+}
+
+export interface UpcomingPaymentsSummary {
+  atRiskCount: number;
+  urgentAtRiskCount: number;
+  accountShortfalls: AccountShortfallSummary[];
+}
+
+export interface SubscriptionReadModel extends Subscription {
+  nextPaymentDate: string | null; // Derived, never persisted
+  accountName: string;
+  bankId?: string;
+  categoryName: string | null;
+  merchantName: string | null;
+  nextPaymentCoverageStatus: PaymentCoverageStatus | null;
+  nextPaymentShortfallPaise: number | null;
+}
+
+export interface UpcomingPayment {
+  subscriptionId: string;
+  name: string;
+  amountPaise: number;
+  currency: string;
+  dueDate: string; // Derived ISO YYYY-MM-DD
+  frequency: SubscriptionFrequency;
+  status: SubscriptionStatus;
+  accountId: string;
+  accountName: string;
+  bankId?: string;
+  categoryId: string | null;
+  categoryName: string | null;
+  merchantId: string | null;
+  merchantName: string | null;
+  daysUntilDue: number; // 0 = due today, >0 = upcoming days
+  balanceBeforePaise: number;
+  balanceAfterPaise: number;
+  shortfallPaise: number;
+  coverageStatus: PaymentCoverageStatus;
+  isUrgent: boolean;
+}
+
+
+

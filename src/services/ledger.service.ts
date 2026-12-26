@@ -10,7 +10,11 @@ import {
   BudgetCapacity,
   CashFlowSummary,
   CategorySummary,
-  CategorySummaryItem
+  CategorySummaryItem,
+  Merchant,
+  MerchantRecognitionResult,
+  CreateMerchantDTO,
+  UpdateMerchantDTO
 } from '../domain/types';
 import {
   ValidationError,
@@ -22,12 +26,22 @@ import { IAccountRepository } from '../repositories/account.repository';
 import { ICategoryRepository } from '../repositories/category.repository';
 import { ITransactionRepository } from '../repositories/transaction.repository';
 import { IBudgetRepository } from '../repositories/budget.repository';
+import { IMerchantRepository } from '../repositories/merchant.repository';
+import { matchMerchant } from './merchant-normalizer';
+import { mapMerchantToCategory } from './merchant-category-mapper';
+import { IMerchantLogoResolver, LocalMerchantLogoResolver, MerchantLogoInfo, MerchantLogoResolvable } from './merchant-logo-resolver';
+import { Bank, BankIdentificationResult, CreateBankDTO, UpdateBankDTO } from '../domain/types';
+import { IBankRepository } from '../repositories/bank.repository';
+import { matchBank } from './bank-normalizer';
+import { IBankLogoResolver, CompositeBankLogoResolver, BankLogoInfo } from './bank-logo-resolver';
+import { ISubscriptionRepository } from '../repositories/subscription.repository';
 
 export interface CreateAccountDTO {
   name: string;
   type: AccountType;
   initialBalancePaise?: number;
   currency?: string;
+  bankId?: string | null;
 }
 
 export interface CreateCategoryDTO {
@@ -43,7 +57,8 @@ export interface CreateTransactionDTO {
   amountPaise: number;
   date: string;
   description: string;
-  categoryId?: string;
+  categoryId?: string | null;
+  merchantId?: string | null;
   notes?: string;
 }
 
@@ -57,6 +72,7 @@ export interface UpdateAccountDTO {
   name?: string;
   type?: AccountType;
   currency?: string;
+  bankId?: string | null;
   balancePaise?: any; // For rejecting direct balance edit
 }
 
@@ -73,7 +89,8 @@ export interface UpdateTransactionDTO {
   amountPaise?: number;
   date?: string;
   description?: string;
-  categoryId?: string;
+  categoryId?: string | null;
+  merchantId?: string | null;
   notes?: string;
 }
 
@@ -92,19 +109,54 @@ function isStandardAssetAccount(account: Account): boolean {
 }
 
 export class LedgerService {
+  private logoResolver: IMerchantLogoResolver;
+  private bankLogoResolver: IBankLogoResolver;
+
   constructor(
     private accountRepo: IAccountRepository,
     private categoryRepo: ICategoryRepository,
     private transactionRepo: ITransactionRepository,
-    private budgetRepo?: IBudgetRepository
-  ) {}
+    private budgetRepo?: IBudgetRepository,
+    private merchantRepo?: IMerchantRepository,
+    logoResolver?: IMerchantLogoResolver,
+    private bankRepo?: IBankRepository,
+    bankLogoResolver?: IBankLogoResolver,
+    private subscriptionRepo?: ISubscriptionRepository
+  ) {
+    this.logoResolver = logoResolver || new LocalMerchantLogoResolver();
+    this.bankLogoResolver = bankLogoResolver || new CompositeBankLogoResolver();
+  }
 
   createAccount(dto: CreateAccountDTO): Account {
+    let resolvedBankId: string | undefined = undefined;
+
+    if ('bankId' in dto) {
+      if (dto.bankId === null) {
+        // State B: Explicit null -> Explicit unlink; never auto-identify
+        resolvedBankId = undefined;
+      } else if (typeof dto.bankId === 'string' && dto.bankId.trim() !== '') {
+        // State C: Explicit bankId -> Validate and use
+        const bId = dto.bankId.trim();
+        if (this.bankRepo) {
+          const bank = this.bankRepo.findById(bId);
+          if (!bank) {
+            throw new NotFoundError(`Bank not found: ${bId}`);
+          }
+        }
+        resolvedBankId = bId;
+      }
+    } else {
+      // State A: bankId omitted -> Deterministic identification may run
+      const bankIdent = this.identifyBank(dto.name);
+      resolvedBankId = bankIdent.bankId || undefined;
+    }
+
     return this.accountRepo.create({
       name: dto.name,
       type: dto.type,
       balancePaise: dto.initialBalancePaise ?? 0,
-      currency: dto.currency || 'INR'
+      currency: dto.currency || 'INR',
+      bankId: resolvedBankId
     });
   }
 
@@ -128,10 +180,33 @@ export class LedgerService {
     if (!acc) {
       throw new NotFoundError(`Account not found: ${id}`);
     }
+
+    let updatedBankId: string | undefined | null = acc.bankId;
+    if ('bankId' in dto) {
+      if (dto.bankId === null) {
+        // Explicit null -> Explicit unlink
+        updatedBankId = null;
+      } else if (typeof dto.bankId === 'string' && dto.bankId.trim() !== '') {
+        // Explicit bankId -> Validate and assign
+        const bId = dto.bankId.trim();
+        if (this.bankRepo) {
+          const bank = this.bankRepo.findById(bId);
+          if (!bank) {
+            throw new NotFoundError(`Bank not found: ${bId}`);
+          }
+        }
+        updatedBankId = bId;
+      }
+    } else {
+      // bankId omitted -> Authoritatively preserve existing bank link (never overwrite during unrelated updates!)
+      updatedBankId = acc.bankId;
+    }
+
     return this.accountRepo.update(id, {
       name: dto.name,
       type: dto.type,
-      currency: dto.currency
+      currency: dto.currency,
+      bankId: updatedBankId
     });
   }
 
@@ -143,6 +218,14 @@ export class LedgerService {
     const txs = this.transactionRepo.findByAccountId(id);
     if (txs.length > 0) {
       throw new ValidationError(`Cannot delete account '${acc.name}' with existing transaction history (${txs.length} transactions).`);
+    }
+    if (this.subscriptionRepo) {
+      const subCount = this.subscriptionRepo.countByAccountId(id);
+      if (subCount > 0) {
+        throw new ValidationError(
+          `Cannot delete account '${acc.name}' because it is referenced by ${subCount} subscription(s).`
+        );
+      }
     }
     return this.accountRepo.delete(id);
   }
@@ -257,7 +340,11 @@ export class LedgerService {
       );
     }
 
-    return this.categoryRepo.delete(id);
+    const deleted = this.categoryRepo.delete(id);
+    if (deleted && this.subscriptionRepo) {
+      this.subscriptionRepo.clearCategoryReferences(id);
+    }
+    return deleted;
   }
 
   recordTransaction(dto: CreateTransactionDTO): Transaction {
@@ -337,7 +424,55 @@ export class LedgerService {
       this.accountRepo.updateBalance(dto.accountId, -dto.amountPaise);
     }
 
-    // 6. Persist transaction record (with rollback if persistence fails)
+    // 6. Resolve merchant association according to strict override semantics
+    let resolvedMerchantId: string | undefined = undefined;
+    let resolvedMerchantCanonicalName: string | null = null;
+    if ('merchantId' in dto) {
+      if (dto.merchantId === null) {
+        // Case B: Explicit null -> Unlinked, do not run recognition
+        resolvedMerchantId = undefined;
+      } else if (typeof dto.merchantId === 'string' && dto.merchantId.trim() !== '') {
+        // Case C: Explicit merchantId -> Validate and use
+        const mId = dto.merchantId.trim();
+        const m = this.merchantRepo ? this.merchantRepo.findById(mId) : undefined;
+        if (!m) {
+          throw new NotFoundError(`Merchant not found: ${mId}`);
+        }
+        resolvedMerchantId = mId;
+        resolvedMerchantCanonicalName = m.canonicalName;
+      }
+    } else {
+      // Case A: merchantId omitted -> Automatically run deterministic recognition
+      const rec = this.recognizeMerchant(dto.description);
+      resolvedMerchantId = rec.merchantId || undefined;
+      resolvedMerchantCanonicalName = rec.canonicalName;
+    }
+
+    // 6.5. Resolve category association according to strict user override semantics (Milestone 3.1)
+    let resolvedCategoryId: string | undefined = undefined;
+    if ('categoryId' in dto) {
+      if (dto.categoryId === null) {
+        // State B: Explicit null -> User explicitly wants transaction uncategorized
+        resolvedCategoryId = undefined;
+      } else if (typeof dto.categoryId === 'string' && dto.categoryId.trim() !== '') {
+        // State C: Explicit categoryId -> User explicitly selected category
+        resolvedCategoryId = dto.categoryId.trim();
+      }
+    } else {
+      // State A: categoryId omitted -> Automatic categorization MAY run only for EXPENSE
+      if (dto.type === TransactionType.EXPENSE && resolvedMerchantCanonicalName) {
+        const mapping = mapMerchantToCategory(
+          resolvedMerchantCanonicalName,
+          dto.description,
+          this.categoryRepo.findAll()
+        );
+        if (mapping.categoryId) {
+          resolvedCategoryId = mapping.categoryId;
+        }
+      }
+    }
+
+    // 7. Persist transaction record (with rollback if persistence fails)
     try {
       return this.transactionRepo.create({
         accountId: dto.accountId,
@@ -347,7 +482,8 @@ export class LedgerService {
         currency: account.currency,
         date: dto.date,
         description: dto.description,
-        categoryId: dto.categoryId,
+        categoryId: resolvedCategoryId,
+        merchantId: resolvedMerchantId,
         notes: dto.notes
       });
     } catch (err) {
@@ -384,7 +520,17 @@ export class LedgerService {
     const newAmountPaise = dto.amountPaise !== undefined ? dto.amountPaise : oldTx.amountPaise;
     const newDate = dto.date !== undefined ? dto.date : oldTx.date;
     const newDescription = dto.description !== undefined ? dto.description : oldTx.description;
-    const newCategoryId = dto.categoryId !== undefined ? (dto.categoryId || undefined) : oldTx.categoryId;
+    let newCategoryId: string | undefined = undefined;
+    if ('categoryId' in dto) {
+      if (dto.categoryId === null) {
+        newCategoryId = undefined;
+      } else if (typeof dto.categoryId === 'string' && dto.categoryId.trim() !== '') {
+        newCategoryId = dto.categoryId.trim();
+      }
+    } else {
+      // categoryId omitted: preserve user's existing category (authoritative)
+      newCategoryId = oldTx.categoryId;
+    }
     const newNotes = dto.notes !== undefined ? (dto.notes || undefined) : oldTx.notes;
 
     // 1. Pre-validate fields
@@ -501,6 +647,42 @@ export class LedgerService {
         }
       }
 
+      // Resolve updated merchantId according to strict override semantics
+      let updatedMerchantId: string | undefined | null = oldTx.merchantId;
+      if ('merchantId' in dto) {
+        if (dto.merchantId === null) {
+          // Explicit null -> Clear merchant
+          updatedMerchantId = null;
+        } else if (typeof dto.merchantId === 'string' && dto.merchantId.trim() !== '') {
+          // Explicit merchantId -> Validate and assign
+          const mId = dto.merchantId.trim();
+          if (this.merchantRepo && !this.merchantRepo.findById(mId)) {
+            throw new NotFoundError(`Merchant not found: ${mId}`);
+          }
+          updatedMerchantId = mId;
+        }
+      } else if (dto.description !== undefined && dto.description.trim() !== oldTx.description) {
+        // Description changed and merchantId was omitted -> Re-run deterministic recognition
+        const rec = this.recognizeMerchant(dto.description);
+        updatedMerchantId = rec.merchantId || null;
+      }
+
+      // If categoryId was omitted and transaction was uncategorized and is EXPENSE:
+      if (!('categoryId' in dto) && !newCategoryId && newType === TransactionType.EXPENSE) {
+        let mName: string | null = null;
+        if (updatedMerchantId && this.merchantRepo) {
+          mName = this.merchantRepo.findById(updatedMerchantId)?.canonicalName || null;
+        } else {
+          mName = this.recognizeMerchant(newDescription).canonicalName;
+        }
+        if (mName) {
+          const mapping = mapMerchantToCategory(mName, newDescription, this.categoryRepo.findAll());
+          if (mapping.categoryId) {
+            newCategoryId = mapping.categoryId;
+          }
+        }
+      }
+
       // Step C: Persist updated transaction record
       return this.transactionRepo.update(id, {
         accountId: newAccountId,
@@ -510,6 +692,7 @@ export class LedgerService {
         date: newDate,
         description: newDescription,
         categoryId: newCategoryId,
+        merchantId: updatedMerchantId as any,
         notes: newNotes,
         currency: newAccount.currency
       });
@@ -957,6 +1140,238 @@ export class LedgerService {
       }
     }
     return descendants;
+  }
+
+  /**
+   * Merchant Management & Recognition (Milestone 3)
+   */
+  createMerchant(dto: CreateMerchantDTO): Merchant {
+    if (!this.merchantRepo) {
+      throw new Error('Merchant repository not configured.');
+    }
+    if (!dto.canonicalName || dto.canonicalName.trim() === '') {
+      throw new ValidationError('Merchant canonical name is required.');
+    }
+    return this.merchantRepo.create({
+      canonicalName: dto.canonicalName.trim(),
+      aliases: dto.aliases,
+      logoKey: dto.logoKey,
+      logoUrl: dto.logoUrl
+    });
+  }
+
+  getMerchants(): Merchant[] {
+    if (!this.merchantRepo) return [];
+    return this.merchantRepo.findAll();
+  }
+
+  getMerchantById(id: string): Merchant {
+    if (!this.merchantRepo) {
+      throw new NotFoundError(`Merchant not found: ${id}`);
+    }
+    const merchant = this.merchantRepo.findById(id);
+    if (!merchant) {
+      throw new NotFoundError(`Merchant not found: ${id}`);
+    }
+    return merchant;
+  }
+
+  updateMerchant(id: string, dto: UpdateMerchantDTO): Merchant {
+    if (!this.merchantRepo) {
+      throw new Error('Merchant repository not configured.');
+    }
+    const merchant = this.merchantRepo.findById(id);
+    if (!merchant) {
+      throw new NotFoundError(`Merchant not found: ${id}`);
+    }
+    if (dto.canonicalName !== undefined && dto.canonicalName.trim() === '') {
+      throw new ValidationError('Merchant canonical name cannot be empty.');
+    }
+    return this.merchantRepo.update(id, dto);
+  }
+
+  deleteMerchant(id: string): boolean {
+    if (!this.merchantRepo) {
+      throw new Error('Merchant repository not configured.');
+    }
+    const merchant = this.merchantRepo.findById(id);
+    if (!merchant) {
+      throw new NotFoundError(`Merchant not found: ${id}`);
+    }
+    // Safe deletion invariant: prevent deletion if referenced by any transaction
+    const isReferenced = this.transactionRepo.findAll().some(t => t.merchantId === id);
+    if (isReferenced) {
+      throw new ValidationError('Cannot delete merchant: referenced by existing transactions.');
+    }
+    const deleted = this.merchantRepo.delete(id);
+    if (deleted && this.subscriptionRepo) {
+      this.subscriptionRepo.clearMerchantReferences(id);
+    }
+    return deleted;
+  }
+
+  recognizeMerchant(description: string): MerchantRecognitionResult {
+    if (!this.merchantRepo || !description || description.trim() === '') {
+      return { merchantId: null, canonicalName: null };
+    }
+    const merchants = this.merchantRepo.findAll();
+    return matchMerchant(description, merchants);
+  }
+
+  /**
+   * Re-runs merchant recognition on existing non-transfer transactions where merchantId is missing (Unknown).
+   * Strictly metadata-only: never alters amounts, balances, dates, categories, or raw descriptions.
+   */
+  backfillTransactionMerchants(): { scanned: number; updated: number; updatedIds: string[] } {
+    if (!this.merchantRepo) {
+      return { scanned: 0, updated: 0, updatedIds: [] };
+    }
+    const allTxs = this.transactionRepo.findAll();
+    const updatedIds: string[] = [];
+    let scanned = 0;
+
+    for (const tx of allTxs) {
+      if (tx.type === TransactionType.TRANSFER || tx.merchantId) {
+        continue;
+      }
+      scanned++;
+      const rec = this.recognizeMerchant(tx.description);
+      if (rec.merchantId) {
+        this.transactionRepo.update(tx.id, { merchantId: rec.merchantId });
+        updatedIds.push(tx.id);
+      }
+    }
+
+    return { scanned, updated: updatedIds.length, updatedIds };
+  }
+
+  categorizeMerchant(description: string): {
+    merchant: string | null;
+    merchantId: string | null;
+    category: string | null;
+    categoryId: string | null;
+  } {
+    if (!description || description.trim() === '') {
+      return {
+        merchant: null,
+        merchantId: null,
+        category: null,
+        categoryId: null
+      };
+    }
+
+    const rec = this.recognizeMerchant(description);
+    if (!rec.merchantId || !rec.canonicalName) {
+      return {
+        merchant: null,
+        merchantId: null,
+        category: null,
+        categoryId: null
+      };
+    }
+
+    const mapping = mapMerchantToCategory(rec.canonicalName, description, this.categoryRepo.findAll());
+    return {
+      merchant: rec.canonicalName,
+      merchantId: rec.merchantId,
+      category: mapping.categoryName,
+      categoryId: mapping.categoryId
+    };
+  }
+
+  resolveMerchantLogo(merchantOrId: string | MerchantLogoResolvable): MerchantLogoInfo | null {
+    if (!merchantOrId) return null;
+    if (typeof merchantOrId === 'string') {
+      if (!this.merchantRepo) return null;
+      const m = this.merchantRepo.findById(merchantOrId);
+      if (!m) return null;
+      return this.logoResolver.resolve(m);
+    }
+    return this.logoResolver.resolve(merchantOrId);
+  }
+
+  /**
+   * Bank Management & Identification (Milestone 3.2)
+   */
+  createBank(dto: CreateBankDTO): Bank {
+    if (!this.bankRepo) {
+      throw new Error('Bank repository not configured.');
+    }
+    if (!dto.canonicalName || dto.canonicalName.trim() === '') {
+      throw new ValidationError('Bank canonical name is required.');
+    }
+    return this.bankRepo.create({
+      canonicalName: dto.canonicalName.trim(),
+      aliases: dto.aliases,
+      domain: dto.domain,
+      logoKey: dto.logoKey,
+      logoUrl: dto.logoUrl
+    });
+  }
+
+  getBanks(): Bank[] {
+    if (!this.bankRepo) return [];
+    return this.bankRepo.findAll();
+  }
+
+  getBankById(id: string): Bank {
+    if (!this.bankRepo) {
+      throw new NotFoundError(`Bank not found: ${id}`);
+    }
+    const bank = this.bankRepo.findById(id);
+    if (!bank) {
+      throw new NotFoundError(`Bank not found: ${id}`);
+    }
+    return bank;
+  }
+
+  updateBank(id: string, dto: UpdateBankDTO): Bank {
+    if (!this.bankRepo) {
+      throw new Error('Bank repository not configured.');
+    }
+    const bank = this.bankRepo.findById(id);
+    if (!bank) {
+      throw new NotFoundError(`Bank not found: ${id}`);
+    }
+    if (dto.canonicalName !== undefined && dto.canonicalName.trim() === '') {
+      throw new ValidationError('Bank canonical name cannot be empty.');
+    }
+    return this.bankRepo.update(id, dto);
+  }
+
+  deleteBank(id: string): boolean {
+    if (!this.bankRepo) {
+      throw new Error('Bank repository not configured.');
+    }
+    const bank = this.bankRepo.findById(id);
+    if (!bank) {
+      throw new NotFoundError(`Bank not found: ${id}`);
+    }
+    // Strict deletion invariant: prevent deletion if referenced by any active account
+    const isReferenced = this.accountRepo.findAll().some(a => a.bankId === id);
+    if (isReferenced) {
+      throw new ValidationError('Cannot delete bank: referenced by existing accounts.');
+    }
+    return this.bankRepo.delete(id);
+  }
+
+  identifyBank(nameOrDescription: string): BankIdentificationResult {
+    if (!this.bankRepo || !nameOrDescription || nameOrDescription.trim() === '') {
+      return { bankId: null, canonicalName: null };
+    }
+    const banks = this.bankRepo.findAll();
+    return matchBank(nameOrDescription, banks);
+  }
+
+  resolveBankLogo(bankOrId: string | Bank): BankLogoInfo | null {
+    if (!bankOrId) return null;
+    if (typeof bankOrId === 'string') {
+      if (!this.bankRepo) return null;
+      const b = this.bankRepo.findById(bankOrId);
+      if (!b) return null;
+      return this.bankLogoResolver.resolve(b);
+    }
+    return this.bankLogoResolver.resolve(bankOrId);
   }
 }
 
