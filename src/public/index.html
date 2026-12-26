@@ -818,8 +818,9 @@
       padding: 20px 22px;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      min-height: 132px;
+      justify-content: flex-start;
+      gap: 14px;
+      min-height: 138px;
       position: relative;
       overflow: hidden;
       box-shadow: var(--card-shadow);
@@ -842,11 +843,24 @@
     }
     .summary-card-hero .summary-amount {
       color: #ffffff;
-      font-size: 28px;
+      font-size: 26px;
+      line-height: 30px;
       letter-spacing: -0.03em;
     }
     .summary-card-hero .summary-sub {
       color: #8e9299;
+      column-gap: 6px;
+      row-gap: 3px;
+      line-height: 1.45;
+    }
+    .hero-sub-seg {
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+    }
+    .hero-sub-sep {
+      color: #52565c;
+      user-select: none;
     }
     .summary-card-hero .summary-card-header {
       justify-content: space-between;
@@ -886,6 +900,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      min-height: 34px;
     }
     .summary-icon-box {
       width: 34px;
@@ -911,10 +926,10 @@
       font-size: 24px;
       font-weight: 700;
       color: var(--text-bright);
-      margin: 10px 0 4px 0;
+      margin: 0 0 6px 0;
       font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
       letter-spacing: -0.03em;
-      line-height: 1.15;
+      line-height: 30px;
     }
     .summary-sub {
       font-size: 11.5px;
@@ -1024,9 +1039,9 @@
       display: flex;
       align-items: flex-end;
       justify-content: space-between;
-      gap: 10px;
+      gap: 6px;
       min-height: 176px;
-      padding: 34px 6px 4px 6px;
+      padding: 34px 4px 4px 4px;
     }
     .dot-col {
       flex: 1;
@@ -1125,8 +1140,9 @@
       background: #ff4f17;
     }
     .dot-col-label {
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 600;
+      letter-spacing: -0.02em;
       color: var(--text-muted);
       max-width: 100%;
       white-space: nowrap;
@@ -1224,6 +1240,9 @@
       font-weight: 700;
       color: #ffffff;
     }
+    .top-cat-amt.is-over {
+      color: #f87171;
+    }
     .top-cat-budget-denom {
       color: #8e9299;
       font-weight: 500;
@@ -1273,6 +1292,9 @@
     .top-cat-bar-fill.is-lead {
       background: #ff4f17;
     }
+    .top-cat-bar-fill.is-over {
+      background: #ef4444;
+    }
     .top-categories-card .btn-tx-view-more {
       background: #1c1d21;
       border-color: #2c2e34;
@@ -1285,8 +1307,8 @@
 
     /* Crisp Tick-Ring & Dotted Track for Budgets */
     .budget-tick-ring {
-      width: 36px;
-      height: 36px;
+      width: 44px;
+      height: 44px;
       flex-shrink: 0;
       display: inline-flex;
       align-items: center;
@@ -6728,24 +6750,31 @@
     const activeDepVal = depositsSummary?.totalCurrentValuePaise || 0;
     const invCount = investmentPortfolio?.summary?.holdingsCount || 0;
     const invVal = investmentPortfolio?.summary?.totalCurrentValuePaise || 0;
-    const subParts = [`${accounts.length} account${accounts.length === 1 ? '' : 's'}`];
+    const subSegments = [`${accounts.length} account${accounts.length === 1 ? '' : 's'}`];
     if (activeDepCount > 0) {
       const depWord = activeDepCount === 1 ? 'deposit' : 'deposits';
-      subParts.push(showCardBalances ? `+${formatPaise(activeDepVal)} in ${activeDepCount} ${depWord}` : `${activeDepCount} active ${depWord}`);
+      subSegments.push(showCardBalances ? `+${formatPaise(activeDepVal)} in ${activeDepCount} ${depWord}` : `${activeDepCount} active ${depWord}`);
     }
     if (invCount > 0) {
       const hWord = invCount === 1 ? 'holding' : 'holdings';
-      subParts.push(showCardBalances ? `+${formatPaise(invVal)} in ${invCount} ${hWord}` : `${invCount} ${hWord}`);
+      subSegments.push(showCardBalances ? `+${formatPaise(invVal)} in ${invCount} ${hWord}` : `${invCount} ${hWord}`);
     }
     const propCount = propertiesSummary?.ownedCount || 0;
     const propVal = propertiesSummary?.totalCurrentValuePaise || 0;
     if (propCount > 0) {
       const pWord = propCount === 1 ? 'property' : 'properties';
-      subParts.push(showCardBalances ? `+${formatPaise(propVal)} in ${propCount} ${pWord}` : `${propCount} ${pWord}`);
+      subSegments.push(showCardBalances ? `+${formatPaise(propVal)} in ${propCount} ${pWord}` : `${propCount} ${pWord}`);
     }
-    document.getElementById('card-accounts-count').textContent = subParts.length > 1
-      ? subParts.join(' • ')
-      : `${accounts.length} active account${accounts.length === 1 ? '' : 's'}`;
+    const accCountEl = document.getElementById('card-accounts-count');
+    if (accCountEl) {
+      if (subSegments.length > 1) {
+        accCountEl.innerHTML = subSegments
+          .map(seg => `<span class="hero-sub-seg">${escapeHtml(seg)}</span>`)
+          .join('<span class="hero-sub-sep" aria-hidden="true">•</span>');
+      } else {
+        accCountEl.textContent = `${accounts.length} active account${accounts.length === 1 ? '' : 's'}`;
+      }
+    }
 
     const incEl = document.getElementById('card-total-income');
     incEl.innerHTML = formatPaiseEditorialHtml(activeCf.grossIncomePaise);
@@ -7585,6 +7614,21 @@
     return Math.max(1, new Date(year, month, 0).getDate());
   }
 
+  function formatDotAxisLabel(categoryName) {
+    const raw = (categoryName || '').trim();
+    const shortMap = {
+      'food & dining': 'Dining',
+      'freelance / business': 'Freelance',
+      'dividends & interest': 'Dividends',
+      'health & medical': 'Health',
+      'personal care': 'Personal',
+      'bills & utilities': 'Utilities'
+    };
+    const mapped = shortMap[raw.toLowerCase()];
+    if (mapped) return mapped;
+    return raw.length > 14 ? raw.slice(0, 13) + '…' : raw;
+  }
+
   // 3. Render Editorial 3-Dot-Wide Dot-Matrix Chart + Matte-Black Top Categories Card
   function renderBreakdowns(cs) {
     if (!cs) return;
@@ -7656,7 +7700,7 @@
           const cls = r < filledRows ? 'dot-pip' : 'dot-pip is-empty';
           rowsHtml += `<div class="dot-row-trio"><span class="${cls}"></span><span class="${cls}"></span><span class="${cls}"></span></div>`;
         }
-        const shortLbl = item.categoryName.length > 10 ? item.categoryName.slice(0, 9) + '…' : item.categoryName;
+        const shortLbl = formatDotAxisLabel(item.categoryName);
         return `
           <button type="button" class="dot-col ${isActive ? 'is-active' : ''}" onclick="selectDotMatrixColumn(${idx})" title="${escapeHtml(item.categoryName)}">
             <span class="dot-col-tooltip">${escapeHtml(tooltipVal)}</span>
@@ -7701,17 +7745,22 @@
             : '₹ ••••••';
         }
 
+        const isOverBudget = showCardBalances && !isIncomeMode && budgetPaise > 0 && item.totalAmountPaise > budgetPaise;
+        const barFillCls = isOverBudget
+          ? 'top-cat-bar-fill is-over'
+          : (idx === 0 ? 'top-cat-bar-fill is-lead' : 'top-cat-bar-fill');
+
         return `
           <div class="top-cat-row">
             <div class="top-cat-row-head">
               <span class="top-cat-name" title="${escapeHtml(item.categoryName)}">${escapeHtml(item.categoryName)}</span>
               <span class="top-cat-vals">
                 <span class="top-cat-pct">${sharePct}%</span>
-                <span class="top-cat-amt">${amtHtml}</span>
+                <span class="top-cat-amt ${isOverBudget ? 'is-over' : ''}">${amtHtml}</span>
               </span>
             </div>
             <div class="top-cat-bar-track">
-              <div class="top-cat-bar-fill ${idx === 0 ? 'is-lead' : ''}" style="width: ${barWidthPct}%;"></div>
+              <div class="${barFillCls}" style="width: ${barWidthPct}%;"></div>
             </div>
           </div>
         `;
@@ -7739,9 +7788,11 @@
     for (let i = 0; i < totalTicks; i++) {
       const deg = (i * 360) / totalTicks;
       const isFilled = i < filledTicks;
-      lines += `<line x1="18" y1="3.5" x2="18" y2="7.2" stroke="${isFilled ? activeColor : 'var(--border)'}" stroke-width="2" stroke-linecap="round" transform="rotate(${deg} 18 18)"/>`;
+      lines += `<line x1="22" y1="2.4" x2="22" y2="5.6" stroke="${isFilled ? activeColor : 'var(--border)'}" stroke-width="2" stroke-linecap="round" transform="rotate(${deg} 22 22)"/>`;
     }
-    return `<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">${lines}<text x="18" y="21" text-anchor="middle" font-size="8.5" font-weight="700" fill="var(--text-bright)" style="font-variant-numeric: tabular-nums;">${Math.min(999, Math.round(utilizationPct))}%</text></svg>`;
+    const pctText = `${Math.min(999, Math.round(utilizationPct))}%`;
+    const fontSize = pctText.length >= 4 ? '9.2' : '10';
+    return `<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true">${lines}<text x="22" y="25.2" text-anchor="middle" font-size="${fontSize}" font-weight="700" fill="var(--text-bright)" style="font-variant-numeric: tabular-nums;">${pctText}</text></svg>`;
   }
 
   // 4. Render Budget Status Rows (Tick-ring arc + dotted track + privacy-safe)
@@ -8560,15 +8611,28 @@
         t.merchantDomain || null
       );
 
+      const cleanMerchant = (merchantName || '').trim();
+      const hasKnownMerchant = Boolean(cleanMerchant && cleanMerchant.toLowerCase() !== 'unknown');
+      const cleanDesc = (t.description || '').trim();
+      const derivedExpenseTitle = hasKnownMerchant
+        ? cleanMerchant
+        : (cleanDesc
+            ? (cleanDesc.replace(/^(upi|pos|neft|imps|ach|txn|tx)[\s\-/:]+/i, '').replace(/[\s\-_#]*\d{4,}$/g, '').trim() || cleanDesc)
+            : catName);
+
+      let primaryTitleText = '';
       let primaryTitleHtml = '';
       if (isTransfer) {
+        primaryTitleText = 'Account Transfer';
         primaryTitleHtml = `<strong style="color: var(--text-bright);">Account Transfer</strong><span class="tx-cat-badge">Transfer</span>`;
       } else if (isIncome) {
-        const incomeTitle = (t.description && t.description.trim()) ? t.description.trim() : catName;
-        primaryTitleHtml = `<strong style="color: var(--text-bright);">${escapeHtml(incomeTitle)}</strong><span class="tx-cat-badge">${escapeHtml(catName)}</span>`;
+        primaryTitleText = cleanDesc || catName;
+        primaryTitleHtml = `<strong style="color: var(--text-bright);">${escapeHtml(primaryTitleText)}</strong><span class="tx-cat-badge">${escapeHtml(catName)}</span>`;
       } else {
-        primaryTitleHtml = `<span>Merchant: <strong style="color: var(--text-bright);">${escapeHtml(merchantName)}</strong></span><span class="tx-cat-badge">${escapeHtml(catName)}</span>`;
+        primaryTitleText = derivedExpenseTitle;
+        primaryTitleHtml = `<strong style="color: var(--text-bright);">${escapeHtml(primaryTitleText)}</strong><span class="tx-cat-badge">${escapeHtml(catName)}</span>`;
       }
+      const showDescLine2 = Boolean(cleanDesc && cleanDesc.toLowerCase() !== primaryTitleText.toLowerCase());
       const acc = accObjMap.get(t.accountId);
       const accName = acc ? acc.name : '';
       const accBank = acc && acc.bankId ? bankMap.get(acc.bankId) : null;
@@ -8599,9 +8663,8 @@
               <div class="tx-desc">
                 ${primaryTitleHtml}
               </div>
-              <div style="font-size: 11px; color: var(--text-dim); margin-top: 2px; display: flex; align-items: center; flex-wrap: wrap; gap: 4px;">
-                <span>Description: <span style="color: var(--text-muted);">${escapeHtml(t.description)}</span></span>
-                <span>•</span>
+              <div style="font-size: 11px; color: var(--text-dim); margin-top: 2px; display: flex; align-items: center; flex-wrap: wrap; gap: 5px;">
+                ${showDescLine2 ? `<span style="color: var(--text-muted);">${escapeHtml(cleanDesc)}</span><span>•</span>` : ''}
                 <span style="display: inline-flex; align-items: center; flex-wrap: wrap; gap: 4px;">${accountSpanHtml}</span>
               </div>
             </div>
