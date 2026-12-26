@@ -233,7 +233,7 @@
       color: var(--text-main);
       line-height: 1.5;
       min-height: 100vh;
-      overflow-x: hidden;
+      overflow-x: clip;
       transition: background-color 0.25s ease, color 0.25s ease;
     }
 
@@ -324,46 +324,6 @@
       margin: 14px 4px;
     }
 
-    /* Persistent Global Privacy Toggle in Sticky Sidebar */
-    .sidebar-privacy-wrap {
-      margin-top: 12px;
-      margin-bottom: 12px;
-    }
-    .sidebar-privacy-btn {
-      width: 100%;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 9px 12px;
-      border-radius: 10px;
-      background: var(--tag-bg);
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      white-space: nowrap;
-    }
-    .sidebar-privacy-btn:hover {
-      border-color: var(--emerald-500);
-      color: var(--text-bright);
-    }
-    .sidebar-privacy-btn.active {
-      background: rgba(16, 185, 129, 0.14);
-      border-color: rgba(16, 185, 129, 0.5);
-      color: var(--emerald-500);
-    }
-    @media (max-width: 1024px) {
-      .sidebar-privacy-btn span {
-        display: none;
-      }
-      .sidebar-privacy-btn {
-        padding: 9px 0;
-      }
-    }
-
     /* Sidebar Promo Card */
     .sidebar-promo {
       background: var(--promo-bg);
@@ -401,9 +361,59 @@
        ========================================================================== */
     .main-content {
       flex: 1;
+      min-width: 0;
       padding: 28px 32px;
-      overflow-y: auto;
       max-width: 1240px;
+    }
+    .main-content > section {
+      scroll-margin-top: 64px;
+    }
+
+    /* Slim Sticky Top-Right Bar (Global Privacy Toggle Always Visible Across All Sections) */
+    .main-sticky-bar {
+      position: sticky;
+      top: 0;
+      z-index: 45;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      margin: -28px -32px 16px -32px;
+      padding: 8px 32px;
+      background: rgba(11, 18, 16, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+    [data-theme="light"] .main-sticky-bar {
+      background: rgba(244, 247, 246, 0.88);
+    }
+    .global-privacy-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      border: 1px solid var(--border);
+      color: var(--text-bright);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+    }
+    .global-privacy-btn:hover {
+      border-color: var(--emerald-500);
+      color: var(--emerald-500);
+    }
+    .global-privacy-btn.active {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: rgba(16, 185, 129, 0.55);
+      color: var(--emerald-500);
     }
 
     /* Header */
@@ -3403,17 +3413,8 @@
       </nav>
     </div>
 
-    <!-- Global Persistent Privacy Toggle (Accessible from Every Section/View) -->
-    <div>
-      <div class="sidebar-privacy-wrap">
-        <button type="button" class="sidebar-privacy-btn" id="sidebar-privacy-toggle-btn" data-privacy-toggle="true" onclick="toggleCardBalances()" title="Show balances across FinPilot" aria-label="Show balances across FinPilot" aria-pressed="false">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
-          <span>Show balances</span>
-        </button>
-      </div>
-
-      <!-- Sidebar Bottom Promo -->
-      <div class="sidebar-promo">
+    <!-- Sidebar Bottom Promo -->
+    <div class="sidebar-promo">
       <div class="promo-graphic">
         <svg width="70" height="52" viewBox="0 0 80 60" fill="none">
           <!-- 3D Gold Coin -->
@@ -3441,7 +3442,6 @@
       <div class="promo-title-small">Small Steps</div>
       <div class="promo-title-bold">Big Financial Freedom</div>
       <div class="promo-sub">Track. Plan. Grow.<br>All in one place.</div>
-      </div>
     </div>
   </aside>
 
@@ -3449,6 +3449,13 @@
        2. MAIN DASHBOARD CONTENT
        ======================================================================== -->
   <main class="main-content">
+    <!-- Slim Sticky Top-Right Utility Bar (Always Visible Across Every Section) -->
+    <div class="main-sticky-bar" id="main-sticky-bar">
+      <button type="button" class="global-privacy-btn" id="global-privacy-toggle-btn" data-privacy-toggle="true" onclick="toggleCardBalances()" title="Show balances across FinPilot" aria-label="Show balances across FinPilot" aria-pressed="false">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+        <span>Show balances</span>
+      </button>
+    </div>
     <!-- Header Row -->
     <header class="dashboard-header">
       <div class="header-greeting">
