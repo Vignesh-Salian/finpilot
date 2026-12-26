@@ -2574,6 +2574,101 @@
     }
 
     /* ==========================================================================
+       6.75 INVESTMENT PORTFOLIO & IPO TRACKER (Milestone 6)
+       ========================================================================== */
+    .investments-section {
+      margin-bottom: 24px;
+    }
+    .inv-alloc-strip {
+      display: none;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border);
+    }
+    .inv-alloc-bar {
+      display: flex;
+      height: 7px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.06);
+      gap: 2px;
+      margin-bottom: 8px;
+    }
+    .inv-alloc-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--text-dim);
+    }
+    .inv-alloc-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+    .inv-alloc-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+    .inv-symbol-badge {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      color: var(--accent);
+      font-family: monospace;
+      font-size: 10px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .inv-class-pill {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(99, 102, 241, 0.14);
+      border: 1px solid rgba(99, 102, 241, 0.34);
+      color: #a5b4fc;
+      white-space: nowrap;
+    }
+    .inv-stale-pill {
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.34);
+      color: #fbbf24;
+      white-space: nowrap;
+    }
+    .inv-pnl-pos {
+      color: var(--income) !important;
+    }
+    .inv-pnl-neg {
+      color: var(--expense) !important;
+    }
+    .inv-trade-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border);
+    }
+
+    /* ==========================================================================
        7. RIGHT AI / CFO PANEL
        ========================================================================== */
     .ai-panel {
@@ -3092,6 +3187,14 @@
           <span>Deposits (FD/RD)</span>
         </a>
 
+        <a class="nav-item" id="nav-investments" onclick="document.querySelector('.investments-section')?.scrollIntoView({ behavior: 'smooth' })">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
+            <polyline points="16 7 22 7 22 13"></polyline>
+          </svg>
+          <span>Investments</span>
+        </a>
+
         <div class="nav-divider"></div>
 
         <a class="nav-item">
@@ -3471,6 +3574,62 @@
       <div class="sub-derived-note">
         <span>Quarterly compounding &amp; accrued interest are derived read-only projections</span>
         <span>Does not alter savings balances • Feeds Net Worth &amp; Tax Telemetry</span>
+      </div>
+    </section>
+
+    <!-- 5.9. Investment Portfolio & IPO Tracker (Milestone 6) -->
+    <section class="investments-section glass-card">
+      <div class="card-header-row" style="flex-wrap: wrap; gap: 8px;">
+        <div class="card-title">
+          <span>Investments &amp; Wealth</span>
+          <span class="card-tag" id="inv-count-badge">0 Holdings</span>
+          <span class="inv-stale-pill" id="inv-stale-badge" style="display: none;">0 Stale Prices</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <button class="btn-subtle" style="padding: 4px 11px; font-size: 11px;" onclick="openIpoModal()">+ Track IPO</button>
+          <button class="btn-subtle" style="padding: 4px 12px; font-size: 11px;" onclick="openInvestmentTradeModal()">+ Record Trade</button>
+        </div>
+      </div>
+
+      <div class="deposits-kpi-grid">
+        <div class="deposit-kpi-tile">
+          <div class="deposit-kpi-label">Total Invested</div>
+          <div class="deposit-kpi-value" id="inv-kpi-invested">₹ ••••••</div>
+        </div>
+        <div class="deposit-kpi-tile">
+          <div class="deposit-kpi-label">Current Value</div>
+          <div class="deposit-kpi-value" id="inv-kpi-current">₹ ••••••</div>
+        </div>
+        <div class="deposit-kpi-tile">
+          <div class="deposit-kpi-label">Unrealized P&amp;L</div>
+          <div class="deposit-kpi-value" id="inv-kpi-unrealized">₹ ••••••</div>
+          <div class="form-field-hint" id="inv-kpi-unrealized-note" style="display: none; margin-top: 2px;"></div>
+        </div>
+        <div class="deposit-kpi-tile">
+          <div class="deposit-kpi-label">Realized P&amp;L (FIFO)</div>
+          <div class="deposit-kpi-value" id="inv-kpi-realized">₹ ••••••</div>
+        </div>
+      </div>
+
+      <div class="inv-alloc-strip" id="inv-allocation-strip">
+        <div class="inv-alloc-bar" id="inv-allocation-bar"></div>
+        <div class="inv-alloc-legend" id="inv-allocation-legend"></div>
+        <div class="form-field-hint" id="inv-allocation-note" style="display: none; margin-top: 6px;">Includes unpriced holdings at cost</div>
+      </div>
+
+      <div class="sub-filter-tabs" id="inv-view-tabs">
+        <button type="button" class="sub-filter-tab active" data-view="HOLDINGS" onclick="setInvestmentView('HOLDINGS')">Holdings</button>
+        <button type="button" class="sub-filter-tab" data-view="IPOS" onclick="setInvestmentView('IPOS')" id="inv-tab-ipos">IPO Tracker</button>
+        <button type="button" class="sub-filter-tab" data-view="TRADES" onclick="setInvestmentView('TRADES')">Trade Log</button>
+      </div>
+
+      <div class="deposits-list" id="investments-list-container">
+        <div style="font-size: 12px; color: var(--text-muted); padding: 12px 0;">No investments recorded yet. Click "+ Record Trade" to log Stocks, Mutual Funds, ETFs, Bonds, or Gold.</div>
+      </div>
+
+      <div class="sub-derived-note">
+        <span>FIFO lot accounting &amp; P&amp;L are derived read-only • Unpriced holdings show cost basis</span>
+        <span>Feeds Net Worth &amp; Capital Gains Telemetry (STCG/LTCG in CA Tax Engine)</span>
       </div>
     </section>
 
@@ -4344,6 +4503,190 @@
   </div>
 </div>
 
+<!-- Modal 14: Record Investment Trade — BUY / SELL (Milestone 6) -->
+<div class="modal-overlay" id="inv-trade-modal" onclick="if(event.target === this) closeModals()">
+  <div class="modal-box" style="max-width: 520px;">
+    <div class="modal-header">
+      <div class="modal-title" id="inv-trade-modal-title">Record Investment Trade</div>
+      <button class="modal-close" onclick="closeModals()">&times;</button>
+    </div>
+    <form id="inv-trade-form">
+      <div class="deposit-type-toggle">
+        <button type="button" class="deposit-type-btn active" id="inv-trade-btn-buy" onclick="selectInvestmentTradeType('BUY')">BUY (Add Lot)</button>
+        <button type="button" class="deposit-type-btn" id="inv-trade-btn-sell" onclick="selectInvestmentTradeType('SELL')">SELL (FIFO)</button>
+      </div>
+      <input type="hidden" id="inv-trade-type" value="BUY">
+
+      <div class="form-group">
+        <label for="inv-trade-instrument-select">Instrument</label>
+        <select id="inv-trade-instrument-select" onchange="onInvTradeInstrumentChange()"></select>
+      </div>
+
+      <div id="inv-new-instrument-fields">
+        <div style="display: grid; grid-template-columns: 1fr 1.4fr; gap: 12px;">
+          <div class="form-group">
+            <label for="inv-symbol">Symbol / Ticker</label>
+            <input type="text" id="inv-symbol" placeholder="e.g. RELIANCE, INFY, PPFAS">
+          </div>
+          <div class="form-group">
+            <label for="inv-name">Instrument Name</label>
+            <input type="text" id="inv-name" placeholder="e.g. Reliance Industries Ltd">
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div class="form-group">
+            <label for="inv-asset-class">Asset Class</label>
+            <select id="inv-asset-class">
+              <option value="EQUITY_STOCK">Equities / Stocks</option>
+              <option value="MUTUAL_FUND">Mutual Funds</option>
+              <option value="ETF">Exchange Traded Fund (ETF)</option>
+              <option value="GOV_BOND">Govt Bonds / G-Secs</option>
+              <option value="CORP_BOND">Corporate Bonds / NCD</option>
+              <option value="SGB">Sovereign Gold Bond (SGB)</option>
+              <option value="GOLD_DIGITAL">Digital Gold</option>
+              <option value="GOLD_PHYSICAL">Physical Gold</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="inv-market-price">Current CMP / NAV (₹, Optional)</label>
+            <input type="number" id="inv-market-price" step="0.01" min="0.01" placeholder="Leave blank if unknown">
+          </div>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+        <div class="form-group">
+          <label for="inv-trade-date">Trade Date</label>
+          <input type="date" id="inv-trade-date" required>
+        </div>
+        <div class="form-group">
+          <label for="inv-trade-qty">Quantity / Units</label>
+          <input type="number" id="inv-trade-qty" step="0.0001" min="0.0001" placeholder="e.g. 10" oninput="updateInvTradePreview()" required>
+        </div>
+        <div class="form-group">
+          <label for="inv-trade-price">Price / Unit (₹)</label>
+          <input type="number" id="inv-trade-price" step="0.01" min="0.01" placeholder="e.g. 1400" oninput="updateInvTradePreview()" required>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div class="form-group">
+          <label for="inv-trade-charges">Brokerage &amp; Stamp Duty (₹)</label>
+          <input type="number" id="inv-trade-charges" step="0.01" min="0" placeholder="0.00" oninput="updateInvTradePreview()">
+        </div>
+        <div class="form-group">
+          <label for="inv-trade-notes">Notes (Optional)</label>
+          <input type="text" id="inv-trade-notes" placeholder="e.g. SIP installment, NSE delivery">
+        </div>
+      </div>
+
+      <div class="deposit-preview-box" style="grid-template-columns: 1fr 1fr;">
+        <div class="deposit-preview-col">
+          <span class="deposit-preview-lbl">Trade Value (Incl. Charges)</span>
+          <span class="deposit-preview-val is-accent" id="inv-trade-preview-total">₹ 0.00</span>
+        </div>
+        <div class="deposit-preview-col">
+          <span class="deposit-preview-lbl">Accounting Basis</span>
+          <span class="deposit-preview-val" id="inv-trade-preview-basis">New FIFO Lot</span>
+        </div>
+      </div>
+
+      <div class="modal-btn-row">
+        <button type="button" class="btn-cancel" onclick="closeModals()">Cancel</button>
+        <button type="submit" class="form-submit-btn" style="flex: 1; margin-top: 0;">Save Trade</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal 15: Update Market Price / NAV (Milestone 6) -->
+<div class="modal-overlay" id="inv-price-modal" onclick="if(event.target === this) closeModals()">
+  <div class="modal-box" style="max-width: 400px;">
+    <div class="modal-header">
+      <div class="modal-title" id="inv-price-modal-title">Update Market Price</div>
+      <button class="modal-close" onclick="closeModals()">&times;</button>
+    </div>
+    <form id="inv-price-form">
+      <input type="hidden" id="inv-price-inst-id">
+      <div class="form-group">
+        <label for="inv-price-input">Latest Market Price / NAV (₹)</label>
+        <input type="number" id="inv-price-input" step="0.01" min="0.01" placeholder="e.g. 1450.00" required>
+        <div class="form-field-hint">FinPilot never guesses market valuations. Recording a verified CMP/NAV updates unrealized P&amp;L and Net Worth.</div>
+      </div>
+      <div class="modal-btn-row">
+        <button type="button" class="btn-cancel" onclick="closeModals()">Cancel</button>
+        <button type="submit" class="form-submit-btn" style="flex: 1; margin-top: 0;">Update Price</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal 16: Track / Update IPO Application (Milestone 6) -->
+<div class="modal-overlay" id="inv-ipo-modal" onclick="if(event.target === this) closeModals()">
+  <div class="modal-box" style="max-width: 480px;">
+    <div class="modal-header">
+      <div class="modal-title" id="inv-ipo-modal-title">Track IPO Application</div>
+      <button class="modal-close" onclick="closeModals()">&times;</button>
+    </div>
+    <form id="inv-ipo-form">
+      <input type="hidden" id="inv-ipo-edit-id">
+      <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 12px;">
+        <div class="form-group">
+          <label for="ipo-company">Company Name</label>
+          <input type="text" id="ipo-company" placeholder="e.g. Premier Energies Ltd" required>
+        </div>
+        <div class="form-group">
+          <label for="ipo-symbol">Symbol (Optional)</label>
+          <input type="text" id="ipo-symbol" placeholder="e.g. PREMIERENE">
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+        <div class="form-group">
+          <label for="ipo-bid-qty">Bid Qty (Shares)</label>
+          <input type="number" id="ipo-bid-qty" step="1" min="1" placeholder="e.g. 33" required>
+        </div>
+        <div class="form-group">
+          <label for="ipo-bid-price">Bid Price (₹)</label>
+          <input type="number" id="ipo-bid-price" step="0.01" min="0.01" placeholder="e.g. 450" required>
+        </div>
+        <div class="form-group">
+          <label for="ipo-app-date">Applied Date</label>
+          <input type="date" id="ipo-app-date" required>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div class="form-group">
+          <label for="ipo-status">Allotment Status</label>
+          <select id="ipo-status">
+            <option value="APPLIED">Applied (ASBA / UPI Blocked)</option>
+            <option value="ALLOTTED">Allotted</option>
+            <option value="PARTIALLY_ALLOTTED">Partially Allotted</option>
+            <option value="NOT_ALLOTTED_REFUNDED">Not Allotted / Refunded</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="ipo-allotted-qty">Allotted Qty (Shares)</label>
+          <input type="number" id="ipo-allotted-qty" step="1" min="0" placeholder="0">
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div class="form-group">
+          <label for="ipo-listing-date">Listing Date (Optional)</label>
+          <input type="date" id="ipo-listing-date">
+        </div>
+        <div class="form-group">
+          <label for="ipo-listing-price">Listing Open Price (₹)</label>
+          <input type="number" id="ipo-listing-price" step="0.01" min="0.01" placeholder="Optional">
+        </div>
+      </div>
+      <div class="modal-btn-row">
+        <button type="button" class="btn-cancel" onclick="closeModals()">Cancel</button>
+        <button type="submit" class="form-submit-btn" id="inv-ipo-submit-btn" style="flex: 1; margin-top: 0;">Save IPO</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <!-- Toast for alerts -->
 <div id="toast-msg"></div>
 
@@ -4374,6 +4717,23 @@
     maturingSoonValuePaise: 0
   };
   let depositFilter = 'ALL';
+  let investmentPortfolio = {
+    holdings: [],
+    summary: {
+      holdingsCount: 0,
+      totalInvestedCostPaise: 0,
+      totalCurrentValuePaise: 0,
+      totalUnrealizedPnlPaise: 0,
+      totalUnrealizedPnlPercentBps: 0,
+      totalRealizedPnlPaise: 0,
+      stalePriceCount: 0,
+      blockedIpoAmountPaise: 0,
+      allocation: []
+    },
+    trades: [],
+    ipos: []
+  };
+  let investmentView = 'HOLDINGS';
   let dismissedUrgentStripKey = null;
   let subscriptionStatusFilter = 'ALL';
   let isSubscriptionsExpanded = false;
@@ -5193,7 +5553,7 @@
     try {
       const { startDate, endDate } = getMonthDateRange(currentMonth);
 
-      const [accRes, catRes, txRes, cfRes, csRes, bgRes, capRes, merRes, bnkRes, subRes, upRes, depRes, logoCfgRes] = await Promise.all([
+      const [accRes, catRes, txRes, cfRes, csRes, bgRes, capRes, merRes, bnkRes, subRes, upRes, depRes, invRes, logoCfgRes] = await Promise.all([
         fetch('/api/accounts'),
         fetch('/api/categories'),
         fetch('/api/transactions'),
@@ -5206,6 +5566,7 @@
         fetch('/api/subscriptions'),
         fetch('/api/upcoming-payments?windowDays=30'),
         fetch('/api/deposits'),
+        fetch('/api/investments/portfolio'),
         logoConfig.logoDevToken ? Promise.resolve(null) : fetch('/api/config/logos').catch(() => null)
       ]);
 
@@ -5260,6 +5621,19 @@
         deposits = [];
       }
       try {
+        if (invRes && invRes.ok) {
+          const invPayload = await invRes.json();
+          investmentPortfolio = {
+            holdings: Array.isArray(invPayload?.holdings) ? invPayload.holdings : [],
+            summary: invPayload?.summary || investmentPortfolio.summary,
+            trades: Array.isArray(invPayload?.trades) ? invPayload.trades : [],
+            ipos: Array.isArray(invPayload?.ipos) ? invPayload.ipos : []
+          };
+        }
+      } catch (e) {
+        // Keep defaults
+      }
+      try {
         currentBudgetCapacity = await capRes.json();
       } catch (e) {
         currentBudgetCapacity = null;
@@ -5305,6 +5679,7 @@
       renderUpcomingPayments();
       renderSubscriptions();
       renderDeposits();
+      renderInvestments();
       renderRecentTransactions();
     } catch (err) {
       showToast('Error loading dashboard: ' + err.message, true);
@@ -5319,14 +5694,20 @@
     document.getElementById('card-total-balance').textContent = formatPaise(totalBalancePaise);
     const activeDepCount = depositsSummary?.activeCount || 0;
     const activeDepVal = depositsSummary?.totalCurrentValuePaise || 0;
+    const invCount = investmentPortfolio?.summary?.holdingsCount || 0;
+    const invVal = investmentPortfolio?.summary?.totalCurrentValuePaise || 0;
+    const subParts = [`${accounts.length} account${accounts.length === 1 ? '' : 's'}`];
     if (activeDepCount > 0) {
       const depWord = activeDepCount === 1 ? 'deposit' : 'deposits';
-      document.getElementById('card-accounts-count').textContent = showCardBalances
-        ? `${accounts.length} account${accounts.length === 1 ? '' : 's'} • +${formatPaise(activeDepVal)} in ${activeDepCount} ${depWord}`
-        : `${accounts.length} account${accounts.length === 1 ? '' : 's'} • ${activeDepCount} active ${depWord}`;
-    } else {
-      document.getElementById('card-accounts-count').textContent = `${accounts.length} active account${accounts.length === 1 ? '' : 's'}`;
+      subParts.push(showCardBalances ? `+${formatPaise(activeDepVal)} in ${activeDepCount} ${depWord}` : `${activeDepCount} active ${depWord}`);
     }
+    if (invCount > 0) {
+      const hWord = invCount === 1 ? 'holding' : 'holdings';
+      subParts.push(showCardBalances ? `+${formatPaise(invVal)} in ${invCount} ${hWord}` : `${invCount} ${hWord}`);
+    }
+    document.getElementById('card-accounts-count').textContent = subParts.length > 1
+      ? subParts.join(' • ')
+      : `${accounts.length} active account${accounts.length === 1 ? '' : 's'}`;
 
     document.getElementById('card-total-income').textContent = formatPaise(activeCf.grossIncomePaise);
     document.getElementById('card-total-expense').textContent = formatPaise(activeCf.totalExpensesPaise);
@@ -5636,6 +6017,7 @@
     renderUpcomingPayments();
     renderSubscriptions();
     renderDeposits();
+    renderInvestments();
     if (activeAccountDetailId) {
       const modalEl = document.getElementById('account-detail-modal');
       if (modalEl && modalEl.style.display === 'flex') {
@@ -9424,6 +9806,591 @@
       showToast(err.message, true);
     }
   });
+
+  // =========================================================================
+  // 15. Investment Portfolio, FIFO Lots & IPO Tracker (Milestone 6)
+  // =========================================================================
+  const INV_CLASS_SHORT = {
+    EQUITY_STOCK: 'EQUITY',
+    MUTUAL_FUND: 'MUTUAL FUND',
+    ETF: 'ETF',
+    GOV_BOND: 'G-SEC',
+    CORP_BOND: 'BOND',
+    SGB: 'SGB',
+    GOLD_DIGITAL: 'DIGITAL GOLD',
+    GOLD_PHYSICAL: 'PHYSICAL GOLD'
+  };
+
+  const INV_ALLOC_COLORS = {
+    EQUITY_STOCK: '#10b981',
+    MUTUAL_FUND: '#38bdf8',
+    ETF: '#818cf8',
+    GOV_BOND: '#f59e0b',
+    CORP_BOND: '#fb923c',
+    SGB: '#eab308',
+    GOLD_DIGITAL: '#facc15',
+    GOLD_PHYSICAL: '#ca8a04'
+  };
+
+  function setInvestmentView(view) {
+    investmentView = view;
+    document.querySelectorAll('#inv-view-tabs .sub-filter-tab').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.view === view);
+    });
+    renderInvestments();
+  }
+
+  function formatSignedPaiseMasked(paise) {
+    // Strict privacy rule: when balances are hidden, show neutral mask with NO +/- sign
+    if (!showCardBalances) return '₹ ••••••';
+    const sign = paise > 0 ? '+ ' : (paise < 0 ? '− ' : '');
+    return `${sign}${formatPaise(Math.abs(paise))}`;
+  }
+
+  function formatPctBps(bps) {
+    const num = Number(bps);
+    const val = (Number.isFinite(num) ? num / 100 : 0).toFixed(2);
+    return num > 0 ? `+${val}%` : `${val}%`;
+  }
+
+  function renderInvestments() {
+    const container = document.getElementById('investments-list-container');
+    if (!container) return;
+
+    const summary = investmentPortfolio?.summary || {};
+    const holdings = Array.isArray(investmentPortfolio?.holdings) ? investmentPortfolio.holdings : [];
+    const trades = Array.isArray(investmentPortfolio?.trades) ? investmentPortfolio.trades : [];
+    const ipos = Array.isArray(investmentPortfolio?.ipos) ? investmentPortfolio.ipos : [];
+
+    const openHoldings = holdings.filter(h => h.totalQuantity > 0);
+    const unpricedOpenCount = openHoldings.filter(h => !h.hasMarketPrice).length;
+    const hasAnyPricedOpen = openHoldings.some(h => h.hasMarketPrice);
+
+    const countBadge = document.getElementById('inv-count-badge');
+    if (countBadge) {
+      const hc = summary.holdingsCount || 0;
+      countBadge.textContent = `${hc} Holding${hc === 1 ? '' : 's'}`;
+    }
+
+    const staleBadge = document.getElementById('inv-stale-badge');
+    if (staleBadge) {
+      const sc = summary.stalePriceCount || 0;
+      if (sc > 0) {
+        staleBadge.textContent = `${sc} Unpriced / Stale`;
+        staleBadge.style.display = 'inline-flex';
+      } else {
+        staleBadge.style.display = 'none';
+      }
+    }
+
+    const ipoTab = document.getElementById('inv-tab-ipos');
+    if (ipoTab) {
+      ipoTab.textContent = ipos.length > 0 ? `IPO Tracker (${ipos.length})` : 'IPO Tracker';
+    }
+
+    const maskAmt = (paise) => (showCardBalances ? formatPaise(paise) : '₹ ••••••');
+    document.getElementById('inv-kpi-invested').textContent = maskAmt(summary.totalInvestedCostPaise || 0);
+    document.getElementById('inv-kpi-current').textContent = maskAmt(summary.totalCurrentValuePaise || 0);
+
+    const unrEl = document.getElementById('inv-kpi-unrealized');
+    const unrNoteEl = document.getElementById('inv-kpi-unrealized-note');
+    const unr = summary.totalUnrealizedPnlPaise || 0;
+    if (!showCardBalances) {
+      unrEl.textContent = '₹ ••••••';
+      unrEl.className = 'deposit-kpi-value';
+    } else if (openHoldings.length > 0 && !hasAnyPricedOpen) {
+      unrEl.textContent = '— (At Cost)';
+      unrEl.className = 'deposit-kpi-value';
+    } else {
+      unrEl.textContent = `${formatSignedPaiseMasked(unr)} (${formatPctBps(summary.totalUnrealizedPnlPercentBps || 0)})`;
+      unrEl.className = `deposit-kpi-value ${unr > 0 ? 'inv-pnl-pos' : (unr < 0 ? 'inv-pnl-neg' : '')}`;
+    }
+    if (unrNoteEl) {
+      if (unpricedOpenCount > 0) {
+        unrNoteEl.textContent = `Excludes ${unpricedOpenCount} unpriced`;
+        unrNoteEl.style.display = 'block';
+      } else {
+        unrNoteEl.style.display = 'none';
+        unrNoteEl.textContent = '';
+      }
+    }
+
+    const realEl = document.getElementById('inv-kpi-realized');
+    const real = summary.totalRealizedPnlPaise || 0;
+    if (!showCardBalances) {
+      realEl.textContent = '₹ ••••••';
+      realEl.className = 'deposit-kpi-value';
+    } else {
+      realEl.textContent = formatSignedPaiseMasked(real);
+      realEl.className = `deposit-kpi-value ${real > 0 ? 'inv-pnl-pos' : (real < 0 ? 'inv-pnl-neg' : '')}`;
+    }
+
+    // Asset allocation strip (safe percentage guard: never NaN%)
+    const allocStrip = document.getElementById('inv-allocation-strip');
+    const allocBar = document.getElementById('inv-allocation-bar');
+    const allocLegend = document.getElementById('inv-allocation-legend');
+    const allocNote = document.getElementById('inv-allocation-note');
+    const allocation = Array.isArray(summary.allocation) ? summary.allocation : [];
+    const totalPortVal = Number(summary.totalCurrentValuePaise || 0);
+    if (allocStrip && allocBar && allocLegend) {
+      if (allocation.length > 0 && totalPortVal > 0) {
+        allocBar.innerHTML = allocation.map(a => {
+          const pctNum = Number.isFinite(a.allocationPercentBps) ? (a.allocationPercentBps / 100) : 0;
+          const pct = Math.max(2, pctNum);
+          const color = INV_ALLOC_COLORS[a.assetClass] || '#10b981';
+          return `<div style="width: ${pct}%; background: ${color};" title="${escapeHtml(a.label)}: ${pctNum.toFixed(1)}%"></div>`;
+        }).join('');
+        allocLegend.innerHTML = allocation.map(a => {
+          const pctNum = Number.isFinite(a.allocationPercentBps) ? (a.allocationPercentBps / 100) : 0;
+          const color = INV_ALLOC_COLORS[a.assetClass] || '#10b981';
+          return `<span class="inv-alloc-item"><span class="inv-alloc-dot" style="background: ${color};"></span>${escapeHtml(a.label)} <strong>${pctNum.toFixed(1)}%</strong></span>`;
+        }).join('');
+        if (allocNote) {
+          allocNote.style.display = unpricedOpenCount > 0 ? 'block' : 'none';
+        }
+        allocStrip.style.display = 'block';
+      } else {
+        allocStrip.style.display = 'none';
+      }
+    }
+
+    if (investmentView === 'HOLDINGS') {
+      if (holdings.length === 0) {
+        container.innerHTML = '<div style="font-size: 12px; color: var(--text-muted); padding: 12px 0;">No investments recorded yet. Click "+ Record Trade" to log Stocks, Mutual Funds, ETFs, Bonds, or Gold.</div>';
+        return;
+      }
+      container.innerHTML = holdings.map(h => {
+        const inst = h.instrument;
+        const symShort = escapeHtml((inst.symbol || 'INV').slice(0, 4));
+        const classLabel = INV_CLASS_SHORT[inst.assetClass] || inst.assetClass;
+        const priceLabel = inst.assetClass === 'MUTUAL_FUND' ? 'NAV' : 'CMP';
+        const isUnpricedOpen = h.totalQuantity > 0 && !h.hasMarketPrice;
+
+        let pnlDisplay = '₹ ••••••';
+        let pnlClass = '';
+        if (isUnpricedOpen) {
+          pnlDisplay = showCardBalances ? '— (At Cost)' : '—';
+          pnlClass = '';
+        } else if (showCardBalances) {
+          pnlDisplay = `${formatSignedPaiseMasked(h.unrealizedPnlPaise)} (${formatPctBps(h.unrealizedPnlPercentBps)})`;
+          pnlClass = h.unrealizedPnlPaise > 0 ? 'inv-pnl-pos' : (h.unrealizedPnlPaise < 0 ? 'inv-pnl-neg' : '');
+        } else {
+          pnlDisplay = '₹ ••••••';
+          pnlClass = '';
+        }
+
+        const staleHtml = h.totalQuantity > 0 && h.isPriceStale
+          ? `<span class="inv-stale-pill">${h.hasMarketPrice ? 'Price Stale' : 'Unpriced (At Cost)'}</span>`
+          : '';
+        const closedClass = h.totalQuantity === 0 ? 'is-closed' : '';
+        const subText = [
+          escapeHtml(inst.symbol),
+          `${h.totalQuantity} unit${h.totalQuantity === 1 ? '' : 's'}`,
+          `${h.openLotsCount} open FIFO lot${h.openLotsCount === 1 ? '' : 's'}`,
+          h.hasMarketPrice ? `${priceLabel}: ${maskAmt(inst.lastMarketPricePaise)}` : `No ${priceLabel} recorded`
+        ].join(' • ');
+
+        return `
+          <div class="deposit-card-row ${closedClass}">
+            <div class="deposit-card-top">
+              <div class="deposit-card-identity">
+                <span class="inv-symbol-badge">${symShort}</span>
+                <div class="deposit-card-meta">
+                  <div class="deposit-card-title-row">
+                    <span>${escapeHtml(inst.name)}</span>
+                    <span class="inv-class-pill">${escapeHtml(classLabel)}</span>
+                    ${h.totalQuantity === 0 ? '<span class="sub-status-badge sub-status-paused">EXITED</span>' : ''}
+                    ${staleHtml}
+                  </div>
+                  <div class="deposit-card-sub">${subText}</div>
+                </div>
+              </div>
+              <div class="row-actions" style="flex-shrink: 0;">
+                <button type="button" class="btn-action-icon" title="Update CMP / NAV" aria-label="Update CMP / NAV" onclick="openInvPriceModal('${inst.id}')">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+                </button>
+                <button type="button" class="btn-action-icon" title="Buy More" aria-label="Buy More" onclick="openInvestmentTradeModal('${inst.id}', 'BUY')">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                </button>
+                ${h.totalQuantity > 0 ? `<button type="button" class="btn-action-icon" title="Record Sell" aria-label="Record Sell" onclick="openInvestmentTradeModal('${inst.id}', 'SELL')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"></line></svg></button>` : ''}
+              </div>
+            </div>
+            <div class="deposit-metrics-grid">
+              <div class="deposit-metric-cell">
+                <span class="deposit-metric-lbl">Avg Buy Price</span>
+                <span class="deposit-metric-val">${maskAmt(h.averageBuyPricePaise)}</span>
+              </div>
+              <div class="deposit-metric-cell">
+                <span class="deposit-metric-lbl">Invested Cost</span>
+                <span class="deposit-metric-val">${maskAmt(h.totalInvestedCostPaise)}</span>
+              </div>
+              <div class="deposit-metric-cell">
+                <span class="deposit-metric-lbl">Current Value</span>
+                <span class="deposit-metric-val">${maskAmt(h.currentValuePaise)}</span>
+              </div>
+              <div class="deposit-metric-cell">
+                <span class="deposit-metric-lbl">Unrealized P&amp;L</span>
+                <span class="deposit-metric-val ${pnlClass}">${pnlDisplay}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      return;
+    }
+
+    if (investmentView === 'IPOS') {
+      if (ipos.length === 0) {
+        container.innerHTML = '<div style="font-size: 12px; color: var(--text-muted); padding: 12px 0;">No IPO applications tracked yet. Click "+ Track IPO" to monitor bids, allotment, and listing gains.</div>';
+        return;
+      }
+      container.innerHTML = ipos.map(ipo => {
+        const statusCls = ipo.status === 'ALLOTTED'
+          ? 'sub-status-active'
+          : (ipo.status === 'APPLIED' || ipo.status === 'PARTIALLY_ALLOTTED' ? 'sub-status-paused' : 'sub-status-cancelled');
+        const gainCls = (showCardBalances && ipo.listingGainLossPaise !== null)
+          ? (ipo.listingGainLossPaise > 0 ? 'inv-pnl-pos' : (ipo.listingGainLossPaise < 0 ? 'inv-pnl-neg' : ''))
+          : '';
+        const gainText = ipo.listingGainLossPaise !== null
+          ? (showCardBalances
+              ? `${formatSignedPaiseMasked(ipo.listingGainLossPaise)} (${formatPctBps(ipo.listingGainLossPercentBps)})`
+              : '₹ ••••••')
+          : 'Pending listing';
+        return `
+          <div class="deposit-card-row">
+            <div class="deposit-card-top">
+              <div class="deposit-card-identity">
+                <span class="inv-symbol-badge">IPO</span>
+                <div class="deposit-card-meta">
+                  <div class="deposit-card-title-row">
+                    <span>${escapeHtml(ipo.companyName)}</span>
+                    ${ipo.symbol ? `<span class="deposit-rate-pill">${escapeHtml(ipo.symbol)}</span>` : ''}
+                    <span class="sub-status-badge ${statusCls}">${escapeHtml(ipo.status.replace(/_/g, ' '))}</span>
+                  </div>
+                  <div class="deposit-card-sub">Applied ${escapeHtml(ipo.applicationDate)} • Bid ${ipo.bidLotQuantity} shares @ ${maskAmt(ipo.bidPricePaise)}${ipo.listingDate ? ` • Listed ${escapeHtml(ipo.listingDate)}` : ''}</div>
+                </div>
+              </div>
+              <div class="row-actions" style="flex-shrink: 0;">
+                <button type="button" class="btn-action-icon" title="Edit / Update Allotment" aria-label="Edit IPO" onclick="openIpoModal('${ipo.id}')">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+                </button>
+                <button type="button" class="btn-action-icon btn-action-delete" title="Delete IPO" aria-label="Delete IPO" onclick="openDeleteIpoConfirm('${ipo.id}')">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                </button>
+              </div>
+            </div>
+            <div class="deposit-metrics-grid">
+              <div class="deposit-metric-cell">
+                <span class="deposit-metric-lbl">Total Bid Amount</span>
+                <span class="deposit-metric-val">${maskAmt(ipo.totalBidAmountPaise)}</span>
+              </div>
+              <div class="deposit-metric-cell">
+                <span class="deposit-metric-lbl">Allotted Shares</span>
+                <span class="deposit-metric-val">${ipo.allottedQuantity} / ${ipo.bidLotQuantity}</span>
+              </div>
+              <div class="deposit-metric-cell">
+                <span class="deposit-metric-lbl">Listing Open</span>
+                <span class="deposit-metric-val">${ipo.listingOpenPricePaise ? maskAmt(ipo.listingOpenPricePaise) : '—'}</span>
+              </div>
+              <div class="deposit-metric-cell">
+                <span class="deposit-metric-lbl">Listing Gain/Loss</span>
+                <span class="deposit-metric-val ${gainCls}">${gainText}</span>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      return;
+    }
+
+    // Trade Log View
+    if (trades.length === 0) {
+      container.innerHTML = '<div style="font-size: 12px; color: var(--text-muted); padding: 12px 0;">No trades recorded yet.</div>';
+      return;
+    }
+    container.innerHTML = trades.slice(0, 20).map(t => {
+      const totalPaise = Math.round(t.quantity * t.pricePerUnitPaise);
+      return `
+        <div class="inv-trade-row">
+          <div style="min-width: 0;">
+            <div style="display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--text-bright);">
+              <span class="deposit-type-pill ${t.type === 'BUY' ? 'is-fd' : 'is-rd'}">${escapeHtml(t.type)}</span>
+              <span>${escapeHtml(t.symbol)}</span>
+              <span style="font-weight: 400; color: var(--text-dim); font-size: 11px;">${escapeHtml(t.instrumentName)}</span>
+            </div>
+            <div style="font-size: 11px; color: var(--text-dim); margin-top: 2px;">
+              ${escapeHtml(t.tradeDate)} • ${t.quantity} units @ ${maskAmt(t.pricePerUnitPaise)}${t.chargesPaise > 0 ? ` • Charges ${maskAmt(t.chargesPaise)}` : ''}
+            </div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 10px; flex-shrink: 0;">
+            <span style="font-family: monospace; font-size: 12.5px; font-weight: 700; color: var(--text-bright);">${maskAmt(totalPaise)}</span>
+            <button type="button" class="btn-action-icon btn-action-delete" title="Delete Trade" aria-label="Delete Trade" onclick="deleteInvestmentTrade('${t.id}')">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+            </button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function selectInvestmentTradeType(type) {
+    document.getElementById('inv-trade-type').value = type;
+    document.getElementById('inv-trade-btn-buy').classList.toggle('active', type === 'BUY');
+    document.getElementById('inv-trade-btn-sell').classList.toggle('active', type === 'SELL');
+    document.getElementById('inv-trade-preview-basis').textContent = type === 'BUY' ? 'New FIFO Lot' : 'Consumes Oldest Lots (FIFO)';
+    onInvTradeInstrumentChange();
+    updateInvTradePreview();
+  }
+
+  function onInvTradeInstrumentChange() {
+    const sel = document.getElementById('inv-trade-instrument-select');
+    const newFields = document.getElementById('inv-new-instrument-fields');
+    const isNew = !sel || sel.value === '__NEW__';
+    if (newFields) newFields.style.display = isNew ? 'block' : 'none';
+    const symEl = document.getElementById('inv-symbol');
+    const nameEl = document.getElementById('inv-name');
+    if (symEl) symEl.required = isNew;
+    if (nameEl) nameEl.required = isNew;
+  }
+
+  function updateInvTradePreview() {
+    const qty = parseFloat(document.getElementById('inv-trade-qty')?.value || '0');
+    const pricePaise = parseToPaise(document.getElementById('inv-trade-price')?.value || '0');
+    const chargesPaise = parseToPaise(document.getElementById('inv-trade-charges')?.value || '0');
+    const type = document.getElementById('inv-trade-type')?.value || 'BUY';
+    const totalEl = document.getElementById('inv-trade-preview-total');
+    if (!totalEl) return;
+    if (!qty || qty <= 0 || pricePaise <= 0) {
+      totalEl.textContent = '₹ 0.00';
+      return;
+    }
+    const gross = Math.round(qty * pricePaise);
+    const net = type === 'BUY' ? gross + chargesPaise : Math.max(0, gross - chargesPaise);
+    totalEl.textContent = formatPaise(net);
+  }
+
+  function openInvestmentTradeModal(presetInstrumentId = null, presetType = 'BUY') {
+    const sel = document.getElementById('inv-trade-instrument-select');
+    const instList = (investmentPortfolio?.holdings || []).map(h => h.instrument);
+    sel.innerHTML = '<option value="__NEW__">+ Add New Stock / MF / ETF / Bond / Gold</option>' +
+      instList.map(i => `<option value="${i.id}">${escapeHtml(i.symbol)} — ${escapeHtml(i.name)}</option>`).join('');
+
+    sel.value = presetInstrumentId && instList.some(i => i.id === presetInstrumentId)
+      ? presetInstrumentId
+      : '__NEW__';
+
+    document.getElementById('inv-symbol').value = '';
+    document.getElementById('inv-name').value = '';
+    document.getElementById('inv-asset-class').value = 'EQUITY_STOCK';
+    document.getElementById('inv-market-price').value = '';
+    document.getElementById('inv-trade-date').value = getLocalTodayISO();
+    document.getElementById('inv-trade-qty').value = '';
+    document.getElementById('inv-trade-price').value = '';
+    document.getElementById('inv-trade-charges').value = '';
+    document.getElementById('inv-trade-notes').value = '';
+
+    selectInvestmentTradeType(presetType);
+    document.getElementById('inv-trade-modal').style.display = 'flex';
+  }
+
+  document.getElementById('inv-trade-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const type = document.getElementById('inv-trade-type').value;
+    const instSel = document.getElementById('inv-trade-instrument-select').value;
+    const tradeDate = document.getElementById('inv-trade-date').value;
+    const quantity = parseFloat(document.getElementById('inv-trade-qty').value);
+    const pricePerUnitPaise = parseToPaise(document.getElementById('inv-trade-price').value);
+    const chargesRaw = document.getElementById('inv-trade-charges').value.trim();
+    const chargesPaise = chargesRaw ? parseToPaise(chargesRaw) : 0;
+    const notes = document.getElementById('inv-trade-notes').value.trim();
+
+    const payload = {
+      type,
+      tradeDate,
+      quantity,
+      pricePerUnitPaise,
+      chargesPaise,
+      notes: notes || undefined
+    };
+
+    if (instSel && instSel !== '__NEW__') {
+      payload.instrumentId = instSel;
+    } else {
+      payload.symbol = document.getElementById('inv-symbol').value.trim().toUpperCase();
+      payload.name = document.getElementById('inv-name').value.trim();
+      payload.assetClass = document.getElementById('inv-asset-class').value;
+      const cmpRaw = document.getElementById('inv-market-price').value.trim();
+      if (cmpRaw) {
+        payload.lastMarketPricePaise = parseToPaise(cmpRaw);
+      }
+    }
+
+    try {
+      const res = await fetch('/api/investments/trades', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || 'Failed to record trade', true);
+        return;
+      }
+      closeModals();
+      showToast(`${type} trade recorded.`);
+      await loadDashboardData();
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
+
+  function openInvPriceModal(instrumentId) {
+    const h = (investmentPortfolio?.holdings || []).find(x => x.instrument.id === instrumentId);
+    if (!h) return;
+    const priceLabel = h.instrument.assetClass === 'MUTUAL_FUND' ? 'NAV' : 'CMP';
+    document.getElementById('inv-price-inst-id').value = instrumentId;
+    document.getElementById('inv-price-modal-title').textContent = `Update ${priceLabel} — ${h.instrument.symbol}`;
+    // Do not leak existing CMP/NAV into the input when balances are hidden
+    document.getElementById('inv-price-input').value = (showCardBalances && h.instrument.lastMarketPricePaise)
+      ? (h.instrument.lastMarketPricePaise / 100).toFixed(2)
+      : '';
+    document.getElementById('inv-price-modal').style.display = 'flex';
+    document.getElementById('inv-price-input').focus();
+  }
+
+  document.getElementById('inv-price-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const instId = document.getElementById('inv-price-inst-id').value;
+    const pricePaise = parseToPaise(document.getElementById('inv-price-input').value);
+    try {
+      const res = await fetch(`/api/investments/instruments/${instId}/price`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ lastMarketPricePaise: pricePaise })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || 'Failed to update price', true);
+        return;
+      }
+      closeModals();
+      showToast('Market price updated.');
+      await loadDashboardData();
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
+
+  async function deleteInvestmentTrade(tradeId) {
+    try {
+      const res = await fetch(`/api/investments/trades/${tradeId}`, { method: 'DELETE' });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || 'Failed to delete trade', true);
+        return;
+      }
+      showToast('Investment trade deleted.');
+      await loadDashboardData();
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  }
+
+  function openIpoModal(editId = null) {
+    const ipo = editId ? (investmentPortfolio?.ipos || []).find(i => i.id === editId) : null;
+    document.getElementById('inv-ipo-edit-id').value = ipo ? ipo.id : '';
+    document.getElementById('inv-ipo-modal-title').textContent = ipo ? 'Update IPO Application' : 'Track IPO Application';
+    document.getElementById('inv-ipo-submit-btn').textContent = ipo ? 'Save Changes' : 'Save IPO';
+
+    if (ipo) {
+      document.getElementById('ipo-company').value = ipo.companyName;
+      document.getElementById('ipo-symbol').value = ipo.symbol || '';
+      document.getElementById('ipo-bid-qty').value = ipo.bidLotQuantity;
+      document.getElementById('ipo-bid-price').value = (ipo.bidPricePaise / 100).toFixed(2);
+      document.getElementById('ipo-app-date').value = ipo.applicationDate;
+      document.getElementById('ipo-status').value = ipo.status;
+      document.getElementById('ipo-allotted-qty').value = ipo.allottedQuantity || 0;
+      document.getElementById('ipo-listing-date').value = ipo.listingDate || '';
+      document.getElementById('ipo-listing-price').value = ipo.listingOpenPricePaise
+        ? (ipo.listingOpenPricePaise / 100).toFixed(2)
+        : '';
+    } else {
+      document.getElementById('ipo-company').value = '';
+      document.getElementById('ipo-symbol').value = '';
+      document.getElementById('ipo-bid-qty').value = '';
+      document.getElementById('ipo-bid-price').value = '';
+      document.getElementById('ipo-app-date').value = getLocalTodayISO();
+      document.getElementById('ipo-status').value = 'APPLIED';
+      document.getElementById('ipo-allotted-qty').value = '0';
+      document.getElementById('ipo-listing-date').value = '';
+      document.getElementById('ipo-listing-price').value = '';
+    }
+    document.getElementById('inv-ipo-modal').style.display = 'flex';
+    document.getElementById('ipo-company').focus();
+  }
+
+  document.getElementById('inv-ipo-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const editId = document.getElementById('inv-ipo-edit-id').value;
+    const listPriceRaw = document.getElementById('ipo-listing-price').value.trim();
+    const listDateRaw = document.getElementById('ipo-listing-date').value;
+    const payload = {
+      companyName: document.getElementById('ipo-company').value.trim(),
+      symbol: document.getElementById('ipo-symbol').value.trim() || undefined,
+      bidLotQuantity: parseInt(document.getElementById('ipo-bid-qty').value, 10),
+      bidPricePaise: parseToPaise(document.getElementById('ipo-bid-price').value),
+      applicationDate: document.getElementById('ipo-app-date').value,
+      status: document.getElementById('ipo-status').value,
+      allottedQuantity: parseInt(document.getElementById('ipo-allotted-qty').value || '0', 10),
+      listingDate: listDateRaw ? listDateRaw : null,
+      listingOpenPricePaise: listPriceRaw ? parseToPaise(listPriceRaw) : null
+    };
+
+    try {
+      const url = editId ? `/api/investments/ipos/${editId}` : '/api/investments/ipos';
+      const method = editId ? 'PATCH' : 'POST';
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || 'Failed to save IPO', true);
+        return;
+      }
+      closeModals();
+      showToast(editId ? 'IPO updated.' : 'IPO application saved.');
+      await loadDashboardData();
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
+
+  function openDeleteIpoConfirm(id) {
+    const ipo = (investmentPortfolio?.ipos || []).find(i => i.id === id);
+    if (!ipo) return;
+    openConfirmModal(
+      'Delete IPO Record',
+      `Are you sure you want to delete IPO record for "<strong>${escapeHtml(ipo.companyName)}</strong>"?`,
+      'Deleting this IPO tracker entry does not affect any savings account balances or transactions.',
+      async () => {
+        try {
+          const res = await fetch(`/api/investments/ipos/${id}`, { method: 'DELETE' });
+          const data = await res.json();
+          if (!res.ok) {
+            showToast(data.error || 'Failed to delete IPO', true);
+            return;
+          }
+          closeModals();
+          showToast('IPO record deleted.');
+          await loadDashboardData();
+        } catch (err) {
+          showToast(err.message, true);
+        }
+      }
+    );
+  }
 
   // Initial Boot
   initTheme();

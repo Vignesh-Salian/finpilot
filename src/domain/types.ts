@@ -346,9 +346,181 @@ export interface NetWorthSummary {
   depositsInvestedPaise: number;
   depositsAccruedInterestPaise: number;
   depositsCurrentValuePaise: number;
+  investmentsInvestedPaise: number;
+  investmentsCurrentValuePaise: number;
+  investmentsUnrealizedPnlPaise: number;
   totalAssetsPaise: number;
   liabilitiesPaise: number;
   netWorthPaise: number;
+}
+
+// ===== Investment Portfolio & IPO Tracker (Milestone 6) =====
+
+export type InvestmentAssetClass =
+  | 'EQUITY_STOCK'
+  | 'MUTUAL_FUND'
+  | 'ETF'
+  | 'GOV_BOND'
+  | 'CORP_BOND'
+  | 'SGB'
+  | 'GOLD_DIGITAL'
+  | 'GOLD_PHYSICAL';
+
+export type InvestmentSubCategory =
+  | 'LARGE_CAP'
+  | 'MID_CAP'
+  | 'SMALL_CAP'
+  | 'FLEXI_CAP'
+  | 'INDEX'
+  | 'LIQUID'
+  | 'DEBT'
+  | 'GOLD'
+  | 'OTHER';
+
+export type InvestmentTradeType = 'BUY' | 'SELL';
+
+export type IpoApplicationStatus =
+  | 'APPLIED'
+  | 'ALLOTTED'
+  | 'PARTIALLY_ALLOTTED'
+  | 'NOT_ALLOTTED_REFUNDED';
+
+export interface InvestmentInstrument {
+  id: string;
+  symbol: string;
+  isin?: string;
+  name: string;
+  assetClass: InvestmentAssetClass;
+  subCategory?: InvestmentSubCategory;
+  lastMarketPricePaise: number | null;
+  priceUpdatedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface InvestmentTrade {
+  id: string;
+  instrumentId: string;
+  type: InvestmentTradeType;
+  tradeDate: string; // ISO YYYY-MM-DD
+  quantity: number;  // Positive, up to 4 decimal places (supports MF / digital gold units)
+  pricePerUnitPaise: number; // Positive integer paise
+  chargesPaise: number;      // Stamp duty + brokerage in non-negative integer paise
+  notes?: string;
+  createdAt: string;
+}
+
+export interface TradeLotView {
+  lotId: string;
+  buyDate: string;
+  buyQuantity: number;
+  remainingQuantity: number;
+  buyPricePerUnitPaise: number;
+  chargesPaise: number;
+  remainingCostBasisPaise: number;
+  holdingDays: number;
+  isFullyLiquidated: boolean;
+}
+
+export interface RealizedTradeMatch {
+  sellTradeId: string;
+  buyLotId: string;
+  instrumentId: string;
+  symbol: string;
+  instrumentName: string;
+  assetClass: InvestmentAssetClass;
+  buyDate: string;
+  sellDate: string;
+  holdingDays: number;
+  quantity: number;
+  buyPricePerUnitPaise: number;
+  sellPricePerUnitPaise: number;
+  buyCostBasisPaise: number;
+  sellProceedsPaise: number;
+  realizedPnlPaise: number;
+}
+
+export interface InvestmentHoldingReadModel {
+  instrument: InvestmentInstrument;
+  totalQuantity: number;
+  averageBuyPricePaise: number;
+  totalInvestedCostPaise: number;
+  currentValuePaise: number;
+  unrealizedPnlPaise: number;
+  unrealizedPnlPercentBps: number;
+  realizedPnlPaise: number;
+  hasMarketPrice: boolean;
+  isPriceStale: boolean;
+  openLotsCount: number;
+  lots: TradeLotView[];
+}
+
+export interface AssetAllocationItem {
+  assetClass: InvestmentAssetClass;
+  label: string;
+  investedCostPaise: number;
+  currentValuePaise: number;
+  allocationPercentBps: number;
+  holdingsCount: number;
+}
+
+export interface InvestmentPortfolioSummary {
+  holdingsCount: number;
+  totalInvestedCostPaise: number;
+  totalCurrentValuePaise: number;
+  totalUnrealizedPnlPaise: number;
+  totalUnrealizedPnlPercentBps: number;
+  totalRealizedPnlPaise: number;
+  stalePriceCount: number;
+  blockedIpoAmountPaise: number;
+  allocation: AssetAllocationItem[];
+}
+
+export interface IpoApplication {
+  id: string;
+  companyName: string;
+  symbol?: string;
+  bidLotQuantity: number;
+  bidPricePaise: number;
+  applicationDate: string; // ISO YYYY-MM-DD
+  status: IpoApplicationStatus;
+  allottedQuantity: number;
+  listingDate?: string | null;
+  listingOpenPricePaise?: number | null;
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface IpoApplicationReadModel extends IpoApplication {
+  totalBidAmountPaise: number;
+  allottedAmountPaise: number;
+  listingGainLossPaise: number | null;
+  listingGainLossPercentBps: number | null;
+}
+
+export interface OpenLotTelemetryItem {
+  lotId: string;
+  instrumentId: string;
+  symbol: string;
+  instrumentName: string;
+  assetClass: InvestmentAssetClass;
+  buyDate: string;
+  remainingQuantity: number;
+  buyPricePerUnitPaise: number;
+  remainingCostBasisPaise: number;
+  holdingDays: number;
+}
+
+export interface InvestmentTradesTelemetryResponse {
+  financialYear: string;
+  fyStartDate: string;
+  fyEndDate: string;
+  asOfDate: string;
+  totalRealizedPnlPaise: number;
+  realizedTrades: RealizedTradeMatch[];
+  openLots: OpenLotTelemetryItem[];
+  ipoListingEvents: IpoApplicationReadModel[];
 }
 
 

@@ -561,9 +561,16 @@ export class DepositService {
   }
 
   /**
-   * Unified Net Worth snapshot combining liquid accounts + active Bank Deposits (Principal + Accrued Interest).
+   * Unified Net Worth snapshot combining liquid accounts + active Bank Deposits + Investment Portfolio.
    */
-  getNetWorthSummary(asOfDate?: string): NetWorthSummary {
+  getNetWorthSummary(
+    asOfDate?: string,
+    investmentValuation?: {
+      investedPaise: number;
+      currentValuePaise: number;
+      unrealizedPnlPaise: number;
+    }
+  ): NetWorthSummary {
     const refDate = asOfDate || getTodayISODate();
     parseISODate(refDate, 'asOfDate');
 
@@ -584,7 +591,11 @@ export class DepositService {
     }
 
     const { summary } = this.getDepositsOverview({ asOfDate: refDate });
-    const totalAssetsPaise = liquidBalancePaise + summary.totalCurrentValuePaise;
+    const investmentsInvestedPaise = investmentValuation?.investedPaise ?? 0;
+    const investmentsCurrentValuePaise = investmentValuation?.currentValuePaise ?? 0;
+    const investmentsUnrealizedPnlPaise = investmentValuation?.unrealizedPnlPaise ?? 0;
+    const totalAssetsPaise =
+      liquidBalancePaise + summary.totalCurrentValuePaise + investmentsCurrentValuePaise;
     const netWorthPaise = totalAssetsPaise - liabilitiesPaise;
 
     return {
@@ -593,6 +604,9 @@ export class DepositService {
       depositsInvestedPaise: summary.totalInvestedPaise,
       depositsAccruedInterestPaise: summary.totalAccruedInterestPaise,
       depositsCurrentValuePaise: summary.totalCurrentValuePaise,
+      investmentsInvestedPaise,
+      investmentsCurrentValuePaise,
+      investmentsUnrealizedPnlPaise,
       totalAssetsPaise,
       liabilitiesPaise,
       netWorthPaise

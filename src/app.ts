@@ -11,6 +11,8 @@ import { InMemorySubscriptionRepository } from './repositories/subscription.repo
 import { SubscriptionService } from './services/subscription.service';
 import { InMemoryDepositRepository } from './repositories/deposit.repository';
 import { DepositService } from './services/deposit.service';
+import { InMemoryInvestmentRepository } from './repositories/investment.repository';
+import { InvestmentService } from './services/investment.service';
 import { CompositeBankLogoResolver } from './services/bank-logo-resolver';
 import { loadEnv, getLogoDevPublishableToken, getLogoDevSecretKey } from './config/env';
 import {
@@ -29,6 +31,7 @@ import {
   AccountType,
   DepositStatus,
   DepositType,
+  InvestmentAssetClass,
   SubscriptionStatus,
   TransactionType
 } from './domain/types';
@@ -77,6 +80,8 @@ export function createApp() {
     bankRepo,
     bankLogoResolver
   );
+  const investmentRepo = new InMemoryInvestmentRepository();
+  const investmentService = new InvestmentService(investmentRepo);
 
   // Seed standard dev accounts: link HDFC Savings to HDFC Bank, leave Cash Wallet unlinked
   ledgerService.createAccount({ name: 'HDFC Savings', type: AccountType.SAVINGS, initialBalancePaise: 0, currency: 'INR' });
@@ -916,13 +921,161 @@ export function createApp() {
     }
   });
 
-  // 13. Derived Net Worth Summary (Liquid Accounts + Active Bank Deposits - Liabilities)
+  // 13. Investment Portfolio, FIFO Trades & IPO Tracker API (Milestone 6)
+  app.get('/api/investments/portfolio', (req: Request, res: Response) => {
+    try {
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+      const assetClass = typeof req.query.assetClass === 'string' && req.query.assetClass.trim() !== ''
+        ? (req.query.assetClass.trim().toUpperCase() as InvestmentAssetClass)
+        : undefined;
+      res.json(investmentService.getPortfolioOverview({ asOfDate, assetClass }));
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/investments/instruments', (_req: Request, res: Response) => {
+    res.json(investmentService.getInstruments());
+  });
+
+  app.post('/api/investments/instruments', (req: Request, res: Response) => {
+    try {
+      const created = investmentService.createInstrument(req.body);
+      res.status(201).json(created);
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.patch('/api/investments/instruments/:id', (req: Request, res: Response) => {
+    try {
+      const updated = investmentService.updateInstrument(req.params.id as string, req.body);
+      res.json(updated);
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.patch('/api/investments/instruments/:id/price', (req: Request, res: Response) => {
+    try {
+      const { lastMarketPricePaise, priceUpdatedAt } = req.body || {};
+      const updated = investmentService.updateMarketPrice(
+        req.params.id as string,
+        lastMarketPricePaise === undefined ? null : lastMarketPricePaise,
+        priceUpdatedAt
+      );
+      res.json(updated);
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.delete('/api/investments/instruments/:id', (req: Request, res: Response) => {
+    try {
+      investmentService.deleteInstrument(req.params.id as string);
+      res.json({ success: true });
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.post('/api/investments/trades', (req: Request, res: Response) => {
+    try {
+      const trade = investmentService.recordTrade(req.body);
+      res.status(201).json(trade);
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.delete('/api/investments/trades/:id', (req: Request, res: Response) => {
+    try {
+      investmentService.deleteTrade(req.params.id as string);
+      res.json({ success: true });
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/investments/ipos', (_req: Request, res: Response) => {
+    res.json(investmentService.getIpos());
+  });
+
+  app.post('/api/investments/ipos', (req: Request, res: Response) => {
+    try {
+      const created = investmentService.createIpo(req.body);
+      res.status(201).json(created);
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.patch('/api/investments/ipos/:id', (req: Request, res: Response) => {
+    try {
+      const updated = investmentService.updateIpo(req.params.id as string, req.body);
+      res.json(updated);
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.delete('/api/investments/ipos/:id', (req: Request, res: Response) => {
+    try {
+      investmentService.deleteIpo(req.params.id as string);
+      res.json({ success: true });
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  // 14. Vignesh -> Nidhish Capital Gains Tax Telemetry Contract (FIFO trade lots & holding periods)
+  app.get('/api/v1/internal/cfo/investment-trades', (req: Request, res: Response) => {
+    try {
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+      const scope = req.query.scope === 'all' ? 'all' : 'fy';
+      res.json(investmentService.getInvestmentTradesTelemetry(asOfDate, scope));
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  // 15. Derived Net Worth Summary (Liquid Accounts + Active Bank Deposits + Investments - Liabilities)
   app.get('/api/net-worth', (req: Request, res: Response) => {
     try {
       const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
         ? req.query.asOfDate.trim()
         : undefined;
-      res.json(depositService.getNetWorthSummary(asOfDate));
+      const invSummary = investmentService.getPortfolioOverview({ asOfDate }).summary;
+      res.json(
+        depositService.getNetWorthSummary(asOfDate, {
+          investedPaise: invSummary.totalInvestedCostPaise,
+          currentValuePaise: invSummary.totalCurrentValuePaise,
+          unrealizedPnlPaise: invSummary.totalUnrealizedPnlPaise
+        })
+      );
     } catch (err: any) {
       if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
       res.status(500).json({ error: 'Internal server error' });
@@ -939,6 +1092,7 @@ export function createApp() {
     ledgerService,
     subscriptionService,
     depositService,
+    investmentService,
     accountRepo,
     categoryRepo,
     transactionRepo,
@@ -946,6 +1100,7 @@ export function createApp() {
     merchantRepo,
     bankRepo,
     subscriptionRepo,
-    depositRepo
+    depositRepo,
+    investmentRepo
   };
 }
