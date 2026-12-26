@@ -2302,6 +2302,278 @@
     }
 
     /* ==========================================================================
+       6.5 BANK DEPOSITS — FD & RD (Milestone 5)
+       ========================================================================== */
+    .deposits-section {
+      margin-bottom: 24px;
+    }
+    .deposits-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+      margin-bottom: 12px;
+    }
+    @media (max-width: 960px) {
+      .deposits-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    .deposit-kpi-tile {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-subtle, rgba(255, 255, 255, 0.025));
+      border: 1px solid var(--border);
+      min-width: 0;
+    }
+    .deposit-kpi-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+    .deposit-kpi-value {
+      font-family: monospace;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-bright);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .deposit-kpi-value.is-interest {
+      color: var(--income);
+    }
+    .deposits-maturity-banner {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      margin-bottom: 12px;
+      background: rgba(245, 158, 11, 0.11);
+      border: 1px solid rgba(245, 158, 11, 0.34);
+      color: #fbbf24;
+      font-size: 11.5px;
+      font-weight: 500;
+      line-height: 1.4;
+    }
+    .deposits-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .deposit-card-row {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.2s ease, background 0.2s ease;
+    }
+    .deposit-card-row:hover {
+      border-color: rgba(16, 185, 129, 0.32);
+    }
+    .deposit-card-row.is-maturing-soon {
+      border-color: rgba(245, 158, 11, 0.45);
+      background: rgba(245, 158, 11, 0.045);
+    }
+    .deposit-card-row.is-closed {
+      opacity: 0.72;
+    }
+    .deposit-card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .deposit-card-identity {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .deposit-card-meta {
+      min-width: 0;
+      flex: 1;
+    }
+    .deposit-card-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-bright);
+    }
+    .deposit-type-pill {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 1px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .deposit-type-pill.is-fd {
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.34);
+    }
+    .deposit-type-pill.is-rd {
+      color: #38bdf8;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.34);
+    }
+    .deposit-rate-pill {
+      font-family: monospace;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      padding: 1px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .deposit-maturing-pill {
+      font-size: 10px;
+      font-weight: 600;
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.38);
+      padding: 1px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .deposit-card-sub {
+      font-size: 11px;
+      color: var(--text-dim);
+      margin-top: 3px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      column-gap: 8px;
+      row-gap: 2px;
+    }
+    .deposit-metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+    @media (max-width: 720px) {
+      .deposit-metrics-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    .deposit-metric-cell {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+    .deposit-metric-lbl {
+      font-size: 10px;
+      color: var(--text-dim);
+      white-space: nowrap;
+    }
+    .deposit-metric-val {
+      font-family: monospace;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-bright);
+      white-space: nowrap;
+    }
+    .deposit-metric-val.is-gain {
+      color: var(--income);
+    }
+    .deposit-rd-progress {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .deposit-rd-progress-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: var(--text-dim);
+    }
+    .deposit-rd-track {
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+    .deposit-rd-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #0ea5e9, #10b981);
+    }
+    .deposit-type-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .deposit-type-btn {
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .deposit-type-btn.active {
+      border-color: rgba(16, 185, 129, 0.65);
+      background: rgba(16, 185, 129, 0.14);
+      color: var(--accent);
+    }
+    .deposit-type-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+    .deposit-preview-box {
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      margin-bottom: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+    .deposit-preview-col {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .deposit-preview-lbl {
+      font-size: 10px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .deposit-preview-val {
+      font-family: monospace;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-bright);
+    }
+    .deposit-preview-val.is-accent {
+      color: var(--accent);
+    }
+
+    /* ==========================================================================
        7. RIGHT AI / CFO PANEL
        ========================================================================== */
     .ai-panel {
@@ -2811,6 +3083,15 @@
           <span>Subscriptions</span>
         </a>
 
+        <a class="nav-item" id="nav-deposits" onclick="document.querySelector('.deposits-section')?.scrollIntoView({ behavior: 'smooth' })">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 21h18"></path>
+            <path d="M5 21V7l7-4 7 4v14"></path>
+            <path d="M9 21v-6h6v6"></path>
+          </svg>
+          <span>Deposits (FD/RD)</span>
+        </a>
+
         <div class="nav-divider"></div>
 
         <a class="nav-item">
@@ -3140,6 +3421,56 @@
             <div style="font-size: 12px; color: var(--text-muted); padding: 12px 0;">No recurring subscriptions added yet. Click "+ Add Subscription" to track bills &amp; renewals.</div>
           </div>
         </div>
+      </div>
+    </section>
+
+    <!-- 5.75. Bank Deposits — FD & RD (Milestone 5) -->
+    <section class="deposits-section glass-card">
+      <div class="card-header-row" style="flex-wrap: wrap; gap: 8px;">
+        <div class="card-title">
+          <span>Bank Deposits (FD &amp; RD)</span>
+          <span class="card-tag" id="deposits-count-badge">0 Active</span>
+          <span class="deposit-maturing-pill" id="deposits-maturing-badge" style="display: none;">0 Maturing Soon</span>
+        </div>
+        <button class="btn-subtle" style="padding: 4px 12px; font-size: 11px;" onclick="openDepositModal()">+ Add Deposit</button>
+      </div>
+
+      <div class="deposits-kpi-grid">
+        <div class="deposit-kpi-tile">
+          <div class="deposit-kpi-label">Total Invested</div>
+          <div class="deposit-kpi-value" id="dep-kpi-invested">₹ 0.00</div>
+        </div>
+        <div class="deposit-kpi-tile">
+          <div class="deposit-kpi-label">Accrued Interest</div>
+          <div class="deposit-kpi-value is-interest" id="dep-kpi-accrued">+ ₹ 0.00</div>
+        </div>
+        <div class="deposit-kpi-tile">
+          <div class="deposit-kpi-label">Current Value</div>
+          <div class="deposit-kpi-value" id="dep-kpi-current">₹ 0.00</div>
+        </div>
+        <div class="deposit-kpi-tile">
+          <div class="deposit-kpi-label">Projected Maturity</div>
+          <div class="deposit-kpi-value" id="dep-kpi-maturity">₹ 0.00</div>
+        </div>
+      </div>
+
+      <div class="deposits-maturity-banner" id="deposits-maturity-banner" role="status"></div>
+
+      <div class="sub-filter-tabs" id="deposit-filter-tabs">
+        <button type="button" class="sub-filter-tab active" data-filter="ALL" onclick="setDepositFilter('ALL')">All</button>
+        <button type="button" class="sub-filter-tab" data-filter="FD" onclick="setDepositFilter('FD')">Fixed Deposits (FD)</button>
+        <button type="button" class="sub-filter-tab" data-filter="RD" onclick="setDepositFilter('RD')">Recurring Deposits (RD)</button>
+        <button type="button" class="sub-filter-tab" data-filter="ACTIVE" onclick="setDepositFilter('ACTIVE')">Active</button>
+        <button type="button" class="sub-filter-tab" data-filter="CLOSED" onclick="setDepositFilter('CLOSED')">Matured / Closed</button>
+      </div>
+
+      <div class="deposits-list" id="deposits-list-container">
+        <div style="font-size: 12px; color: var(--text-muted); padding: 12px 0;">No Fixed Deposits or Recurring Deposits added yet. Click "+ Add Deposit" to track guaranteed interest &amp; maturities.</div>
+      </div>
+
+      <div class="sub-derived-note">
+        <span>Quarterly compounding &amp; accrued interest are derived read-only projections</span>
+        <span>Does not alter savings balances • Feeds Net Worth &amp; Tax Telemetry</span>
       </div>
     </section>
 
@@ -3876,6 +4207,143 @@
   </div>
 </div>
 
+<!-- Modal 13: Create / Edit Bank Deposit — FD & RD (Milestone 5) -->
+<div class="modal-overlay" id="deposit-modal" onclick="if(event.target === this) closeModals()">
+  <div class="modal-box" style="max-width: 540px;">
+    <div class="modal-header">
+      <div class="modal-title" id="dep-modal-title">Add Bank Deposit</div>
+      <button class="modal-close" onclick="closeModals()">&times;</button>
+    </div>
+    <form id="deposit-form">
+      <input type="hidden" id="dep-edit-id">
+      <input type="hidden" id="dep-type-value" value="FD">
+      <input type="hidden" id="dep-bank-id">
+
+      <div class="deposit-type-toggle">
+        <button type="button" class="deposit-type-btn active" id="dep-type-btn-fd" onclick="selectDepositType('FD')">Fixed Deposit (FD)</button>
+        <button type="button" class="deposit-type-btn" id="dep-type-btn-rd" onclick="selectDepositType('RD')">Recurring Deposit (RD)</button>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div class="form-group">
+          <label for="dep-name">Deposit Name</label>
+          <input type="text" id="dep-name" placeholder="e.g. HDFC 1Y FD or SBI Goal RD" required>
+        </div>
+        <div class="form-group">
+          <label for="dep-institution">Bank / Institution</label>
+          <div class="bank-autocomplete-wrapper">
+            <div class="bank-input-row">
+              <span class="bank-input-preview" id="dep-bank-preview"></span>
+              <input type="text" id="dep-institution" placeholder="Search bank (e.g. HDFC, SBI, Canara)" autocomplete="off" required>
+            </div>
+            <div class="bank-autocomplete-dropdown" id="dep-bank-suggestions" role="listbox"></div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div class="form-group">
+          <label for="dep-amount" id="dep-amount-label">Principal Amount (₹)</label>
+          <input type="number" id="dep-amount" step="0.01" min="1" placeholder="e.g. 100000" oninput="updateDepositLivePreview()" required>
+        </div>
+        <div class="form-group">
+          <label for="dep-rate">Interest Rate (% p.a.)</label>
+          <input type="number" id="dep-rate" step="0.01" min="0" max="50" placeholder="e.g. 7.10" oninput="updateDepositLivePreview()" required>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+        <div class="form-group">
+          <label for="dep-start-date">Start Date</label>
+          <input type="date" id="dep-start-date" onchange="onDepositTenureOrStartChange()" oninput="onDepositTenureOrStartChange()" required>
+        </div>
+        <div class="form-group">
+          <label for="dep-tenure-months" id="dep-tenure-label">Tenure (Months)</label>
+          <input type="number" id="dep-tenure-months" step="1" min="1" max="600" placeholder="e.g. 12" oninput="onDepositTenureOrStartChange()">
+        </div>
+        <div class="form-group">
+          <label for="dep-maturity-date">Maturity Date</label>
+          <input type="date" id="dep-maturity-date" onchange="updateDepositLivePreview()" oninput="updateDepositLivePreview()" required>
+        </div>
+      </div>
+      <div class="form-inline-error" id="dep-date-error" role="alert"></div>
+
+      <div class="deposit-preview-box" id="dep-live-preview">
+        <div class="deposit-preview-col">
+          <span class="deposit-preview-lbl">Projected Maturity</span>
+          <span class="deposit-preview-val is-accent" id="dep-preview-maturity">₹ 0.00</span>
+        </div>
+        <div class="deposit-preview-col">
+          <span class="deposit-preview-lbl">Total Interest</span>
+          <span class="deposit-preview-val" id="dep-preview-interest">+ ₹ 0.00</span>
+        </div>
+        <div class="deposit-preview-col">
+          <span class="deposit-preview-lbl">Effective Yield</span>
+          <span class="deposit-preview-val" id="dep-preview-yield">0.00%</span>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div class="form-group">
+          <label for="dep-compounding">Compounding</label>
+          <select id="dep-compounding" onchange="updateDepositLivePreview()">
+            <option value="QUARTERLY">Quarterly (Indian Bank Std)</option>
+            <option value="MONTHLY">Monthly</option>
+            <option value="ANNUAL">Annual</option>
+            <option value="SIMPLE_INTEREST">Simple Interest</option>
+          </select>
+        </div>
+        <div class="form-group" id="dep-payout-group">
+          <label for="dep-payout">Payout Type</label>
+          <select id="dep-payout" onchange="updateDepositLivePreview()">
+            <option value="CUMULATIVE">Cumulative (At Maturity)</option>
+            <option value="QUARTERLY_PAYOUT">Quarterly Payout</option>
+            <option value="MONTHLY_PAYOUT">Monthly Payout</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div class="form-group">
+          <label for="dep-account">Linked Savings Account (Optional)</label>
+          <select id="dep-account"></select>
+        </div>
+        <div class="form-group">
+          <label for="dep-tds">TDS Deducted by Bank (₹)</label>
+          <input type="number" id="dep-tds" step="0.01" min="0" placeholder="0.00">
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;" id="dep-edit-extra-row">
+        <div class="form-group" id="dep-status-group" style="display: none;">
+          <label for="dep-status">Status</label>
+          <select id="dep-status">
+            <option value="ACTIVE">Active</option>
+            <option value="MATURED">Matured</option>
+            <option value="PREMATURELY_CLOSED">Prematurely Closed</option>
+          </select>
+        </div>
+        <div class="form-group" id="dep-ref-group">
+          <label for="dep-ref">Certificate / Ref No. (Optional)</label>
+          <input type="text" id="dep-ref" placeholder="e.g. FD-2026-00912">
+        </div>
+      </div>
+
+      <div class="sub-already-paid-box" style="margin-bottom: 12px;">
+        <label class="sub-already-paid-label" for="dep-auto-renewal">
+          <input type="checkbox" id="dep-auto-renewal">
+          <span>Auto-renew principal at maturity</span>
+        </label>
+      </div>
+
+      <div class="modal-btn-row">
+        <button type="button" class="btn-cancel" onclick="closeModals()">Cancel</button>
+        <button type="submit" class="form-submit-btn" id="dep-submit-btn" style="flex: 1; margin-top: 0;">Save Deposit</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <!-- Toast for alerts -->
 <div id="toast-msg"></div>
 
@@ -3892,6 +4360,20 @@
   let subscriptions = [];
   let upcomingPayments = [];
   let upcomingPaymentsSummary = { atRiskCount: 0, urgentAtRiskCount: 0, accountShortfalls: [] };
+  let deposits = [];
+  let depositsSummary = {
+    activeCount: 0,
+    fdCount: 0,
+    rdCount: 0,
+    totalInvestedPaise: 0,
+    totalAccruedInterestPaise: 0,
+    totalCurrentValuePaise: 0,
+    totalProjectedMaturityPaise: 0,
+    totalTdsDeductedPaise: 0,
+    maturingSoonCount: 0,
+    maturingSoonValuePaise: 0
+  };
+  let depositFilter = 'ALL';
   let dismissedUrgentStripKey = null;
   let subscriptionStatusFilter = 'ALL';
   let isSubscriptionsExpanded = false;
@@ -4711,7 +5193,7 @@
     try {
       const { startDate, endDate } = getMonthDateRange(currentMonth);
 
-      const [accRes, catRes, txRes, cfRes, csRes, bgRes, capRes, merRes, bnkRes, subRes, upRes, logoCfgRes] = await Promise.all([
+      const [accRes, catRes, txRes, cfRes, csRes, bgRes, capRes, merRes, bnkRes, subRes, upRes, depRes, logoCfgRes] = await Promise.all([
         fetch('/api/accounts'),
         fetch('/api/categories'),
         fetch('/api/transactions'),
@@ -4723,6 +5205,7 @@
         fetch('/api/banks'),
         fetch('/api/subscriptions'),
         fetch('/api/upcoming-payments?windowDays=30'),
+        fetch('/api/deposits'),
         logoConfig.logoDevToken ? Promise.resolve(null) : fetch('/api/config/logos').catch(() => null)
       ]);
 
@@ -4764,6 +5247,17 @@
       } catch (e) {
         upcomingPayments = [];
         upcomingPaymentsSummary = { atRiskCount: 0, urgentAtRiskCount: 0, accountShortfalls: [] };
+      }
+      try {
+        if (depRes && depRes.ok) {
+          const depPayload = await depRes.json();
+          deposits = Array.isArray(depPayload?.deposits) ? depPayload.deposits : [];
+          depositsSummary = depPayload?.summary || depositsSummary;
+        } else {
+          deposits = [];
+        }
+      } catch (e) {
+        deposits = [];
       }
       try {
         currentBudgetCapacity = await capRes.json();
@@ -4810,6 +5304,7 @@
       renderBudgetStatus(budgets);
       renderUpcomingPayments();
       renderSubscriptions();
+      renderDeposits();
       renderRecentTransactions();
     } catch (err) {
       showToast('Error loading dashboard: ' + err.message, true);
@@ -4822,7 +5317,16 @@
     const activeCf = cf || lastCashFlowSummary || { grossIncomePaise: 0, totalExpensesPaise: 0, netCashFlowPaise: 0, totalTransfersPaise: 0 };
     const totalBalancePaise = accounts.reduce((sum, a) => sum + a.balancePaise, 0);
     document.getElementById('card-total-balance').textContent = formatPaise(totalBalancePaise);
-    document.getElementById('card-accounts-count').textContent = `${accounts.length} active account${accounts.length === 1 ? '' : 's'}`;
+    const activeDepCount = depositsSummary?.activeCount || 0;
+    const activeDepVal = depositsSummary?.totalCurrentValuePaise || 0;
+    if (activeDepCount > 0) {
+      const depWord = activeDepCount === 1 ? 'deposit' : 'deposits';
+      document.getElementById('card-accounts-count').textContent = showCardBalances
+        ? `${accounts.length} account${accounts.length === 1 ? '' : 's'} • +${formatPaise(activeDepVal)} in ${activeDepCount} ${depWord}`
+        : `${accounts.length} account${accounts.length === 1 ? '' : 's'} • ${activeDepCount} active ${depWord}`;
+    } else {
+      document.getElementById('card-accounts-count').textContent = `${accounts.length} active account${accounts.length === 1 ? '' : 's'}`;
+    }
 
     document.getElementById('card-total-income').textContent = formatPaise(activeCf.grossIncomePaise);
     document.getElementById('card-total-expense').textContent = formatPaise(activeCf.totalExpensesPaise);
@@ -5126,10 +5630,12 @@
   function toggleCardBalances() {
     showCardBalances = !showCardBalances;
     updateCardBalancesToggleUI();
+    renderSummaryCards();
     renderAccounts(false);
     renderUrgentShortfallStrip();
     renderUpcomingPayments();
     renderSubscriptions();
+    renderDeposits();
     if (activeAccountDetailId) {
       const modalEl = document.getElementById('account-detail-modal');
       if (modalEl && modalEl.style.display === 'flex') {
@@ -8323,6 +8829,596 @@
       }
       closeModals();
       showToast(editId ? 'Subscription updated.' : 'Subscription added.');
+      await loadDashboardData();
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
+
+  // =========================================================================
+  // 14. Bank Deposits — FD & RD (Milestone 5)
+  // =========================================================================
+  function setDepositFilter(filter) {
+    depositFilter = filter;
+    document.querySelectorAll('#deposit-filter-tabs .sub-filter-tab').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.filter === filter);
+    });
+    renderDeposits();
+  }
+
+  function formatRateBps(bps) {
+    return `${(Number(bps || 0) / 100).toFixed(2)}% p.a.`;
+  }
+
+  function formatCompoundingLabel(freq, payout) {
+    if (payout === 'MONTHLY_PAYOUT') return 'Monthly payout';
+    if (payout === 'QUARTERLY_PAYOUT') return 'Quarterly payout';
+    const map = {
+      QUARTERLY: 'Quarterly comp.',
+      MONTHLY: 'Monthly comp.',
+      ANNUAL: 'Annual comp.',
+      SIMPLE_INTEREST: 'Simple interest'
+    };
+    return map[freq] || freq;
+  }
+
+  function renderDeposits() {
+    const container = document.getElementById('deposits-list-container');
+    const countBadge = document.getElementById('deposits-count-badge');
+    const maturingBadge = document.getElementById('deposits-maturing-badge');
+    const bannerEl = document.getElementById('deposits-maturity-banner');
+    if (!container) return;
+
+    const s = depositsSummary || {};
+    if (countBadge) countBadge.textContent = `${s.activeCount || 0} Active`;
+
+    const maskAmt = (paise) => (showCardBalances ? formatPaise(paise) : '₹ ••••••');
+    const maskGain = (paise) => (showCardBalances ? `+ ${formatPaise(paise)}` : '+ ₹ ••••••');
+
+    document.getElementById('dep-kpi-invested').textContent = maskAmt(s.totalInvestedPaise || 0);
+    document.getElementById('dep-kpi-accrued').textContent = maskGain(s.totalAccruedInterestPaise || 0);
+    document.getElementById('dep-kpi-current').textContent = maskAmt(s.totalCurrentValuePaise || 0);
+    document.getElementById('dep-kpi-maturity').textContent = maskAmt(s.totalProjectedMaturityPaise || 0);
+
+    const maturingCount = s.maturingSoonCount || 0;
+    if (maturingBadge) {
+      if (maturingCount > 0) {
+        maturingBadge.textContent = `${maturingCount} Maturing Soon`;
+        maturingBadge.style.display = 'inline-flex';
+      } else {
+        maturingBadge.style.display = 'none';
+      }
+    }
+    if (bannerEl) {
+      if (maturingCount > 0) {
+        const word = maturingCount === 1 ? 'deposit matures' : 'deposits mature';
+        bannerEl.textContent = showCardBalances
+          ? `Maturity Alert: ${maturingCount} ${word} within 30 days (${formatPaise(s.maturingSoonValuePaise || 0)} projected maturity proceeds). Review renewal or reinvestment plan.`
+          : `Maturity Alert: ${maturingCount} ${word} within 30 days — review renewal or reinvestment plan.`;
+        bannerEl.style.display = 'flex';
+      } else {
+        bannerEl.style.display = 'none';
+        bannerEl.textContent = '';
+      }
+    }
+
+    const allList = Array.isArray(deposits) ? deposits : [];
+    const filtered = allList.filter(d => {
+      if (depositFilter === 'ALL') return true;
+      if (depositFilter === 'FD' || depositFilter === 'RD') return d.type === depositFilter;
+      if (depositFilter === 'ACTIVE') return d.status === 'ACTIVE';
+      if (depositFilter === 'CLOSED') return d.status !== 'ACTIVE';
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      container.innerHTML = allList.length === 0
+        ? '<div style="font-size: 12px; color: var(--text-muted); padding: 12px 0;">No Fixed Deposits or Recurring Deposits added yet. Click "+ Add Deposit" to track guaranteed interest &amp; maturities.</div>'
+        : '<div style="font-size: 12px; color: var(--text-muted); padding: 12px 0;">No deposits match the selected filter.</div>';
+      return;
+    }
+
+    const bankMap = new Map((banks || []).map(b => [b.id, b]));
+
+    container.innerHTML = filtered.map(d => {
+      const bank = d.bankId ? bankMap.get(d.bankId) : null;
+      const bankLogoHtml = bank
+        ? getBankBadge(bank, 28)
+        : (d.bankLogoUrl
+          ? `<span class="bank-badge-circle" style="width:28px;height:28px;"><img src="${escapeHtml(d.bankLogoUrl)}" alt="${escapeHtml(d.institutionName)}" style="width:20px;height:20px;object-fit:contain;"></span>`
+          : `<span class="tx-avatar avatar-transfer" style="width:28px;height:28px;font-size:11px;">${escapeHtml((d.institutionName || 'B').charAt(0).toUpperCase())}</span>`);
+
+      const statusBadgeClass = d.status === 'ACTIVE'
+        ? 'sub-status-active'
+        : (d.status === 'MATURED' ? 'sub-status-paused' : 'sub-status-cancelled');
+      const statusText = d.status === 'PREMATURELY_CLOSED' ? 'CLOSED' : d.status;
+      const rowClass = d.status !== 'ACTIVE'
+        ? 'is-closed'
+        : (d.isMaturingSoon ? 'is-maturing-soon' : '');
+
+      const maturingPillHtml = d.isMaturingSoon
+        ? `<span class="deposit-maturing-pill">${d.daysRemaining === 0 ? 'Matures Today' : `Matures in ${d.daysRemaining}d`}</span>`
+        : '';
+
+      const subParts = [
+        escapeHtml(d.institutionName),
+        `Matures ${escapeHtml(d.maturityDate)}`,
+        escapeHtml(formatCompoundingLabel(d.compoundingFrequency, d.payoutType)),
+        d.linkedAccountName ? `Linked: ${escapeHtml(d.linkedAccountName)}` : '',
+        d.autoRenewal ? 'Auto-renew' : ''
+      ].filter(Boolean).join(' • ');
+
+      const rdProgressHtml = d.type === 'RD' && d.tenureMonths
+        ? (() => {
+            const pct = Math.min(100, Math.round(((d.effectiveInstallmentsPaid || 0) / d.tenureMonths) * 100));
+            return `
+              <div class="deposit-rd-progress">
+                <div class="deposit-rd-progress-row">
+                  <span>Monthly Installment: ${maskAmt(d.principalPaise)} • Paid ${d.effectiveInstallmentsPaid} / ${d.tenureMonths} months</span>
+                  <span>${pct}%</span>
+                </div>
+                <div class="deposit-rd-track"><div class="deposit-rd-fill" style="width: ${pct}%;"></div></div>
+              </div>
+            `;
+          })()
+        : '';
+
+      const matureBtnHtml = d.status === 'ACTIVE'
+        ? `<button type="button" class="btn-action-icon" title="Mark Deposit as Matured" aria-label="Mark Deposit Matured" onclick="markDepositMatured('${d.id}')">
+             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"></polyline></svg>
+           </button>`
+        : '';
+
+      return `
+        <div class="deposit-card-row ${rowClass}">
+          <div class="deposit-card-top">
+            <div class="deposit-card-identity">
+              ${bankLogoHtml}
+              <div class="deposit-card-meta">
+                <div class="deposit-card-title-row">
+                  <span>${escapeHtml(d.name)}</span>
+                  <span class="deposit-type-pill ${d.type === 'FD' ? 'is-fd' : 'is-rd'}">${escapeHtml(d.type)}</span>
+                  <span class="sub-status-badge ${statusBadgeClass}">${escapeHtml(statusText)}</span>
+                  <span class="deposit-rate-pill">${escapeHtml(formatRateBps(d.interestRateBps))}</span>
+                  ${maturingPillHtml}
+                </div>
+                <div class="deposit-card-sub">${subParts}</div>
+              </div>
+            </div>
+            <div class="row-actions" style="flex-shrink: 0;">
+              ${matureBtnHtml}
+              <button type="button" class="btn-action-icon" title="Edit Deposit" aria-label="Edit Deposit" onclick="openDepositModal('${d.id}')">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+              </button>
+              <button type="button" class="btn-action-icon btn-action-delete" title="Delete Deposit" aria-label="Delete Deposit" onclick="openDeleteDepositConfirm('${d.id}')">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="deposit-metrics-grid">
+            <div class="deposit-metric-cell">
+              <span class="deposit-metric-lbl">${d.type === 'RD' ? 'Invested So Far' : 'Principal'}</span>
+              <span class="deposit-metric-val">${maskAmt(d.totalInvestedPaise)}</span>
+            </div>
+            <div class="deposit-metric-cell">
+              <span class="deposit-metric-lbl">Accrued Interest</span>
+              <span class="deposit-metric-val is-gain">${maskGain(d.accruedInterestPaise)}</span>
+            </div>
+            <div class="deposit-metric-cell">
+              <span class="deposit-metric-lbl">Current Value</span>
+              <span class="deposit-metric-val">${maskAmt(d.currentValuePaise)}</span>
+            </div>
+            <div class="deposit-metric-cell">
+              <span class="deposit-metric-lbl">Projected Maturity</span>
+              <span class="deposit-metric-val">${maskAmt(d.projectedMaturityAmountPaise)}</span>
+            </div>
+          </div>
+          ${rdProgressHtml}
+        </div>
+      `;
+    }).join('');
+  }
+
+  let depBankAutocompleteBound = false;
+  function initDepositBankAutocomplete() {
+    if (depBankAutocompleteBound) return;
+    depBankAutocompleteBound = true;
+    const inputEl = document.getElementById('dep-institution');
+    const dropdownEl = document.getElementById('dep-bank-suggestions');
+    if (!inputEl || !dropdownEl) return;
+
+    inputEl.addEventListener('input', () => {
+      document.getElementById('dep-bank-id').value = '';
+      renderDepositBankSuggestions(inputEl.value);
+      updateDepositBankPreview();
+    });
+    inputEl.addEventListener('focus', () => {
+      renderDepositBankSuggestions(inputEl.value);
+    });
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#deposit-modal .bank-autocomplete-wrapper')) {
+        dropdownEl.style.display = 'none';
+      }
+    });
+  }
+
+  function renderDepositBankSuggestions(query) {
+    const dropdownEl = document.getElementById('dep-bank-suggestions');
+    if (!dropdownEl) return;
+    const q = (query || '').trim().toLowerCase();
+    if (!q) {
+      dropdownEl.style.display = 'none';
+      dropdownEl.innerHTML = '';
+      return;
+    }
+    const matches = (banks || [])
+      .filter(b => {
+        const hay = [b.canonicalName, ...(b.aliases || [])].join(' ').toLowerCase();
+        return hay.includes(q);
+      })
+      .slice(0, 8);
+
+    if (matches.length === 0) {
+      dropdownEl.style.display = 'none';
+      dropdownEl.innerHTML = '';
+      return;
+    }
+
+    dropdownEl.innerHTML = matches.map(b => `
+      <div class="bank-suggestion-item" role="option" onclick="selectDepositBank('${b.id}')">
+        ${getBankBadge(b, 20)}
+        <span>${escapeHtml(b.canonicalName)}</span>
+      </div>
+    `).join('');
+    dropdownEl.style.display = 'block';
+  }
+
+  function selectDepositBank(bankId) {
+    const bank = (banks || []).find(b => b.id === bankId);
+    if (!bank) return;
+    document.getElementById('dep-bank-id').value = bank.id;
+    document.getElementById('dep-institution').value = bank.canonicalName;
+    const dropdownEl = document.getElementById('dep-bank-suggestions');
+    if (dropdownEl) dropdownEl.style.display = 'none';
+    updateDepositBankPreview();
+  }
+
+  function updateDepositBankPreview() {
+    const previewEl = document.getElementById('dep-bank-preview');
+    if (!previewEl) return;
+    const bankId = document.getElementById('dep-bank-id')?.value || '';
+    const bank = bankId ? (banks || []).find(b => b.id === bankId) : null;
+    previewEl.innerHTML = bank
+      ? getBankBadge(bank, 18)
+      : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="opacity:0.55;"><path d="M3 21h18"></path><path d="M5 21V7l7-4 7 4v14"></path></svg>';
+  }
+
+  function selectDepositType(type) {
+    const editId = document.getElementById('dep-edit-id')?.value || '';
+    if (editId) return;
+    document.getElementById('dep-type-value').value = type;
+    document.getElementById('dep-type-btn-fd').classList.toggle('active', type === 'FD');
+    document.getElementById('dep-type-btn-rd').classList.toggle('active', type === 'RD');
+
+    const amtLabel = document.getElementById('dep-amount-label');
+    const tenureInput = document.getElementById('dep-tenure-months');
+    const tenureLabel = document.getElementById('dep-tenure-label');
+    const payoutGroup = document.getElementById('dep-payout-group');
+    if (amtLabel) amtLabel.textContent = type === 'RD' ? 'Monthly Installment (₹)' : 'Principal Amount (₹)';
+    if (tenureLabel) tenureLabel.textContent = type === 'RD' ? 'Tenure (Months) *' : 'Tenure (Months)';
+    if (tenureInput) tenureInput.required = type === 'RD';
+    if (payoutGroup) payoutGroup.style.display = type === 'RD' ? 'none' : 'block';
+    if (type === 'RD') {
+      document.getElementById('dep-payout').value = 'CUMULATIVE';
+      if (!tenureInput.value) {
+        tenureInput.value = '12';
+        onDepositTenureOrStartChange();
+      }
+    }
+    updateDepositLivePreview();
+  }
+
+  function addMonthsClampedJS(isoDate, monthsToAdd) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoDate || ''));
+    if (!match || !Number.isInteger(monthsToAdd)) return '';
+    const y = Number(match[1]);
+    const m = Number(match[2]);
+    const d = Number(match[3]);
+    const zeroBased = (m - 1) + monthsToAdd;
+    const targetYear = y + Math.floor(zeroBased / 12);
+    const targetMonth = (((zeroBased % 12) + 12) % 12) + 1;
+    const clampedDay = Math.min(d, daysInCalendarMonth(targetYear, targetMonth));
+    return `${String(targetYear).padStart(4, '0')}-${String(targetMonth).padStart(2, '0')}-${String(clampedDay).padStart(2, '0')}`;
+  }
+
+  function onDepositTenureOrStartChange() {
+    const startVal = document.getElementById('dep-start-date')?.value || '';
+    const tenureVal = parseInt(document.getElementById('dep-tenure-months')?.value || '', 10);
+    if (startVal && Number.isInteger(tenureVal) && tenureVal >= 1 && tenureVal <= 600) {
+      const derivedMat = addMonthsClampedJS(startVal, tenureVal);
+      if (derivedMat) {
+        document.getElementById('dep-maturity-date').value = derivedMat;
+      }
+    }
+    updateDepositLivePreview();
+  }
+
+  function validateDepositDates() {
+    const startVal = document.getElementById('dep-start-date')?.value || '';
+    const matVal = document.getElementById('dep-maturity-date')?.value || '';
+    const errEl = document.getElementById('dep-date-error');
+    const matEl = document.getElementById('dep-maturity-date');
+    if (!errEl || !matEl) return true;
+
+    if (startVal && matVal && matVal <= startVal) {
+      errEl.textContent = `Maturity date (${matVal}) must be strictly after Start Date (${startVal}).`;
+      errEl.style.display = 'block';
+      matEl.classList.add('input-error');
+      return false;
+    }
+    errEl.textContent = '';
+    errEl.style.display = 'none';
+    matEl.classList.remove('input-error');
+    return true;
+  }
+
+  function updateDepositLivePreview() {
+    validateDepositDates();
+    const type = document.getElementById('dep-type-value')?.value || 'FD';
+    const principalPaise = parseToPaise(document.getElementById('dep-amount')?.value || '0');
+    const ratePct = parseFloat(document.getElementById('dep-rate')?.value || '0');
+    const rateBps = isNaN(ratePct) || ratePct < 0 ? 0 : Math.round(ratePct * 100);
+    const startDate = document.getElementById('dep-start-date')?.value || '';
+    const maturityDate = document.getElementById('dep-maturity-date')?.value || '';
+    const tenureMonths = parseInt(document.getElementById('dep-tenure-months')?.value || '0', 10);
+    const comp = document.getElementById('dep-compounding')?.value || 'QUARTERLY';
+    const payout = type === 'RD' ? 'CUMULATIVE' : (document.getElementById('dep-payout')?.value || 'CUMULATIVE');
+
+    const matEl = document.getElementById('dep-preview-maturity');
+    const intEl = document.getElementById('dep-preview-interest');
+    const yieldEl = document.getElementById('dep-preview-yield');
+    if (!matEl || !intEl || !yieldEl) return;
+
+    if (principalPaise <= 0 || !startDate || !maturityDate || maturityDate <= startDate) {
+      matEl.textContent = '₹ 0.00';
+      intEl.textContent = '+ ₹ 0.00';
+      yieldEl.textContent = '0.00%';
+      return;
+    }
+
+    const r = rateBps / 10000;
+    const nMap = { QUARTERLY: 4, MONTHLY: 12, ANNUAL: 1, SIMPLE_INTEREST: 0 };
+    const n = nMap[comp] ?? 4;
+
+    const effYieldBps = (payout !== 'CUMULATIVE' || n === 0 || rateBps <= 0)
+      ? rateBps
+      : Math.round((Math.pow(1 + r / n, n) - 1) * 10000);
+    yieldEl.textContent = `${(effYieldBps / 100).toFixed(2)}%`;
+
+    if (type === 'FD') {
+      const days = Math.max(1, Math.round((Date.parse(maturityDate + 'T00:00:00Z') - Date.parse(startDate + 'T00:00:00Z')) / 86400000));
+      const t = days / 365;
+      let matPaise = principalPaise;
+      let intPaise = 0;
+      if (rateBps > 0) {
+        if (payout !== 'CUMULATIVE') {
+          intPaise = Math.round(principalPaise * r * t);
+          matPaise = principalPaise;
+        } else if (n === 0) {
+          intPaise = Math.round(principalPaise * r * t);
+          matPaise = principalPaise + intPaise;
+        } else {
+          matPaise = Math.max(principalPaise, Math.round(principalPaise * Math.pow(1 + r / n, n * t)));
+          intPaise = matPaise - principalPaise;
+        }
+      }
+      matEl.textContent = formatPaise(matPaise);
+      intEl.textContent = `+ ${formatPaise(intPaise)}`;
+    } else {
+      const months = tenureMonths > 0 ? tenureMonths : 12;
+      const invested = principalPaise * months;
+      let total = 0;
+      for (let i = 0; i < months; i++) {
+        const yHeld = (months - i) / 12;
+        total += n === 0 || rateBps <= 0
+          ? principalPaise * (1 + r * yHeld)
+          : principalPaise * Math.pow(1 + r / n, n * yHeld);
+      }
+      const matPaise = Math.max(invested, Math.round(total));
+      matEl.textContent = formatPaise(matPaise);
+      intEl.textContent = `+ ${formatPaise(matPaise - invested)}`;
+    }
+  }
+
+  function openDepositModal(editId = null) {
+    initDepositBankAutocomplete();
+    const accSelect = document.getElementById('dep-account');
+    accSelect.innerHTML = '<option value="">None (Unlinked)</option>' +
+      accounts.map(a => `<option value="${a.id}">${escapeHtml(a.name)}</option>`).join('');
+
+    const dep = editId ? (deposits || []).find(d => d.id === editId) : null;
+    document.getElementById('dep-edit-id').value = dep ? dep.id : '';
+    document.getElementById('dep-modal-title').textContent = dep ? `Edit ${dep.type}` : 'Add Bank Deposit';
+    document.getElementById('dep-submit-btn').textContent = dep ? 'Save Changes' : 'Save Deposit';
+
+    const fdBtn = document.getElementById('dep-type-btn-fd');
+    const rdBtn = document.getElementById('dep-type-btn-rd');
+    fdBtn.disabled = Boolean(dep);
+    rdBtn.disabled = Boolean(dep);
+    document.getElementById('dep-status-group').style.display = dep ? 'block' : 'none';
+
+    if (dep) {
+      document.getElementById('dep-type-value').value = dep.type;
+      fdBtn.classList.toggle('active', dep.type === 'FD');
+      rdBtn.classList.toggle('active', dep.type === 'RD');
+      document.getElementById('dep-amount-label').textContent = dep.type === 'RD' ? 'Monthly Installment (₹)' : 'Principal Amount (₹)';
+      document.getElementById('dep-tenure-label').textContent = dep.type === 'RD' ? 'Tenure (Months) *' : 'Tenure (Months)';
+      document.getElementById('dep-tenure-months').required = dep.type === 'RD';
+      document.getElementById('dep-payout-group').style.display = dep.type === 'RD' ? 'none' : 'block';
+
+      document.getElementById('dep-name').value = dep.name;
+      document.getElementById('dep-institution').value = dep.institutionName;
+      document.getElementById('dep-bank-id').value = dep.bankId || '';
+      document.getElementById('dep-amount').value = (dep.principalPaise / 100).toFixed(2);
+      document.getElementById('dep-rate').value = (dep.interestRateBps / 100).toFixed(2);
+      document.getElementById('dep-start-date').value = dep.startDate;
+      document.getElementById('dep-tenure-months').value = dep.tenureMonths || '';
+      document.getElementById('dep-maturity-date').value = dep.maturityDate;
+      document.getElementById('dep-compounding').value = dep.compoundingFrequency;
+      document.getElementById('dep-payout').value = dep.payoutType;
+      accSelect.value = dep.linkedAccountId || '';
+      document.getElementById('dep-tds').value = dep.tdsDeductedPaise ? (dep.tdsDeductedPaise / 100).toFixed(2) : '';
+      document.getElementById('dep-status').value = dep.status;
+      document.getElementById('dep-ref').value = dep.referenceNumber || '';
+      document.getElementById('dep-auto-renewal').checked = Boolean(dep.autoRenewal);
+    } else {
+      selectDepositType('FD');
+      const today = getLocalTodayISO();
+      document.getElementById('dep-name').value = '';
+      document.getElementById('dep-institution').value = '';
+      document.getElementById('dep-bank-id').value = '';
+      document.getElementById('dep-amount').value = '';
+      document.getElementById('dep-rate').value = '7.10';
+      document.getElementById('dep-start-date').value = today;
+      document.getElementById('dep-tenure-months').value = '12';
+      document.getElementById('dep-maturity-date').value = addMonthsClampedJS(today, 12);
+      document.getElementById('dep-compounding').value = 'QUARTERLY';
+      document.getElementById('dep-payout').value = 'CUMULATIVE';
+      accSelect.value = '';
+      document.getElementById('dep-tds').value = '';
+      document.getElementById('dep-status').value = 'ACTIVE';
+      document.getElementById('dep-ref').value = '';
+      document.getElementById('dep-auto-renewal').checked = false;
+    }
+
+    updateDepositBankPreview();
+    updateDepositLivePreview();
+    document.getElementById('deposit-modal').style.display = 'flex';
+    document.getElementById('dep-name').focus();
+  }
+
+  async function markDepositMatured(id) {
+    try {
+      const res = await fetch(`/api/deposits/${id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'MATURED' })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || 'Failed to mark deposit matured', true);
+        return;
+      }
+      showToast('Deposit marked as Matured. Record the maturity credit in Recent Transactions if funds landed in your account.');
+      await loadDashboardData();
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  }
+
+  function openDeleteDepositConfirm(id) {
+    const dep = (deposits || []).find(d => d.id === id);
+    if (!dep) return;
+    const amtDisplay = showCardBalances ? formatPaise(dep.totalInvestedPaise) : '₹ ••••••';
+    openConfirmModal(
+      'Delete Bank Deposit',
+      `Are you sure you want to delete ${escapeHtml(dep.type)} "<strong>${escapeHtml(dep.name)}</strong>" (${amtDisplay} at ${escapeHtml(dep.institutionName)})?`,
+      'Deleting a deposit record removes it from Net Worth and maturity tracking. Linked savings account balances and transaction history remain untouched.',
+      async () => {
+        try {
+          const res = await fetch(`/api/deposits/${id}`, { method: 'DELETE' });
+          const data = await res.json();
+          if (!res.ok) {
+            showToast(data.error || 'Failed to delete deposit', true);
+            return;
+          }
+          closeModals();
+          showToast('Bank deposit deleted.');
+          await loadDashboardData();
+        } catch (err) {
+          showToast(err.message, true);
+        }
+      }
+    );
+  }
+
+  document.getElementById('deposit-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!validateDepositDates()) {
+      document.getElementById('dep-maturity-date')?.focus();
+      return;
+    }
+
+    const editId = document.getElementById('dep-edit-id').value;
+    const type = document.getElementById('dep-type-value').value;
+    const name = document.getElementById('dep-name').value.trim();
+    const institutionName = document.getElementById('dep-institution').value.trim();
+    const bankIdRaw = document.getElementById('dep-bank-id').value.trim();
+    const principalPaise = parseToPaise(document.getElementById('dep-amount').value);
+    const ratePct = parseFloat(document.getElementById('dep-rate').value);
+    const interestRateBps = isNaN(ratePct) ? -1 : Math.round(ratePct * 100);
+    const startDate = document.getElementById('dep-start-date').value;
+    const tenureRaw = document.getElementById('dep-tenure-months').value.trim();
+    const tenureMonths = tenureRaw ? parseInt(tenureRaw, 10) : undefined;
+    const maturityDate = document.getElementById('dep-maturity-date').value;
+    const compoundingFrequency = document.getElementById('dep-compounding').value;
+    const payoutType = type === 'RD' ? 'CUMULATIVE' : document.getElementById('dep-payout').value;
+    const linkedAccountRaw = document.getElementById('dep-account').value;
+    const tdsRaw = document.getElementById('dep-tds').value.trim();
+    const tdsDeductedPaise = tdsRaw ? parseToPaise(tdsRaw) : 0;
+    const referenceNumber = document.getElementById('dep-ref').value.trim();
+    const autoRenewal = Boolean(document.getElementById('dep-auto-renewal').checked);
+    const status = document.getElementById('dep-status').value;
+
+    const payload = {
+      name,
+      institutionName,
+      principalPaise,
+      interestRateBps,
+      startDate,
+      maturityDate,
+      compoundingFrequency,
+      payoutType,
+      tdsDeductedPaise,
+      autoRenewal,
+      referenceNumber: referenceNumber || undefined
+    };
+
+    if (!editId) {
+      payload.type = type;
+    } else {
+      payload.status = status;
+    }
+    if (tenureMonths !== undefined && !isNaN(tenureMonths)) {
+      payload.tenureMonths = tenureMonths;
+    }
+    if (bankIdRaw) {
+      payload.bankId = bankIdRaw;
+    } else if (editId) {
+      payload.bankId = null;
+    }
+    if (linkedAccountRaw) {
+      payload.linkedAccountId = linkedAccountRaw;
+    } else if (editId) {
+      payload.linkedAccountId = null;
+    }
+
+    try {
+      const url = editId ? `/api/deposits/${editId}` : '/api/deposits';
+      const method = editId ? 'PATCH' : 'POST';
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || 'Failed to save deposit', true);
+        return;
+      }
+      closeModals();
+      showToast(editId ? 'Bank deposit updated.' : `${type} added.`);
       await loadDashboardData();
     } catch (err) {
       showToast(err.message, true);

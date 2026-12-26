@@ -9,6 +9,9 @@ import { InMemoryMerchantRepository } from './repositories/merchant.repository';
 import { InMemoryBankRepository } from './repositories/bank.repository';
 import { InMemorySubscriptionRepository } from './repositories/subscription.repository';
 import { SubscriptionService } from './services/subscription.service';
+import { InMemoryDepositRepository } from './repositories/deposit.repository';
+import { DepositService } from './services/deposit.service';
+import { CompositeBankLogoResolver } from './services/bank-logo-resolver';
 import { loadEnv, getLogoDevPublishableToken, getLogoDevSecretKey } from './config/env';
 import {
   CompositeMerchantLogoResolver,
@@ -22,7 +25,13 @@ import {
   InsufficientFundsError,
   BudgetCapacityExceededError
 } from './domain/errors';
-import { AccountType, SubscriptionStatus, TransactionType } from './domain/types';
+import {
+  AccountType,
+  DepositStatus,
+  DepositType,
+  SubscriptionStatus,
+  TransactionType
+} from './domain/types';
 
 export function createApp() {
   loadEnv();
@@ -41,7 +50,9 @@ export function createApp() {
   const bankRepo = new InMemoryBankRepository();
   bankRepo.seedDefaults();
   bankRepo.seedGlobalCatalog();
+  const bankLogoResolver = new CompositeBankLogoResolver();
   const subscriptionRepo = new InMemorySubscriptionRepository();
+  const depositRepo = new InMemoryDepositRepository();
   const ledgerService = new LedgerService(
     accountRepo,
     categoryRepo,
@@ -50,14 +61,21 @@ export function createApp() {
     merchantRepo,
     merchantLogoResolver,
     bankRepo,
-    undefined,
-    subscriptionRepo
+    bankLogoResolver,
+    subscriptionRepo,
+    depositRepo
   );
   const subscriptionService = new SubscriptionService(
     subscriptionRepo,
     accountRepo,
     categoryRepo,
     merchantRepo
+  );
+  const depositService = new DepositService(
+    depositRepo,
+    accountRepo,
+    bankRepo,
+    bankLogoResolver
   );
 
   // Seed standard dev accounts: link HDFC Savings to HDFC Bank, leave Cash Wallet unlinked
@@ -809,6 +827,108 @@ export function createApp() {
     }
   });
 
+  // 11. Bank Deposits — FD & RD API (Milestone 5)
+  app.get('/api/deposits', (req: Request, res: Response) => {
+    try {
+      const type = typeof req.query.type === 'string' && req.query.type.trim() !== ''
+        ? (req.query.type.trim().toUpperCase() as DepositType)
+        : undefined;
+      const status = typeof req.query.status === 'string' && req.query.status.trim() !== ''
+        ? (req.query.status.trim().toUpperCase() as DepositStatus)
+        : undefined;
+      const accountId = typeof req.query.accountId === 'string' && req.query.accountId.trim() !== ''
+        ? req.query.accountId.trim()
+        : undefined;
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+
+      res.json(depositService.getDepositsOverview({ type, status, accountId, asOfDate }));
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.post('/api/deposits', (req: Request, res: Response) => {
+    try {
+      const created = depositService.createDeposit(req.body);
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+      res.status(201).json(depositService.getDepositReadModel(created.id, asOfDate));
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/deposits/:id', (req: Request, res: Response) => {
+    try {
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+      res.json(depositService.getDepositReadModel(req.params.id as string, asOfDate));
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.patch('/api/deposits/:id', (req: Request, res: Response) => {
+    try {
+      const updated = depositService.updateDeposit(req.params.id as string, req.body);
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+      res.json(depositService.getDepositReadModel(updated.id, asOfDate));
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.delete('/api/deposits/:id', (req: Request, res: Response) => {
+    try {
+      depositService.deleteDeposit(req.params.id as string);
+      res.json({ success: true });
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  // 12. Vignesh -> Nidhish Internal Tax Telemetry Contract (deposits interest & TDS facts)
+  app.get('/api/v1/internal/cfo/deposits-interest', (req: Request, res: Response) => {
+    try {
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+      res.json(depositService.getDepositsInterestTelemetry(asOfDate));
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  // 13. Derived Net Worth Summary (Liquid Accounts + Active Bank Deposits - Liabilities)
+  app.get('/api/net-worth', (req: Request, res: Response) => {
+    try {
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+      res.json(depositService.getNetWorthSummary(asOfDate));
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
   // Health check
   app.get('/api/health', (req: Request, res: Response) => {
     res.json({ status: 'OK', timestamp: new Date().toISOString() });
@@ -818,12 +938,14 @@ export function createApp() {
     app,
     ledgerService,
     subscriptionService,
+    depositService,
     accountRepo,
     categoryRepo,
     transactionRepo,
     budgetRepo,
     merchantRepo,
     bankRepo,
-    subscriptionRepo
+    subscriptionRepo,
+    depositRepo
   };
 }

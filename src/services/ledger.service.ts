@@ -35,6 +35,7 @@ import { IBankRepository } from '../repositories/bank.repository';
 import { matchBank } from './bank-normalizer';
 import { IBankLogoResolver, CompositeBankLogoResolver, BankLogoInfo } from './bank-logo-resolver';
 import { ISubscriptionRepository } from '../repositories/subscription.repository';
+import { IDepositRepository } from '../repositories/deposit.repository';
 
 export interface CreateAccountDTO {
   name: string;
@@ -121,7 +122,8 @@ export class LedgerService {
     logoResolver?: IMerchantLogoResolver,
     private bankRepo?: IBankRepository,
     bankLogoResolver?: IBankLogoResolver,
-    private subscriptionRepo?: ISubscriptionRepository
+    private subscriptionRepo?: ISubscriptionRepository,
+    private depositRepo?: IDepositRepository
   ) {
     this.logoResolver = logoResolver || new LocalMerchantLogoResolver();
     this.bankLogoResolver = bankLogoResolver || new CompositeBankLogoResolver();
@@ -224,6 +226,14 @@ export class LedgerService {
       if (subCount > 0) {
         throw new ValidationError(
           `Cannot delete account '${acc.name}' because it is referenced by ${subCount} subscription(s).`
+        );
+      }
+    }
+    if (this.depositRepo) {
+      const depCount = this.depositRepo.countByAccountId(id);
+      if (depCount > 0) {
+        throw new ValidationError(
+          `Cannot delete account '${acc.name}' because it is linked to ${depCount} bank deposit(s).`
         );
       }
     }
@@ -1347,10 +1357,13 @@ export class LedgerService {
     if (!bank) {
       throw new NotFoundError(`Bank not found: ${id}`);
     }
-    // Strict deletion invariant: prevent deletion if referenced by any active account
+    // Strict deletion invariant: prevent deletion if referenced by any active account or deposit
     const isReferenced = this.accountRepo.findAll().some(a => a.bankId === id);
     if (isReferenced) {
       throw new ValidationError('Cannot delete bank: referenced by existing accounts.');
+    }
+    if (this.depositRepo && this.depositRepo.countByBankId(id) > 0) {
+      throw new ValidationError('Cannot delete bank: referenced by existing deposits.');
     }
     return this.bankRepo.delete(id);
   }
