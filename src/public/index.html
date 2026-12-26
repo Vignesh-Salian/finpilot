@@ -233,7 +233,7 @@
       color: var(--text-main);
       line-height: 1.5;
       min-height: 100vh;
-      overflow-x: hidden;
+      overflow-x: clip;
       transition: background-color 0.25s ease, color 0.25s ease;
     }
 
@@ -254,10 +254,11 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 28px 18px 24px 18px;
+      padding: 24px 18px 20px 18px;
       position: sticky;
       top: 0;
       height: 100vh;
+      overflow-y: auto;
       flex-shrink: 0;
       transition: background 0.25s ease, border-color 0.25s ease;
     }
@@ -360,9 +361,59 @@
        ========================================================================== */
     .main-content {
       flex: 1;
+      min-width: 0;
       padding: 28px 32px;
-      overflow-y: auto;
       max-width: 1240px;
+    }
+    .main-content > section {
+      scroll-margin-top: 64px;
+    }
+
+    /* Slim Sticky Top-Right Bar (Global Privacy Toggle Always Visible Across All Sections) */
+    .main-sticky-bar {
+      position: sticky;
+      top: 0;
+      z-index: 45;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      margin: -28px -32px 16px -32px;
+      padding: 8px 32px;
+      background: rgba(11, 18, 16, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      transition: background 0.25s ease, border-color 0.25s ease;
+    }
+    [data-theme="light"] .main-sticky-bar {
+      background: rgba(244, 247, 246, 0.88);
+    }
+    .global-privacy-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      border: 1px solid var(--border);
+      color: var(--text-bright);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.16);
+    }
+    .global-privacy-btn:hover {
+      border-color: var(--emerald-500);
+      color: var(--emerald-500);
+    }
+    .global-privacy-btn.active {
+      background: rgba(16, 185, 129, 0.15);
+      border-color: rgba(16, 185, 129, 0.55);
+      color: var(--emerald-500);
     }
 
     /* Header */
@@ -2336,12 +2387,31 @@
     }
     .deposit-kpi-value {
       font-family: monospace;
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 700;
       color: var(--text-bright);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      line-height: 1.3;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    .metric-pct-sub {
+      display: block;
+      font-family: monospace;
+      font-size: 10.5px;
+      font-weight: 600;
+      line-height: 1.25;
+      margin-top: 2px;
+      opacity: 0.92;
+    }
+    .metric-meta-sub {
+      display: block;
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 500;
+      color: var(--text-dim);
+      line-height: 1.3;
+      margin-top: 2px;
+      white-space: normal;
     }
     .deposit-kpi-value.is-interest {
       color: var(--income);
@@ -2464,13 +2534,18 @@
     .deposit-metrics-grid {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 8px;
+      gap: 10px 14px;
       padding-top: 8px;
       border-top: 1px solid var(--border);
     }
-    @media (max-width: 720px) {
+    @media (max-width: 1120px) {
       .deposit-metrics-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+    @media (max-width: 560px) {
+      .deposit-metrics-grid {
+        grid-template-columns: minmax(0, 1fr);
       }
     }
     .deposit-metric-cell {
@@ -2482,14 +2557,16 @@
     .deposit-metric-lbl {
       font-size: 10px;
       color: var(--text-dim);
-      white-space: nowrap;
+      line-height: 1.3;
     }
     .deposit-metric-val {
       font-family: monospace;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 700;
       color: var(--text-bright);
-      white-space: nowrap;
+      line-height: 1.3;
+      white-space: normal;
+      overflow-wrap: anywhere;
     }
     .deposit-metric-val.is-gain {
       color: var(--income);
@@ -2666,6 +2743,118 @@
       border-radius: 10px;
       background: rgba(255, 255, 255, 0.02);
       border: 1px solid var(--border);
+    }
+
+    /* ==========================================================================
+       6.85 REAL ESTATE & PLOT INVESTMENTS (Milestone 7)
+       ========================================================================== */
+    .property-section {
+      margin-bottom: 24px;
+    }
+    .prop-kpi-scope-label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+      margin-bottom: 8px;
+    }
+    .prop-kpi-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 14px 0 12px;
+    }
+    .prop-sold-summary-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      padding: 9px 12px;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .prop-sold-summary-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .prop-sold-summary-metrics {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px 20px;
+    }
+    .prop-sold-summary-item {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+    }
+    .prop-sold-summary-lbl {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .prop-sold-summary-val {
+      font-family: monospace;
+      font-weight: 700;
+      font-size: 12.5px;
+      color: var(--text-bright);
+    }
+    .prop-improvements-trail {
+      margin-top: 2px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+    .prop-imp-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 11px;
+      color: var(--text-dim);
+      padding: 4px 8px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.02);
+    }
+    .prop-imp-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      flex-wrap: wrap;
+    }
+    .prop-imp-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      font-family: monospace;
+      font-weight: 600;
+      color: var(--text-bright);
+    }
+    .prop-imp-del-btn {
+      width: 24px !important;
+      height: 24px !important;
+      color: #fda4af !important;
+      background: rgba(244, 63, 94, 0.1) !important;
+      border: 1px solid rgba(244, 63, 94, 0.35) !important;
+      border-radius: 6px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .prop-imp-del-btn:hover {
+      background: rgba(244, 63, 94, 0.22) !important;
+      border-color: rgba(244, 63, 94, 0.65) !important;
+      color: #ffe4e6 !important;
     }
 
     /* ==========================================================================
@@ -3195,6 +3384,14 @@
           <span>Investments</span>
         </a>
 
+        <a class="nav-item" id="nav-property" onclick="document.querySelector('.property-section')?.scrollIntoView({ behavior: 'smooth' })">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+            <polyline points="9 22 9 12 15 12 15 22"></polyline>
+          </svg>
+          <span>Real Estate</span>
+        </a>
+
         <div class="nav-divider"></div>
 
         <a class="nav-item">
@@ -3252,6 +3449,13 @@
        2. MAIN DASHBOARD CONTENT
        ======================================================================== -->
   <main class="main-content">
+    <!-- Slim Sticky Top-Right Utility Bar (Always Visible Across Every Section) -->
+    <div class="main-sticky-bar" id="main-sticky-bar">
+      <button type="button" class="global-privacy-btn" id="global-privacy-toggle-btn" data-privacy-toggle="true" onclick="toggleCardBalances()" title="Show balances across FinPilot" aria-label="Show balances across FinPilot" aria-pressed="false">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+        <span>Show balances</span>
+      </button>
+    </div>
     <!-- Header Row -->
     <header class="dashboard-header">
       <div class="header-greeting">
@@ -3401,7 +3605,7 @@
             <span class="card-tag" id="accounts-count-badge">Active</span>
           </div>
           <span class="accounts-total-pill" id="accounts-total-balance-text" title="Combined derived balance across all accounts">Total: ₹ 0.00</span>
-          <button type="button" class="btn-privacy-eye" id="toggle-card-balances-btn" onclick="toggleCardBalances()" title="Show balances on cards" aria-label="Show balances on cards" aria-pressed="false">
+          <button type="button" class="btn-privacy-eye" id="toggle-card-balances-btn" data-privacy-toggle="true" onclick="toggleCardBalances()" title="Show balances across FinPilot" aria-label="Show balances across FinPilot" aria-pressed="false">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
             <span>Show balances</span>
           </button>
@@ -3630,6 +3834,61 @@
       <div class="sub-derived-note">
         <span>FIFO lot accounting &amp; P&amp;L are derived read-only • Unpriced holdings show cost basis</span>
         <span>Feeds Net Worth &amp; Capital Gains Telemetry (STCG/LTCG in CA Tax Engine)</span>
+      </div>
+    </section>
+
+    <!-- 5.95. Real Estate & Plot Investments (Milestone 7) -->
+    <section class="property-section glass-card">
+      <div class="card-header-row" style="flex-wrap: wrap; gap: 8px;">
+        <div class="card-title">
+          <span>Real Estate &amp; Plots</span>
+          <span class="card-tag" id="prop-count-badge">0 Owned</span>
+          <span class="inv-stale-pill" id="prop-unappraised-badge" style="display: none;">0 Unappraised</span>
+        </div>
+        <button class="btn-subtle" style="padding: 4px 12px; font-size: 11px;" onclick="openPropertyModal()">+ Add Property</button>
+      </div>
+
+      <div class="prop-kpi-scope-label">Owned portfolio summary</div>
+      <div class="deposits-kpi-grid">
+        <div class="deposit-kpi-tile">
+          <div class="deposit-kpi-label">Total Book Value</div>
+          <div class="deposit-kpi-value" id="prop-kpi-book">₹ ••••••</div>
+        </div>
+        <div class="deposit-kpi-tile">
+          <div class="deposit-kpi-label">Estimated Value</div>
+          <div class="deposit-kpi-value" id="prop-kpi-value">₹ ••••••</div>
+        </div>
+        <div class="deposit-kpi-tile">
+          <div class="deposit-kpi-label">Unrealized Gain</div>
+          <div class="deposit-kpi-value" id="prop-kpi-gain">₹ ••••••</div>
+          <div class="form-field-hint" id="prop-kpi-gain-note" style="display: none; margin-top: 2px;"></div>
+        </div>
+        <div class="deposit-kpi-tile">
+          <div class="deposit-kpi-label">Projected Annual Rent</div>
+          <div class="deposit-kpi-value" id="prop-kpi-rental">₹ ••••••</div>
+          <div class="form-field-hint" style="margin-top: 2px;">Gross, owned properties</div>
+        </div>
+      </div>
+
+      <div class="prop-kpi-divider" role="separator"></div>
+
+      <div class="sub-filter-tabs" id="prop-filter-tabs">
+        <button type="button" class="sub-filter-tab active" data-filter="ALL" onclick="setPropertyFilter('ALL')">All (0)</button>
+        <button type="button" class="sub-filter-tab" data-filter="OWNED" onclick="setPropertyFilter('OWNED')">Owned (0)</button>
+        <button type="button" class="sub-filter-tab" data-filter="RENTED" onclick="setPropertyFilter('RENTED')">Rented Out (0)</button>
+        <button type="button" class="sub-filter-tab" data-filter="PLOT" onclick="setPropertyFilter('PLOT')">Plots / Land (0)</button>
+        <button type="button" class="sub-filter-tab" data-filter="SOLD" onclick="setPropertyFilter('SOLD')">Sold (0)</button>
+      </div>
+
+      <div class="prop-sold-summary-strip" id="prop-sold-summary-strip" style="display: none;"></div>
+
+      <div class="deposits-list" id="properties-list-container">
+        <div style="font-size: 12px; color: var(--text-muted); padding: 12px 0;">No properties or plots recorded yet. Click "+ Add Property" to track documented cost basis, capital improvements, and rental yields.</div>
+      </div>
+
+      <div class="sub-derived-note">
+        <span>Documented Book Value = Base Price + Stamp Duty + Capital Improvements • Unappraised shows Book Value</span>
+        <span>Unrealized paper gains never trigger tax • Feeds Net Worth &amp; Section 54/54EC Telemetry</span>
       </div>
     </section>
 
@@ -4687,6 +4946,192 @@
   </div>
 </div>
 
+<!-- Modal 17: Add / Edit Real Estate Property (Milestone 7) -->
+<div class="modal-overlay" id="property-modal" onclick="if(event.target === this) closeModals()">
+  <div class="modal-box" style="max-width: 540px;">
+    <div class="modal-header">
+      <div class="modal-title" id="prop-modal-title">Add Real Estate Property</div>
+      <button class="modal-close" onclick="closeModals()">&times;</button>
+    </div>
+    <form id="property-form">
+      <input type="hidden" id="prop-edit-id">
+      <div class="preventive-inline-notice" id="prop-privacy-edit-hint" role="status" style="margin-top: 0; margin-bottom: 12px;"></div>
+      <div style="display: grid; grid-template-columns: 1.3fr 1fr; gap: 12px;">
+        <div class="form-group">
+          <label for="prop-name">Property / Plot Name</label>
+          <input type="text" id="prop-name" placeholder="e.g. Whitefield Apartment or Airport Plot #42" required>
+        </div>
+        <div class="form-group">
+          <label for="prop-type">Property Type</label>
+          <select id="prop-type" required>
+            <option value="RESIDENTIAL_APARTMENT">Residential Apartment</option>
+            <option value="RESIDENTIAL_VILLA">Residential Villa / House</option>
+            <option value="LAND_PLOT">Plot / Land</option>
+            <option value="COMMERCIAL_OFFICE">Commercial Office</option>
+            <option value="COMMERCIAL_RETAIL">Commercial Retail / Shop</option>
+            <option value="AGRICULTURAL_LAND">Agricultural Land</option>
+            <option value="REIT">REIT</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+        <div class="form-group">
+          <label for="prop-city">City</label>
+          <input type="text" id="prop-city" placeholder="e.g. Bengaluru" required>
+        </div>
+        <div class="form-group">
+          <label for="prop-state">State (Optional)</label>
+          <input type="text" id="prop-state" placeholder="e.g. Karnataka">
+        </div>
+        <div class="form-group">
+          <label for="prop-khata">Survey / Khata No.</label>
+          <input type="text" id="prop-khata" placeholder="Optional">
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+        <div class="form-group">
+          <label for="prop-purchase-date">Purchase Date</label>
+          <input type="date" id="prop-purchase-date" required>
+        </div>
+        <div class="form-group">
+          <label for="prop-base-price">Base Price (₹)</label>
+          <input type="number" id="prop-base-price" step="0.01" min="1" placeholder="e.g. 5000000" required>
+        </div>
+        <div class="form-group">
+          <label for="prop-stamp-duty">Stamp Duty &amp; Reg (₹)</label>
+          <input type="number" id="prop-stamp-duty" step="0.01" min="0" placeholder="0.00">
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div class="form-group">
+          <label for="prop-est-value">Estimated Market Value (₹, Optional)</label>
+          <input type="number" id="prop-est-value" step="0.01" min="1" placeholder="Leave blank if unappraised">
+          <div class="form-field-hint">Never auto-guessed; leave blank to hold at documented Book Value.</div>
+        </div>
+        <div class="form-group">
+          <label for="prop-status">Occupancy / Status</label>
+          <select id="prop-status">
+            <option value="OWNED_SELF_OCCUPIED">Owned (Self-Occupied)</option>
+            <option value="OWNED_RENTED_OUT">Owned (Rented Out)</option>
+            <option value="UNDER_CONSTRUCTION">Under Construction</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div class="form-group">
+          <label for="prop-monthly-rent">Monthly Gross Rent (₹, Optional)</label>
+          <input type="number" id="prop-monthly-rent" step="0.01" min="0" placeholder="0.00">
+        </div>
+        <div class="form-group">
+          <label for="prop-municipal-tax">Annual Municipal Tax (₹, Optional)</label>
+          <input type="number" id="prop-municipal-tax" step="0.01" min="0" placeholder="0.00">
+        </div>
+      </div>
+
+      <div class="modal-btn-row">
+        <button type="button" class="btn-cancel" onclick="closeModals()">Cancel</button>
+        <button type="submit" class="form-submit-btn" id="prop-submit-btn" style="flex: 1; margin-top: 0;">Save Property</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal 18: Add Capital Improvement (Milestone 7) -->
+<div class="modal-overlay" id="prop-improvement-modal" onclick="if(event.target === this) closeModals()">
+  <div class="modal-box" style="max-width: 440px;">
+    <div class="modal-header">
+      <div class="modal-title" id="prop-imp-modal-title">Add Capital Improvement</div>
+      <button class="modal-close" onclick="closeModals()">&times;</button>
+    </div>
+    <form id="prop-improvement-form">
+      <input type="hidden" id="prop-imp-property-id">
+      <div class="form-group">
+        <label for="prop-imp-desc">Improvement Description</label>
+        <input type="text" id="prop-imp-desc" placeholder="e.g. Compound wall construction, Modular kitchen" required>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div class="form-group">
+          <label for="prop-imp-date">Completion Date</label>
+          <input type="date" id="prop-imp-date" required>
+        </div>
+        <div class="form-group">
+          <label for="prop-imp-amount">Amount (₹)</label>
+          <input type="number" id="prop-imp-amount" step="0.01" min="1" placeholder="e.g. 150000" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="prop-imp-ref">Invoice / Document Ref (Optional)</label>
+        <input type="text" id="prop-imp-ref" placeholder="e.g. INV-2026-042">
+      </div>
+      <div class="modal-btn-row">
+        <button type="button" class="btn-cancel" onclick="closeModals()">Cancel</button>
+        <button type="submit" class="form-submit-btn" style="flex: 1; margin-top: 0;">Save Improvement</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal 19: Update Property Valuation (Milestone 7) -->
+<div class="modal-overlay" id="prop-valuation-modal" onclick="if(event.target === this) closeModals()">
+  <div class="modal-box" style="max-width: 400px;">
+    <div class="modal-header">
+      <div class="modal-title" id="prop-val-modal-title">Update Valuation</div>
+      <button class="modal-close" onclick="closeModals()">&times;</button>
+    </div>
+    <form id="prop-valuation-form">
+      <input type="hidden" id="prop-val-property-id">
+      <div class="form-group">
+        <label for="prop-val-amount">Estimated Market Value (₹)</label>
+        <input type="number" id="prop-val-amount" step="0.01" min="1" placeholder="Enter appraisal / market value" required>
+      </div>
+      <div class="form-group">
+        <label for="prop-val-date">Valuation Date</label>
+        <input type="date" id="prop-val-date" required>
+      </div>
+      <div class="modal-btn-row">
+        <button type="button" class="btn-cancel" onclick="closeModals()">Cancel</button>
+        <button type="submit" class="form-submit-btn" style="flex: 1; margin-top: 0;">Update Valuation</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal 20: Record Property Sale (Milestone 7) -->
+<div class="modal-overlay" id="prop-sell-modal" onclick="if(event.target === this) closeModals()">
+  <div class="modal-box" style="max-width: 420px;">
+    <div class="modal-header">
+      <div class="modal-title" id="prop-sell-modal-title">Record Property Sale</div>
+      <button class="modal-close" onclick="closeModals()">&times;</button>
+    </div>
+    <form id="prop-sell-form">
+      <input type="hidden" id="prop-sell-property-id">
+      <div class="form-group">
+        <label for="prop-sell-date">Sale Registration Date</label>
+        <input type="date" id="prop-sell-date" required>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div class="form-group">
+          <label for="prop-sell-proceeds">Gross Sale Proceeds (₹)</label>
+          <input type="number" id="prop-sell-proceeds" step="0.01" min="1" placeholder="e.g. 6500000" required>
+        </div>
+        <div class="form-group">
+          <label for="prop-sell-expenses">Sale Expenses / Brokerage (₹)</label>
+          <input type="number" id="prop-sell-expenses" step="0.01" min="0" placeholder="0.00">
+        </div>
+      </div>
+      <div class="form-field-hint" style="margin-bottom: 12px;">Marks this property as SOLD and exports documented cost basis + improvements to Real Estate Tax Telemetry. Does not alter savings balances automatically.</div>
+      <div class="modal-btn-row">
+        <button type="button" class="btn-cancel" onclick="closeModals()">Cancel</button>
+        <button type="submit" class="form-submit-btn" style="flex: 1; margin-top: 0;">Record Sale</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <!-- Toast for alerts -->
 <div id="toast-msg"></div>
 
@@ -4734,6 +5179,22 @@
     ipos: []
   };
   let investmentView = 'HOLDINGS';
+  let propertiesList = [];
+  let propertiesSummary = {
+    ownedCount: 0,
+    soldCount: 0,
+    rentedCount: 0,
+    unappraisedCount: 0,
+    totalCostBasisPaise: 0,
+    totalCurrentValuePaise: 0,
+    totalUnrealizedGainPaise: 0,
+    totalUnrealizedGainPercentBps: 0,
+    totalRealizedGainPaise: 0,
+    totalMonthlyRentalPaise: 0,
+    totalAnnualRentalPaise: 0,
+    totalAnnualMunicipalTaxPaise: 0
+  };
+  let propertyFilter = 'ALL';
   let dismissedUrgentStripKey = null;
   let subscriptionStatusFilter = 'ALL';
   let isSubscriptionsExpanded = false;
@@ -4760,7 +5221,22 @@
   let currentCategorySummary = null;
   let isExpenseBreakdownExpanded = false;
   let isIncomeBreakdownExpanded = false;
-  let showCardBalances = false;
+  const PRIVACY_SESSION_KEY = 'finpilot_show_balances';
+  function loadPrivacySessionState() {
+    try {
+      return window.sessionStorage.getItem(PRIVACY_SESSION_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  }
+  function savePrivacySessionState(isVisible) {
+    try {
+      window.sessionStorage.setItem(PRIVACY_SESSION_KEY, isVisible ? 'true' : 'false');
+    } catch {
+      // Ignore restricted storage environments
+    }
+  }
+  let showCardBalances = loadPrivacySessionState();
   let lastCashFlowSummary = null;
   let selectedAccountId = null;
   let activeAccountDetailId = null;
@@ -5553,7 +6029,7 @@
     try {
       const { startDate, endDate } = getMonthDateRange(currentMonth);
 
-      const [accRes, catRes, txRes, cfRes, csRes, bgRes, capRes, merRes, bnkRes, subRes, upRes, depRes, invRes, logoCfgRes] = await Promise.all([
+      const [accRes, catRes, txRes, cfRes, csRes, bgRes, capRes, merRes, bnkRes, subRes, upRes, depRes, invRes, propRes, logoCfgRes] = await Promise.all([
         fetch('/api/accounts'),
         fetch('/api/categories'),
         fetch('/api/transactions'),
@@ -5567,6 +6043,7 @@
         fetch('/api/upcoming-payments?windowDays=30'),
         fetch('/api/deposits'),
         fetch('/api/investments/portfolio'),
+        fetch('/api/properties'),
         logoConfig.logoDevToken ? Promise.resolve(null) : fetch('/api/config/logos').catch(() => null)
       ]);
 
@@ -5634,6 +6111,17 @@
         // Keep defaults
       }
       try {
+        if (propRes && propRes.ok) {
+          const propPayload = await propRes.json();
+          propertiesList = Array.isArray(propPayload?.properties) ? propPayload.properties : [];
+          propertiesSummary = propPayload?.summary || propertiesSummary;
+        } else {
+          propertiesList = [];
+        }
+      } catch (e) {
+        propertiesList = [];
+      }
+      try {
         currentBudgetCapacity = await capRes.json();
       } catch (e) {
         currentBudgetCapacity = null;
@@ -5680,6 +6168,7 @@
       renderSubscriptions();
       renderDeposits();
       renderInvestments();
+      renderProperties();
       renderRecentTransactions();
     } catch (err) {
       showToast('Error loading dashboard: ' + err.message, true);
@@ -5704,6 +6193,12 @@
     if (invCount > 0) {
       const hWord = invCount === 1 ? 'holding' : 'holdings';
       subParts.push(showCardBalances ? `+${formatPaise(invVal)} in ${invCount} ${hWord}` : `${invCount} ${hWord}`);
+    }
+    const propCount = propertiesSummary?.ownedCount || 0;
+    const propVal = propertiesSummary?.totalCurrentValuePaise || 0;
+    if (propCount > 0) {
+      const pWord = propCount === 1 ? 'property' : 'properties';
+      subParts.push(showCardBalances ? `+${formatPaise(propVal)} in ${propCount} ${pWord}` : `${propCount} ${pWord}`);
     }
     document.getElementById('card-accounts-count').textContent = subParts.length > 1
       ? subParts.join(' • ')
@@ -5991,25 +6486,27 @@
   `;
 
   function updateCardBalancesToggleUI() {
-    const btn = document.getElementById('toggle-card-balances-btn');
     const totalText = document.getElementById('accounts-total-balance-text');
     if (totalText) {
       const totalBalancePaise = (accounts || []).reduce((sum, a) => sum + (a.balancePaise || 0), 0);
-      totalText.textContent = `Total: ${formatPaise(totalBalancePaise)}`;
+      totalText.textContent = showCardBalances ? `Total: ${formatPaise(totalBalancePaise)}` : 'Total: ₹ ••••••';
     }
-    if (!btn) return;
-    btn.classList.toggle('active', showCardBalances);
-    btn.setAttribute('aria-pressed', showCardBalances ? 'true' : 'false');
-    const title = showCardBalances ? 'Hide balances on cards' : 'Show balances on cards';
-    btn.title = title;
-    btn.setAttribute('aria-label', title);
-    btn.innerHTML = showCardBalances
+    const title = showCardBalances ? 'Hide balances across FinPilot' : 'Show balances across FinPilot';
+    const iconAndLabel = showCardBalances
       ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg><span>Hide balances</span>`
       : `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg><span>Show balances</span>`;
+    document.querySelectorAll('[data-privacy-toggle="true"]').forEach(btn => {
+      btn.classList.toggle('active', showCardBalances);
+      btn.setAttribute('aria-pressed', showCardBalances ? 'true' : 'false');
+      btn.title = title;
+      btn.setAttribute('aria-label', title);
+      btn.innerHTML = iconAndLabel;
+    });
   }
 
   function toggleCardBalances() {
     showCardBalances = !showCardBalances;
+    savePrivacySessionState(showCardBalances);
     updateCardBalancesToggleUI();
     renderSummaryCards();
     renderAccounts(false);
@@ -6018,6 +6515,7 @@
     renderSubscriptions();
     renderDeposits();
     renderInvestments();
+    renderProperties();
     if (activeAccountDetailId) {
       const modalEl = document.getElementById('account-detail-modal');
       if (modalEl && modalEl.style.display === 'flex') {
@@ -9255,10 +9753,12 @@
     if (countBadge) countBadge.textContent = `${s.activeCount || 0} Active`;
 
     const maskAmt = (paise) => (showCardBalances ? formatPaise(paise) : '₹ ••••••');
-    const maskGain = (paise) => (showCardBalances ? `+ ${formatPaise(paise)}` : '+ ₹ ••••••');
+    const maskGain = (paise) => (showCardBalances ? `+ ${formatPaise(paise)}` : '₹ ••••••');
 
     document.getElementById('dep-kpi-invested').textContent = maskAmt(s.totalInvestedPaise || 0);
-    document.getElementById('dep-kpi-accrued').textContent = maskGain(s.totalAccruedInterestPaise || 0);
+    const depAccruedEl = document.getElementById('dep-kpi-accrued');
+    depAccruedEl.textContent = maskGain(s.totalAccruedInterestPaise || 0);
+    depAccruedEl.className = showCardBalances ? 'deposit-kpi-value is-interest' : 'deposit-kpi-value';
     document.getElementById('dep-kpi-current').textContent = maskAmt(s.totalCurrentValuePaise || 0);
     document.getElementById('dep-kpi-maturity').textContent = maskAmt(s.totalProjectedMaturityPaise || 0);
 
@@ -9385,7 +9885,7 @@
             </div>
             <div class="deposit-metric-cell">
               <span class="deposit-metric-lbl">Accrued Interest</span>
-              <span class="deposit-metric-val is-gain">${maskGain(d.accruedInterestPaise)}</span>
+              <span class="deposit-metric-val ${showCardBalances ? 'is-gain' : ''}">${maskGain(d.accruedInterestPaise)}</span>
             </div>
             <div class="deposit-metric-cell">
               <span class="deposit-metric-lbl">Current Value</span>
@@ -10392,9 +10892,620 @@
     );
   }
 
+  // =========================================================================
+  // 16. Real Estate & Plot Investments (Milestone 7)
+  // =========================================================================
+  const PROP_TYPE_SHORT = {
+    RESIDENTIAL_APARTMENT: 'APARTMENT',
+    RESIDENTIAL_VILLA: 'VILLA',
+    COMMERCIAL_OFFICE: 'OFFICE',
+    COMMERCIAL_RETAIL: 'RETAIL',
+    LAND_PLOT: 'PLOT / LAND',
+    AGRICULTURAL_LAND: 'AGRI LAND',
+    REIT: 'REIT'
+  };
+
+  const PROP_STATUS_LABEL = {
+    OWNED_SELF_OCCUPIED: 'SELF-OCCUPIED',
+    OWNED_RENTED_OUT: 'RENTED OUT',
+    UNDER_CONSTRUCTION: 'UNDER CONST.',
+    SOLD: 'SOLD'
+  };
+
+  function setPropertyFilter(filter) {
+    propertyFilter = filter;
+    document.querySelectorAll('#prop-filter-tabs .sub-filter-tab').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.filter === filter);
+    });
+    renderProperties();
+  }
+
+  function renderProperties() {
+    const container = document.getElementById('properties-list-container');
+    if (!container) return;
+
+    const s = propertiesSummary || {};
+    const allProps = Array.isArray(propertiesList) ? propertiesList : [];
+    const ownedProps = allProps.filter(p => p.status !== 'SOLD');
+    const hasAppraisedOwned = ownedProps.some(p => p.hasMarketValuation);
+
+    const countBadge = document.getElementById('prop-count-badge');
+    if (countBadge) countBadge.textContent = `${s.ownedCount || 0} Owned`;
+
+    const unappBadge = document.getElementById('prop-unappraised-badge');
+    if (unappBadge) {
+      const uc = s.unappraisedCount || 0;
+      if (uc > 0) {
+        unappBadge.textContent = `${uc} Unappraised`;
+        unappBadge.style.display = 'inline-flex';
+      } else {
+        unappBadge.style.display = 'none';
+      }
+    }
+
+    const maskAmt = (paise) => (showCardBalances ? formatPaise(paise) : '₹ ••••••');
+    document.getElementById('prop-kpi-book').textContent = maskAmt(s.totalCostBasisPaise || 0);
+    document.getElementById('prop-kpi-value').textContent = maskAmt(s.totalCurrentValuePaise || 0);
+    document.getElementById('prop-kpi-rental').textContent = maskAmt(s.totalAnnualRentalPaise || 0);
+
+    const gainEl = document.getElementById('prop-kpi-gain');
+    const gainNoteEl = document.getElementById('prop-kpi-gain-note');
+    const gain = s.totalUnrealizedGainPaise || 0;
+    if (!showCardBalances) {
+      gainEl.textContent = '₹ ••••••';
+      gainEl.className = 'deposit-kpi-value';
+    } else if (ownedProps.length > 0 && !hasAppraisedOwned) {
+      gainEl.textContent = '— (At Book Value)';
+      gainEl.className = 'deposit-kpi-value';
+    } else {
+      gainEl.innerHTML = `<span>${escapeHtml(formatSignedPaiseMasked(gain))}</span><span class="metric-pct-sub">(${escapeHtml(formatPctBps(s.totalUnrealizedGainPercentBps || 0))})</span>`;
+      gainEl.className = `deposit-kpi-value ${gain > 0 ? 'inv-pnl-pos' : (gain < 0 ? 'inv-pnl-neg' : '')}`;
+    }
+    if (gainNoteEl) {
+      if ((s.unappraisedCount || 0) > 0) {
+        gainNoteEl.textContent = `Excludes ${s.unappraisedCount} unappraised`;
+        gainNoteEl.style.display = 'block';
+      } else {
+        gainNoteEl.style.display = 'none';
+        gainNoteEl.textContent = '';
+      }
+    }
+
+    const rentedProps = allProps.filter(p => p.status === 'OWNED_RENTED_OUT');
+    const plotProps = allProps.filter(p => p.type === 'LAND_PLOT' || p.type === 'AGRICULTURAL_LAND');
+    const soldProps = allProps.filter(p => p.status === 'SOLD');
+
+    const tabLabels = {
+      ALL: `All (${allProps.length})`,
+      OWNED: `Owned (${ownedProps.length})`,
+      RENTED: `Rented Out (${rentedProps.length})`,
+      PLOT: `Plots / Land (${plotProps.length})`,
+      SOLD: `Sold (${soldProps.length})`
+    };
+    document.querySelectorAll('#prop-filter-tabs .sub-filter-tab').forEach(btn => {
+      const lbl = tabLabels[btn.dataset.filter];
+      if (lbl) btn.textContent = lbl;
+    });
+
+    const soldSummaryEl = document.getElementById('prop-sold-summary-strip');
+    if (soldSummaryEl) {
+      if (propertyFilter === 'SOLD' && soldProps.length > 0) {
+        const totalProceedsPaise = soldProps.reduce((acc, p) => acc + (p.saleProceedsPaise || 0), 0);
+        const totalRealizedPaise = soldProps.reduce((acc, p) => acc + (p.realizedGainPaise || 0), 0);
+        const proceedsText = maskAmt(totalProceedsPaise);
+        const realizedText = showCardBalances ? formatSignedPaiseMasked(totalRealizedPaise) : '₹ ••••••';
+        const realizedCls = showCardBalances
+          ? (totalRealizedPaise > 0 ? 'inv-pnl-pos' : (totalRealizedPaise < 0 ? 'inv-pnl-neg' : ''))
+          : '';
+        soldSummaryEl.innerHTML = `
+          <span class="prop-sold-summary-title">Sold Summary (${soldProps.length} ${soldProps.length === 1 ? 'Property' : 'Properties'})</span>
+          <div class="prop-sold-summary-metrics">
+            <span class="prop-sold-summary-item">
+              <span class="prop-sold-summary-lbl">Total Sale Proceeds:</span>
+              <span class="prop-sold-summary-val">${escapeHtml(proceedsText)}</span>
+            </span>
+            <span class="prop-sold-summary-item">
+              <span class="prop-sold-summary-lbl">Total Realized Gain:</span>
+              <span class="prop-sold-summary-val ${realizedCls}">${escapeHtml(realizedText)}</span>
+            </span>
+          </div>
+        `;
+        soldSummaryEl.style.display = 'flex';
+      } else {
+        soldSummaryEl.style.display = 'none';
+        soldSummaryEl.innerHTML = '';
+      }
+    }
+
+    const filtered = allProps.filter(p => {
+      if (propertyFilter === 'ALL') return true;
+      if (propertyFilter === 'OWNED') return p.status !== 'SOLD';
+      if (propertyFilter === 'RENTED') return p.status === 'OWNED_RENTED_OUT';
+      if (propertyFilter === 'PLOT') return p.type === 'LAND_PLOT' || p.type === 'AGRICULTURAL_LAND';
+      if (propertyFilter === 'SOLD') return p.status === 'SOLD';
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      let emptyMsg = 'No properties or plots recorded yet. Click "+ Add Property" to track documented cost basis, capital improvements, and rental yields.';
+      if (propertyFilter === 'SOLD') {
+        emptyMsg = 'No sold properties yet. Mark an owned property as Sold to track realized gains here.';
+      } else if (propertyFilter === 'RENTED') {
+        emptyMsg = 'No rented-out properties recorded yet.';
+      } else if (propertyFilter === 'PLOT') {
+        emptyMsg = 'No plots or land parcels recorded yet.';
+      } else if (propertyFilter === 'OWNED' && allProps.length > 0) {
+        emptyMsg = 'No owned properties currently active. All recorded properties have been marked as Sold.';
+      }
+      container.innerHTML = `<div style="font-size: 12px; color: var(--text-muted); padding: 12px 0;">${escapeHtml(emptyMsg)}</div>`;
+      return;
+    }
+
+    container.innerHTML = filtered.map(p => {
+      const isSold = p.status === 'SOLD';
+      const typeShort = PROP_TYPE_SHORT[p.type] || p.type;
+      const statusLbl = PROP_STATUS_LABEL[p.status] || p.status;
+      const statusCls = isSold
+        ? 'sub-status-cancelled'
+        : (p.status === 'OWNED_RENTED_OUT' ? 'sub-status-active' : 'sub-status-paused');
+      const badgeText = (p.type === 'LAND_PLOT' || p.type === 'AGRICULTURAL_LAND') ? 'PLOT' : (p.type === 'REIT' ? 'REIT' : 'PROP');
+      const unappPillHtml = (!isSold && !p.hasMarketValuation)
+        ? '<span class="inv-stale-pill">Unappraised (At Book Value)</span>'
+        : ((!isSold && p.isValuationStale) ? '<span class="inv-stale-pill">Valuation &gt; 1yr old</span>' : '');
+
+      const locParts = [
+        p.location?.city,
+        p.location?.state,
+        p.location?.surveyOrKhataNumber ? `Ref: ${p.location.surveyOrKhataNumber}` : ''
+      ].filter(Boolean).join(', ');
+      const subParts = [
+        locParts ? escapeHtml(locParts) : '',
+        `Purchased ${escapeHtml(p.purchaseDate)}`,
+        p.improvementsCount > 0 ? `${p.improvementsCount} improvement${p.improvementsCount === 1 ? '' : 's'}` : '',
+        p.status === 'OWNED_RENTED_OUT' && p.grossRentalYieldBps > 0
+          ? `Gross Yield ${(p.grossRentalYieldBps / 100).toFixed(2)}%`
+          : '',
+        isSold && p.saleDate ? `Sold ${escapeHtml(p.saleDate)}` : ''
+      ].filter(Boolean).join(' • ');
+
+      // Privacy-safe Gain cell (neutral when hidden or unappraised; stacked % prevents column overlap)
+      let gainLbl = isSold ? 'Realized Gain' : 'Unrealized Gain';
+      let gainDisplayHtml = '₹ ••••••';
+      let gainClass = '';
+      if (isSold) {
+        const rg = p.realizedGainPaise ?? 0;
+        const saleExp = p.saleExpensesPaise || 0;
+        const sellingCostsSubHtml = saleExp > 0
+          ? `<span class="metric-meta-sub">${showCardBalances ? `Net of ${escapeHtml(formatPaise(saleExp))} selling costs` : 'Net of selling costs'}</span>`
+          : '';
+        if (!showCardBalances) {
+          gainDisplayHtml = `<span>₹ ••••••</span>${sellingCostsSubHtml}`;
+          gainClass = '';
+        } else {
+          gainDisplayHtml = `<span>${escapeHtml(formatSignedPaiseMasked(rg))}</span>${sellingCostsSubHtml}`;
+          gainClass = rg > 0 ? 'inv-pnl-pos' : (rg < 0 ? 'inv-pnl-neg' : '');
+        }
+      } else if (!p.hasMarketValuation) {
+        gainDisplayHtml = showCardBalances ? '— (At Book Value)' : '—';
+        gainClass = '';
+      } else if (showCardBalances) {
+        gainDisplayHtml = `<span>${escapeHtml(formatSignedPaiseMasked(p.unrealizedGainPaise))}</span><span class="metric-pct-sub">(${escapeHtml(formatPctBps(p.unrealizedGainPercentBps))})</span>`;
+        gainClass = p.unrealizedGainPaise > 0 ? 'inv-pnl-pos' : (p.unrealizedGainPaise < 0 ? 'inv-pnl-neg' : '');
+      }
+
+      const metric2Lbl = isSold ? 'Sale Proceeds' : 'Estimated Value';
+      const metric2Val = isSold
+        ? maskAmt(p.saleProceedsPaise || 0)
+        : maskAmt(p.effectiveCurrentValuePaise);
+
+      const metric4Lbl = p.status === 'OWNED_RENTED_OUT' ? 'Monthly Rent' : 'Municipal Tax / Yr';
+      const metric4Val = p.status === 'OWNED_RENTED_OUT'
+        ? maskAmt(p.monthlyRentalIncomePaise)
+        : (p.annualMunicipalTaxPaise > 0 ? maskAmt(p.annualMunicipalTaxPaise) : '—');
+
+      const impsHtml = (p.improvements && p.improvements.length > 0)
+        ? `<div class="prop-improvements-trail">
+             ${p.improvements.map(imp => `
+               <div class="prop-imp-row">
+                 <div class="prop-imp-left">
+                   <span>${escapeHtml(imp.expenseDate)}</span>
+                   <span>•</span>
+                   <span>${escapeHtml(imp.description)}</span>
+                   ${imp.invoiceDocumentRef ? `<span style="opacity:0.75;">(${escapeHtml(imp.invoiceDocumentRef)})</span>` : ''}
+                 </div>
+                 <div class="prop-imp-right">
+                   <span>${maskAmt(imp.amountPaise)}</span>
+                   ${!isSold ? `<button type="button" class="btn-action-icon btn-action-delete prop-imp-del-btn" title="Remove capital improvement" aria-label="Remove capital improvement" onclick="deletePropertyImprovement('${p.id}', '${imp.id}')">
+                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                   </button>` : ''}
+                 </div>
+               </div>
+             `).join('')}
+           </div>`
+        : '';
+
+      return `
+        <div class="deposit-card-row ${isSold ? 'is-closed' : ''}">
+          <div class="deposit-card-top">
+            <div class="deposit-card-identity">
+              <span class="inv-symbol-badge">${badgeText}</span>
+              <div class="deposit-card-meta">
+                <div class="deposit-card-title-row">
+                  <span>${escapeHtml(p.name)}</span>
+                  <span class="inv-class-pill">${escapeHtml(typeShort)}</span>
+                  <span class="sub-status-badge ${statusCls}">${escapeHtml(statusLbl)}</span>
+                  ${unappPillHtml}
+                </div>
+                <div class="deposit-card-sub">${subParts}</div>
+              </div>
+            </div>
+            <div class="row-actions" style="flex-shrink: 0;">
+              ${!isSold ? `
+                <button type="button" class="btn-action-icon" title="Add Capital Improvement" aria-label="Add Capital Improvement" onclick="openPropertyImprovementModal('${p.id}')">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                </button>
+                <button type="button" class="btn-action-icon" title="Update Valuation" aria-label="Update Valuation" onclick="openPropertyValuationModal('${p.id}')">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
+                </button>
+                <button type="button" class="btn-action-icon" title="Record Sale" aria-label="Record Sale" onclick="openPropertySellModal('${p.id}')">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </button>
+              ` : ''}
+              <button type="button" class="btn-action-icon" title="Edit Property" aria-label="Edit Property" onclick="openPropertyModal('${p.id}')">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+              </button>
+              <button type="button" class="btn-action-icon btn-action-delete" title="Delete Property" aria-label="Delete Property" onclick="openDeletePropertyConfirm('${p.id}')">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="deposit-metrics-grid">
+            <div class="deposit-metric-cell">
+              <span class="deposit-metric-lbl">Book Value (Cost Basis)</span>
+              <span class="deposit-metric-val">${maskAmt(p.totalCostBasisPaise)}</span>
+            </div>
+            <div class="deposit-metric-cell">
+              <span class="deposit-metric-lbl">${metric2Lbl}</span>
+              <span class="deposit-metric-val">${metric2Val}</span>
+            </div>
+            <div class="deposit-metric-cell">
+              <span class="deposit-metric-lbl">${gainLbl}</span>
+              <span class="deposit-metric-val ${gainClass}">${gainDisplayHtml}</span>
+            </div>
+            <div class="deposit-metric-cell">
+              <span class="deposit-metric-lbl">${metric4Lbl}</span>
+              <span class="deposit-metric-val">${metric4Val}</span>
+            </div>
+          </div>
+          ${impsHtml}
+        </div>
+      `;
+    }).join('');
+  }
+
+  function openPropertyModal(editId = null) {
+    const prop = editId ? (propertiesList || []).find(p => p.id === editId) : null;
+    document.getElementById('prop-edit-id').value = prop ? prop.id : '';
+    document.getElementById('prop-modal-title').textContent = prop ? 'Edit Property' : 'Add Real Estate Property';
+    document.getElementById('prop-submit-btn').textContent = prop ? 'Save Changes' : 'Save Property';
+
+    const privacyHintEl = document.getElementById('prop-privacy-edit-hint');
+    const basePriceEl = document.getElementById('prop-base-price');
+    const stampEl = document.getElementById('prop-stamp-duty');
+    const estEl = document.getElementById('prop-est-value');
+    const rentEl = document.getElementById('prop-monthly-rent');
+    const taxEl = document.getElementById('prop-municipal-tax');
+
+    const hideSavedMoney = Boolean(prop && !showCardBalances);
+    const propFormEl = document.getElementById('property-form');
+    if (propFormEl) propFormEl.dataset.hiddenMoney = hideSavedMoney ? 'true' : 'false';
+    const propStatusEl = document.getElementById('prop-status');
+    if (propStatusEl) {
+      const isSoldProp = Boolean(prop && prop.status === 'SOLD');
+      propStatusEl.disabled = isSoldProp;
+      propStatusEl.dataset.lockedSold = isSoldProp ? 'true' : 'false';
+    }
+    if (basePriceEl) basePriceEl.required = !hideSavedMoney;
+    if (privacyHintEl) {
+      if (hideSavedMoney) {
+        privacyHintEl.textContent = 'Saved ₹ values are hidden while balances are masked. Leave money fields blank to keep existing values, or click Show balances to edit them.';
+        privacyHintEl.style.display = 'block';
+      } else {
+        privacyHintEl.style.display = 'none';
+        privacyHintEl.textContent = '';
+      }
+    }
+
+    if (prop) {
+      document.getElementById('prop-name').value = prop.name;
+      document.getElementById('prop-type').value = prop.type;
+      document.getElementById('prop-city').value = prop.location?.city || '';
+      document.getElementById('prop-state').value = prop.location?.state || '';
+      document.getElementById('prop-khata').value = prop.location?.surveyOrKhataNumber || '';
+      document.getElementById('prop-purchase-date').value = prop.purchaseDate;
+      if (hideSavedMoney) {
+        basePriceEl.value = '';
+        basePriceEl.placeholder = 'Hidden — leave blank to keep';
+        stampEl.value = '';
+        stampEl.placeholder = 'Hidden — leave blank to keep';
+        estEl.value = '';
+        estEl.placeholder = 'Hidden — leave blank to keep';
+        rentEl.value = '';
+        rentEl.placeholder = 'Hidden — leave blank to keep';
+        taxEl.value = '';
+        taxEl.placeholder = 'Hidden — leave blank to keep';
+      } else {
+        basePriceEl.value = (prop.basePurchasePricePaise / 100).toFixed(2);
+        basePriceEl.placeholder = 'e.g. 5000000';
+        stampEl.value = prop.stampDutyAndRegistrationPaise
+          ? (prop.stampDutyAndRegistrationPaise / 100).toFixed(2) : '';
+        stampEl.placeholder = '0.00';
+        estEl.value = prop.currentEstimatedValuePaise
+          ? (prop.currentEstimatedValuePaise / 100).toFixed(2) : '';
+        estEl.placeholder = 'Leave blank if unappraised';
+        rentEl.value = prop.monthlyRentalIncomePaise
+          ? (prop.monthlyRentalIncomePaise / 100).toFixed(2) : '';
+        rentEl.placeholder = '0.00';
+        taxEl.value = prop.annualMunicipalTaxPaise
+          ? (prop.annualMunicipalTaxPaise / 100).toFixed(2) : '';
+        taxEl.placeholder = '0.00';
+      }
+      if (prop.status !== 'SOLD') {
+        document.getElementById('prop-status').value = prop.status;
+      }
+    } else {
+      document.getElementById('prop-name').value = '';
+      document.getElementById('prop-type').value = 'RESIDENTIAL_APARTMENT';
+      document.getElementById('prop-city').value = '';
+      document.getElementById('prop-state').value = '';
+      document.getElementById('prop-khata').value = '';
+      document.getElementById('prop-purchase-date').value = getLocalTodayISO();
+      basePriceEl.value = '';
+      basePriceEl.placeholder = 'e.g. 5000000';
+      stampEl.value = '';
+      stampEl.placeholder = '0.00';
+      estEl.value = '';
+      estEl.placeholder = 'Leave blank if unappraised';
+      document.getElementById('prop-status').value = 'OWNED_SELF_OCCUPIED';
+      rentEl.value = '';
+      rentEl.placeholder = '0.00';
+      taxEl.value = '';
+      taxEl.placeholder = '0.00';
+    }
+    document.getElementById('property-modal').style.display = 'flex';
+    document.getElementById('prop-name').focus();
+  }
+
+  document.getElementById('property-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const formEl = e.currentTarget;
+    const editId = document.getElementById('prop-edit-id').value;
+    const baseRaw = document.getElementById('prop-base-price').value.trim();
+    const estRaw = document.getElementById('prop-est-value').value.trim();
+    const stampRaw = document.getElementById('prop-stamp-duty').value.trim();
+    const rentRaw = document.getElementById('prop-monthly-rent').value.trim();
+    const taxRaw = document.getElementById('prop-municipal-tax').value.trim();
+    const isHiddenEdit = Boolean(editId && (!showCardBalances || formEl.dataset.hiddenMoney === 'true'));
+    const statusEl = document.getElementById('prop-status');
+    const isLockedSold = Boolean(editId && statusEl && statusEl.dataset.lockedSold === 'true');
+
+    const payload = {
+      name: document.getElementById('prop-name').value.trim(),
+      type: document.getElementById('prop-type').value,
+      location: {
+        city: document.getElementById('prop-city').value.trim(),
+        state: document.getElementById('prop-state').value.trim() || undefined,
+        surveyOrKhataNumber: document.getElementById('prop-khata').value.trim() || undefined
+      },
+      purchaseDate: document.getElementById('prop-purchase-date').value
+    };
+    if (!isLockedSold) {
+      payload.status = statusEl.value;
+    }
+
+    if (!isHiddenEdit) {
+      payload.basePurchasePricePaise = parseToPaise(baseRaw);
+      payload.stampDutyAndRegistrationPaise = stampRaw !== '' ? parseToPaise(stampRaw) : 0;
+      payload.currentEstimatedValuePaise = estRaw !== '' ? parseToPaise(estRaw) : null;
+      payload.monthlyRentalIncomePaise = rentRaw !== '' ? parseToPaise(rentRaw) : 0;
+      payload.annualMunicipalTaxPaise = taxRaw !== '' ? parseToPaise(taxRaw) : 0;
+    } else {
+      // In privacy-hidden edit mode, only overwrite money fields the user explicitly typed
+      if (baseRaw !== '') payload.basePurchasePricePaise = parseToPaise(baseRaw);
+      if (stampRaw !== '') payload.stampDutyAndRegistrationPaise = parseToPaise(stampRaw);
+      if (estRaw !== '') payload.currentEstimatedValuePaise = parseToPaise(estRaw);
+      if (rentRaw !== '') payload.monthlyRentalIncomePaise = parseToPaise(rentRaw);
+      if (taxRaw !== '') payload.annualMunicipalTaxPaise = parseToPaise(taxRaw);
+    }
+
+    try {
+      const url = editId ? `/api/properties/${editId}` : '/api/properties';
+      const method = editId ? 'PATCH' : 'POST';
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || 'Failed to save property', true);
+        return;
+      }
+      closeModals();
+      showToast(editId ? 'Property updated.' : 'Property added.');
+      await loadDashboardData();
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
+
+  function openPropertyImprovementModal(propertyId) {
+    const prop = (propertiesList || []).find(p => p.id === propertyId);
+    if (!prop) return;
+    document.getElementById('prop-imp-property-id').value = propertyId;
+    document.getElementById('prop-imp-modal-title').textContent = `Add Improvement — ${prop.name}`;
+    document.getElementById('prop-imp-desc').value = '';
+    document.getElementById('prop-imp-date').value = getLocalTodayISO();
+    document.getElementById('prop-imp-amount').value = '';
+    document.getElementById('prop-imp-ref').value = '';
+    document.getElementById('prop-improvement-modal').style.display = 'flex';
+    document.getElementById('prop-imp-desc').focus();
+  }
+
+  document.getElementById('prop-improvement-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const propertyId = document.getElementById('prop-imp-property-id').value;
+    const payload = {
+      description: document.getElementById('prop-imp-desc').value.trim(),
+      expenseDate: document.getElementById('prop-imp-date').value,
+      amountPaise: parseToPaise(document.getElementById('prop-imp-amount').value),
+      invoiceDocumentRef: document.getElementById('prop-imp-ref').value.trim() || undefined
+    };
+    try {
+      const res = await fetch(`/api/properties/${propertyId}/improvements`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || 'Failed to add improvement', true);
+        return;
+      }
+      closeModals();
+      showToast('Capital improvement added to documented cost basis.');
+      await loadDashboardData();
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
+
+  async function deletePropertyImprovement(propertyId, improvementId) {
+    try {
+      const res = await fetch(`/api/properties/${propertyId}/improvements/${improvementId}`, {
+        method: 'DELETE'
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || 'Failed to delete improvement', true);
+        return;
+      }
+      showToast('Capital improvement removed.');
+      await loadDashboardData();
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  }
+
+  function openPropertyValuationModal(propertyId) {
+    const prop = (propertiesList || []).find(p => p.id === propertyId);
+    if (!prop) return;
+    document.getElementById('prop-val-property-id').value = propertyId;
+    document.getElementById('prop-val-modal-title').textContent = `Update Valuation — ${prop.name}`;
+    // Strict privacy: do not leak existing valuation into input when balances are hidden
+    document.getElementById('prop-val-amount').value = (showCardBalances && prop.currentEstimatedValuePaise)
+      ? (prop.currentEstimatedValuePaise / 100).toFixed(2)
+      : '';
+    document.getElementById('prop-val-date').value = getLocalTodayISO();
+    document.getElementById('prop-valuation-modal').style.display = 'flex';
+    document.getElementById('prop-val-amount').focus();
+  }
+
+  document.getElementById('prop-valuation-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const propertyId = document.getElementById('prop-val-property-id').value;
+    try {
+      const res = await fetch(`/api/properties/${propertyId}/valuation`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          currentEstimatedValuePaise: parseToPaise(document.getElementById('prop-val-amount').value),
+          valuationDate: document.getElementById('prop-val-date').value
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || 'Failed to update valuation', true);
+        return;
+      }
+      closeModals();
+      showToast('Estimated market valuation updated.');
+      await loadDashboardData();
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
+
+  function openPropertySellModal(propertyId) {
+    const prop = (propertiesList || []).find(p => p.id === propertyId);
+    if (!prop) return;
+    document.getElementById('prop-sell-property-id').value = propertyId;
+    document.getElementById('prop-sell-modal-title').textContent = `Record Sale — ${prop.name}`;
+    document.getElementById('prop-sell-date').value = getLocalTodayISO();
+    document.getElementById('prop-sell-proceeds').value = '';
+    document.getElementById('prop-sell-expenses').value = '';
+    document.getElementById('prop-sell-modal').style.display = 'flex';
+    document.getElementById('prop-sell-proceeds').focus();
+  }
+
+  document.getElementById('prop-sell-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const propertyId = document.getElementById('prop-sell-property-id').value;
+    const expRaw = document.getElementById('prop-sell-expenses').value.trim();
+    try {
+      const res = await fetch(`/api/properties/${propertyId}/sell`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          saleDate: document.getElementById('prop-sell-date').value,
+          saleProceedsPaise: parseToPaise(document.getElementById('prop-sell-proceeds').value),
+          saleExpensesPaise: expRaw ? parseToPaise(expRaw) : 0
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || 'Failed to record sale', true);
+        return;
+      }
+      closeModals();
+      showToast('Property sale recorded.');
+      await loadDashboardData();
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
+
+  function openDeletePropertyConfirm(id) {
+    const prop = (propertiesList || []).find(p => p.id === id);
+    if (!prop) return;
+    const valStr = showCardBalances ? formatPaise(prop.totalCostBasisPaise) : '₹ ••••••';
+    openConfirmModal(
+      'Delete Property',
+      `Are you sure you want to delete "<strong>${escapeHtml(prop.name)}</strong>" (Book Value ${valStr})?`,
+      'Deleting this property also removes its capital improvement trail from Net Worth. Liquid account balances and transactions remain untouched.',
+      async () => {
+        try {
+          const res = await fetch(`/api/properties/${id}`, { method: 'DELETE' });
+          const data = await res.json();
+          if (!res.ok) {
+            showToast(data.error || 'Failed to delete property', true);
+            return;
+          }
+          closeModals();
+          showToast('Property deleted.');
+          await loadDashboardData();
+        } catch (err) {
+          showToast(err.message, true);
+        }
+      }
+    );
+  }
+
   // Initial Boot
   initTheme();
   initProfileGreeting();
+  updateCardBalancesToggleUI();
   updateMonthPickerBounds();
   loadDashboardData();
 </script>

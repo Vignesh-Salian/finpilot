@@ -561,7 +561,7 @@ export class DepositService {
   }
 
   /**
-   * Unified Net Worth snapshot combining liquid accounts + active Bank Deposits + Investment Portfolio.
+   * Unified Net Worth snapshot combining liquid accounts + active Bank Deposits + Investments + Real Estate.
    */
   getNetWorthSummary(
     asOfDate?: string,
@@ -569,6 +569,11 @@ export class DepositService {
       investedPaise: number;
       currentValuePaise: number;
       unrealizedPnlPaise: number;
+    },
+    propertyValuation?: {
+      costBasisPaise: number;
+      currentValuePaise: number;
+      unrealizedGainPaise: number;
     }
   ): NetWorthSummary {
     const refDate = asOfDate || getTodayISODate();
@@ -594,8 +599,14 @@ export class DepositService {
     const investmentsInvestedPaise = investmentValuation?.investedPaise ?? 0;
     const investmentsCurrentValuePaise = investmentValuation?.currentValuePaise ?? 0;
     const investmentsUnrealizedPnlPaise = investmentValuation?.unrealizedPnlPaise ?? 0;
+    const propertyCostBasisPaise = propertyValuation?.costBasisPaise ?? 0;
+    const propertyCurrentValuePaise = propertyValuation?.currentValuePaise ?? 0;
+    const propertyUnrealizedGainPaise = propertyValuation?.unrealizedGainPaise ?? 0;
     const totalAssetsPaise =
-      liquidBalancePaise + summary.totalCurrentValuePaise + investmentsCurrentValuePaise;
+      liquidBalancePaise +
+      summary.totalCurrentValuePaise +
+      investmentsCurrentValuePaise +
+      propertyCurrentValuePaise;
     const netWorthPaise = totalAssetsPaise - liabilitiesPaise;
 
     return {
@@ -607,6 +618,9 @@ export class DepositService {
       investmentsInvestedPaise,
       investmentsCurrentValuePaise,
       investmentsUnrealizedPnlPaise,
+      propertyCostBasisPaise,
+      propertyCurrentValuePaise,
+      propertyUnrealizedGainPaise,
       totalAssetsPaise,
       liabilitiesPaise,
       netWorthPaise
