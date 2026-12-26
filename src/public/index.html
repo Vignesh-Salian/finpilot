@@ -1866,10 +1866,55 @@
       gap: 5px;
       flex-wrap: wrap;
     }
+    .sub-meta-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-top: 4px;
+      min-width: 0;
+    }
+    .sub-meta-next {
+      font-size: 11px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      line-height: 1.35;
+    }
+    .sub-meta-context {
+      font-size: 11px;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      column-gap: 6px;
+      row-gap: 2px;
+      line-height: 1.35;
+    }
+    .sub-meta-account {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+    .sub-meta-cat {
+      white-space: nowrap;
+    }
+    .sub-meta-sep {
+      color: var(--text-dim);
+      opacity: 0.7;
+      user-select: none;
+    }
     .sub-right {
       display: flex;
       align-items: center;
       gap: 10px;
+      flex-shrink: 0;
+    }
+    .sub-right-col {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 6px;
       flex-shrink: 0;
     }
     .sub-amount-col {
@@ -7000,9 +7045,17 @@
            </button>`
         : '';
 
+      const categoryLabel = (s.categoryName || '').trim();
+      const accountLabel = (s.accountName || '').trim();
+      const hasBothMeta = Boolean(categoryLabel && accountLabel);
+      const contextMetaHtml = [
+        categoryLabel ? `<span class="sub-meta-cat">${escapeHtml(categoryLabel)}${hasBothMeta ? '<span class="sub-meta-sep" aria-hidden="true"> •</span>' : ''}</span>` : '',
+        accountLabel ? `<span class="sub-meta-account">${bankBadge}<span>${escapeHtml(accountLabel)}</span></span>` : ''
+      ].filter(Boolean).join('');
+
       return `
-        <div class="sub-row ${rowStateClass}">
-          <div class="sub-left">
+        <div class="sub-row ${rowStateClass}" style="align-items: flex-start;">
+          <div class="sub-left" style="align-items: flex-start;">
             ${badgeHtml}
             <div class="sub-info">
               <div class="sub-title-line">
@@ -7010,16 +7063,13 @@
                 <span class="sub-status-badge ${statusClass}">${escapeHtml(s.status)}</span>
                 <span class="sub-freq-badge">${escapeHtml(formatSubFrequency(s.frequency))}</span>
               </div>
-              <div class="sub-meta-line">
-                <span>${escapeHtml(nextText)}</span>
-                <span>•</span>
-                <span>${escapeHtml(s.categoryName || 'Uncategorized')}</span>
-                <span>•</span>
-                <span style="display: inline-flex; align-items: center; gap: 4px;">${bankBadge}<span>${escapeHtml(s.accountName)}</span></span>
+              <div class="sub-meta-stack">
+                <div class="sub-meta-next">${escapeHtml(nextText)}</div>
+                ${contextMetaHtml ? `<div class="sub-meta-context">${contextMetaHtml}</div>` : ''}
               </div>
             </div>
           </div>
-          <div class="sub-right">
+          <div class="sub-right-col">
             <span class="sub-amount">${formatPaise(s.amountPaise)}</span>
             <div class="row-actions">
               ${toggleBtnHtml}
