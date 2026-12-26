@@ -758,6 +758,25 @@ export function createApp() {
     }
   });
 
+  app.post('/api/subscriptions/:id/skip-next', (req: Request, res: Response) => {
+    try {
+      const queryAsOf = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+      const bodyAsOf = typeof req.body?.asOfDate === 'string' && req.body.asOfDate.trim() !== ''
+        ? req.body.asOfDate.trim()
+        : undefined;
+      const asOfDate = queryAsOf || bodyAsOf;
+      const updated = subscriptionService.skipNextCycle(req.params.id as string, asOfDate);
+      const readModel = subscriptionService.getSubscriptionReadModel(updated.id, asOfDate);
+      res.json(enrichSubscriptionLogoMetadata(readModel));
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
   // Read-only derived Upcoming Payments projection (never mutates balances or transactions)
   app.get('/api/upcoming-payments', (req: Request, res: Response) => {
     try {
@@ -778,8 +797,11 @@ export function createApp() {
         ? req.query.accountId.trim()
         : undefined;
 
-      const payments = subscriptionService.getUpcomingPayments({ windowDays, asOfDate, accountId });
-      res.json(payments.map(p => enrichSubscriptionLogoMetadata(p)));
+      const projection = subscriptionService.getUpcomingPaymentsProjection({ windowDays, asOfDate, accountId });
+      res.json({
+        payments: projection.payments.map(p => enrichSubscriptionLogoMetadata(p)),
+        summary: projection.summary
+      });
     } catch (err: any) {
       if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
       if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });

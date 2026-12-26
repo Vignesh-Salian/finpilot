@@ -227,7 +227,9 @@ describe('Subscriptions & Upcoming Payments REST API (M4 Slice 3)', () => {
 
     const upRes = await fetch(`${baseUrl}/api/upcoming-payments?asOfDate=2026-02-25&windowDays=10`);
     assert.strictEqual(upRes.status, 200);
-    const upcoming: any[] = await upRes.json();
+    const upBody: any = await upRes.json();
+    const upcoming: any[] = upBody.payments;
+    assert.ok(upBody.summary);
 
     // Expected: Spotify on 2026-02-27 (daysUntilDue 2), Gym on 2026-02-28 (daysUntilDue 3), Spotify on 2026-03-06 (daysUntilDue 9)
     assert.strictEqual(upcoming.length, 3);
@@ -245,11 +247,11 @@ describe('Subscriptions & Upcoming Payments REST API (M4 Slice 3)', () => {
     assert.strictEqual(upcoming[2].daysUntilDue, 9);
 
     // Filter by accountId
-    const hdfcOnly: any[] = await (
+    const hdfcOnlyBody: any = await (
       await fetch(`${baseUrl}/api/upcoming-payments?asOfDate=2026-02-25&windowDays=10&accountId=${hdfcAccountId}`)
     ).json();
-    assert.strictEqual(hdfcOnly.length, 1);
-    assert.strictEqual(hdfcOnly[0].name, 'Gym Membership');
+    assert.strictEqual(hdfcOnlyBody.payments.length, 1);
+    assert.strictEqual(hdfcOnlyBody.payments[0].name, 'Gym Membership');
   });
 
   it('enforces live HTTP deletion guards and maintains strict financial invariance', async () => {
@@ -322,5 +324,457 @@ describe('Subscriptions & Upcoming Payments REST API (M4 Slice 3)', () => {
     // Original accounts untouched
     const accountsAfter: any[] = await (await fetch(`${baseUrl}/api/accounts`)).json();
     assert.strictEqual(accountsAfter.length, accountsBefore.length);
+  });
+
+  describe('Insufficient Balance Before Due Date Projection (Read-Only Running Balance)', () => {
+    it('marks single payment COVERED when balance === amountPaise and INSUFFICIENT_BALANCE when balance < amountPaise', async () => {
+      const exactAcc: any = await (
+        await fetch(`${baseUrl}/api/accounts`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: 'Exact Savings', type: 'SAVINGS', initialBalancePaise: 64900 })
+        })
+      ).json();
+
+      const shortAcc: any = await (
+        await fetch(`${baseUrl}/api/accounts`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: 'Short Savings', type: 'SAVINGS', initialBalancePaise: 20000 })
+        })
+      ).json();
+
+      await fetch(`${baseUrl}/api/subscriptions`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: 'Netflix Exact',
+          amountPaise: 64900,
+          frequency: 'MONTHLY',
+          startDate: '2026-10-03',
+          accountId: exactAcc.id
+        })
+      });
+
+      await fetch(`${baseUrl}/api/subscriptions`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: 'Spotify Short',
+          amountPaise: 50000,
+          frequency: 'MONTHLY',
+          startDate: '2026-10-02',
+          accountId: shortAcc.id
+        })
+      });
+
+      const body: any = await (
+        await fetch(`${baseUrl}/api/upcoming-payments?asOfDate=2026-10-01&windowDays=30`)
+      ).json();
+
+      const exactPay = body.payments.find((p: any) => p.name === 'Netflix Exact');
+      assert.strictEqual(exactPay.balanceBeforePaise, 64900);
+      assert.strictEqual(exactPay.balanceAfterPaise, 0);
+      assert.strictEqual(exactPay.shortfallPaise, 0);
+      assert.strictEqual(exactPay.coverageStatus, 'COVERED');
+      assert.strictEqual(exactPay.isUrgent, false);
+
+      const shortPay = body.payments.find((p: any) => p.name === 'Spotify Short');
+      assert.strictEqual(shortPay.balanceBeforePaise, 20000);
+      assert.strictEqual(shortPay.balanceAfterPaise, -30000);
+      assert.strictEqual(shortPay.shortfallPaise, 30000);
+      assert.strictEqual(shortPay.coverageStatus, 'INSUFFICIENT_BALANCE');
+      assert.strictEqual(shortPay.isUrgent, true); // daysUntilDue = 1 <= 3
+
+      assert.strictEqual(body.summary.atRiskCount, 1);
+      assert.strictEqual(body.summary.urgentAtRiskCount, 1);
+      assert.strictEqual(body.summary.accountShortfalls.length, 1);
+      assert.strictEqual(body.summary.accountShortfalls[0].accountId, shortAcc.id);
+      assert.strictEqual(body.summary.accountShortfalls[0].shortfallPaise, 30000);
+      assert.strictEqual(body.summary.accountShortfalls[0].earliestShortfallDate, '2026-10-02');
+      assert.strictEqual(body.summary.accountShortfalls[0].affectedPaymentCount, 1);
+    });
+
+    it('projects cumulative stacking per account (₹600 balance: ₹499 day 2 COVERED -> ₹500 day 5 INSUFFICIENT_BALANCE shortfall ₹399)', async () => {
+      const acc: any = await (
+        await fetch(`${baseUrl}/api/accounts`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: 'Stacking Account', type: 'SAVINGS', initialBalancePaise: 60000 })
+        })
+      ).json();
+
+      const subA: any = await (
+        await fetch(`${baseUrl}/api/subscriptions`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: 'Payment A',
+            amountPaise: 49900,
+            frequency: 'MONTHLY',
+            startDate: '2026-10-03', // day +2 from 2026-10-01
+            accountId: acc.id
+          })
+        })
+      ).json();
+
+      const subB: any = await (
+        await fetch(`${baseUrl}/api/subscriptions`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: 'Payment B',
+            amountPaise: 50000,
+            frequency: 'MONTHLY',
+            startDate: '2026-10-06', // day +5 from 2026-10-01
+            accountId: acc.id
+          })
+        })
+      ).json();
+
+      // Paused & Cancelled subs on the same account must NOT deduct from running balance
+      await fetch(`${baseUrl}/api/subscriptions`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: 'Paused Heavy',
+          amountPaise: 900000,
+          frequency: 'MONTHLY',
+          startDate: '2026-10-02',
+          accountId: acc.id,
+          status: 'PAUSED'
+        })
+      });
+
+      await fetch(`${baseUrl}/api/subscriptions`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: 'Cancelled Heavy',
+          amountPaise: 900000,
+          frequency: 'MONTHLY',
+          startDate: '2026-10-02',
+          accountId: acc.id,
+          status: 'CANCELLED'
+        })
+      });
+
+      const body: any = await (
+        await fetch(`${baseUrl}/api/upcoming-payments?asOfDate=2026-10-01&windowDays=20`)
+      ).json();
+
+      assert.strictEqual(body.payments.length, 2);
+
+      const pA = body.payments[0];
+      assert.strictEqual(pA.subscriptionId, subA.id);
+      assert.strictEqual(pA.balanceBeforePaise, 60000);
+      assert.strictEqual(pA.balanceAfterPaise, 10100);
+      assert.strictEqual(pA.shortfallPaise, 0);
+      assert.strictEqual(pA.coverageStatus, 'COVERED');
+      assert.strictEqual(pA.isUrgent, false);
+
+      const pB = body.payments[1];
+      assert.strictEqual(pB.subscriptionId, subB.id);
+      assert.strictEqual(pB.balanceBeforePaise, 10100);
+      assert.strictEqual(pB.balanceAfterPaise, -39900);
+      assert.strictEqual(pB.shortfallPaise, 39900);
+      assert.strictEqual(pB.coverageStatus, 'INSUFFICIENT_BALANCE');
+      assert.strictEqual(pB.isUrgent, false); // daysUntilDue = 5 > 3
+
+      assert.strictEqual(body.summary.atRiskCount, 1);
+      assert.strictEqual(body.summary.urgentAtRiskCount, 0);
+      assert.strictEqual(body.summary.accountShortfalls.length, 1);
+      assert.deepStrictEqual(body.summary.accountShortfalls[0], {
+        accountId: acc.id,
+        accountName: 'Stacking Account',
+        currentBalancePaise: 60000,
+        totalUpcomingPaise: 99900,
+        shortfallPaise: 39900,
+        earliestShortfallDate: '2026-10-06',
+        affectedPaymentCount: 1
+      });
+
+      // Verify GET /api/subscriptions enrichment matches projection and nulls PAUSED/CANCELLED
+      const subsList: any[] = await (
+        await fetch(`${baseUrl}/api/subscriptions?asOfDate=2026-10-01`)
+      ).json();
+      const sA = subsList.find(s => s.id === subA.id);
+      const sB = subsList.find(s => s.id === subB.id);
+      const sPaused = subsList.find(s => s.name === 'Paused Heavy');
+      const sCancelled = subsList.find(s => s.name === 'Cancelled Heavy');
+
+      assert.strictEqual(sA.nextPaymentCoverageStatus, 'COVERED');
+      assert.strictEqual(sA.nextPaymentShortfallPaise, 0);
+      assert.strictEqual(sB.nextPaymentCoverageStatus, 'INSUFFICIENT_BALANCE');
+      assert.strictEqual(sB.nextPaymentShortfallPaise, 39900);
+      assert.strictEqual(sPaused.nextPaymentCoverageStatus, null);
+      assert.strictEqual(sPaused.nextPaymentShortfallPaise, null);
+      assert.strictEqual(sCancelled.nextPaymentCoverageStatus, null);
+      assert.strictEqual(sCancelled.nextPaymentShortfallPaise, null);
+    });
+
+    it('handles zero and negative balance accounts, independent accounts, and out-of-window subscriptions accurately', async () => {
+      // Canara Bank has huge surplus (₹10,000), HDFC Savings has ₹0 -> Canara surplus MUST NOT cover HDFC shortfall
+      const canaraAcc: any = await (
+        await fetch(`${baseUrl}/api/accounts`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: 'Canara Bank', type: 'SAVINGS', initialBalancePaise: 1000000 })
+        })
+      ).json();
+
+      // Credit card with negative balance (-₹200) via an expense
+      const ccAcc: any = await (
+        await fetch(`${baseUrl}/api/accounts`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: 'ICICI Credit Card', type: 'CREDIT_CARD', initialBalancePaise: 0 })
+        })
+      ).json();
+      await fetch(`${baseUrl}/api/transactions`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          accountId: ccAcc.id,
+          type: 'EXPENSE',
+          amountPaise: 20000,
+          date: '2026-10-01',
+          description: 'Prior Card Spend'
+        })
+      });
+
+      // Zero-balance HDFC Savings subscription due in 2 days (urgent!)
+      await fetch(`${baseUrl}/api/subscriptions`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: 'HDFC Due Soon',
+          amountPaise: 50000,
+          frequency: 'MONTHLY',
+          startDate: '2026-10-03',
+          accountId: hdfcAccountId
+        })
+      });
+
+      // Negative-balance Credit Card subscription due in 10 days (non-urgent, shortfall = 20000 + 30000 = 50000)
+      await fetch(`${baseUrl}/api/subscriptions`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: 'CC Renewal',
+          amountPaise: 30000,
+          frequency: 'MONTHLY',
+          startDate: '2026-10-11',
+          accountId: ccAcc.id
+        })
+      });
+
+      // Canara covered subscription
+      await fetch(`${baseUrl}/api/subscriptions`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: 'Canara Covered',
+          amountPaise: 100000,
+          frequency: 'MONTHLY',
+          startDate: '2026-10-04',
+          accountId: canaraAcc.id
+        })
+      });
+
+      // Out-of-window subscription (> 30 days away) -> coverage fields null on GET /api/subscriptions
+      const farSub: any = await (
+        await fetch(`${baseUrl}/api/subscriptions`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: 'Annual Domain',
+            amountPaise: 120000,
+            frequency: 'YEARLY',
+            startDate: '2026-12-15',
+            accountId: hdfcAccountId
+          })
+        })
+      ).json();
+
+      const body: any = await (
+        await fetch(`${baseUrl}/api/upcoming-payments?asOfDate=2026-10-01&windowDays=30`)
+      ).json();
+
+      const hdfcPay = body.payments.find((p: any) => p.name === 'HDFC Due Soon');
+      assert.strictEqual(hdfcPay.balanceBeforePaise, 0);
+      assert.strictEqual(hdfcPay.balanceAfterPaise, -50000);
+      assert.strictEqual(hdfcPay.shortfallPaise, 50000);
+      assert.strictEqual(hdfcPay.coverageStatus, 'INSUFFICIENT_BALANCE');
+      assert.strictEqual(hdfcPay.isUrgent, true);
+
+      const ccPay = body.payments.find((p: any) => p.name === 'CC Renewal');
+      assert.strictEqual(ccPay.balanceBeforePaise, -20000);
+      assert.strictEqual(ccPay.balanceAfterPaise, -50000);
+      assert.strictEqual(ccPay.shortfallPaise, 50000);
+      assert.strictEqual(ccPay.coverageStatus, 'INSUFFICIENT_BALANCE');
+      assert.strictEqual(ccPay.isUrgent, false);
+
+      const canaraPay = body.payments.find((p: any) => p.name === 'Canara Covered');
+      assert.strictEqual(canaraPay.coverageStatus, 'COVERED');
+      assert.strictEqual(canaraPay.shortfallPaise, 0);
+      assert.strictEqual(canaraPay.balanceAfterPaise, 900000);
+
+      assert.strictEqual(body.summary.atRiskCount, 2);
+      assert.strictEqual(body.summary.urgentAtRiskCount, 1);
+      assert.strictEqual(body.summary.accountShortfalls.length, 2);
+      assert.ok(!body.summary.accountShortfalls.some((a: any) => a.accountId === canaraAcc.id));
+
+      // Out-of-window subscription has null coverage status on /api/subscriptions
+      const farRead: any = await (
+        await fetch(`${baseUrl}/api/subscriptions/${farSub.id}?asOfDate=2026-10-01`)
+      ).json();
+      assert.strictEqual(farRead.nextPaymentDate, '2026-12-15');
+      assert.strictEqual(farRead.nextPaymentCoverageStatus, null);
+      assert.strictEqual(farRead.nextPaymentShortfallPaise, null);
+
+      // Financial invariance: balances untouched
+      const hdfcAfter: any = await (await fetch(`${baseUrl}/api/accounts/${hdfcAccountId}`)).json();
+      const canaraAfter: any = await (await fetch(`${baseUrl}/api/accounts/${canaraAcc.id}`)).json();
+      assert.strictEqual(hdfcAfter.balancePaise, 0);
+      assert.strictEqual(canaraAfter.balancePaise, 1000000);
+    });
+  });
+
+  describe('Strict endDate Validation, Skip Next Cycle & resumeDate Projection', () => {
+    it('returns HTTP 400 when endDate is earlier than startDate on POST and PATCH', async () => {
+      const badCreate = await fetch(`${baseUrl}/api/subscriptions`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: 'Bad Range Plan',
+          amountPaise: 50000,
+          frequency: 'MONTHLY',
+          startDate: '2026-12-26',
+          endDate: '2026-01-26',
+          accountId: hdfcAccountId
+        })
+      });
+      assert.strictEqual(badCreate.status, 400);
+      const createErr: any = await badCreate.json();
+      assert.match(createErr.error, /endDate/i);
+
+      const created: any = await (
+        await fetch(`${baseUrl}/api/subscriptions`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: 'Valid Plan',
+            amountPaise: 50000,
+            frequency: 'MONTHLY',
+            startDate: '2026-12-26',
+            accountId: hdfcAccountId
+          })
+        })
+      ).json();
+
+      const badPatch = await fetch(`${baseUrl}/api/subscriptions/${created.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ endDate: '2026-01-26' })
+      });
+      assert.strictEqual(badPatch.status, 400);
+      const patchErr: any = await badPatch.json();
+      assert.match(patchErr.error, /endDate/i);
+    });
+
+    it('skips next cycle on Jan 31 anchor to Mar 31, re-enters 30-day window with shortfall status, and preserves financial invariance', async () => {
+      const subAcc: any = await (
+        await fetch(`${baseUrl}/api/accounts`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ name: 'Skip Test Savings', type: 'SAVINGS', initialBalancePaise: 20000 })
+        })
+      ).json();
+
+      const created: any = await (
+        await fetch(`${baseUrl}/api/subscriptions?asOfDate=2026-02-01`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: 'Netflix 4K',
+            amountPaise: 64900,
+            frequency: 'MONTHLY',
+            startDate: '2026-01-31',
+            accountId: subAcc.id
+          })
+        })
+      ).json();
+
+      assert.strictEqual(created.nextPaymentDate, '2026-02-28');
+
+      // Skip the Feb cycle via POST /api/subscriptions/:id/skip-next
+      const skipRes = await fetch(`${baseUrl}/api/subscriptions/${created.id}/skip-next?asOfDate=2026-02-01`, {
+        method: 'POST'
+      });
+      assert.strictEqual(skipRes.status, 200);
+      const skipped: any = await skipRes.json();
+
+      // Anchor startDate stays 2026-01-31; resumeDate & nextPaymentDate advance to 2026-03-31 (no drift to Mar 28)
+      assert.strictEqual(skipped.startDate, '2026-01-31');
+      assert.strictEqual(skipped.resumeDate, '2026-03-31');
+      assert.strictEqual(skipped.nextPaymentDate, '2026-03-31');
+
+      // On Feb 1 (30-day window ends Mar 3), Feb 28 is skipped so upcoming payments is empty
+      const febWindow: any = await (
+        await fetch(`${baseUrl}/api/upcoming-payments?asOfDate=2026-02-01&windowDays=30&accountId=${subAcc.id}`)
+      ).json();
+      assert.strictEqual(febWindow.payments.length, 0);
+      assert.strictEqual(febWindow.summary.atRiskCount, 0);
+
+      // On Mar 10 (30-day window includes Mar 31), resumed payment appears BEFORE due date with shortfall projection
+      const marWindow: any = await (
+        await fetch(`${baseUrl}/api/upcoming-payments?asOfDate=2026-03-10&windowDays=30&accountId=${subAcc.id}`)
+      ).json();
+      assert.strictEqual(marWindow.payments.length, 1);
+      assert.strictEqual(marWindow.payments[0].dueDate, '2026-03-31');
+      assert.strictEqual(marWindow.payments[0].balanceBeforePaise, 20000);
+      assert.strictEqual(marWindow.payments[0].balanceAfterPaise, -44900);
+      assert.strictEqual(marWindow.payments[0].shortfallPaise, 44900);
+      assert.strictEqual(marWindow.payments[0].coverageStatus, 'INSUFFICIENT_BALANCE');
+      assert.strictEqual(marWindow.payments[0].isUrgent, false); // 21 days away
+
+      // On Mar 29 (2 days before Mar 31), urgent flag fires before due date
+      const marUrgent: any = await (
+        await fetch(`${baseUrl}/api/upcoming-payments?asOfDate=2026-03-29&windowDays=30&accountId=${subAcc.id}`)
+      ).json();
+      assert.strictEqual(marUrgent.payments.length, 1);
+      assert.strictEqual(marUrgent.payments[0].isUrgent, true);
+      assert.strictEqual(marUrgent.summary.urgentAtRiskCount, 1);
+
+      // Pause with resumeDate behaves the same way inside 30d window; Pause with resumeDate=null hides indefinitely
+      const pauseWithResume: any = await (
+        await fetch(`${baseUrl}/api/subscriptions/${created.id}?asOfDate=2026-03-10`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: 'PAUSED', resumeDate: '2026-03-01' })
+        })
+      ).json();
+      assert.strictEqual(pauseWithResume.status, 'PAUSED');
+      assert.strictEqual(pauseWithResume.nextPaymentDate, '2026-03-31');
+      assert.strictEqual(pauseWithResume.nextPaymentCoverageStatus, 'INSUFFICIENT_BALANCE');
+      assert.strictEqual(pauseWithResume.nextPaymentShortfallPaise, 44900);
+
+      const pauseIndefinite: any = await (
+        await fetch(`${baseUrl}/api/subscriptions/${created.id}?asOfDate=2026-03-10`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ status: 'PAUSED', resumeDate: null })
+        })
+      ).json();
+      assert.strictEqual(pauseIndefinite.nextPaymentDate, null);
+      assert.strictEqual(pauseIndefinite.nextPaymentCoverageStatus, null);
+
+      // Strict financial invariance: balance and transactions untouched
+      const accAfter: any = await (await fetch(`${baseUrl}/api/accounts/${subAcc.id}`)).json();
+      assert.strictEqual(accAfter.balancePaise, 20000);
+      const txsAfter: any = await (await fetch(`${baseUrl}/api/transactions`)).json();
+      assert.strictEqual(txsAfter.length, 0);
+    });
   });
 });

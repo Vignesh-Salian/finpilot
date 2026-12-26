@@ -10,6 +10,7 @@ import {
   addMonthsClamped,
   computeOccurrenceAtStep,
   computeNextPaymentDate,
+  computeNextCycleResumeDate,
   generateOccurrencesInWindow
 } from '../src/services/subscription-recurrence';
 import { ValidationError } from '../src/domain/errors';
@@ -280,6 +281,63 @@ describe('Subscription Recurrence Engine (M4 Slice 2)', () => {
             15.5
           ),
         ValidationError
+      );
+    });
+  });
+
+  describe('Skip-Cycle & resumeDate Anchor Preservation', () => {
+    it('skips Feb on a Jan 31 monthly anchor without losing the 31st anchor day (Mar 31, not Mar 28)', () => {
+      const schedule = { startDate: '2026-01-31', frequency: 'MONTHLY' as const, status: 'ACTIVE' as const };
+      assert.strictEqual(computeNextPaymentDate(schedule, '2026-02-01'), '2026-02-28');
+
+      const resumeDate = computeNextCycleResumeDate(schedule, '2026-02-01');
+      assert.strictEqual(resumeDate, '2026-03-31');
+
+      const skippedSchedule = { ...schedule, resumeDate };
+      // Before Mar 31, nextPaymentDate jumps straight to Mar 31 (Feb 28 skipped)
+      assert.strictEqual(computeNextPaymentDate(skippedSchedule, '2026-02-01'), '2026-03-31');
+      assert.deepStrictEqual(generateOccurrencesInWindow(skippedSchedule, '2026-02-01', 30), []);
+
+      // Once Mar 31 falls inside the 30-day window (e.g. from Mar 5), it appears on Mar 31
+      assert.deepStrictEqual(generateOccurrencesInWindow(skippedSchedule, '2026-03-05', 30), ['2026-03-31']);
+
+      // Subsequent months continue anchored to the 31st: Mar 31 -> Apr 30 -> May 31
+      assert.deepStrictEqual(generateOccurrencesInWindow(skippedSchedule, '2026-03-01', 95), [
+        '2026-03-31',
+        '2026-04-30',
+        '2026-05-31'
+      ]);
+    });
+
+    it('projects PAUSED with resumeDate once inside window, while indefinite PAUSED and CANCELLED stay excluded', () => {
+      assert.strictEqual(
+        computeNextPaymentDate(
+          { startDate: '2026-01-31', frequency: 'MONTHLY', status: 'PAUSED', resumeDate: '2026-03-01' },
+          '2026-02-01'
+        ),
+        '2026-03-31'
+      );
+      assert.deepStrictEqual(
+        generateOccurrencesInWindow(
+          { startDate: '2026-01-31', frequency: 'MONTHLY', status: 'PAUSED', resumeDate: '2026-03-01' },
+          '2026-03-10',
+          30
+        ),
+        ['2026-03-31']
+      );
+      assert.strictEqual(
+        computeNextPaymentDate(
+          { startDate: '2026-01-31', frequency: 'MONTHLY', status: 'PAUSED', resumeDate: null },
+          '2026-02-01'
+        ),
+        null
+      );
+      assert.strictEqual(
+        computeNextPaymentDate(
+          { startDate: '2026-01-31', frequency: 'MONTHLY', status: 'CANCELLED', resumeDate: '2026-03-01' },
+          '2026-02-01'
+        ),
+        null
       );
     });
   });

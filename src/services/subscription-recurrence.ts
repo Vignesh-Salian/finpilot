@@ -24,6 +24,7 @@ export interface RecurrenceScheduleInput {
   startDate: string;
   frequency: SubscriptionFrequency;
   endDate?: string | null;
+  resumeDate?: string | null;
   status?: SubscriptionStatus;
 }
 
@@ -229,7 +230,10 @@ function findFirstStepOnOrAfter(
  * Derives the next scheduled payment date on or after `asOfDate`.
  *
  * Rules:
- * - PAUSED and CANCELLED subscriptions have no next payment (returns null).
+ * - CANCELLED subscriptions have no next payment (returns null).
+ * - PAUSED subscriptions with no resumeDate stay indefinitely paused (returns null).
+ * - If resumeDate is set (on ACTIVE skip or scheduled PAUSED resume), any occurrence strictly
+ *   before resumeDate is skipped while preserving the original startDate anchor day.
  * - If endDate is set and the next occurrence exceeds endDate, returns null.
  * - Deterministic anchor-clamped month-end policy prevents date drift.
  */
@@ -241,24 +245,34 @@ export function computeNextPaymentDate(
   parseISODate(schedule.startDate, 'startDate');
   parseISODate(asOfDate, 'asOfDate');
 
+  if (schedule.resumeDate !== undefined && schedule.resumeDate !== null) {
+    parseISODate(schedule.resumeDate, 'resumeDate');
+  }
+
   if (schedule.status !== undefined) {
     assertValidStatus(schedule.status);
-    if (schedule.status !== 'ACTIVE') {
+    if (schedule.status === 'CANCELLED') {
+      return null;
+    }
+    if (schedule.status === 'PAUSED' && !schedule.resumeDate) {
       return null;
     }
   }
+
+  const effectiveFrom =
+    schedule.resumeDate && schedule.resumeDate > asOfDate ? schedule.resumeDate : asOfDate;
 
   if (schedule.endDate !== undefined && schedule.endDate !== null) {
     parseISODate(schedule.endDate, 'endDate');
     if (schedule.endDate < schedule.startDate) {
       return null;
     }
-    if (asOfDate > schedule.endDate) {
+    if (effectiveFrom > schedule.endDate) {
       return null;
     }
   }
 
-  const step = findFirstStepOnOrAfter(schedule.startDate, schedule.frequency, asOfDate);
+  const step = findFirstStepOnOrAfter(schedule.startDate, schedule.frequency, effectiveFrom);
   const nextDate = computeOccurrenceAtStep(schedule.startDate, schedule.frequency, step);
 
   if (schedule.endDate !== undefined && schedule.endDate !== null && nextDate > schedule.endDate) {
@@ -269,8 +283,24 @@ export function computeNextPaymentDate(
 }
 
 /**
+ * Computes the resumeDate that skips the current next payment cycle while preserving
+ * the original startDate anchor day (e.g. Jan 31 anchor -> skips Feb 28 -> resumes Mar 31).
+ */
+export function computeNextCycleResumeDate(
+  schedule: RecurrenceScheduleInput,
+  asOfDate: string
+): string | null {
+  const currentNext = computeNextPaymentDate(schedule, asOfDate);
+  if (!currentNext) {
+    return null;
+  }
+  const currentStep = findFirstStepOnOrAfter(schedule.startDate, schedule.frequency, currentNext);
+  return computeOccurrenceAtStep(schedule.startDate, schedule.frequency, currentStep + 1);
+}
+
+/**
  * Generates all deterministic payment due dates falling within [fromDate, fromDate + windowDays] inclusive.
- * Respects subscription status (only ACTIVE) and optional endDate.
+ * Respects subscription status (ACTIVE, or PAUSED with resumeDate), optional resumeDate, and optional endDate.
  */
 export function generateOccurrencesInWindow(
   schedule: RecurrenceScheduleInput,
@@ -285,9 +315,16 @@ export function generateOccurrencesInWindow(
     throw new ValidationError(`windowDays must be a non-negative integer, received: ${windowDays}`);
   }
 
+  if (schedule.resumeDate !== undefined && schedule.resumeDate !== null) {
+    parseISODate(schedule.resumeDate, 'resumeDate');
+  }
+
   if (schedule.status !== undefined) {
     assertValidStatus(schedule.status);
-    if (schedule.status !== 'ACTIVE') {
+    if (schedule.status === 'CANCELLED') {
+      return [];
+    }
+    if (schedule.status === 'PAUSED' && !schedule.resumeDate) {
       return [];
     }
   }
@@ -305,12 +342,15 @@ export function generateOccurrencesInWindow(
     }
   }
 
-  if (schedule.startDate > effectiveEnd) {
+  const effectiveStart =
+    schedule.resumeDate && schedule.resumeDate > fromDate ? schedule.resumeDate : fromDate;
+
+  if (schedule.startDate > effectiveEnd || effectiveStart > effectiveEnd) {
     return [];
   }
 
   const occurrences: string[] = [];
-  let step = findFirstStepOnOrAfter(schedule.startDate, schedule.frequency, fromDate);
+  let step = findFirstStepOnOrAfter(schedule.startDate, schedule.frequency, effectiveStart);
 
   while (true) {
     const occ = computeOccurrenceAtStep(schedule.startDate, schedule.frequency, step);

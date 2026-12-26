@@ -1876,6 +1876,22 @@
     .sub-meta-next {
       font-size: 11px;
       color: var(--text-muted);
+      line-height: 1.35;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .sub-resume-hint {
+      display: inline-flex;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 600;
+      color: #93c5fd;
+      background: rgba(59, 130, 246, 0.13);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      padding: 1px 6px;
+      border-radius: 999px;
       white-space: nowrap;
       line-height: 1.35;
     }
@@ -1987,6 +2003,302 @@
       justify-content: space-between;
       gap: 8px;
       flex-wrap: wrap;
+    }
+
+    /* ==========================================================================
+       INSUFFICIENT BALANCE BEFORE DUE DATE WARNING SYSTEM (READ-ONLY)
+       ========================================================================== */
+    .urgent-shortfall-strip {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 16px;
+      margin-bottom: 20px;
+      border-radius: var(--radius-sm);
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(248, 113, 113, 0.42);
+      color: var(--text-bright);
+      font-size: 12.5px;
+    }
+    .urgent-shortfall-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .urgent-shortfall-icon {
+      color: #f87171;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+    }
+    .urgent-shortfall-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .btn-urgent-jump {
+      background: rgba(248, 113, 113, 0.18);
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      color: #fca5a5;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .btn-urgent-jump:hover {
+      background: rgba(248, 113, 113, 0.28);
+      color: #ffffff;
+    }
+    .btn-urgent-dismiss {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 4px;
+    }
+    .btn-urgent-dismiss:hover {
+      color: var(--text-bright);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .upcoming-shortfall-banner {
+      display: none;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      margin-bottom: 12px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+    .upcoming-shortfall-banner.is-amber {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fbbf24;
+    }
+    .upcoming-shortfall-banner.is-urgent {
+      background: rgba(239, 68, 68, 0.12);
+      border: 1px solid rgba(248, 113, 113, 0.42);
+      color: #fca5a5;
+    }
+
+    .sub-row.is-shortfall {
+      border-left: 3px solid rgba(245, 158, 11, 0.85);
+    }
+    .sub-row.is-shortfall-urgent {
+      border-left: 3px solid rgba(248, 113, 113, 0.92);
+      background: rgba(239, 68, 68, 0.05);
+    }
+    .shortfall-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      white-space: nowrap;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.36);
+      color: #fbbf24;
+    }
+    .shortfall-badge.is-urgent {
+      background: rgba(239, 68, 68, 0.16);
+      border-color: rgba(248, 113, 113, 0.42);
+      color: #fca5a5;
+    }
+    .sub-short-pill {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      padding: 1px 6px;
+      border-radius: 4px;
+      white-space: nowrap;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.38);
+      color: #fbbf24;
+    }
+    .btn-topup-inline {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      color: var(--emerald-400);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 5px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .btn-topup-inline:hover {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: var(--emerald-400);
+      color: #ffffff;
+    }
+
+    /* Subtle shortfall indicator dot on physical wallet card front (zero clutter) */
+    .wallet-card-tier-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .wallet-card-shortfall-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #f59e0b;
+      box-shadow: 0 0 0 2.5px rgba(245, 158, 11, 0.28), 0 0 8px rgba(245, 158, 11, 0.7);
+      flex-shrink: 0;
+    }
+    .wallet-card-shortfall-dot.is-urgent {
+      background: #f87171;
+      box-shadow: 0 0 0 2.5px rgba(248, 113, 113, 0.30), 0 0 8px rgba(248, 113, 113, 0.75);
+    }
+
+    /* Account Detail Drawer: Upcoming Commitments (30d) Warning Box */
+    .account-commitments-box {
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.34);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .account-commitments-box.is-urgent {
+      background: rgba(239, 68, 68, 0.09);
+      border-color: rgba(248, 113, 113, 0.42);
+    }
+    .account-commitments-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      font-size: 11px;
+    }
+    .account-commitments-cell {
+      background: rgba(0, 0, 0, 0.18);
+      border: 1px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 7px 10px;
+    }
+    .account-commitments-label {
+      font-size: 9.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-muted);
+    }
+    .account-commitments-val {
+      font-family: monospace;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-bright);
+      margin-top: 2px;
+    }
+
+    /* Non-blocking preventive inline notice in modals */
+    .preventive-inline-notice {
+      display: none;
+      margin-top: 6px;
+      padding: 8px 10px;
+      border-radius: 6px;
+      background: rgba(245, 158, 11, 0.11);
+      border: 1px solid rgba(245, 158, 11, 0.34);
+      color: #fbbf24;
+      font-size: 11px;
+      line-height: 1.4;
+      font-weight: 500;
+    }
+    .form-field-hint {
+      font-size: 10.5px;
+      color: var(--text-dim);
+      margin-top: 4px;
+      line-height: 1.38;
+    }
+    .form-inline-error {
+      display: none;
+      margin-top: -6px;
+      margin-bottom: 12px;
+      padding: 7px 10px;
+      border-radius: 6px;
+      background: rgba(244, 63, 94, 0.12);
+      border: 1px solid rgba(244, 63, 94, 0.36);
+      color: #fda4af;
+      font-size: 11px;
+      line-height: 1.4;
+      font-weight: 500;
+    }
+    input.input-error, select.input-error {
+      border-color: rgba(244, 63, 94, 0.72) !important;
+      box-shadow: 0 0 0 2px rgba(244, 63, 94, 0.16);
+    }
+    .sub-already-paid-box {
+      margin-bottom: 14px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.025);
+      border: 1px solid var(--border);
+    }
+    .sub-already-paid-label {
+      display: flex !important;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 0 !important;
+      cursor: pointer;
+      font-size: 12px !important;
+      font-weight: 600 !important;
+      color: var(--text-bright) !important;
+      text-transform: none !important;
+      letter-spacing: 0 !important;
+    }
+    .sub-already-paid-label input[type="checkbox"] {
+      width: 14px;
+      height: 14px;
+      margin: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .sub-already-paid-preview {
+      display: none;
+      margin-top: 7px;
+      padding-left: 22px;
+      font-size: 11px;
+      line-height: 1.42;
+      color: var(--text-muted);
+    }
+    .sub-already-paid-preview strong {
+      color: var(--accent);
+      font-weight: 600;
+    }
+    .sub-already-paid-note {
+      display: block;
+      margin-top: 2px;
+      font-size: 10.5px;
+      color: var(--text-dim);
+    }
+    .btn-link-clear {
+      background: none;
+      border: none;
+      padding: 0;
+      color: var(--accent);
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+    .btn-link-clear:hover {
+      opacity: 0.85;
     }
 
     /* ==========================================================================
@@ -2682,6 +2994,20 @@
       </div>
     </section>
 
+    <!-- 3a. Dashboard Urgent Shortfall Strip (Shown ONLY when urgentAtRiskCount > 0) -->
+    <div class="urgent-shortfall-strip" id="urgent-shortfall-strip" role="alert">
+      <div class="urgent-shortfall-left">
+        <span class="urgent-shortfall-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+        </span>
+        <span id="urgent-shortfall-text">Urgent: upcoming payment due within 3 days lacks sufficient balance.</span>
+      </div>
+      <div class="urgent-shortfall-actions">
+        <button type="button" class="btn-urgent-jump" onclick="document.querySelector('.subscriptions-section').scrollIntoView({ behavior: 'smooth' })">Review Upcoming</button>
+        <button type="button" class="btn-urgent-dismiss" onclick="dismissUrgentShortfallStrip()" title="Dismiss alert" aria-label="Dismiss urgent shortfall alert">&times;</button>
+      </div>
+    </div>
+
     <!-- 3. Accounts & Wallets (Source Data) -->
     <section class="accounts-section glass-card" style="margin-bottom: 24px;">
       <div class="accounts-header-row">
@@ -2785,6 +3111,7 @@
             </div>
             <span class="card-tag" id="upcoming-total-pill" style="font-family: monospace; font-weight: 700;">₹ 0.00 due</span>
           </div>
+          <div class="upcoming-shortfall-banner" id="upcoming-shortfall-banner" role="status"></div>
           <div class="sub-list" id="upcoming-payments-container">
             <div style="font-size: 12px; color: var(--text-muted); padding: 12px 0;">No upcoming payments scheduled in the next 30 days.</div>
           </div>
@@ -2982,7 +3309,7 @@
 
       <div class="form-group">
         <label>Account</label>
-        <select id="modal-tx-account" required></select>
+        <select id="modal-tx-account" onchange="updateTxPreventiveNotice()" required></select>
       </div>
 
       <div class="form-group" id="dest-account-group" style="display: none;">
@@ -2997,7 +3324,8 @@
 
       <div class="form-group">
         <label>Amount in Rupees (₹)</label>
-        <input type="number" id="modal-tx-amount" step="0.01" min="0.01" placeholder="e.g. 1500 or 50000" required>
+        <input type="number" id="modal-tx-amount" step="0.01" min="0.01" placeholder="e.g. 1500 or 50000" oninput="updateTxPreventiveNotice()" required>
+        <div class="preventive-inline-notice" id="tx-shortfall-notice" role="status"></div>
       </div>
 
       <div class="form-group">
@@ -3466,11 +3794,11 @@
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
         <div class="form-group">
           <label for="sub-amount">Amount in Rupees (₹)</label>
-          <input type="number" id="sub-amount" step="0.01" min="0.01" placeholder="e.g. 649" required>
+          <input type="number" id="sub-amount" step="0.01" min="0.01" placeholder="e.g. 649" oninput="updateSubPreventiveNotice()" required>
         </div>
         <div class="form-group">
           <label for="sub-frequency">Billing Frequency</label>
-          <select id="sub-frequency" required>
+          <select id="sub-frequency" onchange="onSubDateInputsChanged()" required>
             <option value="MONTHLY">Monthly</option>
             <option value="WEEKLY">Weekly</option>
             <option value="QUARTERLY">Quarterly</option>
@@ -3481,33 +3809,58 @@
 
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
         <div class="form-group">
-          <label for="sub-start-date">Start / Anchor Date</label>
-          <input type="date" id="sub-start-date" required>
+          <label for="sub-start-date">Next Billing / Anchor Date</label>
+          <input type="date" id="sub-start-date" onchange="onSubDateInputsChanged()" oninput="onSubDateInputsChanged()" required>
+          <div class="form-field-hint">First upcoming due date. If you already paid today, pick next cycle's date (or check the box below).</div>
         </div>
         <div class="form-group">
           <label for="sub-end-date">End Date (Optional)</label>
-          <input type="date" id="sub-end-date">
+          <input type="date" id="sub-end-date" onchange="onSubDateInputsChanged()" oninput="onSubDateInputsChanged()">
+          <div class="form-field-hint">When this plan permanently ends — leave blank for ongoing subscriptions (use Pause or Skip next cycle for breaks).</div>
         </div>
+      </div>
+      <div class="form-inline-error" id="sub-date-error" role="alert"></div>
+
+      <div class="sub-already-paid-box" id="sub-already-paid-group">
+        <label class="sub-already-paid-label" for="sub-already-paid">
+          <input type="checkbox" id="sub-already-paid" onchange="onSubDateInputsChanged()">
+          <span>Already paid for the current cycle</span>
+        </label>
+        <div class="sub-already-paid-preview" id="sub-already-paid-preview">
+          <div id="sub-already-paid-next-line"></div>
+          <span class="sub-already-paid-note">Does not auto-deduct balance — log today's payment under Recent Transactions.</span>
+        </div>
+      </div>
+
+      <div class="form-group" id="sub-resume-date-group" style="display: none;">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+          <label for="sub-resume-date" style="margin-bottom: 6px;">Resume from (Optional)</label>
+          <button type="button" class="btn-link-clear" id="sub-resume-clear-btn" style="display: none; margin-bottom: 6px;" onclick="clearSubResumeDate()">Clear resume date</button>
+        </div>
+        <input type="date" id="sub-resume-date" onchange="onSubDateInputsChanged()" oninput="onSubDateInputsChanged()">
+        <div class="form-field-hint">Skip billing cycles before this date while keeping your original anchor day. Leave blank for indefinite pause.</div>
       </div>
 
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
         <div class="form-group">
           <label for="sub-account">Account</label>
-          <select id="sub-account" required></select>
+          <select id="sub-account" onchange="updateSubPreventiveNotice()" required></select>
         </div>
         <div class="form-group">
           <label for="sub-category">Expense Category</label>
-          <select id="sub-category"></select>
+          <select id="sub-category" onchange="updateSubCategoryHint()"></select>
+          <div class="form-field-hint" id="sub-category-hint">Maps known merchants automatically; falls back to Uncategorized if no rule matches.</div>
         </div>
       </div>
 
       <div class="form-group">
         <label for="sub-status">Status</label>
-        <select id="sub-status" required>
+        <select id="sub-status" onchange="onSubStatusChange()" required>
           <option value="ACTIVE">Active</option>
           <option value="PAUSED">Paused</option>
           <option value="CANCELLED">Cancelled</option>
         </select>
+        <div class="preventive-inline-notice" id="sub-shortfall-notice" role="status"></div>
       </div>
 
       <div class="form-group">
@@ -3538,6 +3891,8 @@
   let banks = [];
   let subscriptions = [];
   let upcomingPayments = [];
+  let upcomingPaymentsSummary = { atRiskCount: 0, urgentAtRiskCount: 0, accountShortfalls: [] };
+  let dismissedUrgentStripKey = null;
   let subscriptionStatusFilter = 'ALL';
   let isSubscriptionsExpanded = false;
   let isUpcomingExpanded = false;
@@ -4393,9 +4748,22 @@
         subscriptions = [];
       }
       try {
-        upcomingPayments = upRes.ok ? await upRes.json() : [];
+        if (upRes.ok) {
+          const upPayload = await upRes.json();
+          if (Array.isArray(upPayload)) {
+            upcomingPayments = upPayload;
+            upcomingPaymentsSummary = { atRiskCount: 0, urgentAtRiskCount: 0, accountShortfalls: [] };
+          } else {
+            upcomingPayments = Array.isArray(upPayload?.payments) ? upPayload.payments : [];
+            upcomingPaymentsSummary = upPayload?.summary || { atRiskCount: 0, urgentAtRiskCount: 0, accountShortfalls: [] };
+          }
+        } else {
+          upcomingPayments = [];
+          upcomingPaymentsSummary = { atRiskCount: 0, urgentAtRiskCount: 0, accountShortfalls: [] };
+        }
       } catch (e) {
         upcomingPayments = [];
+        upcomingPaymentsSummary = { atRiskCount: 0, urgentAtRiskCount: 0, accountShortfalls: [] };
       }
       try {
         currentBudgetCapacity = await capRes.json();
@@ -4436,6 +4804,7 @@
       }
 
       renderSummaryCards(cashFlow);
+      renderUrgentShortfallStrip();
       renderAccounts();
       renderBreakdowns(categorySummary);
       renderBudgetStatus(budgets);
@@ -4758,6 +5127,80 @@
     showCardBalances = !showCardBalances;
     updateCardBalancesToggleUI();
     renderAccounts(false);
+    renderUrgentShortfallStrip();
+    renderUpcomingPayments();
+    renderSubscriptions();
+    if (activeAccountDetailId) {
+      const modalEl = document.getElementById('account-detail-modal');
+      if (modalEl && modalEl.style.display === 'flex') {
+        openAccountDetailModal(activeAccountDetailId);
+      }
+    }
+    updateTxPreventiveNotice();
+    updateSubPreventiveNotice();
+  }
+
+  // Helper: map accountId -> AccountShortfallSummary (plus urgency)
+  function getAccountShortfallMap() {
+    const map = new Map();
+    const list = (upcomingPaymentsSummary && Array.isArray(upcomingPaymentsSummary.accountShortfalls))
+      ? upcomingPaymentsSummary.accountShortfalls
+      : [];
+    const urgentAccIds = new Set(
+      (upcomingPayments || [])
+        .filter(p => p.isUrgent)
+        .map(p => p.accountId)
+    );
+    for (const sf of list) {
+      map.set(sf.accountId, { ...sf, isUrgent: urgentAccIds.has(sf.accountId) });
+    }
+    return map;
+  }
+
+  function renderUrgentShortfallStrip() {
+    const stripEl = document.getElementById('urgent-shortfall-strip');
+    const textEl = document.getElementById('urgent-shortfall-text');
+    if (!stripEl || !textEl) return;
+
+    const urgentCount = upcomingPaymentsSummary?.urgentAtRiskCount || 0;
+    if (urgentCount <= 0) {
+      stripEl.style.display = 'none';
+      return;
+    }
+
+    const urgentItems = (upcomingPayments || []).filter(p => p.isUrgent);
+    const affectedAccNames = Array.from(new Set(urgentItems.map(p => p.accountName)));
+    const alertKey = `${urgentCount}:${affectedAccNames.join('|')}`;
+    if (dismissedUrgentStripKey === alertKey) {
+      stripEl.style.display = 'none';
+      return;
+    }
+
+    const totalUrgentShortfallPaise = (upcomingPaymentsSummary?.accountShortfalls || [])
+      .filter(sf => urgentItems.some(u => u.accountId === sf.accountId))
+      .reduce((sum, sf) => sum + (sf.shortfallPaise || 0), 0);
+
+    const paymentWord = urgentCount === 1 ? 'upcoming payment' : 'upcoming payments';
+    const accScope = affectedAccNames.length === 1
+      ? `in ${affectedAccNames[0]}`
+      : `across ${affectedAccNames.length} accounts`;
+
+    if (showCardBalances) {
+      textEl.textContent = `Urgent: ${urgentCount} ${paymentWord} due within 3 days ${accScope} — projected shortfall ${formatPaise(totalUrgentShortfallPaise)}. Top up before due date.`;
+    } else {
+      // Privacy rule: qualitative alert only when balances are hidden (never leak ₹ amounts)
+      textEl.textContent = `Urgent: ${urgentCount} ${paymentWord} due within 3 days ${accScope} — top up before due date.`;
+    }
+    stripEl.style.display = 'flex';
+  }
+
+  function dismissUrgentShortfallStrip() {
+    const urgentCount = upcomingPaymentsSummary?.urgentAtRiskCount || 0;
+    const urgentItems = (upcomingPayments || []).filter(p => p.isUrgent);
+    const affectedAccNames = Array.from(new Set(urgentItems.map(p => p.accountName)));
+    dismissedUrgentStripKey = `${urgentCount}:${affectedAccNames.join('|')}`;
+    const stripEl = document.getElementById('urgent-shortfall-strip');
+    if (stripEl) stripEl.style.display = 'none';
   }
 
   // Tactile 3D hover tilt (±5deg max) + cursor-following radial glare light spot
@@ -4797,6 +5240,7 @@
     updateCardBalancesToggleUI();
 
     const bankMap = new Map((banks || []).map(b => [b.id, b]));
+    const shortfallMap = getAccountShortfallMap();
 
     if (accounts && accounts.length > 0) {
       if (!selectedAccountId || !accounts.some(a => a.id === selectedAccountId)) {
@@ -4811,6 +5255,10 @@
       const theme = getAccountCardTheme(a, bank);
       const isSelected = a.id === selectedAccountId;
       const currency = escapeHtml(a.currency || 'INR');
+      const accShortfall = shortfallMap.get(a.id) || null;
+      const shortfallDotHtml = accShortfall
+        ? `<span class="wallet-card-shortfall-dot ${accShortfall.isUrgent ? 'is-urgent' : ''}" title="Upcoming payment shortfall" aria-label="Upcoming payment shortfall"></span>`
+        : '';
 
       const bottomRightHtml = showCardBalances
         ? `<div class="wallet-card-bottom-right"><span class="wallet-card-balance-readout ${a.balancePaise < 0 ? 'is-negative' : ''}">${formatPaise(a.balancePaise)}</span></div>`
@@ -4836,7 +5284,7 @@
 
             <div class="wallet-card-top">
               <span class="wallet-debossed-emblem">${WALLET_ICON_SVG}</span>
-              <span class="wallet-card-tier" style="color: rgba(167,243,208,0.46);">WALLET</span>
+              <span class="wallet-card-tier-group">${shortfallDotHtml}<span class="wallet-card-tier" style="color: rgba(167,243,208,0.46);">WALLET</span></span>
             </div>
 
             <div class="wallet-card-bottom">
@@ -4876,7 +5324,7 @@
               ${logoChipHtml}
               <span class="wallet-card-wordmark" title="${escapeHtml(wordmark)}">${escapeHtml(wordmark)}</span>
             </div>
-            <span class="wallet-card-tier">${escapeHtml(tierText)}</span>
+            <span class="wallet-card-tier-group">${shortfallDotHtml}<span class="wallet-card-tier">${escapeHtml(tierText)}</span></span>
           </div>
 
           <div class="wallet-card-chip-row">
@@ -5046,6 +5494,46 @@
           `;
         }).join('');
 
+    const accShortfall = getAccountShortfallMap().get(acc.id) || null;
+    const commitmentsBoxHtml = accShortfall
+      ? `
+        <div class="account-commitments-box ${accShortfall.isUrgent ? 'is-urgent' : ''}">
+          <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px;">
+            <span style="font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: ${accShortfall.isUrgent ? '#fca5a5' : '#fbbf24'};">
+              Upcoming Commitments (30d)
+            </span>
+            <span class="shortfall-badge ${accShortfall.isUrgent ? 'is-urgent' : ''}">
+              ${accShortfall.isUrgent ? 'Urgent shortfall' : 'Insufficient balance'}
+            </span>
+          </div>
+          <div class="account-commitments-grid">
+            <div class="account-commitments-cell">
+              <div class="account-commitments-label">Current Balance</div>
+              <div class="account-commitments-val">${showCardBalances ? formatPaise(accShortfall.currentBalancePaise) : '₹ ••••••'}</div>
+            </div>
+            <div class="account-commitments-cell">
+              <div class="account-commitments-label">Total Upcoming (30d)</div>
+              <div class="account-commitments-val">${formatPaise(accShortfall.totalUpcomingPaise)}</div>
+            </div>
+            <div class="account-commitments-cell">
+              <div class="account-commitments-label">Projected Shortfall</div>
+              <div class="account-commitments-val" style="color: ${accShortfall.isUrgent ? '#fca5a5' : '#fbbf24'};">
+                ${showCardBalances ? formatPaise(accShortfall.shortfallPaise) : 'Insufficient balance'}
+              </div>
+            </div>
+            <div class="account-commitments-cell">
+              <div class="account-commitments-label">Earliest Shortfall Date</div>
+              <div class="account-commitments-val">${escapeHtml(accShortfall.earliestShortfallDate)}</div>
+            </div>
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
+            <span style="font-size: 10.5px; color: var(--text-muted);">${accShortfall.affectedPaymentCount} payment${accShortfall.affectedPaymentCount === 1 ? '' : 's'} at risk</span>
+            <button type="button" class="btn-topup-inline" onclick="openTransferFundsForAccount('${acc.id}', ${accShortfall.shortfallPaise}, '${escapeHtml(acc.name)}')">Add / Transfer Funds</button>
+          </div>
+        </div>
+      `
+      : '';
+
     const bodyEl = document.getElementById('account-detail-body');
     bodyEl.innerHTML = `
       <div class="account-detail-balance-box">
@@ -5057,6 +5545,8 @@
           ${formatPaise(acc.balancePaise)}
         </span>
       </div>
+
+      ${commitmentsBoxHtml}
 
       <div>
         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
@@ -6120,6 +6610,51 @@
       populateTxDropdowns();
     }
     syncTxDescFieldForType('create');
+    updateTxPreventiveNotice();
+  }
+
+  function updateTxPreventiveNotice() {
+    const noticeEl = document.getElementById('tx-shortfall-notice');
+    if (!noticeEl) return;
+    const type = document.getElementById('modal-tx-type')?.value;
+    const accountId = document.getElementById('modal-tx-account')?.value;
+    const amountPaise = parseToPaise(document.getElementById('modal-tx-amount')?.value || '0');
+
+    if ((type !== 'EXPENSE' && type !== 'TRANSFER') || !accountId || amountPaise <= 0) {
+      noticeEl.style.display = 'none';
+      noticeEl.textContent = '';
+      return;
+    }
+
+    const acc = (accounts || []).find(a => a.id === accountId);
+    if (!acc) {
+      noticeEl.style.display = 'none';
+      return;
+    }
+
+    // Sum active upcoming commitments due within 3 days on this source account
+    const committed3dPaise = (upcomingPayments || [])
+      .filter(p => p.accountId === accountId && p.daysUntilDue <= 3)
+      .reduce((sum, p) => sum + (p.amountPaise || 0), 0);
+
+    if (committed3dPaise <= 0) {
+      noticeEl.style.display = 'none';
+      return;
+    }
+
+    const projectedAfterPaise = acc.balancePaise - amountPaise;
+    if (projectedAfterPaise < committed3dPaise) {
+      const projectedShortfallPaise = committed3dPaise - projectedAfterPaise;
+      if (showCardBalances) {
+        noticeEl.textContent = `Heads up: Saving this transaction leaves ${acc.name} ${formatPaise(projectedShortfallPaise)} short of upcoming 3-day committed subscriptions (${formatPaise(committed3dPaise)}). You can still save.`;
+      } else {
+        noticeEl.textContent = `Heads up: Saving this transaction may leave ${acc.name} short for upcoming 3-day committed subscriptions. You can still save.`;
+      }
+      noticeEl.style.display = 'block';
+    } else {
+      noticeEl.style.display = 'none';
+      noticeEl.textContent = '';
+    }
   }
 
   // =========================================================================
@@ -6915,12 +7450,40 @@
   function renderUpcomingPayments() {
     const container = document.getElementById('upcoming-payments-container');
     const totalPill = document.getElementById('upcoming-total-pill');
+    const bannerEl = document.getElementById('upcoming-shortfall-banner');
     if (!container) return;
 
     const list = Array.isArray(upcomingPayments) ? upcomingPayments : [];
     const totalDuePaise = list.reduce((sum, p) => sum + (p.amountPaise || 0), 0);
     if (totalPill) {
       totalPill.textContent = `${formatPaise(totalDuePaise)} due`;
+    }
+
+    // Panel summary banner when atRiskCount > 0 (amber if >3d, coral red if <=3d)
+    if (bannerEl) {
+      const atRiskCount = upcomingPaymentsSummary?.atRiskCount || 0;
+      const urgentCount = upcomingPaymentsSummary?.urgentAtRiskCount || 0;
+      if (atRiskCount > 0) {
+        const isUrgent = urgentCount > 0;
+        const totalShortfallPaise = (upcomingPaymentsSummary?.accountShortfalls || [])
+          .reduce((sum, sf) => sum + (sf.shortfallPaise || 0), 0);
+        const paymentWord = atRiskCount === 1 ? 'upcoming payment has' : 'upcoming payments have';
+        bannerEl.className = `upcoming-shortfall-banner ${isUrgent ? 'is-urgent' : 'is-amber'}`;
+        if (showCardBalances) {
+          bannerEl.textContent = isUrgent
+            ? `Urgent: ${atRiskCount} ${paymentWord} insufficient balance (${urgentCount} due within 3 days • Total short ${formatPaise(totalShortfallPaise)}).`
+            : `${atRiskCount} ${paymentWord} insufficient balance in the next 30 days (Total short ${formatPaise(totalShortfallPaise)}).`;
+        } else {
+          // Strict privacy rule: qualitative only when balances are hidden
+          bannerEl.textContent = isUrgent
+            ? `Urgent: ${atRiskCount} ${paymentWord} insufficient balance — top up before due date.`
+            : `${atRiskCount} ${paymentWord} insufficient balance — top up affected account before due date.`;
+        }
+        bannerEl.style.display = 'flex';
+      } else {
+        bannerEl.style.display = 'none';
+        bannerEl.textContent = '';
+      }
     }
 
     if (list.length === 0) {
@@ -6948,23 +7511,50 @@
         p.merchantDomain || null
       );
       const isDueSoon = p.daysUntilDue <= 3;
+      const isShortfall = p.coverageStatus === 'INSUFFICIENT_BALANCE';
+      const isUrgent = Boolean(p.isUrgent);
+
+      const rowHighlightClass = isUrgent
+        ? 'is-shortfall-urgent'
+        : (isShortfall ? 'is-shortfall' : (isDueSoon ? 'is-due-soon' : 'is-upcoming'));
+
+      const shortfallBadgeText = showCardBalances && p.shortfallPaise > 0
+        ? `Insufficient balance • Short ${formatPaise(p.shortfallPaise)}`
+        : 'Insufficient balance';
+
+      const shortfallRowExtraHtml = isShortfall
+        ? `<div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 5px;">
+             <span class="shortfall-badge ${isUrgent ? 'is-urgent' : ''}">${escapeHtml(shortfallBadgeText)}</span>
+             <button type="button" class="btn-topup-inline" onclick="openTransferFundsForAccount('${p.accountId}', ${p.shortfallPaise || 0}, '${escapeHtml(p.name)}')">Add / Transfer Funds</button>
+           </div>`
+        : '';
+
+      const categoryLabel = (p.categoryName || 'Uncategorized').trim();
+      const accountLabel = (p.accountName || '').trim();
+      const hasBothMeta = Boolean(categoryLabel && accountLabel);
+      const upcomingContextMetaHtml = [
+        categoryLabel ? `<span class="sub-meta-cat">${escapeHtml(categoryLabel)}${hasBothMeta ? '<span class="sub-meta-sep" aria-hidden="true"> •</span>' : ''}</span>` : '',
+        accountLabel ? `<span class="sub-meta-account">${bankBadge}<span>${escapeHtml(accountLabel)}</span></span>` : ''
+      ].filter(Boolean).join('');
+
+      const resumedChipHtml = p.status === 'PAUSED'
+        ? '<span class="sub-resume-hint">Resumes</span>'
+        : '';
 
       return `
-        <div class="sub-row ${isDueSoon ? 'is-due-soon' : 'is-upcoming'}">
-          <div class="sub-left">
+        <div class="sub-row ${rowHighlightClass}" style="align-items: flex-start;">
+          <div class="sub-left" style="align-items: flex-start;">
             ${badgeHtml}
             <div class="sub-info">
               <div class="sub-title-line">
                 <span>${escapeHtml(p.name)}</span>
                 <span class="sub-freq-badge">${escapeHtml(formatSubFrequency(p.frequency))}</span>
               </div>
-              <div class="sub-meta-line">
-                <span>${escapeHtml(p.dueDate)}</span>
-                <span>•</span>
-                <span>${escapeHtml(p.categoryName || 'Uncategorized')}</span>
-                <span>•</span>
-                <span style="display: inline-flex; align-items: center; gap: 4px;">${bankBadge}<span>${escapeHtml(p.accountName)}</span></span>
+              <div class="sub-meta-stack">
+                <div class="sub-meta-next"><span style="white-space: nowrap;">${escapeHtml(p.dueDate)}</span>${resumedChipHtml}</div>
+                ${upcomingContextMetaHtml ? `<div class="sub-meta-context">${upcomingContextMetaHtml}</div>` : ''}
               </div>
+              ${shortfallRowExtraHtml}
             </div>
           </div>
           <div class="sub-right">
@@ -6985,6 +7575,44 @@
       : '';
 
     container.innerHTML = rowsHtml + footerHtml;
+  }
+
+  // Opens Record Transaction pre-filled as a manual TRANSFER into the short account (never auto-transfers)
+  function openTransferFundsForAccount(targetAccountId, shortfallPaise = 0, reasonLabel = '') {
+    closeModals();
+    openTxModal();
+    const typeEl = document.getElementById('modal-tx-type');
+    if (typeEl) typeEl.value = 'TRANSFER';
+    onTxTypeChange();
+
+    const fromEl = document.getElementById('modal-tx-account');
+    const toEl = document.getElementById('modal-tx-to-account');
+
+    // Choose a distinct source account (prefer highest-balance account that is not the target)
+    const otherAccounts = (accounts || [])
+      .filter(a => a.id !== targetAccountId)
+      .sort((a, b) => (b.balancePaise || 0) - (a.balancePaise || 0));
+
+    if (fromEl && otherAccounts.length > 0) {
+      fromEl.value = otherAccounts[0].id;
+    }
+    if (toEl && (accounts || []).some(a => a.id === targetAccountId)) {
+      toEl.value = targetAccountId;
+    }
+
+    const amountEl = document.getElementById('modal-tx-amount');
+    if (amountEl) {
+      // Only pre-fill exact shortfall amount when balances are visible; keep blank for manual entry if hidden
+      amountEl.value = (showCardBalances && shortfallPaise > 0) ? (shortfallPaise / 100).toFixed(2) : '';
+    }
+    const descEl = document.getElementById('modal-tx-desc');
+    if (descEl) {
+      const targetAcc = (accounts || []).find(a => a.id === targetAccountId);
+      descEl.value = reasonLabel
+        ? `Top up for ${reasonLabel}`
+        : (targetAcc ? `Top up ${targetAcc.name}` : 'Account Top Up');
+    }
+    updateTxPreventiveNotice();
   }
 
   function renderSubscriptions() {
@@ -7037,8 +7665,20 @@
         ? `Next: ${s.nextPaymentDate}`
         : (s.status === 'PAUSED' ? 'Paused' : (s.status === 'CANCELLED' ? 'Cancelled' : 'Ended'));
 
+      const todayIso = getLocalTodayISO();
+      const hasFutureResume = Boolean(s.resumeDate && s.resumeDate > todayIso && s.status !== 'CANCELLED');
+      const resumeHintHtml = hasFutureResume
+        ? `<span class="sub-resume-hint">${s.status === 'ACTIVE' ? 'Skipped • ' : ''}Resumes ${escapeHtml(s.resumeDate)}</span>`
+        : '';
+
+      const skipBtnHtml = (s.status === 'ACTIVE' && s.nextPaymentDate)
+        ? `<button type="button" class="btn-action-icon" title="Skip next cycle (keeps original billing anchor day)" aria-label="Skip next cycle" onclick="skipNextSubscriptionCycle('${s.id}')">
+             <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19"></line></svg>
+           </button>`
+        : '';
+
       const toggleBtnHtml = s.status !== 'CANCELLED'
-        ? `<button type="button" class="btn-action-icon" title="${s.status === 'ACTIVE' ? 'Pause Subscription' : 'Resume Subscription'}" onclick="toggleSubscriptionStatus('${s.id}', '${s.status === 'ACTIVE' ? 'PAUSED' : 'ACTIVE'}')">
+        ? `<button type="button" class="btn-action-icon" title="${s.status === 'ACTIVE' ? 'Pause tracking (does not cancel actual billing or UPI AutoPay).' : 'Resume Subscription'}" aria-label="${s.status === 'ACTIVE' ? 'Pause Subscription' : 'Resume Subscription'}" onclick="toggleSubscriptionStatus('${s.id}', '${s.status === 'ACTIVE' ? 'PAUSED' : 'ACTIVE'}')">
              ${s.status === 'ACTIVE'
                ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>'
                : '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>'}
@@ -7053,6 +7693,11 @@
         accountLabel ? `<span class="sub-meta-account">${bankBadge}<span>${escapeHtml(accountLabel)}</span></span>` : ''
       ].filter(Boolean).join('');
 
+      const isSubShort = (s.status === 'ACTIVE' || (s.status === 'PAUSED' && Boolean(s.resumeDate))) && s.nextPaymentCoverageStatus === 'INSUFFICIENT_BALANCE';
+      const shortBalancePillHtml = isSubShort
+        ? `<span class="sub-short-pill" title="${showCardBalances && s.nextPaymentShortfallPaise > 0 ? 'Projected shortfall ' + escapeHtml(formatPaise(s.nextPaymentShortfallPaise)) : 'Insufficient balance before next due date'}">Short balance</span>`
+        : '';
+
       return `
         <div class="sub-row ${rowStateClass}" style="align-items: flex-start;">
           <div class="sub-left" style="align-items: flex-start;">
@@ -7061,10 +7706,11 @@
               <div class="sub-title-line">
                 <span>${escapeHtml(s.name)}</span>
                 <span class="sub-status-badge ${statusClass}">${escapeHtml(s.status)}</span>
+                ${shortBalancePillHtml}
                 <span class="sub-freq-badge">${escapeHtml(formatSubFrequency(s.frequency))}</span>
               </div>
               <div class="sub-meta-stack">
-                <div class="sub-meta-next">${escapeHtml(nextText)}</div>
+                <div class="sub-meta-next"><span style="white-space: nowrap;">${escapeHtml(nextText)}</span>${resumeHintHtml}</div>
                 ${contextMetaHtml ? `<div class="sub-meta-context">${contextMetaHtml}</div>` : ''}
               </div>
             </div>
@@ -7072,6 +7718,7 @@
           <div class="sub-right-col">
             <span class="sub-amount">${formatPaise(s.amountPaise)}</span>
             <div class="row-actions">
+              ${skipBtnHtml}
               ${toggleBtnHtml}
               <button type="button" class="btn-action-icon" title="Edit Subscription" onclick="openSubscriptionModal('${s.id}')">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
@@ -7295,6 +7942,143 @@
     });
   }
 
+  // Deterministic calendar helpers matching backend clamped month-end policy
+  function daysInCalendarMonth(year, month) {
+    if (month === 2) {
+      const isLeap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+      return isLeap ? 29 : 28;
+    }
+    return [4, 6, 9, 11].includes(month) ? 30 : 31;
+  }
+
+  function advanceByOneCycleClamped(isoDate, frequency) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoDate || ''));
+    if (!match) return isoDate || '';
+    const y = Number(match[1]);
+    const m = Number(match[2]);
+    const d = Number(match[3]);
+    if (frequency === 'WEEKLY') {
+      const dt = new Date(Date.UTC(y, m - 1, d + 7));
+      return `${String(dt.getUTCFullYear()).padStart(4, '0')}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
+    }
+    const monthsToAdd = frequency === 'QUARTERLY' ? 3 : (frequency === 'YEARLY' ? 12 : 1);
+    const zeroBased = (m - 1) + monthsToAdd;
+    const targetYear = y + Math.floor(zeroBased / 12);
+    const targetMonth = (((zeroBased % 12) + 12) % 12) + 1;
+    const clampedDay = Math.min(d, daysInCalendarMonth(targetYear, targetMonth));
+    return `${String(targetYear).padStart(4, '0')}-${String(targetMonth).padStart(2, '0')}-${String(clampedDay).padStart(2, '0')}`;
+  }
+
+  function formatHumanDate(isoDate) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(isoDate || ''));
+    if (!match) return isoDate || '';
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const mIdx = Number(match[2]) - 1;
+    return `${Number(match[3])} ${months[mIdx] || match[2]} ${match[1]}`;
+  }
+
+  function getEffectiveSubStartDate() {
+    const editId = document.getElementById('sub-edit-id')?.value || '';
+    const rawStart = document.getElementById('sub-start-date')?.value || '';
+    const alreadyPaid = !editId && Boolean(document.getElementById('sub-already-paid')?.checked);
+    const frequency = document.getElementById('sub-frequency')?.value || 'MONTHLY';
+    if (alreadyPaid && rawStart) {
+      return advanceByOneCycleClamped(rawStart, frequency);
+    }
+    return rawStart;
+  }
+
+  function updateSubAlreadyPaidPreview() {
+    const editId = document.getElementById('sub-edit-id')?.value || '';
+    const groupEl = document.getElementById('sub-already-paid-group');
+    const checkboxEl = document.getElementById('sub-already-paid');
+    const previewEl = document.getElementById('sub-already-paid-preview');
+    const nextLineEl = document.getElementById('sub-already-paid-next-line');
+    if (!groupEl || !checkboxEl || !previewEl || !nextLineEl) return;
+
+    if (editId) {
+      groupEl.style.display = 'none';
+      previewEl.style.display = 'none';
+      return;
+    }
+
+    groupEl.style.display = 'block';
+    const rawStart = document.getElementById('sub-start-date')?.value || '';
+    const frequency = document.getElementById('sub-frequency')?.value || 'MONTHLY';
+
+    if (checkboxEl.checked && rawStart) {
+      const nextIso = advanceByOneCycleClamped(rawStart, frequency);
+      nextLineEl.innerHTML = `Next due will be saved as: <strong>${escapeHtml(formatHumanDate(nextIso))}</strong>`;
+      previewEl.style.display = 'block';
+    } else {
+      previewEl.style.display = 'none';
+      nextLineEl.innerHTML = '';
+    }
+  }
+
+  function updateSubCategoryHint() {
+    const catEl = document.getElementById('sub-category');
+    const hintEl = document.getElementById('sub-category-hint');
+    if (!catEl || !hintEl) return;
+    hintEl.style.display = catEl.value === '' ? 'block' : 'none';
+  }
+
+  function updateSubResumeDateVisibility() {
+    const editId = document.getElementById('sub-edit-id')?.value || '';
+    const status = document.getElementById('sub-status')?.value || 'ACTIVE';
+    const resumeGroup = document.getElementById('sub-resume-date-group');
+    const resumeInput = document.getElementById('sub-resume-date');
+    const clearBtn = document.getElementById('sub-resume-clear-btn');
+    if (!resumeGroup || !resumeInput) return;
+
+    const shouldShow = Boolean(editId) || status === 'PAUSED' || Boolean(resumeInput.value);
+    resumeGroup.style.display = shouldShow ? 'block' : 'none';
+    if (clearBtn) {
+      clearBtn.style.display = resumeInput.value ? 'inline' : 'none';
+    }
+  }
+
+  function clearSubResumeDate() {
+    const resumeInput = document.getElementById('sub-resume-date');
+    if (resumeInput) {
+      resumeInput.value = '';
+    }
+    onSubDateInputsChanged();
+  }
+
+  function validateSubDateFields() {
+    const errorEl = document.getElementById('sub-date-error');
+    const endEl = document.getElementById('sub-end-date');
+    if (!errorEl || !endEl) return true;
+
+    const effectiveStart = getEffectiveSubStartDate();
+    const endVal = endEl.value || '';
+
+    if (endVal && effectiveStart && endVal < effectiveStart) {
+      errorEl.textContent = `End date (${endVal}) cannot be earlier than Next Billing / Anchor Date (${effectiveStart}).`;
+      errorEl.style.display = 'block';
+      endEl.classList.add('input-error');
+      return false;
+    }
+
+    errorEl.textContent = '';
+    errorEl.style.display = 'none';
+    endEl.classList.remove('input-error');
+    return true;
+  }
+
+  function onSubDateInputsChanged() {
+    updateSubAlreadyPaidPreview();
+    updateSubResumeDateVisibility();
+    validateSubDateFields();
+    updateSubPreventiveNotice();
+  }
+
+  function onSubStatusChange() {
+    updateSubResumeDateVisibility();
+    updateSubPreventiveNotice();
+  }
+
   function openSubscriptionModal(editId = null) {
     const accSelect = document.getElementById('sub-account');
     accSelect.innerHTML = accounts.map(a => `<option value="${a.id}">${escapeHtml(a.name)}</option>`).join('');
@@ -7314,12 +8098,16 @@
     document.getElementById('sub-modal-title').textContent = sub ? 'Edit Subscription' : 'Add Subscription';
     document.getElementById('sub-submit-btn').textContent = sub ? 'Save Changes' : 'Save Subscription';
 
+    const alreadyPaidEl = document.getElementById('sub-already-paid');
+    if (alreadyPaidEl) alreadyPaidEl.checked = false;
+
     if (sub) {
       document.getElementById('sub-name').value = sub.name;
       document.getElementById('sub-amount').value = (sub.amountPaise / 100).toFixed(2);
       document.getElementById('sub-frequency').value = sub.frequency;
       document.getElementById('sub-start-date').value = sub.startDate;
       document.getElementById('sub-end-date').value = sub.endDate || '';
+      document.getElementById('sub-resume-date').value = sub.resumeDate || '';
       if (accounts.some(a => a.id === sub.accountId)) accSelect.value = sub.accountId;
       catSelect.value = sub.categoryId ? sub.categoryId : '__NONE__';
       document.getElementById('sub-status').value = sub.status;
@@ -7334,14 +8122,94 @@
       document.getElementById('sub-frequency').value = 'MONTHLY';
       document.getElementById('sub-start-date').value = getLocalTodayISO();
       document.getElementById('sub-end-date').value = '';
+      document.getElementById('sub-resume-date').value = '';
       catSelect.value = '';
       document.getElementById('sub-status').value = 'ACTIVE';
       document.getElementById('sub-notes').value = '';
     }
 
     updateSubLogoPreview();
+    updateSubCategoryHint();
+    onSubDateInputsChanged();
     document.getElementById('subscription-modal').style.display = 'flex';
     document.getElementById('sub-name').focus();
+  }
+
+  function updateSubPreventiveNotice() {
+    const noticeEl = document.getElementById('sub-shortfall-notice');
+    if (!noticeEl) return;
+    const status = document.getElementById('sub-status')?.value || 'ACTIVE';
+    const startDate = getEffectiveSubStartDate();
+    const resumeDate = document.getElementById('sub-resume-date')?.value || '';
+    const accountId = document.getElementById('sub-account')?.value || '';
+    const amountPaise = parseToPaise(document.getElementById('sub-amount')?.value || '0');
+    const editId = document.getElementById('sub-edit-id')?.value || '';
+
+    const isEligibleStatus = status === 'ACTIVE' || (status === 'PAUSED' && Boolean(resumeDate));
+    if (!isEligibleStatus || !startDate || !accountId || amountPaise <= 0) {
+      noticeEl.style.display = 'none';
+      noticeEl.textContent = '';
+      return;
+    }
+
+    const effectiveNextDate = (resumeDate && resumeDate > startDate) ? resumeDate : startDate;
+    const todayStr = getLocalTodayISO();
+    const t0 = Date.parse(todayStr + 'T00:00:00Z');
+    const t1 = Date.parse(effectiveNextDate + 'T00:00:00Z');
+    if (isNaN(t0) || isNaN(t1)) {
+      noticeEl.style.display = 'none';
+      return;
+    }
+    const deltaDays = Math.round((t1 - t0) / 86400000);
+    if (deltaDays < 0 || deltaDays > 3) {
+      noticeEl.style.display = 'none';
+      return;
+    }
+
+    const acc = (accounts || []).find(a => a.id === accountId);
+    if (!acc) {
+      noticeEl.style.display = 'none';
+      return;
+    }
+
+    // Account for any other active 3-day commitments on the same account (excluding current editId)
+    const otherCommittedPaise = (upcomingPayments || [])
+      .filter(p => p.accountId === accountId && p.daysUntilDue <= 3 && p.subscriptionId !== editId)
+      .reduce((sum, p) => sum + (p.amountPaise || 0), 0);
+    const availableAfterOthers = acc.balancePaise - otherCommittedPaise;
+
+    if (availableAfterOthers < amountPaise) {
+      const shortfallPaise = amountPaise - availableAfterOthers;
+      if (showCardBalances) {
+        noticeEl.textContent = `Note: ${acc.name} is currently short by ${formatPaise(shortfallPaise)} for this payment due within 3 days. You can still save and top up later.`;
+      } else {
+        noticeEl.textContent = `Note: ${acc.name} currently lacks sufficient balance for this payment due within 3 days. You can still save and top up later.`;
+      }
+      noticeEl.style.display = 'block';
+    } else {
+      noticeEl.style.display = 'none';
+      noticeEl.textContent = '';
+    }
+  }
+
+  async function skipNextSubscriptionCycle(id) {
+    try {
+      const res = await fetch(`/api/subscriptions/${id}/skip-next`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ asOfDate: getLocalTodayISO() })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || 'Failed to skip next cycle', true);
+        return;
+      }
+      const nextLabel = data.nextPaymentDate || data.resumeDate || 'next cycle';
+      showToast(`Skipped next cycle — resumes ${nextLabel} (anchor day preserved).`);
+      await loadDashboardData();
+    } catch (err) {
+      showToast(err.message, true);
+    }
   }
 
   async function toggleSubscriptionStatus(id, nextStatus) {
@@ -7349,7 +8217,7 @@
       const res = await fetch(`/api/subscriptions/${id}`, {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ status: nextStatus })
+        body: JSON.stringify({ status: nextStatus, resumeDate: null })
       });
       const data = await res.json();
       if (!res.ok) {
@@ -7390,12 +8258,18 @@
 
   document.getElementById('subscription-form').addEventListener('submit', async (e) => {
     e.preventDefault();
+    if (!validateSubDateFields()) {
+      document.getElementById('sub-end-date')?.focus();
+      return;
+    }
+
     const editId = document.getElementById('sub-edit-id').value;
     const name = document.getElementById('sub-name').value.trim();
     const amountPaise = parseToPaise(document.getElementById('sub-amount').value);
     const frequency = document.getElementById('sub-frequency').value;
-    const startDate = document.getElementById('sub-start-date').value;
+    const startDate = getEffectiveSubStartDate();
     const endDateRaw = document.getElementById('sub-end-date').value;
+    const resumeDateRaw = document.getElementById('sub-resume-date')?.value || '';
     const accountId = document.getElementById('sub-account').value;
     const catVal = document.getElementById('sub-category').value;
     const status = document.getElementById('sub-status').value;
@@ -7414,6 +8288,12 @@
       status,
       notes: notes || undefined
     };
+
+    if (editId) {
+      payload.resumeDate = resumeDateRaw ? resumeDateRaw : null;
+    } else if (resumeDateRaw) {
+      payload.resumeDate = resumeDateRaw;
+    }
 
     if (catVal === '__NONE__') {
       payload.categoryId = null;

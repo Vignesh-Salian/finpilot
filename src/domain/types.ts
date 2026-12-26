@@ -188,6 +188,7 @@ export interface Subscription {
   frequency: SubscriptionFrequency;
   startDate: string;      // ISO YYYY-MM-DD
   endDate?: string | null; // ISO YYYY-MM-DD
+  resumeDate?: string | null; // ISO YYYY-MM-DD — skips occurrences strictly before this date while preserving startDate anchor
   accountId: string;
   categoryId?: string | null;
   status: SubscriptionStatus;
@@ -196,12 +197,32 @@ export interface Subscription {
   updatedAt: string;
 }
 
+export type PaymentCoverageStatus = 'COVERED' | 'INSUFFICIENT_BALANCE';
+
+export interface AccountShortfallSummary {
+  accountId: string;
+  accountName: string;
+  currentBalancePaise: number;
+  totalUpcomingPaise: number;
+  shortfallPaise: number;
+  earliestShortfallDate: string; // ISO YYYY-MM-DD
+  affectedPaymentCount: number;
+}
+
+export interface UpcomingPaymentsSummary {
+  atRiskCount: number;
+  urgentAtRiskCount: number;
+  accountShortfalls: AccountShortfallSummary[];
+}
+
 export interface SubscriptionReadModel extends Subscription {
   nextPaymentDate: string | null; // Derived, never persisted
   accountName: string;
   bankId?: string;
   categoryName: string | null;
   merchantName: string | null;
+  nextPaymentCoverageStatus: PaymentCoverageStatus | null;
+  nextPaymentShortfallPaise: number | null;
 }
 
 export interface UpcomingPayment {
@@ -220,6 +241,11 @@ export interface UpcomingPayment {
   merchantId: string | null;
   merchantName: string | null;
   daysUntilDue: number; // 0 = due today, >0 = upcoming days
+  balanceBeforePaise: number;
+  balanceAfterPaise: number;
+  shortfallPaise: number;
+  coverageStatus: PaymentCoverageStatus;
+  isUrgent: boolean;
 }
 
 

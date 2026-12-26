@@ -9,6 +9,7 @@ export interface CreateSubscriptionData {
   frequency: SubscriptionFrequency;
   startDate: string;
   endDate?: string | null;
+  resumeDate?: string | null;
   accountId: string;
   categoryId?: string | null;
   status?: SubscriptionStatus;    // default 'ACTIVE'
@@ -23,6 +24,7 @@ export interface UpdateSubscriptionData {
   frequency?: SubscriptionFrequency;
   startDate?: string;
   endDate?: string | null;
+  resumeDate?: string | null;
   accountId?: string;
   categoryId?: string | null;
   status?: SubscriptionStatus;
@@ -68,6 +70,7 @@ export class InMemorySubscriptionRepository implements ISubscriptionRepository {
       frequency: data.frequency,
       startDate: data.startDate,
       endDate: 'endDate' in data ? data.endDate : undefined,
+      resumeDate: 'resumeDate' in data ? data.resumeDate : undefined,
       accountId: data.accountId,
       categoryId: 'categoryId' in data ? data.categoryId : undefined,
       status: data.status || 'ACTIVE',
@@ -136,6 +139,7 @@ export class InMemorySubscriptionRepository implements ISubscriptionRepository {
       frequency: patch.frequency !== undefined ? patch.frequency : existing.frequency,
       startDate: patch.startDate !== undefined ? patch.startDate : existing.startDate,
       endDate: 'endDate' in patch ? patch.endDate : existing.endDate,
+      resumeDate: 'resumeDate' in patch ? patch.resumeDate : existing.resumeDate,
       accountId: patch.accountId !== undefined ? patch.accountId : existing.accountId,
       categoryId: 'categoryId' in patch ? patch.categoryId : existing.categoryId,
       status: patch.status !== undefined ? patch.status : existing.status,

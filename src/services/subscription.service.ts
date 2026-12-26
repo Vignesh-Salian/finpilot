@@ -1,9 +1,12 @@
 import {
+  AccountShortfallSummary,
   CategoryType,
+  PaymentCoverageStatus,
   Subscription,
   SubscriptionReadModel,
   SubscriptionStatus,
-  UpcomingPayment
+  UpcomingPayment,
+  UpcomingPaymentsSummary
 } from '../domain/types';
 import { NotFoundError, ValidationError } from '../domain/errors';
 import {
@@ -19,6 +22,7 @@ import { mapMerchantToCategory } from './merchant-category-mapper';
 import {
   assertValidFrequency,
   assertValidStatus,
+  computeNextCycleResumeDate,
   computeNextPaymentDate,
   diffDays,
   generateOccurrencesInWindow,
@@ -37,6 +41,11 @@ export interface UpcomingPaymentsOptions {
   windowDays?: number;
   asOfDate?: string;
   accountId?: string;
+}
+
+export interface UpcomingPaymentsProjection {
+  payments: UpcomingPayment[];
+  summary: UpcomingPaymentsSummary;
 }
 
 function getTodayISODate(): string {
@@ -86,6 +95,9 @@ export class SubscriptionService {
           `Subscription endDate (${dto.endDate}) cannot be earlier than startDate (${dto.startDate}).`
         );
       }
+    }
+    if (dto.resumeDate !== undefined && dto.resumeDate !== null) {
+      parseISODate(dto.resumeDate, 'resumeDate');
     }
 
     // Validate account existence
@@ -182,6 +194,9 @@ export class SubscriptionService {
     }
     if ('endDate' in dto) {
       createData.endDate = dto.endDate;
+    }
+    if ('resumeDate' in dto) {
+      createData.resumeDate = dto.resumeDate;
     }
 
     return this.subscriptionRepo.create(createData);
@@ -286,6 +301,15 @@ export class SubscriptionService {
       );
     }
 
+    if ('resumeDate' in dto && dto.resumeDate !== undefined) {
+      if (dto.resumeDate === null) {
+        patch.resumeDate = null;
+      } else {
+        parseISODate(dto.resumeDate, 'resumeDate');
+        patch.resumeDate = dto.resumeDate;
+      }
+    }
+
     // Three-state merchantId update: omitted preserves existing (never overwrites manual links)
     if ('merchantId' in dto && dto.merchantId !== undefined) {
       if (dto.merchantId === null) {
@@ -347,32 +371,79 @@ export class SubscriptionService {
     return this.subscriptionRepo.delete(id);
   }
 
-  getSubscriptionReadModel(id: string, asOfDate?: string): SubscriptionReadModel {
+  /**
+   * Skips the current next upcoming billing cycle by advancing `resumeDate` to the
+   * subsequent anchored occurrence without altering `startDate`, balances, or transactions.
+   */
+  skipNextCycle(id: string, asOfDate?: string): Subscription {
+    const existing = this.subscriptionRepo.findById(id);
+    if (!existing) {
+      throw new NotFoundError(`Subscription not found: ${id}`);
+    }
+
+    const refDate = asOfDate || getTodayISODate();
+    parseISODate(refDate, 'asOfDate');
+
+    if (existing.status === 'CANCELLED') {
+      throw new ValidationError('Cannot skip next cycle for a cancelled subscription.');
+    }
+    if (existing.status === 'PAUSED' && !existing.resumeDate) {
+      throw new ValidationError('Cannot skip next cycle for an indefinitely paused subscription.');
+    }
+
+    const nextResumeDate = computeNextCycleResumeDate(
+      {
+        startDate: existing.startDate,
+        frequency: existing.frequency,
+        endDate: existing.endDate,
+        resumeDate: existing.resumeDate,
+        status: existing.status
+      },
+      refDate
+    );
+
+    if (!nextResumeDate) {
+      throw new ValidationError('No upcoming payment cycle available to skip.');
+    }
+
+    const updated = this.subscriptionRepo.update(id, { resumeDate: nextResumeDate });
+    if (!updated) {
+      throw new NotFoundError(`Subscription not found: ${id}`);
+    }
+    return updated;
+  }
+
+  getSubscriptionReadModel(id: string, asOfDate?: string, windowDays = 30): SubscriptionReadModel {
     const sub = this.getSubscriptionById(id);
     const refDate = asOfDate || getTodayISODate();
     parseISODate(refDate, 'asOfDate');
-    return this.toReadModel(sub, refDate);
+    const coverageMap = this.buildNextPaymentCoverageMap(refDate, windowDays);
+    return this.toReadModel(sub, refDate, coverageMap);
   }
 
   getSubscriptionReadModels(options?: {
     asOfDate?: string;
     status?: SubscriptionStatus;
     accountId?: string;
+    windowDays?: number;
   }): SubscriptionReadModel[] {
     const refDate = options?.asOfDate || getTodayISODate();
     parseISODate(refDate, 'asOfDate');
+    const windowDays = options?.windowDays !== undefined ? options.windowDays : 30;
     const subs = this.getSubscriptions({
       status: options?.status,
       accountId: options?.accountId
     });
-    return subs.map(sub => this.toReadModel(sub, refDate));
+    const coverageMap = this.buildNextPaymentCoverageMap(refDate, windowDays);
+    return subs.map(sub => this.toReadModel(sub, refDate, coverageMap));
   }
 
   /**
-   * Derives read-only upcoming payments across ACTIVE subscriptions within [asOfDate, asOfDate + windowDays].
-   * Sorted chronologically by dueDate ascending, then amountPaise descending, then subscriptionId ascending.
+   * Derives read-only upcoming payments AND per-account chronological running-balance shortfall projection
+   * across ACTIVE subscriptions within [asOfDate, asOfDate + windowDays].
+   * Strictly integer paise; never mutates balances or creates transactions.
    */
-  getUpcomingPayments(options?: UpcomingPaymentsOptions): UpcomingPayment[] {
+  getUpcomingPaymentsProjection(options?: UpcomingPaymentsOptions): UpcomingPaymentsProjection {
     const windowDays = options?.windowDays !== undefined ? options.windowDays : 30;
     const asOfDate = options?.asOfDate || getTodayISODate();
 
@@ -391,10 +462,17 @@ export class SubscriptionService {
       (this.merchantRepo ? this.merchantRepo.findAll() : []).map(m => [m.id, m])
     );
 
-    const upcoming: UpcomingPayment[] = [];
+    type RawOccurrence = Omit<
+      UpcomingPayment,
+      'balanceBeforePaise' | 'balanceAfterPaise' | 'shortfallPaise' | 'coverageStatus' | 'isUrgent'
+    >;
+
+    const byAccount = new Map<string, RawOccurrence[]>();
 
     for (const sub of subs) {
-      if (sub.status !== 'ACTIVE') {
+      const isEligible =
+        sub.status === 'ACTIVE' || (sub.status === 'PAUSED' && Boolean(sub.resumeDate));
+      if (!isEligible) {
         continue;
       }
 
@@ -403,6 +481,7 @@ export class SubscriptionService {
           startDate: sub.startDate,
           frequency: sub.frequency,
           endDate: sub.endDate,
+          resumeDate: sub.resumeDate,
           status: sub.status
         },
         asOfDate,
@@ -417,8 +496,9 @@ export class SubscriptionService {
       const category = sub.categoryId ? categoryMap.get(sub.categoryId) : undefined;
       const merchant = sub.merchantId ? merchantMap.get(sub.merchantId) : undefined;
 
+      const list = byAccount.get(sub.accountId) || [];
       for (const dueDate of dueDates) {
-        upcoming.push({
+        list.push({
           subscriptionId: sub.id,
           name: sub.name,
           amountPaise: sub.amountPaise,
@@ -436,22 +516,134 @@ export class SubscriptionService {
           daysUntilDue: diffDays(asOfDate, dueDate)
         });
       }
+      byAccount.set(sub.accountId, list);
     }
 
-    upcoming.sort((a, b) => {
+    const payments: UpcomingPayment[] = [];
+    const accountShortfalls: AccountShortfallSummary[] = [];
+    let atRiskCount = 0;
+    let urgentAtRiskCount = 0;
+
+    for (const [accId, rawList] of byAccount.entries()) {
+      // Chronological per-account order; deterministic tie-break by subscriptionId ascending
+      rawList.sort((a, b) => {
+        if (a.dueDate !== b.dueDate) {
+          return a.dueDate.localeCompare(b.dueDate);
+        }
+        return a.subscriptionId.localeCompare(b.subscriptionId);
+      });
+
+      const account = accountMap.get(accId);
+      const currentBalancePaise = account ? account.balancePaise : 0;
+      const accountName = account ? account.name : 'Unknown Account';
+      let runningBalancePaise = currentBalancePaise;
+      let totalUpcomingPaise = 0;
+      let earliestShortfallDate: string | null = null;
+      let affectedPaymentCount = 0;
+
+      for (const occ of rawList) {
+        totalUpcomingPaise += occ.amountPaise;
+        const balanceBeforePaise = runningBalancePaise;
+        const balanceAfterPaise = balanceBeforePaise - occ.amountPaise;
+        const shortfallPaise = balanceAfterPaise < 0 ? Math.abs(balanceAfterPaise) : 0;
+        const coverageStatus: PaymentCoverageStatus =
+          balanceAfterPaise < 0 ? 'INSUFFICIENT_BALANCE' : 'COVERED';
+        const isUrgent = occ.daysUntilDue <= 3 && coverageStatus === 'INSUFFICIENT_BALANCE';
+
+        runningBalancePaise = balanceAfterPaise;
+
+        if (coverageStatus === 'INSUFFICIENT_BALANCE') {
+          atRiskCount += 1;
+          affectedPaymentCount += 1;
+          if (!earliestShortfallDate) {
+            earliestShortfallDate = occ.dueDate;
+          }
+          if (isUrgent) {
+            urgentAtRiskCount += 1;
+          }
+        }
+
+        payments.push({
+          ...occ,
+          balanceBeforePaise,
+          balanceAfterPaise,
+          shortfallPaise,
+          coverageStatus,
+          isUrgent
+        });
+      }
+
+      if (affectedPaymentCount > 0 && earliestShortfallDate) {
+        const accountShortfallPaise = runningBalancePaise < 0 ? Math.abs(runningBalancePaise) : 0;
+        accountShortfalls.push({
+          accountId: accId,
+          accountName,
+          currentBalancePaise,
+          totalUpcomingPaise,
+          shortfallPaise: accountShortfallPaise,
+          earliestShortfallDate,
+          affectedPaymentCount
+        });
+      }
+    }
+
+    payments.sort((a, b) => {
       if (a.dueDate !== b.dueDate) {
         return a.dueDate.localeCompare(b.dueDate);
       }
-      if (a.amountPaise !== b.amountPaise) {
-        return b.amountPaise - a.amountPaise;
+      if (a.subscriptionId !== b.subscriptionId) {
+        return a.subscriptionId.localeCompare(b.subscriptionId);
       }
-      return a.subscriptionId.localeCompare(b.subscriptionId);
+      return b.amountPaise - a.amountPaise;
     });
 
-    return upcoming;
+    accountShortfalls.sort((a, b) => {
+      if (a.earliestShortfallDate !== b.earliestShortfallDate) {
+        return a.earliestShortfallDate.localeCompare(b.earliestShortfallDate);
+      }
+      return a.accountId.localeCompare(b.accountId);
+    });
+
+    return {
+      payments,
+      summary: {
+        atRiskCount,
+        urgentAtRiskCount,
+        accountShortfalls
+      }
+    };
   }
 
-  private toReadModel(sub: Subscription, asOfDate: string): SubscriptionReadModel {
+  /**
+   * Convenience projection returning the flat chronologically sorted UpcomingPayment[] list.
+   */
+  getUpcomingPayments(options?: UpcomingPaymentsOptions): UpcomingPayment[] {
+    return this.getUpcomingPaymentsProjection(options).payments;
+  }
+
+  private buildNextPaymentCoverageMap(
+    asOfDate: string,
+    windowDays: number
+  ): Map<string, { coverageStatus: PaymentCoverageStatus; shortfallPaise: number }> {
+    const map = new Map<string, { coverageStatus: PaymentCoverageStatus; shortfallPaise: number }>();
+    const { payments } = this.getUpcomingPaymentsProjection({ asOfDate, windowDays });
+    for (const p of payments) {
+      const key = `${p.subscriptionId}::${p.dueDate}`;
+      if (!map.has(key)) {
+        map.set(key, {
+          coverageStatus: p.coverageStatus,
+          shortfallPaise: p.shortfallPaise
+        });
+      }
+    }
+    return map;
+  }
+
+  private toReadModel(
+    sub: Subscription,
+    asOfDate: string,
+    coverageMap: Map<string, { coverageStatus: PaymentCoverageStatus; shortfallPaise: number }>
+  ): SubscriptionReadModel {
     const account = this.accountRepo.findById(sub.accountId);
     const category = sub.categoryId ? this.categoryRepo.findById(sub.categoryId) : undefined;
     const merchant = sub.merchantId && this.merchantRepo
@@ -463,10 +655,22 @@ export class SubscriptionService {
         startDate: sub.startDate,
         frequency: sub.frequency,
         endDate: sub.endDate,
+        resumeDate: sub.resumeDate,
         status: sub.status
       },
       asOfDate
     );
+
+    let nextPaymentCoverageStatus: PaymentCoverageStatus | null = null;
+    let nextPaymentShortfallPaise: number | null = null;
+    const isProjected = sub.status === 'ACTIVE' || (sub.status === 'PAUSED' && Boolean(sub.resumeDate));
+    if (isProjected && nextPaymentDate) {
+      const cov = coverageMap.get(`${sub.id}::${nextPaymentDate}`);
+      if (cov) {
+        nextPaymentCoverageStatus = cov.coverageStatus;
+        nextPaymentShortfallPaise = cov.shortfallPaise;
+      }
+    }
 
     return {
       ...sub,
@@ -474,7 +678,9 @@ export class SubscriptionService {
       accountName: account ? account.name : 'Unknown Account',
       bankId: account?.bankId,
       categoryName: category ? category.name : null,
-      merchantName: merchant ? merchant.canonicalName : null
+      merchantName: merchant ? merchant.canonicalName : null,
+      nextPaymentCoverageStatus,
+      nextPaymentShortfallPaise
     };
   }
 }
