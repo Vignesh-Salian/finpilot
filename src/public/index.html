@@ -1967,6 +1967,69 @@
       background: rgba(16, 185, 129, 0.12);
     }
 
+    .accounts-sections-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      width: 100%;
+      margin-top: 16px;
+    }
+    .accounts-subsection {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+    }
+    .accounts-subsection + .accounts-subsection {
+      padding-top: 20px;
+      border-top: 1px solid var(--border-subtle);
+    }
+    .accounts-subsection-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .accounts-subsection-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .accounts-subsection-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .accounts-subsection-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--pill-inactive-bg);
+      color: var(--pill-inactive-text);
+    }
+    .accounts-subsection-subtotal {
+      font-size: 12.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-main);
+      white-space: nowrap;
+    }
+    .accounts-subsection-subtotal.is-masked {
+      color: var(--text-muted);
+    }
+    .accounts-subsection-subtotal.is-credit-due {
+      color: var(--warning);
+    }
+
     .accounts-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(300px, 390px));
@@ -1974,6 +2037,9 @@
       width: 100%;
       align-items: stretch;
       margin-top: 16px;
+    }
+    .accounts-sections-wrap .accounts-grid {
+      margin-top: 0;
     }
     @media (max-width: 860px) {
       .accounts-grid {
@@ -2339,6 +2405,44 @@
     }
     .wallet-card-balance-readout.is-negative {
       color: #fca5a5;
+    }
+    .wallet-card-balance-readout.is-credit-due {
+      color: #fcd34d;
+    }
+    .wallet-card-balance-readout.is-masked {
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 12.5px;
+      letter-spacing: 0.4px;
+    }
+    .wallet-card-pay-btn {
+      position: relative;
+      z-index: 5;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(17, 17, 19, 0.44);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      line-height: 1.2;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.14s ease;
+    }
+    .wallet-card-pay-btn:hover,
+    .wallet-card-pay-btn:focus-visible {
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.56);
+      transform: translateY(-1px);
+      outline: none;
     }
 
     /* Account Detail Slide-Over Drawer (Modal on mobile) */
@@ -4247,7 +4351,7 @@
           <button class="btn-subtle" style="padding: 5px 13px; font-size: 12px; white-space: nowrap;" onclick="openAccountsModal()">+ Add Account</button>
         </div>
       </div>
-      <div class="accounts-grid" id="accounts-grid-container">
+      <div class="accounts-sections-wrap" id="accounts-grid-container">
         <div style="font-size: 12px; color: var(--text-muted); padding: 12px 0;">Loading accounts...</div>
       </div>
     </section>
@@ -6059,8 +6163,10 @@
       typeEl.value = presetType;
     }
     const descEl = document.getElementById('modal-tx-desc');
+    const amtEl = document.getElementById('modal-tx-amount');
     const merIdEl = document.getElementById('modal-tx-merchant-id');
     if (descEl) descEl.value = '';
+    if (amtEl) amtEl.value = '';
     if (merIdEl) merIdEl.value = '';
     clearTxBrandFields('create');
     onTxTypeChange();
@@ -6751,6 +6857,19 @@
     const invCount = investmentPortfolio?.summary?.holdingsCount || 0;
     const invVal = investmentPortfolio?.summary?.totalCurrentValuePaise || 0;
     const subSegments = [`${accounts.length} account${accounts.length === 1 ? '' : 's'}`];
+    const creditCardsWithBalance = (accounts || []).filter(a => isCreditCardAccount(a) && (a.balancePaise || 0) !== 0);
+    const totalCreditDuePaise = (accounts || [])
+      .filter(a => isCreditCardAccount(a) && (a.balancePaise || 0) < 0)
+      .reduce((sum, a) => sum + Math.abs(a.balancePaise), 0);
+    if (creditCardsWithBalance.length > 0) {
+      if (!showCardBalances) {
+        subSegments.push('net of card dues');
+      } else if (totalCreditDuePaise > 0) {
+        subSegments.push(`net of ${formatPaise(totalCreditDuePaise)} card dues`);
+      } else {
+        subSegments.push('includes card credit');
+      }
+    }
     if (activeDepCount > 0) {
       const depWord = activeDepCount === 1 ? 'deposit' : 'deposits';
       subSegments.push(showCardBalances ? `+${formatPaise(activeDepVal)} in ${activeDepCount} ${depWord}` : `${activeDepCount} active ${depWord}`);
@@ -7046,8 +7165,12 @@
     `;
   }
 
+  function isCreditCardAccount(acc) {
+    return Boolean(acc && (acc.type === 'CREDIT_CARD' || acc.type === 'CREDIT'));
+  }
+
   function formatAccountTierText(type) {
-    if (type === 'CREDIT_CARD') return 'CREDIT';
+    if (type === 'CREDIT_CARD' || type === 'CREDIT') return 'CREDIT CARD';
     if (type === 'SAVINGS') return 'SAVINGS';
     if (type === 'CHECKING') return 'CHECKING';
     if (type === 'CASH_WALLET') return 'CASH';
@@ -7250,19 +7373,32 @@
       selectedAccountId = null;
     }
 
-    const cardsHtml = (accounts || []).map((a, idx) => {
+    const renderAccountCardHtml = (a, idx) => {
       const bank = a.bankId ? bankMap.get(a.bankId) : null;
       const theme = getAccountCardTheme(a, bank);
       const isSelected = a.id === selectedAccountId;
+      const isCredit = isCreditCardAccount(a);
+      const hasCreditDue = isCredit && (a.balancePaise || 0) < 0;
       const currency = escapeHtml(a.currency || 'INR');
       const accShortfall = shortfallMap.get(a.id) || null;
       const shortfallDotHtml = accShortfall
         ? `<span class="wallet-card-shortfall-dot ${accShortfall.isUrgent ? 'is-urgent' : ''}" title="Upcoming payment shortfall" aria-label="Upcoming payment shortfall"></span>`
         : '';
 
-      const bottomRightHtml = showCardBalances
-        ? `<div class="wallet-card-bottom-right"><span class="wallet-card-balance-readout ${a.balancePaise < 0 ? 'is-negative' : ''}">${formatPaise(a.balancePaise)}</span></div>`
-        : `<div class="wallet-card-bottom-right"><span class="wallet-card-currency">${currency}</span></div>`;
+      let bottomRightHtml = '';
+      if (isCredit) {
+        if (!showCardBalances) {
+          bottomRightHtml = `<div class="wallet-card-bottom-right"><span class="wallet-card-balance-readout is-masked">₹ ••••••</span></div>`;
+        } else if (hasCreditDue) {
+          bottomRightHtml = `<div class="wallet-card-bottom-right"><span class="wallet-card-balance-readout is-credit-due">Due: ${formatPaise(Math.abs(a.balancePaise))}</span></div>`;
+        } else {
+          bottomRightHtml = `<div class="wallet-card-bottom-right"><span class="wallet-card-balance-readout">${formatPaise(a.balancePaise)}</span></div>`;
+        }
+      } else {
+        bottomRightHtml = showCardBalances
+          ? `<div class="wallet-card-bottom-right"><span class="wallet-card-balance-readout ${a.balancePaise < 0 ? 'is-negative' : ''}">${formatPaise(a.balancePaise)}</span></div>`
+          : `<div class="wallet-card-bottom-right"><span class="wallet-card-currency">${currency}</span></div>`;
+      }
 
       // CASH_WALLET renders as a stitched matte dark-emerald leather sleeve (NO EMV chip, NO NFC, NO •••• digits)
       if (theme.isWallet) {
@@ -7306,6 +7442,17 @@
       const logoChipHtml = bank && bankBadge
         ? `<span class="wallet-card-logo-chip">${bankBadge}</span>`
         : `<span class="wallet-card-logo-chip chip-generic">${GENERIC_CARD_BANK_SVG}</span>`;
+      const payBillBtnHtml = hasCreditDue
+        ? `<button type="button"
+                   class="wallet-card-pay-btn"
+                   data-pay-bill-account-id="${a.id}"
+                   title="Pay ${escapeHtml(a.name)} bill via Transfer"
+                   onclick="event.stopPropagation(); openPayCreditCardBill('${a.id}')"
+                   onkeydown="event.stopPropagation();">
+             <span>Pay bill</span>
+             <span aria-hidden="true">→</span>
+           </button>`
+        : '';
 
       return `
         <div class="wallet-card ${isSelected ? 'is-selected' : ''}"
@@ -7332,6 +7479,7 @@
               ${getEmvChipSvg(theme.chipFinish, `${idx}_${a.id.replace(/[^a-z0-9]/gi, '')}`)}
               ${CARD_CONTACTLESS_SVG}
             </div>
+            ${payBillBtnHtml}
           </div>
 
           <div class="wallet-card-digits-row">
@@ -7344,21 +7492,80 @@
           </div>
         </div>
       `;
-    }).join('');
+    };
 
     const emptyStateCardHtml = `
-      <button type="button" class="wallet-card-add" onclick="openAccountsModal()" aria-label="Link New Account or Card">
-        <span class="wallet-card-add-icon">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-        </span>
-        <div>
-          <div class="wallet-card-add-title">+ Link New Account / Card</div>
-          <div class="wallet-card-add-sub">Add a bank account, card, or wallet</div>
-        </div>
-      </button>
+      <div class="accounts-grid">
+        <button type="button" class="wallet-card-add" onclick="openAccountsModal()" aria-label="Link New Account or Card">
+          <span class="wallet-card-add-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          </span>
+          <div>
+            <div class="wallet-card-add-title">+ Link New Account / Card</div>
+            <div class="wallet-card-add-sub">Add a bank account, card, or wallet</div>
+          </div>
+        </button>
+      </div>
     `;
 
-    container.innerHTML = (accounts && accounts.length > 0) ? cardsHtml : emptyStateCardHtml;
+    if (!accounts || accounts.length === 0) {
+      container.innerHTML = emptyStateCardHtml;
+    } else {
+      const assetAccounts = accounts.filter(a => !isCreditCardAccount(a));
+      const creditAccounts = accounts.filter(a => isCreditCardAccount(a));
+      const subSectionsHtml = [];
+
+      if (assetAccounts.length > 0) {
+        const assetSubtotalPaise = assetAccounts.reduce((sum, a) => sum + (a.balancePaise || 0), 0);
+        const assetSubText = showCardBalances ? formatPaise(assetSubtotalPaise) : '₹ ••••••';
+        const assetSubClass = showCardBalances ? '' : 'is-masked';
+        subSectionsHtml.push(`
+          <div class="accounts-subsection" data-accounts-subsection="bank-and-cash">
+            <div class="accounts-subsection-header">
+              <div class="accounts-subsection-title-group">
+                <span class="accounts-subsection-title">Bank &amp; Cash</span>
+                <span class="accounts-subsection-count">${assetAccounts.length}</span>
+              </div>
+              <span class="accounts-subsection-subtotal ${assetSubClass}">${escapeHtml(assetSubText)}</span>
+            </div>
+            <div class="accounts-grid">
+              ${assetAccounts.map((a, idx) => renderAccountCardHtml(a, `asset_${idx}`)).join('')}
+            </div>
+          </div>
+        `);
+      }
+
+      if (creditAccounts.length > 0) {
+        const creditSubtotalPaise = creditAccounts.reduce((sum, a) => sum + (a.balancePaise || 0), 0);
+        let creditSubText = '₹ ••••••';
+        let creditSubClass = 'is-masked';
+        if (showCardBalances) {
+          if (creditSubtotalPaise < 0) {
+            creditSubText = `Due: ${formatPaise(Math.abs(creditSubtotalPaise))}`;
+            creditSubClass = 'is-credit-due';
+          } else {
+            creditSubText = formatPaise(creditSubtotalPaise);
+            creditSubClass = '';
+          }
+        }
+        subSectionsHtml.push(`
+          <div class="accounts-subsection" data-accounts-subsection="credit-cards">
+            <div class="accounts-subsection-header">
+              <div class="accounts-subsection-title-group">
+                <span class="accounts-subsection-title">Credit Cards</span>
+                <span class="accounts-subsection-count">${creditAccounts.length}</span>
+              </div>
+              <span class="accounts-subsection-subtotal ${creditSubClass}">${escapeHtml(creditSubText)}</span>
+            </div>
+            <div class="accounts-grid">
+              ${creditAccounts.map((a, idx) => renderAccountCardHtml(a, `credit_${idx}`)).join('')}
+            </div>
+          </div>
+        `);
+      }
+
+      container.innerHTML = subSectionsHtml.join('');
+    }
     bindWalletCardTilt();
 
     // Keep open account detail drawer in sync if data reloaded
@@ -7489,7 +7696,7 @@
                   <div class="account-detail-tx-sub" title="${escapeHtml(sub)}">${escapeHtml(sub)}</div>
                 </div>
               </div>
-              <div class="account-detail-tx-amt ${amtClass}">${sign}${formatPaise(t.amountPaise)}</div>
+              <div class="account-detail-tx-amt ${showCardBalances ? amtClass : ''}" ${showCardBalances ? '' : 'style="color: var(--text-muted);"'}>${showCardBalances ? (sign + formatPaise(t.amountPaise)) : '₹ ••••••'}</div>
             </div>
           `;
         }).join('');
@@ -7534,16 +7741,32 @@
       `
       : '';
 
+    const isCreditDetail = isCreditCardAccount(acc);
+    const hasCreditDetailDue = isCreditDetail && (acc.balancePaise || 0) < 0;
+    const detailBalLabel = (!showCardBalances || !hasCreditDetailDue) ? 'Derived Balance' : 'Current Card Due';
+    const detailBalText = !showCardBalances
+      ? '₹ ••••••'
+      : (hasCreditDetailDue ? `Due: ${formatPaise(Math.abs(acc.balancePaise))}` : formatPaise(acc.balancePaise));
+    const detailBalColor = !showCardBalances
+      ? 'var(--text-bright)'
+      : (hasCreditDetailDue ? 'var(--warning)' : (acc.balancePaise >= 0 ? 'var(--text-bright)' : 'var(--expense)'));
+    const drawerPayBillHtml = hasCreditDetailDue
+      ? `<div style="margin-top: 8px; display: flex; justify-content: flex-end;">
+           <button type="button" class="btn-subtle" style="padding: 5px 12px; font-size: 11.5px;" onclick="openPayCreditCardBill('${acc.id}')">Pay bill →</button>
+         </div>`
+      : '';
+
     const bodyEl = document.getElementById('account-detail-body');
     bodyEl.innerHTML = `
       <div class="account-detail-balance-box">
         <div class="account-detail-balance-top">
-          <span class="account-detail-balance-label">Derived Balance</span>
+          <span class="account-detail-balance-label">${detailBalLabel}</span>
           <span class="account-detail-balanced-badge">✓ Balanced with ledger</span>
         </div>
-        <span class="account-detail-balance-amount" style="color: ${acc.balancePaise >= 0 ? 'var(--text-bright)' : 'var(--expense)'};">
-          ${formatPaise(acc.balancePaise)}
+        <span class="account-detail-balance-amount" style="color: ${detailBalColor};">
+          ${detailBalText}
         </span>
+        ${drawerPayBillHtml}
       </div>
 
       ${commitmentsBoxHtml}
@@ -8798,7 +9021,15 @@
 
     const prevAccVal = accSelect.value;
     const prevToAccVal = toAccSelect.value;
-    const accOptions = accounts.map(a => `<option value="${a.id}">${escapeHtml(a.name)} (${formatPaise(a.balancePaise)})</option>`).join('');
+    const accOptions = accounts.map(a => {
+      if (!showCardBalances) {
+        return `<option value="${a.id}">${escapeHtml(a.name)}</option>`;
+      }
+      const balLabel = (isCreditCardAccount(a) && a.balancePaise < 0)
+        ? `Due: ${formatPaise(Math.abs(a.balancePaise))}`
+        : formatPaise(a.balancePaise);
+      return `<option value="${a.id}">${escapeHtml(a.name)} (${balLabel})</option>`;
+    }).join('');
     accSelect.innerHTML = accOptions;
     toAccSelect.innerHTML = accOptions;
     if (prevAccVal && accounts.some(a => a.id === prevAccVal)) accSelect.value = prevAccVal;
@@ -8823,6 +9054,7 @@
       destGroup.style.display = 'block';
       catGroup.style.display = 'none';
       document.getElementById('modal-tx-to-account').required = true;
+      populateTxDropdowns();
     } else {
       destGroup.style.display = 'none';
       catGroup.style.display = 'block';
@@ -8830,6 +9062,47 @@
       populateTxDropdowns();
     }
     syncTxDescFieldForType('create');
+    updateTxPreventiveNotice();
+  }
+
+  // Opens Record Transaction pre-filled as a manual TRANSFER to pay down a Credit Card due
+  function openPayCreditCardBill(creditAccountId) {
+    const card = (accounts || []).find(a => a.id === creditAccountId);
+    if (!card) return;
+    const duePaise = card.balancePaise < 0 ? Math.abs(card.balancePaise) : 0;
+
+    closeModals();
+    openTxModal('TRANSFER');
+
+    const fromEl = document.getElementById('modal-tx-account');
+    const toEl = document.getElementById('modal-tx-to-account');
+
+    // Prefer highest-balance Bank/Cash account as source; fall back to any other account
+    const assetSources = (accounts || [])
+      .filter(a => a.id !== creditAccountId && !isCreditCardAccount(a))
+      .sort((a, b) => (b.balancePaise || 0) - (a.balancePaise || 0));
+    const fallbackSources = (accounts || [])
+      .filter(a => a.id !== creditAccountId)
+      .sort((a, b) => (b.balancePaise || 0) - (a.balancePaise || 0));
+    const chosenSource = assetSources[0] || fallbackSources[0] || null;
+
+    if (fromEl && chosenSource) {
+      fromEl.value = chosenSource.id;
+    }
+    if (toEl && (accounts || []).some(a => a.id === creditAccountId)) {
+      toEl.value = creditAccountId;
+    }
+
+    const amountEl = document.getElementById('modal-tx-amount');
+    if (amountEl) {
+      // Leave amount blank/safe when balances are hidden; pre-fill due amount when visible
+      amountEl.value = (showCardBalances && duePaise > 0) ? (duePaise / 100).toFixed(2) : '';
+    }
+
+    const descEl = document.getElementById('modal-tx-desc');
+    if (descEl) {
+      descEl.value = `${card.name} bill payment`;
+    }
     updateTxPreventiveNotice();
   }
 
