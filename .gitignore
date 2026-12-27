@@ -3,3 +3,6 @@ dist/
 *.log
 scratch/
 .env
+
+__pycache__/
+*.pyc
