@@ -15,6 +15,8 @@ import { InMemoryInvestmentRepository } from './repositories/investment.reposito
 import { InvestmentService } from './services/investment.service';
 import { InMemoryPropertyRepository } from './repositories/property.repository';
 import { PropertyService } from './services/property.service';
+import { InMemoryLoanRepository } from './repositories/loan.repository';
+import { LoanService } from './services/loan.service';
 import { CompositeBankLogoResolver } from './services/bank-logo-resolver';
 import { loadEnv, getLogoDevPublishableToken, getLogoDevSecretKey } from './config/env';
 import {
@@ -26,6 +28,7 @@ import { normalizeMerchantName } from './services/merchant-normalizer';
 import {
   ValidationError,
   NotFoundError,
+  ConflictError,
   InsufficientFundsError,
   BudgetCapacityExceededError
 } from './domain/errors';
@@ -34,6 +37,8 @@ import {
   DepositStatus,
   DepositType,
   InvestmentAssetClass,
+  LoanStatus,
+  LoanType,
   PropertyStatus,
   PropertyType,
   SubscriptionStatus,
@@ -88,6 +93,14 @@ export function createApp() {
   const investmentService = new InvestmentService(investmentRepo);
   const propertyRepo = new InMemoryPropertyRepository();
   const propertyService = new PropertyService(propertyRepo);
+  const loanRepo = new InMemoryLoanRepository();
+  const loanService = new LoanService(
+    loanRepo,
+    accountRepo,
+    bankRepo,
+    bankLogoResolver,
+    propertyRepo
+  );
 
   // Seed standard dev accounts: link HDFC Savings to HDFC Bank, leave Cash Wallet unlinked
   ledgerService.createAccount({ name: 'HDFC Savings', type: AccountType.SAVINGS, initialBalancePaise: 0, currency: 'INR' });
@@ -1212,6 +1225,168 @@ export function createApp() {
     }
   });
 
+  // 16b. Loans & Debt Amortization Engine API (Milestone 8 / Step 9)
+  app.get('/api/loans', (req: Request, res: Response) => {
+    try {
+      const status = typeof req.query.status === 'string' && req.query.status.trim() !== ''
+        ? (req.query.status.trim() as LoanStatus)
+        : undefined;
+      const loanType = typeof req.query.loanType === 'string' && req.query.loanType.trim() !== ''
+        ? (req.query.loanType.trim() as LoanType)
+        : undefined;
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+      res.json(loanService.getLoansOverview({ status, loanType, asOfDate }));
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/loans/:id', (req: Request, res: Response) => {
+    try {
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+      res.json(loanService.getLoanReadModel(req.params.id as string, asOfDate));
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.post('/api/loans', (req: Request, res: Response) => {
+    try {
+      const created = loanService.createLoan(req.body);
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+      res.status(201).json(loanService.getLoanReadModel(created.id, asOfDate));
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.patch('/api/loans/:id', (req: Request, res: Response) => {
+    try {
+      const updated = loanService.updateLoan(req.params.id as string, req.body);
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+      res.json(loanService.getLoanReadModel(updated.id, asOfDate));
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.delete('/api/loans/:id', (req: Request, res: Response) => {
+    try {
+      loanService.deleteLoan(req.params.id as string);
+      res.json({ success: true });
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      if (err instanceof ConflictError) return res.status(409).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/loans/:id/schedule', (req: Request, res: Response) => {
+    try {
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+      let extraMonthlyPaise = 0;
+      if (typeof req.query.extraMonthlyPaise === 'string' && req.query.extraMonthlyPaise.trim() !== '') {
+        const parsed = Number(req.query.extraMonthlyPaise.trim());
+        if (!Number.isInteger(parsed) || parsed < 0) {
+          throw new ValidationError('extraMonthlyPaise query param must be a non-negative integer.');
+        }
+        extraMonthlyPaise = parsed;
+      }
+      res.json(
+        loanService.getAmortizationSchedule(req.params.id as string, {
+          asOfDate,
+          extraMonthlyPaise
+        })
+      );
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.post('/api/loans/:id/simulate-prepayment', (req: Request, res: Response) => {
+    try {
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+      res.json(loanService.simulatePrepayment(req.params.id as string, req.body || {}, asOfDate));
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.post('/api/loans/:id/payments', (req: Request, res: Response) => {
+    try {
+      const { loan, payment } = loanService.recordPayment(req.params.id as string, req.body);
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+      res.status(201).json({
+        payment,
+        loan: loanService.getLoanReadModel(loan.id, asOfDate)
+      });
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.delete('/api/loans/:id/payments/:paymentId', (req: Request, res: Response) => {
+    try {
+      const loan = loanService.deletePayment(
+        req.params.id as string,
+        req.params.paymentId as string
+      );
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+      res.json({
+        success: true,
+        loan: loanService.getLoanReadModel(loan.id, asOfDate)
+      });
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  // 16c. Vignesh -> Nidhish Loans Tax Telemetry Contract (Section 24b, 80C, 80E raw facts)
+  app.get('/api/v1/internal/cfo/loans-tax-data', (req: Request, res: Response) => {
+    try {
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+      const scope = req.query.scope === 'all' ? 'all' : 'fy';
+      res.json(loanService.getLoansTaxTelemetry(asOfDate, scope));
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
   // 17. Derived Net Worth Summary (Liquid Accounts + Deposits + Investments + Real Estate - Liabilities)
   app.get('/api/net-worth', (req: Request, res: Response) => {
     try {
@@ -1220,6 +1395,7 @@ export function createApp() {
         : undefined;
       const invSummary = investmentService.getPortfolioOverview({ asOfDate }).summary;
       const propSummary = propertyService.getPropertiesOverview({ asOfDate }).summary;
+      const loanSummary = loanService.getLoansOverview({ asOfDate }).summary;
       res.json(
         depositService.getNetWorthSummary(
           asOfDate,
@@ -1232,6 +1408,9 @@ export function createApp() {
             costBasisPaise: propSummary.totalCostBasisPaise,
             currentValuePaise: propSummary.totalCurrentValuePaise,
             unrealizedGainPaise: propSummary.totalUnrealizedGainPaise
+          },
+          {
+            totalOutstandingPrincipalPaise: loanSummary.totalOutstandingPrincipalPaise
           }
         )
       );
@@ -1253,6 +1432,7 @@ export function createApp() {
     depositService,
     investmentService,
     propertyService,
+    loanService,
     accountRepo,
     categoryRepo,
     transactionRepo,
@@ -1262,6 +1442,7 @@ export function createApp() {
     subscriptionRepo,
     depositRepo,
     investmentRepo,
-    propertyRepo
+    propertyRepo,
+    loanRepo
   };
 }

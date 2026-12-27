@@ -561,7 +561,7 @@ export class DepositService {
   }
 
   /**
-   * Unified Net Worth snapshot combining liquid accounts + active Bank Deposits + Investments + Real Estate.
+   * Unified Net Worth snapshot combining liquid accounts + active Bank Deposits + Investments + Real Estate - Liabilities.
    */
   getNetWorthSummary(
     asOfDate?: string,
@@ -574,6 +574,9 @@ export class DepositService {
       costBasisPaise: number;
       currentValuePaise: number;
       unrealizedGainPaise: number;
+    },
+    loanValuation?: {
+      totalOutstandingPrincipalPaise: number;
     }
   ): NetWorthSummary {
     const refDate = asOfDate || getTodayISODate();
@@ -581,12 +584,12 @@ export class DepositService {
 
     const accounts = this.accountRepo.findAll();
     let liquidBalancePaise = 0;
-    let liabilitiesPaise = 0;
+    let creditCardLiabilitiesPaise = 0;
 
     for (const acc of accounts) {
       if (acc.type === AccountType.CREDIT_CARD) {
         if (acc.balancePaise < 0) {
-          liabilitiesPaise += Math.abs(acc.balancePaise);
+          creditCardLiabilitiesPaise += Math.abs(acc.balancePaise);
         } else {
           liquidBalancePaise += acc.balancePaise;
         }
@@ -602,6 +605,8 @@ export class DepositService {
     const propertyCostBasisPaise = propertyValuation?.costBasisPaise ?? 0;
     const propertyCurrentValuePaise = propertyValuation?.currentValuePaise ?? 0;
     const propertyUnrealizedGainPaise = propertyValuation?.unrealizedGainPaise ?? 0;
+    const loanLiabilitiesPaise = loanValuation?.totalOutstandingPrincipalPaise ?? 0;
+    const liabilitiesPaise = creditCardLiabilitiesPaise + loanLiabilitiesPaise;
     const totalAssetsPaise =
       liquidBalancePaise +
       summary.totalCurrentValuePaise +
@@ -622,6 +627,8 @@ export class DepositService {
       propertyCurrentValuePaise,
       propertyUnrealizedGainPaise,
       totalAssetsPaise,
+      creditCardLiabilitiesPaise,
+      loanLiabilitiesPaise,
       liabilitiesPaise,
       netWorthPaise
     };

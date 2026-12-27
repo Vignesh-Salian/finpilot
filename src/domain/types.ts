@@ -353,6 +353,8 @@ export interface NetWorthSummary {
   propertyCurrentValuePaise: number;
   propertyUnrealizedGainPaise: number;
   totalAssetsPaise: number;
+  creditCardLiabilitiesPaise: number;
+  loanLiabilitiesPaise: number;
   liabilitiesPaise: number;
   netWorthPaise: number;
 }
@@ -651,6 +653,193 @@ export interface RealEstateTradesTelemetryResponse {
   totalAnnualGrossRentalPaise: number;
   totalAnnualMunicipalTaxPaise: number;
   rentalProperties: RealEstateRentalTelemetryItem[];
+}
+
+// ===== Loans & Debt Amortization Engine (Milestone 8 / Step 9) =====
+
+export type LoanType =
+  | 'HOME_LOAN'
+  | 'PERSONAL_LOAN'
+  | 'VEHICLE_LOAN'
+  | 'EDUCATION_LOAN'
+  | 'GOLD_LOAN'
+  | 'BUSINESS_LOAN'
+  | 'CREDIT_CARD';
+
+export type LoanInterestType = 'FLOATING_REPO_LINKED' | 'FIXED';
+
+export type LoanStatus = 'ACTIVE' | 'PAID_OFF' | 'REFINANCED';
+
+export type LoanPaymentKind = 'EMI' | 'PREPAYMENT';
+
+export interface Loan {
+  id: string;
+  name: string;
+  institutionName: string;
+  bankId?: string | null;
+  loanType: LoanType;
+  originalPrincipalPaise: number;
+  currentOutstandingPrincipalPaise: number;
+  interestRateBps: number; // integer basis points, e.g., 850 = 8.50% p.a.
+  interestType: LoanInterestType;
+  monthlyEmiPaise: number;
+  startDate: string; // ISO YYYY-MM-DD
+  originalTenureMonths: number;
+  remainingTenureMonths: number;
+  totalPrincipalPaidPaise: number;
+  totalInterestPaidPaise: number;
+  linkedPropertyId?: string | null;
+  linkedAccountId?: string | null;
+  status: LoanStatus;
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface LoanPayment {
+  id: string;
+  loanId: string;
+  paymentDate: string; // ISO YYYY-MM-DD
+  kind: LoanPaymentKind;
+  totalAmountPaise: number;
+  principalComponentPaise: number;
+  interestComponentPaise: number;
+  outstandingAfterPaise: number;
+  notes?: string;
+  createdAt: string;
+}
+
+export interface AmortizationScheduleEntry {
+  monthIndex: number;
+  dueDate: string; // ISO YYYY-MM-DD
+  openingPrincipalPaise: number;
+  emiPaise: number;
+  principalComponentPaise: number;
+  interestComponentPaise: number;
+  closingPrincipalPaise: number;
+  cumulativePrincipalPaise: number;
+  cumulativeInterestPaise: number;
+}
+
+export interface AmortizationScheduleResponse {
+  loanId: string;
+  asOfDate: string;
+  monthlyEmiPaise: number;
+  extraMonthlyPaise: number;
+  interestRateBps: number;
+  isNegativeAmortization: boolean;
+  totalMonths: number;
+  totalPrincipalPaise: number;
+  totalInterestPaise: number;
+  totalOutflowPaise: number;
+  payoffDate: string | null;
+  entries: AmortizationScheduleEntry[];
+}
+
+export interface LoanReadModel extends Loan {
+  bankName: string | null;
+  bankLogoKey: string | null;
+  bankLogoUrl: string | null;
+  linkedPropertyName: string | null;
+  linkedAccountName: string | null;
+  computedEmiPaise: number;
+  nextMonthInterestPaise: number;
+  nextMonthPrincipalPaise: number;
+  projectedRemainingInterestPaise: number;
+  totalCostOfDebtPaise: number;
+  interestToPrincipalRatioBps: number;
+  principalPaidPercentBps: number;
+  estimatedPayoffDate: string | null;
+  isNegativeAmortization: boolean;
+  isHighAprAlert: boolean;
+  paymentsCount: number;
+  payments: LoanPayment[];
+}
+
+export interface LoansSummary {
+  activeCount: number;
+  paidOffCount: number;
+  refinancedCount: number;
+  totalOriginalPrincipalPaise: number;
+  totalOutstandingPrincipalPaise: number;
+  totalMonthlyEmiPaise: number;
+  totalPrincipalPaidPaise: number;
+  totalInterestPaidPaise: number;
+  totalProjectedRemainingInterestPaise: number;
+  weightedAverageRateBps: number;
+  highAprDebtCount: number;
+  avalanchePriorityLoanId: string | null;
+  snowballPriorityLoanId: string | null;
+}
+
+export interface PrepaymentSimulationRequest {
+  lumpSumPaise?: number;
+  extraMonthlyPaise?: number;
+  expectedIndexReturnBps?: number; // default 1200 (12.00% p.a. Nifty 50 benchmark)
+}
+
+export interface PrepaymentSimulationResult {
+  loanId: string;
+  loanName: string;
+  asOfDate: string;
+  currentOutstandingPrincipalPaise: number;
+  interestRateBps: number;
+  monthlyEmiPaise: number;
+  statusQuo: {
+    remainingMonths: number;
+    totalInterestPaise: number;
+    totalOutflowPaise: number;
+    payoffDate: string | null;
+    isNegativeAmortization: boolean;
+  };
+  prepayment: {
+    lumpSumPaise: number;
+    effectiveLumpSumPaise: number;
+    extraMonthlyPaise: number;
+    newRemainingMonths: number;
+    monthsSaved: number;
+    totalInterestPaise: number;
+    interestSavedPaise: number;
+    effectiveInterestRateSavedBps: number;
+    guaranteedReturnBps: number;
+    totalOutflowPaise: number;
+    payoffDate: string | null;
+  };
+  indexInvesting: {
+    expectedReturnBps: number;
+    horizonMonths: number;
+    totalContributedPaise: number;
+    projectedCorpusPaise: number;
+    projectedGainPaise: number;
+    netGainVsInterestSavedPaise: number;
+  };
+}
+
+export interface LoanTaxTelemetryItem {
+  loanId: string;
+  loanName: string;
+  institutionName: string;
+  loanType: LoanType;
+  interestType: LoanInterestType;
+  status: LoanStatus;
+  linkedPropertyId: string | null;
+  currentOutstandingPrincipalPaise: number;
+  interestPaidFyPaise: number;
+  principalRepaidFyPaise: number;
+  totalPaymentsInScopeCount: number;
+}
+
+export interface LoansTaxTelemetryResponse {
+  financialYear: string;
+  fyStartDate: string;
+  fyEndDate: string;
+  asOfDate: string;
+  homeLoanInterestPaidFyPaise: number;
+  homeLoanPrincipalRepaidFyPaise: number;
+  educationLoanInterestPaidFyPaise: number;
+  totalInterestPaidFyPaise: number;
+  totalPrincipalRepaidFyPaise: number;
+  loans: LoanTaxTelemetryItem[];
 }
 
 
