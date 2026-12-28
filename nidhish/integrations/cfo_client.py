@@ -31,6 +31,37 @@ class CFOIntelligenceBundle:
         return asdict(self)
 
 
+def extract_cash_flow_totals(cash_flow: dict[str, Any]) -> tuple[int, int]:
+    """Return (gross_income_paise, total_expenses_paise) for Vignesh's CashFlowSummary or legacy keys."""
+    income = int(cash_flow.get("grossIncomePaise", cash_flow.get("incomePaise", 0)))
+    expenses = int(cash_flow.get("totalExpensesPaise", cash_flow.get("expensePaise", 0)))
+    return income, expenses
+
+
+def compute_monthly_subscription_burn_paise(subscriptions: dict[str, Any]) -> int:
+    """Normalize Vignesh's SubscriptionReadModel[] (`items`) or summary payload to monthly paise."""
+    items = subscriptions.get("items")
+    if isinstance(items, list):
+        total = 0
+        for sub in items:
+            if str(sub.get("status", "ACTIVE")).upper() != "ACTIVE":
+                continue
+            amt = int(sub.get("amountPaise", 0))
+            freq = str(sub.get("frequency", "MONTHLY")).upper()
+            if freq == "YEARLY" or freq == "ANNUAL":
+                total += round(amt / 12)
+            elif freq == "QUARTERLY":
+                total += round(amt / 3)
+            elif freq == "WEEKLY":
+                total += round(amt * 52 / 12)
+            elif freq == "BIWEEKLY":
+                total += round(amt * 26 / 12)
+            else:
+                total += amt
+        return total
+    return int((subscriptions.get("summary") or {}).get("totalMonthlyCommitmentPaise", 0))
+
+
 def build_demo_bundle(base_url: str, as_of_date: Optional[str] = None) -> CFOIntelligenceBundle:
     """Deterministic fallback telemetry matching Vignesh's exact camelCase contracts."""
     return CFOIntelligenceBundle(
@@ -154,9 +185,11 @@ def build_demo_bundle(base_url: str, as_of_date: Optional[str] = None) -> CFOInt
             "accruedTaxProvisionPaise": 0,
         },
         cash_flow={
-            "incomePaise": rupees(2_00_000),
-            "expensePaise": rupees(1_15_000),
-            "netSavingsPaise": rupees(85_000),
+            "grossIncomePaise": rupees(2_00_000),
+            "totalExpensesPaise": rupees(1_15_000),
+            "netCashFlowPaise": rupees(85_000),
+            "totalTransfersPaise": 0,
+            "transactionCount": 14,
         },
         loans_overview={
             "loans": [
@@ -192,7 +225,14 @@ def build_demo_bundle(base_url: str, as_of_date: Optional[str] = None) -> CFOInt
         },
         portfolio_overview={"summary": {"totalCurrentValuePaise": rupees(18_50_000)}},
         properties_overview={"summary": {"totalCurrentValuePaise": rupees(17_70_000)}},
-        subscriptions={"summary": {"totalMonthlyCommitmentPaise": rupees(4_500)}},
+        subscriptions={
+            "items": [
+                {"id": "sub_netflix", "name": "Netflix Premium", "amountPaise": rupees(649), "frequency": "MONTHLY", "status": "ACTIVE"},
+                {"id": "sub_spotify", "name": "Spotify Duo", "amountPaise": rupees(149), "frequency": "MONTHLY", "status": "ACTIVE"},
+                {"id": "sub_prime", "name": "Amazon Prime", "amountPaise": rupees(1499), "frequency": "YEARLY", "status": "ACTIVE"},
+                {"id": "sub_icloud", "name": "Cloud Storage", "amountPaise": rupees(3577), "frequency": "MONTHLY", "status": "ACTIVE"},
+            ]
+        },
         upcoming_payments={"payments": []},
     )
 
@@ -227,6 +267,9 @@ class VigneshCFOClient:
         params = {"asOfDate": as_of_date} if as_of_date else None
         try:
             with self._client() as client:
+                # Fast health probe so offline fallback completes in <0.5s instead of waiting on full timeout
+                probe = client.get("/api/health", timeout=0.4)
+                probe.raise_for_status()
                 return CFOIntelligenceBundle(
                     source="live_cfo",
                     base_url=self.base_url,

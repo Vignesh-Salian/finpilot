@@ -5,7 +5,12 @@ from typing import Any, Optional
 
 from nidhish.copilot.llm_router import FreeLLMRouter
 from nidhish.copilot.proactive_alerts import ProactiveAlertEngine
-from nidhish.integrations.cfo_client import CFOIntelligenceBundle, VigneshCFOClient
+from nidhish.integrations.cfo_client import (
+    CFOIntelligenceBundle,
+    VigneshCFOClient,
+    compute_monthly_subscription_burn_paise,
+    extract_cash_flow_totals,
+)
 from nidhish.security.pii_scrubber import PIIScrubber
 from nidhish.tax_engine.real_estate import compute_property_sale_tax
 from nidhish.tax_engine.rules import rupees
@@ -89,6 +94,7 @@ class PersonalCACopilot:
             real_estate_telemetry=cfo.real_estate_telemetry,
             loans_telemetry=cfo.loans_telemetry,
             financial_year=financial_year,
+            portfolio_overview=cfo.portfolio_overview,
         )
 
         # 3. Deterministic tool routing across the 11 Core Questions
@@ -212,9 +218,8 @@ class PersonalCACopilot:
             )
         elif any(k in q_low for k in ("spend", "leak", "earn", "cash flow", "subscription")):
             cat = "CASH_FLOW_AND_LEAKS"
-            inc = int(cf.get("incomePaise", 0))
-            exp = int(cf.get("expensePaise", 0))
-            subs = int(cfo.subscriptions.get("summary", {}).get("totalMonthlyCommitmentPaise", 0))
+            inc, exp = extract_cash_flow_totals(cf)
+            subs = compute_monthly_subscription_burn_paise(cfo.subscriptions)
             fallback = (
                 f"Monthly Income: {_fmt_inr(inc)} | Expenses: {_fmt_inr(exp)} | "
                 f"Monthly Surplus: {_fmt_inr(inc - exp)} | Recurring Subscriptions: {_fmt_inr(subs)}/mo "

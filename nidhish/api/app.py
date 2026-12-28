@@ -87,6 +87,7 @@ def create_app(
             real_estate_telemetry=bundle.real_estate_telemetry,
             loans_telemetry=bundle.loans_telemetry,
             financial_year=financial_year,
+            portfolio_overview=bundle.portfolio_overview,
         )
         return bundle, rep
 
