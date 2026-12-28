@@ -110,6 +110,12 @@ class TestPersonalCAAPI(unittest.TestCase):
         self.assertEqual(sse.status_code, 200)
         self.assertIn("[DONE]", sse.text)
 
+    def test_web_ui_served_at_root(self):
+        ui = self.client.get("/")
+        self.assertEqual(ui.status_code, 200)
+        self.assertIn("FinPilot", ui.text)
+        self.assertIn("text/html", ui.headers.get("content-type", ""))
+
 
 if __name__ == "__main__":
     unittest.main()
