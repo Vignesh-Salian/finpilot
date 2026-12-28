@@ -45,6 +45,17 @@ def calculate_slab_tax(taxable_income_paise: int, rule: RegimeRule) -> int:
     return total_tax
 
 
+def compute_rebate_87a(taxable_income_paise: int, slab_tax_paise: int, rule: RegimeRule) -> int:
+    """Compute Section 87A rebate including statutory marginal relief under the New Regime."""
+    if taxable_income_paise <= rule.rebate_87a_income_limit_paise:
+        return min(slab_tax_paise, rule.rebate_87a_max_paise)
+    if rule.regime_name == "NEW":
+        excess_income = taxable_income_paise - rule.rebate_87a_income_limit_paise
+        if slab_tax_paise > excess_income:
+            return slab_tax_paise - excess_income
+    return 0
+
+
 def calculate_regime_tax(
     gross_income_paise: int,
     rule: RegimeRule,
@@ -59,11 +70,7 @@ def calculate_regime_tax(
     taxable_income = max(0, gross_income_paise - total_deductions)
 
     slab_tax = calculate_slab_tax(taxable_income, rule)
-
-    if taxable_income <= rule.rebate_87a_income_limit_paise:
-        rebate = min(slab_tax, rule.rebate_87a_max_paise)
-    else:
-        rebate = 0
+    rebate = compute_rebate_87a(taxable_income, slab_tax, rule)
 
     tax_after_rebate = slab_tax - rebate
     cess = round(tax_after_rebate * rule.cess_percent / 100)

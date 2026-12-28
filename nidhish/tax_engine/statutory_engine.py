@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 from typing import Any, Optional
 
-from nidhish.tax_engine.calculator import calculate_slab_tax
+from nidhish.tax_engine.calculator import calculate_slab_tax, compute_rebate_87a
 from nidhish.tax_engine.capital_gains import CapitalGainsSummary, compute_capital_gains_from_telemetry
 from nidhish.tax_engine.deposits_loans import (
     DepositTaxSummary,
@@ -201,11 +201,8 @@ def _compute_single_regime(
     taxable_normal = max(0, normal_gross_paise - deductions_paise)
     slab_tax = calculate_slab_tax(taxable_normal, rule)
 
-    # Sec 87A rebate applies ONLY to normal slab income (never special-rate 111A/112A gains)
-    if taxable_normal <= rule.rebate_87a_income_limit_paise:
-        rebate = min(slab_tax, rule.rebate_87a_max_paise)
-    else:
-        rebate = 0
+    # Sec 87A rebate (+ New Regime marginal relief) applies ONLY to normal slab income
+    rebate = compute_rebate_87a(taxable_normal, slab_tax, rule)
 
     tax_after_rebate = slab_tax - rebate
     tax_before_surcharge = tax_after_rebate + special_rate_tax_paise
@@ -321,8 +318,27 @@ def compute_full_statutory_tax(
         investments_telemetry or {},
         financial_year=financial_year,
     )
+    # Map linked home-loan interest to let-out properties so it is NEVER double-deducted
+    rental_prop_ids = {
+        str(p.get("propertyId", ""))
+        for p in (real_estate_telemetry or {}).get("rentalProperties", [])
+        if p.get("propertyId")
+    }
+    mortgage_interest_by_prop: dict[str, int] = {}
+    let_out_home_loan_interest = 0
+    for loan_item in (loans_telemetry or {}).get("loans", []):
+        linked_pid = loan_item.get("linkedPropertyId")
+        if linked_pid and str(linked_pid) in rental_prop_ids:
+            amt = int(loan_item.get("interestPaidFyPaise", 0))
+            if amt > 0:
+                key = str(linked_pid)
+                mortgage_interest_by_prop[key] = mortgage_interest_by_prop.get(key, 0) + amt
+                if str(loan_item.get("loanType", "")).upper() == "HOME_LOAN":
+                    let_out_home_loan_interest += amt
+
     re_tax = compute_real_estate_tax_from_telemetry(
         real_estate_telemetry or {},
+        mortgage_interest_by_property_paise=mortgage_interest_by_prop,
         sec_54_by_property_paise=sec_54_by_property_paise,
         sec_54ec_by_property_paise=sec_54ec_by_property_paise,
         financial_year=financial_year,
@@ -335,10 +351,19 @@ def compute_full_statutory_tax(
         else inp.business_professional_gross_paise
     )
     if re_tax.rentals:
-        hp_gross_net = max(0, re_tax.total_net_house_property_income_paise)
+        raw_hp_income = re_tax.total_net_house_property_income_paise
     else:
         nav = max(0, inp.house_property_rental_income_paise - inp.house_property_municipal_tax_paise)
-        hp_gross_net = max(0, nav - round(nav * 30 / 100))
+        raw_hp_income = max(0, nav - round(nav * 30 / 100))
+
+    # House property loss set-off: up to ₹2L in Old Regime, disallowed (₹0) in New Regime (Sec 115BAC)
+    hp_new_income = max(0, raw_hp_income)
+    hp_old_income = max(-rupees(2_00_000), raw_hp_income)
+
+    # Short-term real estate gains are taxed at normal slab rates
+    stcg_property_slab = sum(
+        s.raw_gain_paise for s in re_tax.sales if s.recommended_method == "SLAB_STCG"
+    )
 
     other_sources = (
         deposits.total_fy_deposit_interest_paise
@@ -347,9 +372,11 @@ def compute_full_statutory_tax(
         + inp.other_income_paise
         + max(0, cg.stcg_slab_paise)
     )
-    normal_gross = inp.salary_gross_paise + business_taxable + hp_gross_net + other_sources
+    normal_gross_new = inp.salary_gross_paise + business_taxable + hp_new_income + stcg_property_slab + other_sources
+    normal_gross_old = inp.salary_gross_paise + business_taxable + hp_old_income + stcg_property_slab + other_sources
+    normal_gross = normal_gross_new
 
-    # Deductions (Old Regime)
+    # Deductions (Old Regime) — exclude let-out linked mortgage interest from self-occupied 24(b)
     old_std = fy_rules.old_regime.standard_deduction_paise if inp.is_salaried else 0
     new_std = fy_rules.new_regime.standard_deduction_paise if inp.is_salaried else 0
     sec_80c = min(loans.home_loan_principal_repaid_paise + inp.deduction_80c_other_paise, limits.sec_80c_max_paise)
@@ -359,7 +386,8 @@ def compute_full_statutory_tax(
     )
     sec_80d = min(inp.deduction_80d_self_paise, self_80d_cap) + min(inp.deduction_80d_parents_paise, parents_80d_cap)
     sec_80ccd1b = min(inp.deduction_80ccd1b_nps_paise, limits.sec_80ccd1b_max_paise)
-    sec_24b = loans.sec_24b_deduction_old_paise
+    remaining_self_occ_interest = max(0, loans.home_loan_interest_paid_paise - let_out_home_loan_interest)
+    sec_24b = min(remaining_self_occ_interest, limits.sec_24b_self_occupied_max_paise)
     sec_80e = loans.sec_80e_deduction_old_paise
     sec_80tta_ttb = deposits.sec_80tta_deduction_old_paise + deposits.sec_80ttb_deduction_old_paise
 
@@ -377,15 +405,22 @@ def compute_full_statutory_tax(
     total_old_ded = sum(ded_map.values())
 
     special_rate_tax = cg.total_special_rate_tax_paise + re_tax.total_property_capital_gains_tax_paise
+    ltcg_property_special = sum(
+        max(0, (s.indexed_gain_paise or 0) - s.sec_54_exemption_paise - s.sec_54ec_exemption_paise)
+        if s.recommended_method == "20%_WITH_INDEXATION"
+        else s.net_taxable_gain_no_index_paise
+        for s in re_tax.sales
+        if s.is_long_term
+    )
     special_income = (
         cg.net_stcg_111a_paise
         + cg.taxable_ltcg_112a_paise
         + max(0, cg.ltcg_other_paise)
-        + sum(s.net_taxable_gain_no_index_paise for s in re_tax.sales if s.is_long_term)
+        + ltcg_property_special
     )
 
-    new_res = _compute_single_regime(normal_gross, new_std, special_rate_tax, special_income, fy_rules.new_regime)
-    old_res = _compute_single_regime(normal_gross, total_old_ded, special_rate_tax, special_income, fy_rules.old_regime)
+    new_res = _compute_single_regime(normal_gross_new, new_std, special_rate_tax, special_income, fy_rules.new_regime)
+    old_res = _compute_single_regime(normal_gross_old, total_old_ded, special_rate_tax, special_income, fy_rules.old_regime)
 
     recommended = "NEW" if new_res.total_tax_paise <= old_res.total_tax_paise else "OLD"
     chosen_tax = new_res.total_tax_paise if recommended == "NEW" else old_res.total_tax_paise
@@ -412,9 +447,9 @@ def compute_full_statutory_tax(
 
     income_heads = {
         "salary": inp.salary_gross_paise,
-        "house_property": hp_gross_net,
+        "house_property": hp_new_income if recommended == "NEW" else hp_old_income,
         "business_profession": business_taxable,
-        "capital_gains": special_income,
+        "capital_gains": special_income + stcg_property_slab,
         "other_sources": other_sources,
     }
 
