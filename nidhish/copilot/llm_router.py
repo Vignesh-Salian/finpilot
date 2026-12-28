@@ -2,7 +2,50 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import os
-from typing import Optional
+from typing import Any, Optional
+from urllib.parse import urlparse
+
+import httpx
+
+_LOOPBACK_HOSTS = frozenset({"localhost", "127.0.0.1", "::1", "[::1]"})
+
+
+def is_loopback_url(url: str) -> bool:
+    """Strictly allow only loopback hosts for per-request local LLM overrides (prevents SSRF)."""
+    try:
+        parsed = urlparse(url.strip())
+    except ValueError:
+        return False
+    if parsed.scheme not in ("http", "https"):
+        return False
+    host = (parsed.hostname or "").lower()
+    return host in _LOOPBACK_HOSTS
+
+
+def probe_local_llm(base_url: str = "http://localhost:11434/v1", timeout: float = 1.0) -> dict[str, Any]:
+    """Check if local Ollama / LM Studio is running on localhost (Zero API keys)."""
+    cleaned = base_url.strip().rstrip("/")
+    if not is_loopback_url(cleaned):
+        return {
+            "reachable": False,
+            "base_url": cleaned,
+            "models": [],
+            "error": "Only loopback URLs (localhost / 127.0.0.1) are permitted for local AI.",
+        }
+    models_url = cleaned if cleaned.endswith("/models") else f"{cleaned}/models"
+    try:
+        resp = httpx.get(models_url, timeout=timeout)
+        resp.raise_for_status()
+        payload = resp.json()
+        raw_models = payload.get("data") or payload.get("models") or []
+        names = [
+            str(m.get("id") or m.get("name"))
+            for m in raw_models
+            if isinstance(m, dict) and (m.get("id") or m.get("name"))
+        ]
+        return {"reachable": True, "base_url": cleaned, "models": names, "error": None}
+    except Exception as exc:
+        return {"reachable": False, "base_url": cleaned, "models": [], "error": str(exc)}
 
 
 @dataclass(frozen=True)
@@ -40,7 +83,7 @@ class LLMRouterConfig:
 
 
 class FreeLLMRouter:
-    """OpenAI-compatible router supporting free Gemini, Groq, local Ollama, or deterministic mode."""
+    """Zero-lock-in router supporting Deterministic, Local Ollama/LM Studio, or env-configured free APIs."""
 
     def __init__(self, config: Optional[LLMRouterConfig] = None) -> None:
         self.config = config or LLMRouterConfig.from_env()
@@ -53,25 +96,50 @@ class FreeLLMRouter:
             return True
         return bool(self.config.api_key)
 
-    def synthesize(self, system_prompt: str, scrubbed_user_prompt: str, fallback_text: str) -> tuple[str, str]:
-        """Return (response_text, provider_used). Falls back safely to deterministic output on error."""
-        if not self.is_llm_active:
+    def synthesize_chat(
+        self,
+        messages: list[dict[str, str]],
+        fallback_text: str,
+        local_llm_url: Optional[str] = None,
+        local_llm_model: Optional[str] = None,
+    ) -> tuple[str, str]:
+        """Run multi-turn chat against loopback local AI (preferred) or env config; fall back cleanly."""
+        if local_llm_url:
+            if not is_loopback_url(local_llm_url):
+                raise ValueError("local_llm_url must be a loopback address (localhost / 127.0.0.1).")
+            base_url = local_llm_url.strip().rstrip("/")
+            model = (local_llm_model or os.getenv("OLLAMA_MODEL", "qwen2.5:7b")).strip()
+            api_key = "local-no-key"
+            label = f"local:{model}"
+        elif self.is_llm_active:
+            base_url = self.config.base_url
+            model = self.config.model
+            api_key = self.config.api_key
+            label = f"{self.config.provider}:{model}"
+        else:
             return fallback_text, "deterministic"
+
         try:
             from openai import OpenAI
 
-            client = OpenAI(base_url=self.config.base_url, api_key=self.config.api_key, timeout=15.0)
+            client = OpenAI(base_url=base_url, api_key=api_key, timeout=20.0)
             completion = client.chat.completions.create(
-                model=self.config.model,
-                messages=[
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": scrubbed_user_prompt},
-                ],
-                temperature=0.1,
+                model=model,
+                messages=messages,  # type: ignore[arg-type]
+                temperature=0.15,
             )
             content = completion.choices[0].message.content
             if content and content.strip():
-                return content.strip(), f"{self.config.provider}:{self.config.model}"
+                return content.strip(), label
         except Exception:
             pass
         return fallback_text, "deterministic_fallback"
+
+    def synthesize(self, system_prompt: str, scrubbed_user_prompt: str, fallback_text: str) -> tuple[str, str]:
+        return self.synthesize_chat(
+            messages=[
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": scrubbed_user_prompt},
+            ],
+            fallback_text=fallback_text,
+        )

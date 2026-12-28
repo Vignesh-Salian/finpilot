@@ -6,7 +6,7 @@ from typing import Any
 
 from mcp.server.fastmcp import FastMCP
 
-from nidhish.copilot import PersonalCACopilot, ProactiveAlertEngine
+from nidhish.copilot import PersonalCACopilot, ProactiveAlertEngine, SavingsOptimizer
 from nidhish.integrations import VigneshCFOClient
 from nidhish.rule_updater import VersionedRuleStore
 from nidhish.tax_engine.calculator import compare_regimes
@@ -27,6 +27,7 @@ def create_mcp_server(db_path: str = ":memory:") -> FastMCP:
     cfo_client = VigneshCFOClient()
     copilot = PersonalCACopilot(cfo_client=cfo_client)
     alerts_engine = ProactiveAlertEngine()
+    savings_optimizer = SavingsOptimizer()
 
     @mcp.tool()
     def finpilot_compare_tax_regimes(
@@ -151,6 +152,42 @@ def create_mcp_server(db_path: str = ":memory:") -> FastMCP:
             "active_rules": [r.to_dict() for r in store.list_rules()],
             "section_crosswalk": SECTION_CROSSWALK,
         }
+
+    @mcp.tool()
+    def finpilot_get_savings_plan(
+        salary_gross_rupees: int = 1_800_000,
+        financial_year: str = "FY 2026-27",
+    ) -> dict[str, Any]:
+        """Get ranked 6-Pillar Money-Saving Plan across budgets, subscriptions, debt, emergency fund & taxes."""
+        bundle = cfo_client.fetch_intelligence_bundle(allow_demo_fallback=True)
+        rep = compute_full_statutory_tax(
+            FiveHeadIncomeInput(salary_gross_paise=rupees(salary_gross_rupees)),
+            deposits_telemetry=bundle.deposits_telemetry,
+            investments_telemetry=bundle.investments_telemetry,
+            real_estate_telemetry=bundle.real_estate_telemetry,
+            loans_telemetry=bundle.loans_telemetry,
+            financial_year=financial_year,
+            portfolio_overview=bundle.portfolio_overview,
+        )
+        return savings_optimizer.build_plan(bundle, rep).to_dict()
+
+    @mcp.tool()
+    def finpilot_get_scrubbed_dossier(
+        salary_gross_rupees: int = 1_800_000,
+        financial_year: str = "FY 2026-27",
+    ) -> str:
+        """Return a Zero-PII anonymized financial dossier ready for any AI assistant (no keys needed)."""
+        bundle = cfo_client.fetch_intelligence_bundle(allow_demo_fallback=True)
+        rep = compute_full_statutory_tax(
+            FiveHeadIncomeInput(salary_gross_paise=rupees(salary_gross_rupees)),
+            deposits_telemetry=bundle.deposits_telemetry,
+            investments_telemetry=bundle.investments_telemetry,
+            real_estate_telemetry=bundle.real_estate_telemetry,
+            loans_telemetry=bundle.loans_telemetry,
+            financial_year=financial_year,
+            portfolio_overview=bundle.portfolio_overview,
+        )
+        return savings_optimizer.build_plan(bundle, rep).scrubbed_prompt_dossier
 
     @mcp.resource("finpilot://tax-rules/status")
     def tax_rules_status_resource() -> str:

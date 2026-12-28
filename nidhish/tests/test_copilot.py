@@ -50,6 +50,24 @@ class TestCopilot(unittest.TestCase):
         self.assertIn("alert_fd_loan_arbitrage", ids)
         self.assertIn("alert_ltcg_112a_harvest", ids)
 
+    def test_savings_intent_and_loopback_ssrf_guard(self):
+        res = self.copilot.ask(
+            "Where can I save money this year?",
+            bundle=self.bundle,
+            history=[{"role": "user", "content": "Hi"}, {"role": "assistant", "content": "Hello"}],
+        )
+        self.assertEqual(res.question_category, "SAVINGS_OPTIMIZER_6_PILLARS")
+        self.assertTrue(any(w["type"] == "savings_plan" for w in res.widgets))
+        self.assertIn("Food & Dining", res.scrubbed_prompt_sent)
+
+        # Non-loopback URL MUST be rejected (prevents SSRF)
+        with self.assertRaises(ValueError):
+            self.copilot.ask(
+                "Where can I save money?",
+                bundle=self.bundle,
+                local_llm_url="https://evil.example.com/v1",
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

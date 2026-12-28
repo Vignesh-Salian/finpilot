@@ -17,6 +17,8 @@ class TestMCPServer(unittest.TestCase):
             "finpilot_proactive_tax_alerts",
             "finpilot_ask_personal_ca",
             "finpilot_get_active_tax_rules",
+            "finpilot_get_savings_plan",
+            "finpilot_get_scrubbed_dossier",
         }
         self.assertTrue(expected.issubset(names))
 

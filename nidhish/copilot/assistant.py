@@ -6,6 +6,7 @@ from typing import Any, Optional
 
 from nidhish.copilot.llm_router import FreeLLMRouter
 from nidhish.copilot.proactive_alerts import ProactiveAlertEngine
+from nidhish.copilot.savings_optimizer import SavingsOptimizer
 from nidhish.integrations.cfo_client import (
     CFOIntelligenceBundle,
     VigneshCFOClient,
@@ -43,6 +44,7 @@ class CopilotResponse:
     cfo_7part_card: Optional[dict[str, str]]
     widgets: list[dict[str, Any]]
     citations: list[str]
+    scrubbed_prompt_sent: str = ""
     disclaimer: str = CA_DISCLAIMER
 
     def to_dict(self) -> dict[str, Any]:
@@ -128,6 +130,7 @@ class PersonalCACopilot:
         self.llm_router = llm_router or FreeLLMRouter()
         self.scrubber = PIIScrubber()
         self.alert_engine = ProactiveAlertEngine()
+        self.savings_optimizer = SavingsOptimizer()
 
     def ask(
         self,
@@ -136,6 +139,9 @@ class PersonalCACopilot:
         financial_year: str = "FY 2026-27",
         bundle: Optional[CFOIntelligenceBundle] = None,
         extra_names: tuple[str, ...] = (),
+        history: Optional[list[dict[str, str]]] = None,
+        local_llm_url: Optional[str] = None,
+        local_llm_model: Optional[str] = None,
     ) -> CopilotResponse:
         # 1. Hard-block secrets & scrub PII BEFORE any tool/LLM processing
         redaction = self.scrubber.scrub(question, extra_names=extra_names)
@@ -164,6 +170,7 @@ class PersonalCACopilot:
         nw = cfo.net_worth
         cf = cfo.cash_flow
         alerts = self.alert_engine.evaluate(cfo, tax_rep)
+        savings_plan = self.savings_optimizer.build_plan(cfo, tax_rep)
         widgets: list[dict[str, Any]] = []
         card_7part: Optional[dict[str, str]] = None
         citations = [tax_rep.source_citation, tax_rep.act_reference]
@@ -236,6 +243,34 @@ class PersonalCACopilot:
                     "bars": [
                         {"label": "FD/RD Interest Earned", "value_paise": dep_int, "display": _fmt_inr(dep_int)},
                         {"label": "Loan Interest Paid", "value_paise": loan_int, "display": _fmt_inr(loan_int)},
+                    ],
+                }
+            )
+        elif any(k in q_low for k in ("where can", "save money", "saving", "budget", "cut", "waste", "optimize")):
+            cat = "SAVINGS_OPTIMIZER_6_PILLARS"
+            top_recs = savings_plan.recommendations[:4]
+            top_lines = "; ".join(
+                f"{r.title} ({_fmt_inr(r.annual_savings_paise)}/yr)" for r in top_recs
+            )
+            fallback = (
+                f"Identified {_fmt_inr(savings_plan.total_potential_annual_savings_paise)}/yr in total potential "
+                f"savings & wealth-building moves across your 6 pillars (savings rate: {savings_plan.savings_rate_pct:.1f}%, "
+                f"emergency runway: {savings_plan.emergency_runway_months:.1f} months). Top actions: {top_lines}."
+            )
+            if top_recs:
+                card_7part = top_recs[0].cfo_7part_card
+            widgets.append(
+                {
+                    "type": "savings_plan",
+                    "title": f"Top Money-Saving Moves ({_fmt_inr(savings_plan.total_potential_annual_savings_paise)}/yr potential)",
+                    "items": [
+                        {
+                            "pillar": r.pillar,
+                            "priority": r.priority,
+                            "title": r.title,
+                            "annual_savings": _fmt_inr(r.annual_savings_paise),
+                        }
+                        for r in savings_plan.recommendations[:6]
                     ],
                 }
             )
@@ -314,9 +349,26 @@ class PersonalCACopilot:
             if alerts:
                 card_7part = alerts[0].cfo_7part_card
 
-        # 4. Optional LLM phrasing over strictly scrubbed prompt + deterministic facts
-        prompt = f"User question (PII scrubbed): {redaction.scrubbed_text}\nVerified deterministic facts:\n{fallback}"
-        answer_text, provider_used = self.llm_router.synthesize(SYSTEM_PROMPT, prompt, fallback)
+        # 4. Build multi-turn messages over strictly scrubbed PII-free dossier + verified facts
+        scrubbed_prompt = (
+            f"User question (PII scrubbed): {redaction.scrubbed_text}\n\n"
+            f"Verified deterministic answer:\n{fallback}\n\n"
+            f"Full anonymized financial dossier:\n{savings_plan.scrubbed_prompt_dossier}"
+        )
+        chat_messages: list[dict[str, str]] = [{"role": "system", "content": SYSTEM_PROMPT}]
+        for turn in (history or [])[-6:]:
+            role = "assistant" if turn.get("role") == "assistant" else "user"
+            txt = str(turn.get("content", "")).strip()
+            if txt:
+                chat_messages.append({"role": role, "content": self.scrubber.scrub(txt, extra_names=extra_names).scrubbed_text})
+        chat_messages.append({"role": "user", "content": scrubbed_prompt})
+
+        answer_text, provider_used = self.llm_router.synthesize_chat(
+            messages=chat_messages,
+            fallback_text=fallback,
+            local_llm_url=local_llm_url,
+            local_llm_model=local_llm_model,
+        )
         answer_text = self.scrubber.restore(answer_text, redaction.replacements)
 
         return CopilotResponse(
@@ -324,8 +376,9 @@ class PersonalCACopilot:
             answer=answer_text,
             provider_used=provider_used,
             data_source=cfo.source,
-            pii_redactions=redaction.total_redactions,
+            pii_redactions=redaction.total_redactions + savings_plan.pii_redactions,
             cfo_7part_card=card_7part,
             widgets=widgets,
             citations=citations,
+            scrubbed_prompt_sent=scrubbed_prompt,
         )
