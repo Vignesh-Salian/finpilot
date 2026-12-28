@@ -17,6 +17,8 @@ import { InMemoryPropertyRepository } from './repositories/property.repository';
 import { PropertyService } from './services/property.service';
 import { InMemoryLoanRepository } from './repositories/loan.repository';
 import { LoanService } from './services/loan.service';
+import { InMemoryNetWorthRepository } from './repositories/net-worth.repository';
+import { NetWorthService } from './services/net-worth.service';
 import { CompositeBankLogoResolver } from './services/bank-logo-resolver';
 import { loadEnv, getLogoDevPublishableToken, getLogoDevSecretKey } from './config/env';
 import {
@@ -100,6 +102,15 @@ export function createApp() {
     bankRepo,
     bankLogoResolver,
     propertyRepo
+  );
+  const netWorthRepo = new InMemoryNetWorthRepository();
+  const netWorthService = new NetWorthService(
+    netWorthRepo,
+    accountRepo,
+    depositService,
+    investmentService,
+    propertyService,
+    loanService
   );
 
   // Seed standard dev accounts: link HDFC Savings to HDFC Bank, leave Cash Wallet unlinked
@@ -1387,33 +1398,58 @@ export function createApp() {
     }
   });
 
-  // 17. Derived Net Worth Summary (Liquid Accounts + Deposits + Investments + Real Estate - Liabilities)
+  // 17. Unified Net Worth Engine, Historical Snapshots & External Tax Provision (Milestone 9 / Step 10)
   app.get('/api/net-worth', (req: Request, res: Response) => {
     try {
       const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
         ? req.query.asOfDate.trim()
         : undefined;
-      const invSummary = investmentService.getPortfolioOverview({ asOfDate }).summary;
-      const propSummary = propertyService.getPropertiesOverview({ asOfDate }).summary;
-      const loanSummary = loanService.getLoansOverview({ asOfDate }).summary;
-      res.json(
-        depositService.getNetWorthSummary(
-          asOfDate,
-          {
-            investedPaise: invSummary.totalInvestedCostPaise,
-            currentValuePaise: invSummary.totalCurrentValuePaise,
-            unrealizedPnlPaise: invSummary.totalUnrealizedPnlPaise
-          },
-          {
-            costBasisPaise: propSummary.totalCostBasisPaise,
-            currentValuePaise: propSummary.totalCurrentValuePaise,
-            unrealizedGainPaise: propSummary.totalUnrealizedGainPaise
-          },
-          {
-            totalOutstandingPrincipalPaise: loanSummary.totalOutstandingPrincipalPaise
-          }
-        )
-      );
+      res.json(netWorthService.getUnifiedNetWorth(asOfDate));
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/net-worth/snapshots', (req: Request, res: Response) => {
+    try {
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+      res.json(netWorthService.getSnapshots(asOfDate));
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.post('/api/net-worth/snapshots', (req: Request, res: Response) => {
+    try {
+      const snapshot = netWorthService.captureSnapshot(req.body || {});
+      res.status(201).json(snapshot);
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.delete('/api/net-worth/snapshots/:id', (req: Request, res: Response) => {
+    try {
+      netWorthService.deleteSnapshot(req.params.id as string);
+      res.json({ success: true });
+    } catch (err: any) {
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.patch('/api/net-worth/tax-provision', (req: Request, res: Response) => {
+    try {
+      const amountPaise = req.body?.accruedTaxProvisionPaise;
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+      res.json(netWorthService.setAccruedTaxProvision(amountPaise, asOfDate));
     } catch (err: any) {
       if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
       res.status(500).json({ error: 'Internal server error' });
@@ -1433,6 +1469,7 @@ export function createApp() {
     investmentService,
     propertyService,
     loanService,
+    netWorthService,
     accountRepo,
     categoryRepo,
     transactionRepo,
@@ -1443,6 +1480,7 @@ export function createApp() {
     depositRepo,
     investmentRepo,
     propertyRepo,
-    loanRepo
+    loanRepo,
+    netWorthRepo
   };
 }
