@@ -4510,11 +4510,70 @@
       background: var(--surface-subtle);
       border: 1px solid var(--border-subtle);
       border-radius: 14px;
-      padding: 14px 14px 10px 10px;
+      padding: 14px 16px 12px 16px;
       display: flex;
       flex-direction: column;
-      justify-content: center;
+      justify-content: space-between;
+      gap: 10px;
       min-width: 0;
+    }
+    .nw-ticker-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .nw-ticker-readout {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .nw-ticker-value {
+      font-size: clamp(20px, 2vw, 24px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-bright);
+      line-height: 1.1;
+    }
+    .nw-ticker-value .paise-dec {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .nw-ticker-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .nw-ticker-delta {
+      display: inline-flex;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--pill-inactive-bg);
+      color: var(--pill-inactive-text);
+      white-space: nowrap;
+    }
+    .nw-ticker-delta.is-pos {
+      background: var(--pill-green-bg);
+      color: var(--income);
+    }
+    .nw-ticker-delta.is-neg {
+      background: var(--pill-red-bg);
+      color: var(--pill-red-text);
+    }
+    .nw-ticker-date-tag {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
     .nw-traj-summary-rail {
       background: var(--obsidian);
@@ -4601,18 +4660,13 @@
     }
     .nw-chart-svg {
       width: 100%;
-      height: 224px;
+      height: 266px;
       display: block;
       overflow: visible;
+      user-select: none;
     }
-    .nw-chart-bar {
-      transition: opacity 0.16s ease, filter 0.16s ease;
-      cursor: pointer;
-    }
-    .nw-chart-bar:hover,
-    .nw-chart-bar:focus {
-      opacity: 0.88;
-      outline: none;
+    .nw-chart-scrub-layer {
+      cursor: crosshair;
     }
     .nw-chart-node-hit {
       cursor: pointer;
@@ -5566,13 +5620,24 @@
             <div class="nw-traj-heading">Net Worth <span class="heading-muted">Trajectory</span></div>
             <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 3px;" id="nw-trajectory-caption">Capture periodic snapshots to track wealth velocity over time</div>
           </div>
-          <div class="segmented-switch-track" id="nw-scale-tabs" style="display: none;">
-            <button type="button" class="segmented-switch-btn active" data-scale="ZOOMED" onclick="setNwChartScaleMode('ZOOMED')">Zoomed</button>
-            <button type="button" class="segmented-switch-btn" data-scale="ZERO" onclick="setNwChartScaleMode('ZERO')">From ₹0</button>
-          </div>
         </div>
         <div class="nw-traj-split" id="nw-traj-split">
-          <div class="nw-chart-stage" id="nw-trajectory-chart-container"></div>
+          <div class="nw-chart-stage">
+            <div class="nw-ticker-header" id="nw-ticker-header" style="display: none;">
+              <div class="nw-ticker-readout">
+                <div class="nw-ticker-value" id="nw-ticker-value">₹ ••••••</div>
+                <div class="nw-ticker-meta">
+                  <span class="nw-ticker-delta" id="nw-ticker-delta">₹ ••••••</span>
+                  <span class="nw-ticker-date-tag" id="nw-ticker-date-tag"></span>
+                </div>
+              </div>
+              <div class="segmented-switch-track" id="nw-scale-tabs" style="display: none;">
+                <button type="button" class="segmented-switch-btn active" data-scale="ZOOMED" onclick="setNwChartScaleMode('ZOOMED')">Zoomed</button>
+                <button type="button" class="segmented-switch-btn" data-scale="ZERO" onclick="setNwChartScaleMode('ZERO')">From ₹0</button>
+              </div>
+            </div>
+            <div id="nw-trajectory-chart-container"></div>
+          </div>
           <aside class="nw-traj-summary-rail" id="nw-traj-summary-rail" aria-label="Latest Checkpoint Summary"></aside>
         </div>
         <div class="nw-snapshot-list" id="nw-snapshots-list"></div>
@@ -14598,6 +14663,113 @@
     renderUnifiedNetWorth();
   }
 
+  function updateNwTickerHeader(idx) {
+    const pt = nwChartPoints[idx];
+    const basePt = nwChartPoints[0];
+    if (!pt || !basePt) return;
+
+    const valEl = document.getElementById('nw-ticker-value');
+    const deltaEl = document.getElementById('nw-ticker-delta');
+    const dateTagEl = document.getElementById('nw-ticker-date-tag');
+
+    if (valEl) {
+      valEl.innerHTML = formatPaiseEditorialHtml(pt.snap.netWorthPaise || 0);
+    }
+
+    const baseDateShort = formatShortSnapshotDate(basePt.snap.snapshotDate, false);
+    const ptDateShort = formatShortSnapshotDate(pt.snap.snapshotDate, false);
+    const diffFromBase = pt.snap.netWorthPaise - basePt.snap.netWorthPaise;
+
+    if (deltaEl) {
+      if (idx === 0) {
+        deltaEl.className = 'nw-ticker-delta';
+        deltaEl.textContent = showCardBalances ? `Baseline • ${baseDateShort}` : `Baseline • ${baseDateShort}`;
+      } else if (!showCardBalances) {
+        deltaEl.className = 'nw-ticker-delta';
+        deltaEl.textContent = `₹ •••••• vs ${baseDateShort}`;
+      } else {
+        const cls = diffFromBase > 0 ? 'is-pos' : (diffFromBase < 0 ? 'is-neg' : '');
+        const pctRaw = Math.abs(basePt.snap.netWorthPaise) > 0
+          ? ((diffFromBase * 100) / Math.abs(basePt.snap.netWorthPaise))
+          : 0;
+        const pctSign = pctRaw > 0 ? '+' : (pctRaw < 0 ? '−' : '');
+        const pctText = `${pctSign}${Math.abs(pctRaw).toFixed(2)}%`;
+        deltaEl.className = `nw-ticker-delta ${cls}`;
+        deltaEl.textContent = `${diffFromBase > 0 ? '+' : ''}${formatPaise(diffFromBase)} (${pctText}) vs ${baseDateShort}`;
+      }
+    }
+
+    if (dateTagEl) {
+      const isLatest = idx === nwChartPoints.length - 1;
+      dateTagEl.textContent = isLatest ? `As of ${ptDateShort}` : pt.snap.snapshotDate;
+    }
+  }
+
+  function highlightNwChartPoint(idx, showCrosshair = true) {
+    const pt = nwChartPoints[idx];
+    const basePt = nwChartPoints[0];
+    if (!pt || !basePt) return;
+
+    updateNwTickerHeader(idx);
+
+    const crosshairEl = document.getElementById('nw-crosshair-line');
+    const ringEl = document.getElementById('nw-active-dot-ring');
+    const coreEl = document.getElementById('nw-active-dot-core');
+
+    const diffFromBase = pt.snap.netWorthPaise - basePt.snap.netWorthPaise;
+    const dotColor = !showCardBalances
+      ? '#6b7280'
+      : (diffFromBase > 0 ? '#16a34a' : (diffFromBase < 0 ? '#ef4444' : 'var(--text-bright)'));
+
+    if (ringEl && coreEl) {
+      ringEl.setAttribute('cx', String(pt.x));
+      ringEl.setAttribute('cy', String(pt.y));
+      ringEl.setAttribute('stroke', dotColor);
+      ringEl.setAttribute('fill', dotColor);
+      coreEl.setAttribute('cx', String(pt.x));
+      coreEl.setAttribute('cy', String(pt.y));
+      coreEl.setAttribute('fill', dotColor);
+    }
+
+    if (crosshairEl) {
+      if (showCrosshair) {
+        crosshairEl.setAttribute('x1', String(pt.x));
+        crosshairEl.setAttribute('x2', String(pt.x));
+        crosshairEl.setAttribute('opacity', '0.85');
+      } else {
+        crosshairEl.setAttribute('opacity', '0');
+      }
+    }
+  }
+
+  function scrubNwChart(e) {
+    if (!nwChartPoints || nwChartPoints.length === 0) return;
+    const svg = document.getElementById('nw-chart-svg');
+    if (!svg) return;
+    const rect = svg.getBoundingClientRect();
+    if (!rect.width) return;
+    const svgW = nwChartPoints[0].svgW || rect.width;
+    const pointerSvgX = ((e.clientX - rect.left) / rect.width) * svgW;
+
+    let nearestIdx = 0;
+    let bestDist = Infinity;
+    for (let i = 0; i < nwChartPoints.length; i++) {
+      const dist = Math.abs(nwChartPoints[i].x - pointerSvgX);
+      if (dist < bestDist) {
+        bestDist = dist;
+        nearestIdx = i;
+      }
+    }
+    highlightNwChartPoint(nearestIdx, true);
+    showNwChartTooltip(nearestIdx);
+  }
+
+  function resetNwChartScrub() {
+    if (!nwChartPoints || nwChartPoints.length === 0) return;
+    highlightNwChartPoint(nwChartPoints.length - 1, false);
+    hideNwChartTooltip();
+  }
+
   function showNwChartTooltip(idx) {
     const pt = nwChartPoints[idx];
     const tip = document.getElementById('nw-chart-tooltip');
@@ -14609,11 +14781,11 @@
     let deltaHtml = '';
     if (pt.deltaPaise !== null) {
       if (!showCardBalances) {
-        deltaHtml = `<div class="nw-tooltip-row"><span class="nw-tooltip-lbl">vs Prior</span><span class="nw-tooltip-val">₹ ••••••</span></div>`;
+        deltaHtml = `<div class="nw-tooltip-row"><span class="nw-tooltip-lbl">Δ vs Prior</span><span class="nw-tooltip-val">₹ ••••••</span></div>`;
       } else {
         const d = pt.deltaPaise;
         const dColor = d > 0 ? '#86efac' : (d < 0 ? '#fca5a5' : '#ffffff');
-        deltaHtml = `<div class="nw-tooltip-row"><span class="nw-tooltip-lbl">vs Prior</span><span class="nw-tooltip-val" style="color: ${dColor};">${d > 0 ? '+' : ''}${formatPaise(d)}</span></div>`;
+        deltaHtml = `<div class="nw-tooltip-row"><span class="nw-tooltip-lbl">Δ vs Prior</span><span class="nw-tooltip-val" style="color: ${dColor};">${d > 0 ? '+' : ''}${formatPaise(d)}</span></div>`;
       }
     }
 
@@ -14623,20 +14795,25 @@
         ${s.note ? `<span style="color: #a1a1aa; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 130px;">${escapeHtml(s.note)}</span>` : ''}
       </div>
       <div class="nw-tooltip-row"><span class="nw-tooltip-lbl">Net Worth</span><span class="nw-tooltip-val">${maskVal(s.netWorthPaise)}</span></div>
+      ${deltaHtml}
       <div class="nw-tooltip-row"><span class="nw-tooltip-lbl">Assets</span><span class="nw-tooltip-val">${maskVal(s.totalAssetsPaise)}</span></div>
       <div class="nw-tooltip-row"><span class="nw-tooltip-lbl">Liabilities</span><span class="nw-tooltip-val">${maskVal(s.totalLiabilitiesPaise)}</span></div>
       <div class="nw-tooltip-row"><span class="nw-tooltip-lbl">Tax Provision</span><span class="nw-tooltip-val">${maskVal(s.accruedTaxProvisionPaise)}</span></div>
-      ${deltaHtml}
     `;
 
     const wrapRect = wrap.getBoundingClientRect();
     const xPct = pt.x / pt.svgW;
     const yPct = pt.y / pt.svgH;
-    const leftPx = Math.min(Math.max(115, xPct * wrapRect.width), Math.max(115, wrapRect.width - 115));
-    const topPx = Math.max(10, yPct * wrapRect.height - 12);
+    // Place tooltip opposite the hovered node horizontally so it never blocks the active dot or crosshair
+    const pxX = xPct * wrapRect.width;
+    const preferLeft = pxX > wrapRect.width * 0.58;
+    const leftPx = preferLeft
+      ? Math.max(12, pxX - 236)
+      : Math.min(Math.max(12, pxX + 16), Math.max(12, wrapRect.width - 232));
+    const topPx = Math.min(Math.max(8, yPct * wrapRect.height - 28), Math.max(8, wrapRect.height - 148));
     tip.style.left = `${leftPx}px`;
     tip.style.top = `${topPx}px`;
-    tip.style.transform = yPct < 0.48 ? 'translate(-50%, 18px)' : 'translate(-50%, -100%)';
+    tip.style.transform = 'none';
     tip.classList.add('is-visible');
   }
 
@@ -14820,14 +14997,18 @@
       }
     }
 
-    // Historical Trajectory Editorial Column Chart + Matte-Black Highlight Rail + Snapshot History
+    // Historical Trajectory Stock-Market Ticker + Split-Baseline Curve + Mini Δ Sub-Track + Matte-Black Rail
     const chartEl = document.getElementById('nw-trajectory-chart-container');
+    const tickerHeaderEl = document.getElementById('nw-ticker-header');
     const railEl = document.getElementById('nw-traj-summary-rail');
     const splitEl = document.getElementById('nw-traj-split');
     const listEl = document.getElementById('nw-snapshots-list');
     const capEl = document.getElementById('nw-trajectory-caption');
     const scaleTabsEl = document.getElementById('nw-scale-tabs');
 
+    if (tickerHeaderEl) {
+      tickerHeaderEl.style.display = snaps.length >= 2 ? 'flex' : 'none';
+    }
     if (scaleTabsEl) {
       scaleTabsEl.style.display = snaps.length >= 2 ? 'inline-flex' : 'none';
       scaleTabsEl.querySelectorAll('.segmented-switch-btn').forEach(btn => {
@@ -14841,7 +15022,7 @@
         : 'Capture periodic snapshots to track wealth velocity over time';
     }
 
-    // Matte-Black Executive Highlight Rail
+    // Matte-Black Executive Highlight Rail (shows Latest Change vs previous checkpoint)
     if (railEl) {
       if (snaps.length === 0) {
         if (splitEl) splitEl.style.gridTemplateColumns = '1fr';
@@ -14851,22 +15032,26 @@
         railEl.style.display = 'flex';
         const latestSnap = snaps[snaps.length - 1];
         const prevSnap = snaps.length >= 2 ? snaps[snaps.length - 2] : null;
-        const periodDelta = prevSnap ? (latestSnap.netWorthPaise - prevSnap.netWorthPaise) : null;
+        const latestDelta = prevSnap ? (latestSnap.netWorthPaise - prevSnap.netWorthPaise) : null;
         const latestObl = (latestSnap.totalLiabilitiesPaise || 0) + (latestSnap.accruedTaxProvisionPaise || 0);
 
         let deltaText = '—';
         let deltaCls = '';
         let deltaSub = 'Capture 2+ checkpoints to compare';
-        if (periodDelta !== null) {
+        if (latestDelta !== null) {
           if (!showCardBalances) {
             deltaText = '₹ ••••••';
             deltaCls = '';
             deltaSub = `vs ${prevSnap.snapshotDate}`;
           } else {
-            deltaText = `${periodDelta > 0 ? '+' : ''}${formatPaise(periodDelta)}`;
-            deltaCls = periodDelta > 0 ? 'is-pos' : (periodDelta < 0 ? 'is-neg' : '');
+            deltaText = `${latestDelta > 0 ? '+' : ''}${formatPaise(latestDelta)}`;
+            deltaCls = latestDelta > 0 ? 'is-pos' : (latestDelta < 0 ? 'is-neg' : '');
+            const pctRaw = Math.abs(prevSnap.netWorthPaise) > 0
+              ? ((latestDelta * 100) / Math.abs(prevSnap.netWorthPaise))
+              : 0;
+            const pctSign = pctRaw > 0 ? '+' : (pctRaw < 0 ? '−' : '');
             const pctStr = Math.abs(prevSnap.netWorthPaise) > 0
-              ? `${periodDelta > 0 ? '+' : ''}${((periodDelta * 100) / Math.abs(prevSnap.netWorthPaise)).toFixed(2)}%`
+              ? `${pctSign}${Math.abs(pctRaw).toFixed(2)}%`
               : '';
             deltaSub = `vs ${prevSnap.snapshotDate}${pctStr ? ' (' + pctStr + ')' : ''}`;
           }
@@ -14882,7 +15067,7 @@
             <span class="nw-rail-date-pill">${escapeHtml(formatShortSnapshotDate(latestSnap.snapshotDate, true))}</span>
           </div>
           <div class="nw-rail-metric">
-            <span class="nw-rail-lbl">Period Change</span>
+            <span class="nw-rail-lbl">Latest Change</span>
             <span class="nw-rail-val ${deltaCls}">${escapeHtml(deltaText)}</span>
             <span class="nw-rail-sub">${escapeHtml(deltaSub)}</span>
           </div>
@@ -14905,54 +15090,58 @@
       if (snaps.length < 2) {
         chartEl.innerHTML = `<div style="font-size: 12px; color: var(--text-muted); padding: 18px 10px; text-align: center;">${snaps.length === 0 ? 'No balance sheet snapshots yet — click "+ Capture Snapshot" to record your first checkpoint.' : '1 snapshot recorded — capture another checkpoint in a later period to plot your trajectory.'}</div>`;
       } else {
-        const W = 580;
-        const H = 224;
-        const padLeft = 72;
-        const padRight = 24;
-        const padTop = 44; // Generous headroom for matte-black floating pill above active/latest bar
-        const padBottom = 34; // Generous footroom for centered X-axis date labels strictly below baseline
-        const plotW = W - padLeft - padRight;
-        const plotH = H - padTop - padBottom;
-        const baselineY = padTop + plotH;
+        // Measure live stage width so SVG renders edge-to-edge (1 SVG unit = 1 CSS px, zero dead margins)
+        const measuredW = chartEl.clientWidth && chartEl.clientWidth > 320
+          ? Math.round(chartEl.clientWidth)
+          : 700;
+        const W = measuredW;
+        const H = 266;
+        const padLeft = 18;
+        const padRight = 90; // Right-aligned stock-style Y-axis gutter with crisp clearance
+        const mainTop = 14;
+        const mainBottom = 186;
+        const mainH = mainBottom - mainTop;
+        const deltaTop = 198;
+        const deltaBottom = 242;
+        const deltaMidY = (deltaTop + deltaBottom) / 2; // 220
+        const deltaHalfH = (deltaBottom - deltaTop) / 2 - 4; // 18px max bar excursion
+        const plotRight = W - padRight;
+        const dataLeft = padLeft + 6;
+        const dataRight = plotRight - 8; // Keeps rightmost ringed dot & Δ bar well clear of right labels
+        const plotW = Math.max(120, dataRight - dataLeft);
+        const labelX = plotRight + 14;
 
         const vals = snaps.map(s => s.netWorthPaise);
         const minV = Math.min(...vals);
         const maxV = Math.max(...vals);
         const rawSpan = maxV - minV;
+        const baseVal = snaps[0].netWorthPaise;
 
         let yMin, yMax;
         if (nwChartScaleMode === 'ZERO') {
           yMin = Math.min(0, minV);
-          yMax = Math.max(0, maxV * 1.18);
+          yMax = Math.max(0, maxV * 1.15);
           if (yMax <= yMin) yMax = yMin + 100000;
         } else {
-          // Comfortable vertical padding (~45% below min & ~32% above max) so bars have poised, calm proportions
-          const padLow = rawSpan > 0
-            ? Math.max(rawSpan * 0.65, Math.abs(maxV) * 0.0025)
+          const padVal = rawSpan > 0
+            ? Math.max(rawSpan * 0.34, Math.abs(maxV) * 0.0018)
             : Math.max(Math.abs(maxV) * 0.05, 100000);
-          const padHigh = rawSpan > 0
-            ? Math.max(rawSpan * 0.35, Math.abs(maxV) * 0.0018)
-            : Math.max(Math.abs(maxV) * 0.05, 100000);
-          yMin = minV - padLow;
-          yMax = maxV + padHigh;
+          yMin = minV - padVal;
+          yMax = maxV + padVal;
         }
         const ySpan = Math.max(1, yMax - yMin);
 
-        // Compute centered slot X positions and rounded vertical bar geometry
-        const slotW = plotW / snaps.length;
-        const barW = Math.min(54, Math.max(18, Math.round(slotW * 0.38)));
+        const toY = (v) => Number((mainBottom - ((v - yMin) * mainH) / ySpan).toFixed(1));
+        const baseY = toY(baseVal);
 
         const coords = snaps.map((s, idx) => {
-          const cx = padLeft + slotW * (idx + 0.5);
-          const topY = baselineY - ((s.netWorthPaise - yMin) * plotH) / ySpan;
-          const clampedTopY = Math.min(baselineY - 8, Math.max(padTop + 2, topY));
+          const x = dataLeft + (idx * plotW) / Math.max(1, snaps.length - 1);
+          const y = toY(s.netWorthPaise);
           const prev = idx > 0 ? snaps[idx - 1] : null;
           const deltaPaise = prev ? (s.netWorthPaise - prev.netWorthPaise) : null;
           return {
-            x: Number(cx.toFixed(1)),
-            y: Number(clampedTopY.toFixed(1)),
-            barX: Number((cx - barW / 2).toFixed(1)),
-            barH: Number((baselineY - clampedTopY).toFixed(1)),
+            x: Number(x.toFixed(1)),
+            y,
             svgW: W,
             svgH: H,
             snap: s,
@@ -14961,83 +15150,135 @@
         });
         nwChartPoints = coords;
 
-        // 4 faint horizontal hairlines (no heavy dashed boxes) + compact left Y-axis ticks
+        // 4 subtle horizontal hairlines + right-aligned compact Y-axis ticks
         const tickCount = 4;
         let gridHtml = '';
         for (let t = 0; t < tickCount; t++) {
           const ratio = t / (tickCount - 1);
-          const gy = Number((padTop + ratio * plotH).toFixed(1));
+          const gy = Number((mainTop + ratio * mainH).toFixed(1));
           const tickValPaise = Math.round(yMax - ratio * ySpan);
           const tickLabel = showCardBalances ? formatPaiseCompact(tickValPaise, ySpan) : '••••';
-          const isBase = t === tickCount - 1;
           gridHtml += `
-            <line x1="${padLeft}" y1="${gy}" x2="${W - padRight}" y2="${gy}" stroke="var(--border)" stroke-width="1" opacity="${isBase ? '0.95' : '0.45'}"/>
-            <text x="${padLeft - 10}" y="${gy + 3.5}" text-anchor="end" font-size="10.5" fill="var(--text-muted)">${escapeHtml(tickLabel)}</text>
+            <line x1="${padLeft}" y1="${gy}" x2="${plotRight}" y2="${gy}" stroke="var(--border)" stroke-width="1" opacity="${t === tickCount - 1 ? '0.75' : '0.38'}"/>
+            <text x="${labelX}" y="${gy + 3.5}" text-anchor="start" font-size="10.5" fill="var(--text-muted)">${escapeHtml(tickLabel)}</text>
           `;
         }
 
-        // Centered short X-axis date labels strictly below baseline (auto-thin if >8 checkpoints)
+        // Dotted starting-baseline ("open/reference") line at first checkpoint in window
+        const baselineLineHtml = `
+          <line x1="${padLeft}" y1="${baseY}" x2="${plotRight}" y2="${baseY}" stroke="var(--text-dim)" stroke-width="1" stroke-dasharray="2.5 3.5" opacity="0.72"/>
+          <text x="${padLeft + 2}" y="${Math.max(mainTop + 9, baseY - 5)}" text-anchor="start" font-size="9.5" font-weight="600" fill="var(--text-dim)" opacity="0.82">Base</text>
+        `;
+
+        // Split-baseline stroke & soft area wash (emerald above baseY, coral-red below baseY; neutral slate when Hidden)
+        const linePts = coords.map(c => `${c.x},${c.y}`).join(' ');
+        const areaPts = `${coords[0].x},${baseY} ${linePts} ${coords[coords.length - 1].x},${baseY}`;
+
+        const aboveStroke = showCardBalances ? '#16a34a' : '#6b7280';
+        const belowStroke = showCardBalances ? '#ef4444' : '#6b7280';
+        const aboveGrad = showCardBalances ? '#16a34a' : '#6b7280';
+        const belowGrad = showCardBalances ? '#ef4444' : '#6b7280';
+        const washOpacity = showCardBalances ? '0.18' : '0.11';
+
+        // Mini Δ Variation sub-track directly beneath main line sharing exact X coordinates
+        const maxAbsDelta = Math.max(1, ...coords.map(c => Math.abs(c.deltaPaise || 0)));
+        const deltaTrackHtml = `
+          <line x1="${padLeft}" y1="${deltaMidY}" x2="${plotRight}" y2="${deltaMidY}" stroke="var(--border)" stroke-width="1" opacity="0.85"/>
+          <text x="${labelX}" y="${deltaMidY - 4}" text-anchor="start" font-size="10" font-weight="600" fill="var(--text-dim)">Δ step</text>
+          ${coords.map((c, idx) => {
+            if (idx === 0 || c.deltaPaise === null) {
+              return `<rect x="${Number((c.x - 4).toFixed(1))}" y="${deltaMidY - 1.5}" width="8" height="3" rx="1.5" fill="var(--text-dim)" opacity="0.45"/>`;
+            }
+            const barW = Math.min(14, Math.max(8, Math.round(plotW / (snaps.length * 14))));
+            const rawH = Math.max(4, Math.round((Math.abs(c.deltaPaise) / maxAbsDelta) * deltaHalfH));
+            const isPos = c.deltaPaise >= 0;
+            const by = isPos ? (deltaMidY - rawH) : deltaMidY;
+            const fill = !showCardBalances ? '#6b7280' : (isPos ? '#16a34a' : '#ef4444');
+            return `<rect x="${Number((c.x - barW / 2).toFixed(1))}" y="${by}" width="${barW}" height="${rawH}" rx="2.5" fill="${fill}" opacity="${showCardBalances ? '0.9' : '0.7'}"/>`;
+          }).join('')}
+        `;
+
+        // Short X-axis dates strictly below Δ variation sub-track (auto-thin when >8 checkpoints)
         const multiYear = new Set(snaps.map(s => s.snapshotDate.slice(0, 4))).size > 1;
         const labelStep = snaps.length > 8 ? Math.ceil(snaps.length / 7) : 1;
         const xLabelsHtml = coords.map((c, idx) => {
           const isEdge = idx === 0 || idx === coords.length - 1;
           if (!isEdge && idx % labelStep !== 0) return '';
+          const anchor = idx === 0 ? 'start' : (idx === coords.length - 1 ? 'end' : 'middle');
           const isLatest = idx === coords.length - 1;
-          return `<text x="${c.x}" y="${baselineY + 21}" text-anchor="middle" font-size="11" font-weight="${isLatest ? '700' : '500'}" fill="${isLatest ? 'var(--text-bright)' : 'var(--text-muted)'}">${escapeHtml(formatShortSnapshotDate(c.snap.snapshotDate, multiYear))}</text>`;
+          return `<text x="${c.x}" y="${H - 4}" text-anchor="${anchor}" font-size="10.5" font-weight="${isLatest ? '700' : '500'}" fill="${isLatest ? 'var(--text-bright)' : 'var(--text-muted)'}">${escapeHtml(formatShortSnapshotDate(c.snap.snapshotDate, multiYear))}</text>`;
         }).join('');
 
-        // Sleek rounded-top editorial column bars (latest bar #FF4F17 when visible; neutral #6b7280 when hidden)
-        const barsHtml = coords.map((c, i) => {
-          const isLast = i === coords.length - 1;
-          const barFill = showCardBalances
-            ? (isLast ? '#ff4f17' : 'var(--text-bright)')
-            : '#6b7280';
-          const barOpacity = showCardBalances ? (isLast ? '1' : '0.86') : (isLast ? '0.82' : '0.52');
-          const r = Math.min(9, Math.floor(barW / 2), Math.floor(c.barH / 2));
-          // SVG path with rounded top corners only and flat baseline sit
-          const x0 = c.barX;
-          const x1 = Number((c.barX + barW).toFixed(1));
-          const y0 = c.y;
-          const y1 = baselineY;
-          const d = `M ${x0} ${y1} L ${x0} ${y0 + r} Q ${x0} ${y0} ${x0 + r} ${y0} L ${x1 - r} ${y0} Q ${x1} ${y0} ${x1} ${y0 + r} L ${x1} ${y1} Z`;
+        // Subtle dots on all real checkpoints + ringed highlight dot on active/latest checkpoint
+        const lastPt = coords[coords.length - 1];
+        const lastDiff = lastPt.snap.netWorthPaise - baseVal;
+        const lastDotColor = !showCardBalances
+          ? '#6b7280'
+          : (lastDiff > 0 ? '#16a34a' : (lastDiff < 0 ? '#ef4444' : 'var(--text-bright)'));
+
+        const dotsHtml = coords.map((c, idx) => {
+          const dVal = c.snap.netWorthPaise - baseVal;
+          const col = !showCardBalances
+            ? '#6b7280'
+            : (dVal > 0 ? '#16a34a' : (dVal < 0 ? '#ef4444' : 'var(--text-dim)'));
           return `
-            <path class="nw-chart-bar" d="${d}" fill="${barFill}" fill-opacity="${barOpacity}" tabindex="0"
-              aria-label="${escapeHtml(c.snap.snapshotDate)} Net Worth checkpoint"
-              onmouseenter="showNwChartTooltip(${i})"
-              onmouseleave="hideNwChartTooltip()"
-              onfocus="showNwChartTooltip(${i})"
-              onblur="hideNwChartTooltip()"/>
+            <circle cx="${c.x}" cy="${c.y}" r="3.2" fill="${col}" stroke="var(--card-bg)" stroke-width="1.5"/>
           `;
         }).join('');
 
-        // Matte-black floating callout pill above the latest checkpoint bar
-        const activePt = coords[coords.length - 1];
-        const pillText = `${formatShortSnapshotDate(activePt.snap.snapshotDate, false)} • ${showCardBalances ? formatPaiseCompact(activePt.snap.netWorthPaise, ySpan) : '₹ ••••••'}`;
-        const pillW = Math.max(114, pillText.length * 6.8 + 22);
-        const pillH = 24;
-        const rawPillX = activePt.x - pillW / 2;
-        const pillX = Number(Math.min(Math.max(padLeft, rawPillX), W - padRight - pillW).toFixed(1));
-        const pillY = Number(Math.max(4, activePt.y - pillH - 11).toFixed(1));
-        const notchX = Number(Math.min(Math.max(pillX + 12, activePt.x), pillX + pillW - 12).toFixed(1));
-        const pillHtml = `
-          <g class="nw-floating-pill" aria-hidden="true">
-            <rect x="${pillX}" y="${pillY}" width="${pillW}" height="${pillH}" rx="12" fill="#111113" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
-            <polygon points="${notchX - 4.5},${pillY + pillH - 0.5} ${notchX + 4.5},${pillY + pillH - 0.5} ${notchX},${pillY + pillH + 5}" fill="#111113"/>
-            <text x="${Number((pillX + pillW / 2).toFixed(1))}" y="${Number((pillY + 15.5).toFixed(1))}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">${escapeHtml(pillText)}</text>
-          </g>
-        `;
+        const focusTargetsHtml = coords.map((c, i) => `
+          <circle class="nw-chart-node-hit" cx="${c.x}" cy="${c.y}" r="12" fill="transparent" tabindex="0"
+            aria-label="${escapeHtml(c.snap.snapshotDate)} Net Worth checkpoint"
+            onfocus="highlightNwChartPoint(${i}, true); showNwChartTooltip(${i});"
+            onblur="resetNwChartScrub()"/>
+        `).join('');
 
         chartEl.innerHTML = `
           <div class="nw-chart-wrap" id="nw-chart-wrap">
-            <svg class="nw-chart-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Net Worth Trajectory">
+            <svg class="nw-chart-svg" id="nw-chart-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" role="img" aria-label="Net Worth Trajectory">
+              <defs>
+                <clipPath id="nwClipAbove">
+                  <rect x="0" y="0" width="${W}" height="${baseY}"/>
+                </clipPath>
+                <clipPath id="nwClipBelow">
+                  <rect x="0" y="${baseY}" width="${W}" height="${Math.max(1, mainBottom - baseY + 6)}"/>
+                </clipPath>
+                <linearGradient id="nwWashAbove" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="${aboveGrad}" stop-opacity="${washOpacity}"/>
+                  <stop offset="100%" stop-color="${aboveGrad}" stop-opacity="0.01"/>
+                </linearGradient>
+                <linearGradient id="nwWashBelow" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="${belowGrad}" stop-opacity="0.01"/>
+                  <stop offset="100%" stop-color="${belowGrad}" stop-opacity="${washOpacity}"/>
+                </linearGradient>
+              </defs>
               ${gridHtml}
-              ${barsHtml}
-              ${pillHtml}
+              ${baselineLineHtml}
+              <g clip-path="url(#nwClipAbove)">
+                <polygon points="${areaPts}" fill="url(#nwWashAbove)"/>
+                <polyline points="${linePts}" fill="none" stroke="${aboveStroke}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+              <g clip-path="url(#nwClipBelow)">
+                <polygon points="${areaPts}" fill="url(#nwWashBelow)"/>
+                <polyline points="${linePts}" fill="none" stroke="${belowStroke}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+              ${deltaTrackHtml}
+              <line id="nw-crosshair-line" x1="${lastPt.x}" y1="${mainTop}" x2="${lastPt.x}" y2="${deltaBottom}" stroke="var(--text-muted)" stroke-width="1" stroke-dasharray="3 3" opacity="0" pointer-events="none"/>
+              ${dotsHtml}
+              <circle id="nw-active-dot-ring" cx="${lastPt.x}" cy="${lastPt.y}" r="8.5" fill="${lastDotColor}" fill-opacity="0.16" stroke="${lastDotColor}" stroke-width="1.2" stroke-opacity="0.45" pointer-events="none"/>
+              <circle id="nw-active-dot-core" cx="${lastPt.x}" cy="${lastPt.y}" r="4.4" fill="${lastDotColor}" stroke="var(--card-bg)" stroke-width="2" pointer-events="none"/>
               ${xLabelsHtml}
+              <rect class="nw-chart-scrub-layer" x="${padLeft - 8}" y="${mainTop}" width="${plotW + 16}" height="${deltaBottom - mainTop}" fill="transparent"
+                onmousemove="scrubNwChart(event)"
+                onmouseleave="resetNwChartScrub()"/>
+              ${focusTargetsHtml}
             </svg>
             <div class="nw-chart-tooltip" id="nw-chart-tooltip" role="tooltip"></div>
           </div>
         `;
+
+        // Sync top-left ticker header to latest checkpoint initially
+        updateNwTickerHeader(coords.length - 1);
       }
     }
 
@@ -15255,6 +15496,15 @@
       });
     }, { passive: true });
   }
+
+  // Keep stock-ticker Net Worth SVG crisp 1:1 across viewport resizes
+  let nwResizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(nwResizeTimer);
+    nwResizeTimer = setTimeout(() => {
+      if (unifiedNetWorthReport) renderUnifiedNetWorth();
+    }, 120);
+  }, { passive: true });
 
   // Initial Boot
   initTheme();
