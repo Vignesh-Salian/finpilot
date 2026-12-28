@@ -21,9 +21,9 @@ All modules in Nidhish's domain are implemented in **Python 3.13** with strict i
 | **Statement Parser & Zero-Silent-Error Verifier** | `nidhish/ingestion/` | Ephemeral in-memory CSV & PDF parser with SHA-256 duplicate fingerprinting + running-balance check; Form 16 tri-state verifier (`accept` \| `send_for_review` \| `abstain`) |
 | **Zero-PII Vault & Secret Guard** | `nidhish/security/pii_scrubber.py` | Reversible masking for PAN, TAN, Aadhaar, IFSC, UPI ID, phone, email, survey no., bank accounts; hard-blocks UPI PIN, ATM PIN, CVV, OTP & net banking passwords |
 | **Vignesh CFO Bridge Client** | `nidhish/integrations/cfo_client.py` | Calls Vignesh's exact camelCase endpoints on `:3000` + `PATCH /api/net-worth/tax-provision` sync, with deterministic `demo_fallback` when offline |
-| **Free-Tier LLM Router, Copilot & Alerts** | `nidhish/copilot/` | `deterministic` (default, offline), `gemini` (Google AI Studio free tier), `groq` (free tier), or `ollama` (local); 11-question grounded copilot with 7-part CFO cards & Generative UI widgets |
-| **FinPilot MCP Server** | `nidhish/mcp_server/server.py` | Official Python `FastMCP` server exposing 7 read-only tools & 2 resources (`finpilot://tax-rules/status`, `finpilot://audit-log/recent`) |
-| **FastAPI Service & Obsidian Web UI** | `nidhish/api/`, `nidhish/web/index.html`, `nidhish/run_server.py` | All internal CA contracts + public endpoints + SSE streaming copilot + 5-tab obsidian & copper-ember web cockpit at `/` |
+| **Zero-Key AI, 6-Pillar Savings Optimizer & Copilot** | `nidhish/copilot/` | Ranked 6-Pillar Money-Saving Plan (`SAVE` / `INVEST` / `PROTECT` / `REDUCE_DEBT` / `OPTIMIZE_TAX` / `REACH_GOALS`), **Copy Zero-PII Dossier**, loopback-only **Local Ollama / LM Studio** multi-turn chat, prompt inspector drawer |
+| **FinPilot MCP Server** | `nidhish/mcp_server/server.py` | Official Python `FastMCP` server exposing **9 read-only, Zero-PII tools** (incl. `finpilot_get_savings_plan` & `finpilot_get_scrubbed_dossier`) & 2 resources (`finpilot://tax-rules/status`, `finpilot://audit-log/recent`) |
+| **FastAPI Service & FinPilot-Matched Dual-Theme UI** | `nidhish/api/`, `nidhish/web/index.html`, `nidhish/run_server.py` | All internal CA contracts + public endpoints + Zero-Key **Connect Your AI** modal + Light / Warm Obsidian Dark shell with Global Privacy Toggle |
 
 ---
 
@@ -48,13 +48,14 @@ python -m nidhish.run_server
 
 ---
 
-## 3. Free-Tier LLM Configuration (100% Optional)
+## 3. Zero-Key AI Architecture (No API Keys Ever Required in UI)
 
-Copy `nidhish/.env.example` to `nidhish/.env` and pick a provider:
-- `FINPILOT_LLM_PROVIDER=deterministic` *(default — 0 API calls, instant offline math & cards)*
-- `FINPILOT_LLM_PROVIDER=gemini` *(set `GEMINI_API_KEY` from Google AI Studio free tier)*
-- `FINPILOT_LLM_PROVIDER=groq` *(set `GROQ_API_KEY` from Groq Console free tier)*
-- `FINPILOT_LLM_PROVIDER=ollama` *(100% local & offline, e.g. `qwen2.5:7b`)*
+FinPilot never asks users to paste cloud API keys into the app:
+1. **Local AI (`Ollama` / `LM Studio`):** Click **Connect Your AI** in the top bar → detect models on `localhost:11434/v1` or `localhost:1234/v1` (strictly loopback-only, prevents SSRF). 100% offline and private.
+2. **MCP Server (9 Read-Only Tools):** Connect FinPilot directly into Antigravity, Claude Desktop (free), Gemini CLI, or VS Code — your AI account stays inside your AI app.
+3. **Deterministic 6-Pillar Savings Engine + Copy Zero-PII Dossier:** Zero setup default. Click **Copy Zero-PII Prompt** to paste an anonymized snapshot (with exact FinPilot math & ranked ₹/yr savings) directly into ChatGPT, Gemini, or Claude.
+
+*(Optional env vars for self-hosters: `FINPILOT_LLM_PROVIDER=deterministic|ollama|gemini|groq` in `nidhish/.env.example`.)*
 
 ---
 
@@ -97,6 +98,9 @@ npx @modelcontextprotocol/inspector python -m nidhish.mcp_server.server
 - `POST /api/v1/ca/tds/reconcile`
 - `GET /api/v1/ca/advance-tax-schedule`
 - `GET /api/v1/ca/proactive-alerts`
+- `GET /api/v1/ca/savings-plan` *(6-Pillar ranked ₹/yr money-saving plan + dossier)*
+- `GET /api/v1/ca/copilot/dossier` *(Zero-PII anonymized snapshot prompt)*
+- `GET /api/v1/ca/copilot/local-llm/status` *(loopback-only Ollama/LM Studio model probe)*
 - `GET /api/v1/ca/itr-prefill`
 - `GET /api/v1/ca/rules/proposals`, `POST /api/v1/ca/rules/propose`, `POST /api/v1/ca/rules/{id}/approve`, `POST /api/v1/ca/rules/rollback`, `GET /api/v1/ca/rules/audit-log`
 - `POST /api/v1/ca/ingestion/parse-statement`, `POST /api/v1/ca/ingestion/verify-tax-doc`
