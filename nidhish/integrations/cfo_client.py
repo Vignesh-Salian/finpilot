@@ -1,0 +1,269 @@
+from __future__ import annotations
+
+from dataclasses import asdict, dataclass
+import os
+from typing import Any, Optional
+
+import httpx
+
+from nidhish.tax_engine.rules import rupees
+
+
+@dataclass(frozen=True)
+class CFOIntelligenceBundle:
+    source: str  # "live_cfo" | "demo_fallback"
+    base_url: str
+    as_of_date: Optional[str]
+    deposits_telemetry: dict[str, Any]
+    investments_telemetry: dict[str, Any]
+    real_estate_telemetry: dict[str, Any]
+    loans_telemetry: dict[str, Any]
+    net_worth: dict[str, Any]
+    cash_flow: dict[str, Any]
+    loans_overview: dict[str, Any]
+    deposits_overview: dict[str, Any]
+    portfolio_overview: dict[str, Any]
+    properties_overview: dict[str, Any]
+    subscriptions: dict[str, Any]
+    upcoming_payments: dict[str, Any]
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+def build_demo_bundle(base_url: str, as_of_date: Optional[str] = None) -> CFOIntelligenceBundle:
+    """Deterministic fallback telemetry matching Vignesh's exact camelCase contracts."""
+    return CFOIntelligenceBundle(
+        source="demo_fallback",
+        base_url=base_url,
+        as_of_date=as_of_date,
+        deposits_telemetry={
+            "financialYear": "FY 2026-27",
+            "totalAccruedInterestPaise": rupees(68_000),
+            "totalFyAccruedInterestPaise": rupees(68_000),
+            "totalTdsDeductedPaise": rupees(6_800),
+            "deposits": [
+                {
+                    "depositId": "dep_hdfc_fd1",
+                    "type": "FD",
+                    "name": "HDFC 1-Year FD",
+                    "institutionName": "HDFC Bank",
+                    "interestRateBps": 710,
+                    "principalPaise": rupees(8_50_000),
+                    "fyAccruedInterestPaise": rupees(68_000),
+                    "tdsDeductedPaise": rupees(6_800),
+                }
+            ],
+        },
+        investments_telemetry={
+            "financialYear": "FY 2026-27",
+            "totalRealizedPnlPaise": rupees(1_15_000),
+            "realizedTrades": [
+                {
+                    "sellTradeId": "trd_tcs_1",
+                    "symbol": "TCS",
+                    "instrumentName": "Tata Consultancy Services",
+                    "assetClass": "EQUITY_STOCK",
+                    "buyDate": "2024-03-10",
+                    "sellDate": "2026-06-15",
+                    "holdingDays": 827,
+                    "quantity": 50,
+                    "buyCostBasisPaise": rupees(1_50_000),
+                    "sellProceedsPaise": rupees(2_20_000),
+                    "realizedPnlPaise": rupees(70_000),
+                },
+                {
+                    "sellTradeId": "trd_zomato_1",
+                    "symbol": "ETERNAL",
+                    "instrumentName": "Eternal Ltd",
+                    "assetClass": "EQUITY_STOCK",
+                    "buyDate": "2026-02-01",
+                    "sellDate": "2026-05-10",
+                    "holdingDays": 98,
+                    "quantity": 200,
+                    "buyCostBasisPaise": rupees(35_000),
+                    "sellProceedsPaise": rupees(80_000),
+                    "realizedPnlPaise": rupees(45_000),
+                },
+            ],
+            "openLots": [
+                {
+                    "lotId": "lot_nifty_1",
+                    "symbol": "NIFTYBEES",
+                    "assetClass": "ETF",
+                    "buyDate": "2023-08-01",
+                    "remainingQuantity": 1000,
+                    "remainingCostBasisPaise": rupees(2_20_000),
+                    "holdingDays": 1100,
+                }
+            ],
+            "ipoListingEvents": [],
+        },
+        real_estate_telemetry={
+            "financialYear": "FY 2026-27",
+            "totalRealizedGainPaise": 0,
+            "realizedSales": [],
+            "totalAnnualGrossRentalPaise": rupees(3_60_000),
+            "totalAnnualMunicipalTaxPaise": rupees(18_000),
+            "rentalProperties": [
+                {
+                    "propertyId": "prop_wf_3bhk",
+                    "propertyName": "Whitefield 3BHK",
+                    "propertyType": "RESIDENTIAL_APARTMENT",
+                    "monthlyRentalIncomePaise": rupees(30_000),
+                    "annualGrossRentalIncomePaise": rupees(3_60_000),
+                    "annualMunicipalTaxPaise": rupees(18_000),
+                    "linkedMortgageLoanId": "loan_home_01",
+                }
+            ],
+        },
+        loans_telemetry={
+            "financialYear": "FY 2026-27",
+            "homeLoanInterestPaidFyPaise": rupees(2_45_000),
+            "homeLoanPrincipalRepaidFyPaise": rupees(1_10_000),
+            "educationLoanInterestPaidFyPaise": 0,
+            "totalInterestPaidFyPaise": rupees(2_82_500),
+            "totalPrincipalRepaidFyPaise": rupees(1_85_000),
+            "loans": [
+                {
+                    "loanId": "loan_home_01",
+                    "loanName": "HDFC Home Loan",
+                    "loanType": "HOME_LOAN",
+                    "interestPaidFyPaise": rupees(2_45_000),
+                    "principalRepaidFyPaise": rupees(1_10_000),
+                    "currentOutstandingPrincipalPaise": rupees(32_40_000),
+                },
+                {
+                    "loanId": "loan_pers_01",
+                    "loanName": "Personal Loan",
+                    "loanType": "PERSONAL_LOAN",
+                    "interestPaidFyPaise": rupees(37_500),
+                    "principalRepaidFyPaise": rupees(75_000),
+                    "currentOutstandingPrincipalPaise": rupees(3_00_000),
+                },
+            ],
+        },
+        net_worth={
+            "totalAssetsPaise": rupees(48_20_000),
+            "liabilitiesPaise": rupees(35_95_000),
+            "liquidBalancePaise": rupees(3_50_000),
+            "depositsCurrentValuePaise": rupees(8_50_000),
+            "investmentsCurrentValuePaise": rupees(18_50_000),
+            "propertyCurrentValuePaise": rupees(17_70_000),
+            "netWorthPaise": rupees(12_25_000),
+            "accruedTaxProvisionPaise": 0,
+        },
+        cash_flow={
+            "incomePaise": rupees(2_00_000),
+            "expensePaise": rupees(1_15_000),
+            "netSavingsPaise": rupees(85_000),
+        },
+        loans_overview={
+            "loans": [
+                {
+                    "id": "loan_home_01",
+                    "name": "HDFC Home Loan",
+                    "loanType": "HOME_LOAN",
+                    "interestRateBps": 850,
+                    "currentOutstandingPrincipalPaise": rupees(32_40_000),
+                    "monthlyEmiPaise": rupees(35_000),
+                },
+                {
+                    "id": "loan_pers_01",
+                    "name": "Personal Loan",
+                    "loanType": "PERSONAL_LOAN",
+                    "interestRateBps": 1250,
+                    "currentOutstandingPrincipalPaise": rupees(3_00_000),
+                    "monthlyEmiPaise": rupees(14_000),
+                },
+            ]
+        },
+        deposits_overview={
+            "deposits": [
+                {
+                    "id": "dep_hdfc_fd1",
+                    "name": "HDFC 1-Year FD",
+                    "type": "FD",
+                    "principalPaise": rupees(8_50_000),
+                    "interestRateBps": 710,
+                    "maturityDate": "2027-01-12",
+                }
+            ]
+        },
+        portfolio_overview={"summary": {"totalCurrentValuePaise": rupees(18_50_000)}},
+        properties_overview={"summary": {"totalCurrentValuePaise": rupees(17_70_000)}},
+        subscriptions={"summary": {"totalMonthlyCommitmentPaise": rupees(4_500)}},
+        upcoming_payments={"payments": []},
+    )
+
+
+class VigneshCFOClient:
+    """HTTP client connecting Nidhish's CA engine to Vignesh's Express CFO server."""
+
+    def __init__(
+        self,
+        base_url: Optional[str] = None,
+        timeout: float = 3.0,
+        transport: Optional[httpx.BaseTransport] = None,
+    ) -> None:
+        self.base_url = (base_url or os.getenv("FINPILOT_CFO_BASE_URL", "http://localhost:3000")).rstrip("/")
+        self.timeout = timeout
+        self._transport = transport
+
+    def _client(self) -> httpx.Client:
+        return httpx.Client(base_url=self.base_url, timeout=self.timeout, transport=self._transport)
+
+    def _get_json(self, client: httpx.Client, path: str, params: Optional[dict[str, str]] = None) -> dict[str, Any]:
+        resp = client.get(path, params=params)
+        resp.raise_for_status()
+        data = resp.json()
+        return data if isinstance(data, dict) else {"items": data}
+
+    def fetch_intelligence_bundle(
+        self,
+        as_of_date: Optional[str] = None,
+        allow_demo_fallback: bool = True,
+    ) -> CFOIntelligenceBundle:
+        params = {"asOfDate": as_of_date} if as_of_date else None
+        try:
+            with self._client() as client:
+                return CFOIntelligenceBundle(
+                    source="live_cfo",
+                    base_url=self.base_url,
+                    as_of_date=as_of_date,
+                    deposits_telemetry=self._get_json(client, "/api/v1/internal/cfo/deposits-interest", params),
+                    investments_telemetry=self._get_json(client, "/api/v1/internal/cfo/investment-trades", params),
+                    real_estate_telemetry=self._get_json(client, "/api/v1/internal/cfo/real-estate-trades", params),
+                    loans_telemetry=self._get_json(client, "/api/v1/internal/cfo/loans-tax-data", params),
+                    net_worth=self._get_json(client, "/api/net-worth", params),
+                    cash_flow=self._get_json(client, "/api/cash-flow", params),
+                    loans_overview=self._get_json(client, "/api/loans", params),
+                    deposits_overview=self._get_json(client, "/api/deposits", params),
+                    portfolio_overview=self._get_json(client, "/api/investments/portfolio", params),
+                    properties_overview=self._get_json(client, "/api/properties", params),
+                    subscriptions=self._get_json(client, "/api/subscriptions"),
+                    upcoming_payments=self._get_json(client, "/api/upcoming-payments", params),
+                )
+        except Exception:
+            if allow_demo_fallback:
+                return build_demo_bundle(self.base_url, as_of_date=as_of_date)
+            raise
+
+    def sync_tax_provision(self, accrued_tax_provision_paise: int, as_of_date: Optional[str] = None) -> dict[str, Any]:
+        """Push calculated tax provision to Vignesh's PATCH /api/net-worth/tax-provision."""
+        params = {"asOfDate": as_of_date} if as_of_date else None
+        with self._client() as client:
+            resp = client.patch(
+                "/api/net-worth/tax-provision",
+                params=params,
+                json={"accruedTaxProvisionPaise": int(accrued_tax_provision_paise)},
+            )
+            resp.raise_for_status()
+            return resp.json()
+
+    def push_transaction(self, payload: dict[str, Any]) -> dict[str, Any]:
+        """Forward a parsed bank transaction to Vignesh's POST /api/transactions."""
+        with self._client() as client:
+            resp = client.post("/api/transactions", json=payload)
+            resp.raise_for_status()
+            return resp.json()
