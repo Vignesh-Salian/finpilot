@@ -6986,36 +6986,25 @@
     [data-theme="dark"] #auth-portal .hl-section-heading span {
       color: #8f8780;
     }
-    #auth-portal .hl-explore-link {
-      background: transparent;
-      border: none;
+    #auth-portal .hl-slide-counter {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.14em;
+      font-variant-numeric: tabular-nums;
+      color: #6b7078;
       padding: 4px 0;
-      font-family: inherit;
-      font-size: clamp(14.5px, 1.3vw, 17px);
-      font-weight: 500;
-      letter-spacing: -0.015em;
-      color: #ff4f17;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
       flex-shrink: 0;
       white-space: nowrap;
-      max-width: 100%;
-      transition: opacity 0.16s ease, transform 0.16s ease;
+      user-select: none;
     }
-    #auth-portal .hl-explore-link:hover {
-      text-decoration: underline;
-      text-underline-offset: 4px;
-    }
-    [data-theme="dark"] #auth-portal .hl-explore-link {
-      color: #ff9452;
+    [data-theme="dark"] #auth-portal .hl-slide-counter {
+      color: #8f8780;
     }
 
     #auth-portal .hl-carousel-viewport {
       width: 100%;
       overflow: hidden;
-      padding: 8px 0 20px 0;
+      padding: 18px 0 28px 0;
       box-sizing: border-box;
       cursor: grab;
       user-select: none;
@@ -7043,51 +7032,244 @@
       }
     }
 
+    /* 3D Perspective Slot Host (exact same outer bounds as machined plate) */
     #auth-portal .hl-slide {
       flex: 0 0 min(880px, 78vw);
-      min-height: 460px;
+      min-height: 468px;
       height: auto;
       box-sizing: border-box;
-      border-radius: 28px;
       position: relative;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      justify-content: flex-start;
-      gap: clamp(20px, 2.4vw, 28px);
-      padding: clamp(28px, 3.4vw, 42px);
-      background:
-        radial-gradient(560px 260px at 88% 6%, rgba(255, 79, 23, 0.05) 0%, transparent 62%),
-        linear-gradient(160deg, #f6f5f0 0%, #eeede7 100%);
-      border: 1px solid rgba(17, 17, 19, 0.11);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.86),
-        0 18px 44px rgba(17, 17, 19, 0.08),
-        0 4px 12px rgba(17, 17, 19, 0.04);
-      transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
+      perspective: 1800px;
     }
     @media (max-width: 780px) {
       #auth-portal .hl-slide {
         flex: 0 0 88vw;
-        min-height: 440px;
+        min-height: 446px;
+      }
+    }
+
+    /* 3D Deck-Swivel Rig */
+    #auth-portal .hl-deck-rig {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      min-height: inherit;
+      transform-style: preserve-3d;
+      transform: rotateY(0deg) scale(1);
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.48s ease;
+    }
+    #auth-portal .hl-slide.is-next .hl-deck-rig {
+      transform: rotateY(-22deg) scale(0.945);
+      opacity: 0.62;
+    }
+    #auth-portal .hl-slide.is-prev .hl-deck-rig {
+      transform: rotateY(22deg) scale(0.945);
+      opacity: 0.62;
+    }
+    #auth-portal .hl-slide.is-active .hl-deck-rig {
+      transform: rotateY(0deg) scale(1);
+      opacity: 1;
+    }
+
+    /* Razor-Sharp Settling on Chromium once deck swivel finishes */
+    #auth-portal .hl-slide.is-active.is-deck-settled .hl-deck-rig {
+      transform: none;
+      transform-style: flat;
+      transition: opacity 0.35s ease;
+    }
+
+    /* CNC-Machined Brushed Metallic Plate Base */
+    #auth-portal .hl-plate {
+      width: 100%;
+      height: 100%;
+      min-height: inherit;
+      box-sizing: border-box;
+      border-radius: 28px;
+      padding: clamp(28px, 3.4vw, 42px);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: clamp(20px, 2.4vw, 28px);
+      position: relative;
+      overflow: hidden;
+      border: none;
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.92),
+        inset 1.5px 0 0 rgba(255, 255, 255, 0.72),
+        inset 0 -1.5px 0 rgba(0, 0, 0, 0.42),
+        inset -1.5px 0 0 rgba(0, 0, 0, 0.32),
+        0 0 0 1px rgba(0, 0, 0, 0.24),
+        0 24px 54px rgba(17, 17, 19, 0.16),
+        0 6px 16px rgba(17, 17, 19, 0.10);
+    }
+    @media (max-width: 780px) {
+      #auth-portal .hl-plate {
         border-radius: 22px;
         padding: 26px 22px;
       }
     }
-    #auth-portal .hl-slide:not(.is-active) {
-      opacity: 0.56;
-      transform: scale(0.96);
+
+    /* Authentic Horizontal Micro-Brushed Lathe Grain (SVG feTurbulence — ZERO diagonal stripes) */
+    #auth-portal .hl-plate::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006 0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3C/svg%3E");
+      background-size: 220px 220px;
+      mix-blend-mode: overlay;
+      opacity: 0.28;
+      pointer-events: none;
+      z-index: 1;
     }
-    [data-theme="dark"] #auth-portal .hl-slide {
-      background:
-        radial-gradient(620px 320px at 86% 8%, rgba(235, 114, 46, 0.18) 0%, transparent 64%),
-        linear-gradient(158deg, #181310 0%, #100d0b 100%);
-      border-color: rgba(255, 228, 204, 0.13);
-      box-shadow:
-        inset 0 1px 0 rgba(255, 236, 218, 0.15),
-        0 26px 64px rgba(0, 0, 0, 0.65);
+    #auth-portal .hl-plate-sheen {
+      position: absolute;
+      inset: -10% -40%;
+      background: linear-gradient(
+        114deg,
+        transparent 32%,
+        rgba(255, 255, 255, 0.10) 45%,
+        rgba(255, 255, 255, 0.38) 50%,
+        rgba(255, 255, 255, 0.10) 55%,
+        transparent 68%
+      );
+      transform: translateX(-110%);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 5;
+    }
+    #auth-portal .hl-slide.is-glinting .hl-plate-sheen {
+      animation: hlDeckGlint 0.92s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes hlDeckGlint {
+      0% { transform: translateX(-110%); opacity: 0; }
+      20% { opacity: 0.9; }
+      80% { opacity: 0.55; }
+      100% { transform: translateX(110%); opacity: 0; }
     }
 
+    /* ---- LIGHT MODE: ALTERNATING CNC SILVER-TITANIUM (01, 03) & SPACE BLACK STEEL (02, 04) ---- */
+    #auth-portal .hl-slide--m0 .hl-plate,
+    #auth-portal .hl-slide--m2 .hl-plate {
+      background:
+        linear-gradient(132deg, #9da1a6 0%, #cfd3d7 22%, #f4f5f7 40%, #b6babf 60%, #7c8086 84%, #9da1a6 100%);
+      color: #0e1013;
+    }
+    #auth-portal .hl-slide--m0 .hl-slide-eyebrow,
+    #auth-portal .hl-slide--m2 .hl-slide-eyebrow {
+      color: #cc3a0b;
+    }
+    #auth-portal .hl-slide--m0 .hl-slide-headline,
+    #auth-portal .hl-slide--m2 .hl-slide-headline {
+      color: #0b0c0e;
+    }
+    #auth-portal .hl-slide--m0 .hl-slide-headline span,
+    #auth-portal .hl-slide--m2 .hl-slide-headline span {
+      color: #363a42;
+    }
+
+    /* Plates 02 & 04: Anodized Space Black Steel (Light Mode) */
+    #auth-portal .hl-slide--m1 .hl-plate,
+    #auth-portal .hl-slide--m3 .hl-plate {
+      background:
+        radial-gradient(640px 230px at 30% 0%, rgba(255, 255, 255, 0.15) 0%, transparent 64%),
+        linear-gradient(134deg, #2d2e31 0%, #171719 28%, #0b0b0d 54%, #242528 78%, #111113 100%);
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.42),
+        inset 1.5px 0 0 rgba(255, 255, 255, 0.22),
+        inset 0 -1.5px 0 rgba(0, 0, 0, 0.72),
+        inset -1.5px 0 0 rgba(0, 0, 0, 0.52),
+        0 0 0 1px rgba(0, 0, 0, 0.46),
+        0 26px 60px rgba(10, 10, 12, 0.34);
+      color: #ffffff;
+    }
+    #auth-portal .hl-slide--m1 .hl-plate::before,
+    #auth-portal .hl-slide--m3 .hl-plate::before {
+      mix-blend-mode: soft-light;
+      opacity: 0.24;
+    }
+    #auth-portal .hl-slide--m1 .hl-slide-eyebrow,
+    #auth-portal .hl-slide--m3 .hl-slide-eyebrow {
+      color: #ff9452;
+    }
+    #auth-portal .hl-slide--m1 .hl-slide-headline,
+    #auth-portal .hl-slide--m3 .hl-slide-headline {
+      color: #ffffff;
+    }
+    #auth-portal .hl-slide--m1 .hl-slide-headline span,
+    #auth-portal .hl-slide--m3 .hl-slide-headline span {
+      color: #b4b8be;
+    }
+    #auth-portal .hl-slide--m1 .hl-stat-lbl,
+    #auth-portal .hl-slide--m3 .hl-stat-lbl {
+      color: #b4b8be;
+    }
+    #auth-portal .hl-slide--m1 .hl-ticker-num,
+    #auth-portal .hl-slide--m3 .hl-stat-val {
+      color: #ffffff;
+    }
+    #auth-portal .hl-slide--m3 .hl-stat-val.is-pos {
+      color: #4ade80;
+    }
+    #auth-portal .hl-slide--m1 .hl-ticker-box,
+    #auth-portal .hl-slide--m3 .hl-privacy-card {
+      background: linear-gradient(180deg, rgba(28, 30, 35, 0.88) 0%, rgba(12, 13, 16, 0.94) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 14px 32px rgba(0, 0, 0, 0.46);
+    }
+    #auth-portal .hl-slide--m1 .hl-ticker-delta {
+      background: rgba(74, 222, 128, 0.16);
+      color: #4ade80;
+    }
+    #auth-portal .hl-slide--m1 .hl-nw-svg text { fill: #b4b8be; }
+    #auth-portal .hl-slide--m1 .hl-nw-svg line { stroke: rgba(255, 255, 255, 0.16); }
+    #auth-portal .hl-slide--m3 .hl-interactive-pill {
+      background: #ff8c42;
+      border-color: #ff8c42;
+      color: #0b0908;
+    }
+
+    /* ---- DARK MODE: BRUSHED GUNMETAL TITANIUM (01, 03) & OBSIDIAN-BRONZE / SPACE BLACK (02, 04) ---- */
+    [data-theme="dark"] #auth-portal .hl-plate {
+      box-shadow:
+        inset 0 1.5px 0 rgba(255, 236, 218, 0.34),
+        inset 1.5px 0 0 rgba(255, 236, 218, 0.18),
+        inset 0 -1.5px 0 rgba(0, 0, 0, 0.78),
+        inset -1.5px 0 0 rgba(0, 0, 0, 0.56),
+        0 0 0 1px rgba(255, 228, 204, 0.12),
+        0 28px 66px rgba(0, 0, 0, 0.74);
+    }
+    [data-theme="dark"] #auth-portal .hl-plate::before {
+      mix-blend-mode: soft-light;
+      opacity: 0.24;
+    }
+    [data-theme="dark"] #auth-portal .hl-slide--m0 .hl-plate,
+    [data-theme="dark"] #auth-portal .hl-slide--m2 .hl-plate {
+      background:
+        radial-gradient(600px 230px at 30% 0%, rgba(255, 244, 232, 0.13) 0%, transparent 64%),
+        linear-gradient(134deg, #3a3836 0%, #242322 28%, #161514 54%, #2f2d2b 78%, #1a1918 100%);
+      color: #faf7f4;
+    }
+    [data-theme="dark"] #auth-portal .hl-slide--m1 .hl-plate,
+    [data-theme="dark"] #auth-portal .hl-slide--m3 .hl-plate {
+      background:
+        radial-gradient(620px 240px at 78% 4%, rgba(235, 124, 58, 0.20) 0%, transparent 64%),
+        linear-gradient(134deg, #271e18 0%, #15110f 30%, #0a0908 56%, #201813 80%, #0f0c0a 100%);
+      color: #faf7f4;
+    }
+    [data-theme="dark"] #auth-portal .hl-slide--m0 .hl-slide-eyebrow,
+    [data-theme="dark"] #auth-portal .hl-slide--m2 .hl-slide-eyebrow {
+      color: #ff9452;
+    }
+    [data-theme="dark"] #auth-portal .hl-slide--m0 .hl-slide-headline,
+    [data-theme="dark"] #auth-portal .hl-slide--m2 .hl-slide-headline {
+      color: #faf7f4;
+    }
+    [data-theme="dark"] #auth-portal .hl-slide--m0 .hl-slide-headline span,
+    [data-theme="dark"] #auth-portal .hl-slide--m2 .hl-slide-headline span {
+      color: #b5aca3;
+    }
+
+    /* Slide Header Block */
     #auth-portal .hl-slide-head {
       position: relative;
       z-index: 4;
@@ -7096,6 +7278,7 @@
       flex-direction: column;
       gap: 7px;
       max-width: 520px;
+      min-width: 0;
     }
     #auth-portal .hl-slide-eyebrow {
       font-size: 10.5px;
@@ -7155,18 +7338,23 @@
     #auth-portal .hl-bs-panel {
       padding: 20px 22px;
       border-radius: 18px;
-      background: #ffffff;
-      border: 1px solid rgba(17, 17, 19, 0.09);
-      box-shadow: 0 8px 24px rgba(17, 17, 19, 0.055);
+      background: linear-gradient(155deg, rgba(248, 249, 251, 0.90) 0%, rgba(226, 229, 234, 0.84) 100%);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(17, 17, 19, 0.13);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.94),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+        0 10px 26px rgba(17, 17, 19, 0.10);
       display: flex;
       flex-direction: column;
       justify-content: center;
       gap: 11px;
     }
     [data-theme="dark"] #auth-portal .hl-bs-panel {
-      background: linear-gradient(180deg, rgba(16, 13, 11, 0.96) 0%, #0c0a09 100%);
-      border-color: rgba(255, 228, 204, 0.10);
-      box-shadow: inset 0 1px 0 rgba(255, 236, 218, 0.08), 0 14px 30px rgba(0, 0, 0, 0.48);
+      background: linear-gradient(180deg, rgba(16, 14, 13, 0.90) 0%, #0b0a09 100%);
+      border-color: rgba(255, 228, 204, 0.13);
+      box-shadow: inset 0 1px 0 rgba(255, 236, 218, 0.12), 0 14px 30px rgba(0, 0, 0, 0.52);
     }
     #auth-portal .hl-bs-divider {
       height: 1px;
@@ -7224,18 +7412,29 @@
     #auth-portal .hl-bs-summary-card {
       padding: 20px 22px;
       border-radius: 18px;
-      background: #111113;
+      background: linear-gradient(160deg, #222328 0%, #111215 62%, #0a0b0d 100%);
       color: #ffffff;
       display: flex;
       flex-direction: column;
       gap: 8px;
-      box-shadow: 0 16px 34px rgba(17, 17, 19, 0.16);
+      border: 1px solid rgba(0, 0, 0, 0.45);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.24),
+        inset 1px 0 0 rgba(255, 255, 255, 0.24),
+        inset -1px 0 0 rgba(255, 255, 255, 0.18),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.65),
+        0 18px 36px rgba(0, 0, 0, 0.28);
     }
     [data-theme="dark"] #auth-portal .hl-bs-summary-card {
       background:
         radial-gradient(240px 140px at 90% 0%, rgba(242, 130, 56, 0.24) 0%, transparent 72%),
-        linear-gradient(180deg, #1b1410 0%, #0c0a09 100%);
-      border: 1px solid rgba(255, 224, 196, 0.15);
+        linear-gradient(180deg, #1b1511 0%, #0c0a09 100%);
+      border: 1px solid rgba(255, 224, 196, 0.16);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 236, 218, 0.22),
+        inset 1px 0 0 rgba(255, 236, 218, 0.16),
+        inset -1px 0 0 rgba(255, 236, 218, 0.14),
+        0 18px 36px rgba(0, 0, 0, 0.56);
     }
     #auth-portal .hl-bs-summary-kicker {
       font-size: 10.5px;
@@ -7319,17 +7518,22 @@
     #auth-portal .hl-debt-box {
       padding: 20px 22px;
       border-radius: 18px;
-      background: #ffffff;
-      border: 1px solid rgba(17, 17, 19, 0.09);
-      box-shadow: 0 8px 24px rgba(17, 17, 19, 0.055);
+      background: linear-gradient(155deg, rgba(248, 249, 251, 0.90) 0%, rgba(226, 229, 234, 0.84) 100%);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(17, 17, 19, 0.13);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.94),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.08),
+        0 10px 26px rgba(17, 17, 19, 0.10);
       display: flex;
       flex-direction: column;
       gap: 16px;
     }
     [data-theme="dark"] #auth-portal .hl-debt-box {
-      background: linear-gradient(180deg, rgba(16, 13, 11, 0.96) 0%, #0c0a09 100%);
-      border-color: rgba(255, 228, 204, 0.10);
-      box-shadow: inset 0 1px 0 rgba(255, 236, 218, 0.08), 0 14px 30px rgba(0, 0, 0, 0.48);
+      background: linear-gradient(180deg, rgba(16, 14, 13, 0.90) 0%, #0b0a09 100%);
+      border-color: rgba(255, 228, 204, 0.13);
+      box-shadow: inset 0 1px 0 rgba(255, 236, 218, 0.12), 0 14px 30px rgba(0, 0, 0, 0.52);
     }
     #auth-portal .hl-debt-top {
       display: flex;
@@ -8362,6 +8566,9 @@
       .titanium-phone-rig,
       .hl-carousel-track,
       .hl-slide,
+      .hl-deck-rig,
+      .hl-plate,
+      .hl-plate-sheen,
       .hl-nw-line,
       .hl-bs-bar-fill,
       .hl-asym-p,
@@ -8370,9 +8577,9 @@
         animation: none !important;
         transition: none !important;
         transform: none !important;
-        opacity: 1 !important;
         stroke-dashoffset: 0 !important;
       }
+      #auth-portal .hl-plate-sheen { display: none !important; }
       .auth-portal {
         scroll-behavior: auto !important;
       }
@@ -8773,7 +8980,6 @@
                 </form>
 
                 <div class="portal-auth-footer">
-                  <button type="button" class="portal-text-link" id="portal-back-demo-link" onclick="enterWorkspace({ demo: true })">Quick Demo Entry</button>
                   <div class="portal-preview-note">Preview session — backend auth &amp; DB storage wire in a later step.</div>
                 </div>
               </div>
@@ -8788,8 +8994,6 @@
       <button type="button" class="keynote-primary-pill" id="portal-open-signin-btn" onclick="flipAuthCard(true, 'signin')">Sign in</button>
       <div class="keynote-subline">
         <span>Click card to flip</span>
-        <span aria-hidden="true">·</span>
-        <button type="button" class="keynote-demo-link" id="portal-explore-demo-btn" onclick="enterWorkspace({ demo: true })">Explore demo workspace</button>
       </div>
       <button type="button" class="keynote-scroll-cue" id="portal-scroll-cue" onclick="jumpToPortalShowcase('highlights', 0)" aria-label="Scroll to highlights">
         <span>Scroll to explore</span>
@@ -8808,205 +9012,222 @@
       <div class="keynote-band-inner">
         <div class="hl-header-row kr-reveal">
           <h2 class="hl-section-heading" id="highlights-title">Get the <span>highlights.</span></h2>
-          <button type="button" class="hl-explore-link" id="hl-explore-workspace-btn" onclick="enterWorkspace({ demo: true })">
-            <span>Explore the workspace</span>
-            <span aria-hidden="true">→</span>
-          </button>
+          <span class="hl-slide-counter" id="hl-slide-counter" aria-live="polite">01 — 04</span>
         </div>
       </div>
 
       <div class="hl-carousel-viewport kr-reveal" id="hl-carousel-viewport" data-delay="1" tabindex="0" role="region" aria-roledescription="carousel" aria-label="FinPilot product highlights">
         <div class="hl-carousel-track" id="hl-carousel-track">
 
-          <!-- Slide 0: Unified Balance Sheet -->
-          <article class="hl-slide is-active" id="hl-slide-0" data-slide-idx="0" aria-label="Slide 1 of 4: Unified Balance Sheet">
-            <div class="hl-slide-head">
-              <span class="hl-slide-eyebrow">01 · Balance Sheet</span>
-              <h3 class="hl-slide-headline">
-                Every rupee accounted for.
-                <span>Reconciled to the exact paisa.</span>
-              </h3>
-            </div>
-            <div class="hl-slide-visual">
-              <div class="hl-bs-stage">
-                <div class="hl-bs-panel">
-                  <div class="hl-bs-row">
-                    <span class="hl-bs-name">Real Estate</span>
-                    <div class="hl-bs-bar-track"><div class="hl-bs-bar-fill" style="--hl-w: 88%;"></div></div>
-                    <span class="hl-bs-amt">₹1.12 Cr</span>
-                  </div>
-                  <div class="hl-bs-row">
-                    <span class="hl-bs-name">Equity &amp; MFs</span>
-                    <div class="hl-bs-bar-track"><div class="hl-bs-bar-fill" style="--hl-w: 44%;"></div></div>
-                    <span class="hl-bs-amt">₹18.75 L</span>
-                  </div>
-                  <div class="hl-bs-row">
-                    <span class="hl-bs-name">Deposits (FD/RD)</span>
-                    <div class="hl-bs-bar-track"><div class="hl-bs-bar-fill" style="--hl-w: 28%;"></div></div>
-                    <span class="hl-bs-amt">₹5.68 L</span>
-                  </div>
-                  <div class="hl-bs-row">
-                    <span class="hl-bs-name">Bank &amp; Cash</span>
-                    <div class="hl-bs-bar-track"><div class="hl-bs-bar-fill" style="--hl-w: 18%;"></div></div>
-                    <span class="hl-bs-amt">₹2.79 L</span>
-                  </div>
-                  <div class="hl-bs-divider" aria-hidden="true"></div>
-                  <div class="hl-bs-row">
-                    <span class="hl-bs-name">Loans &amp; Tax</span>
-                    <div class="hl-bs-bar-track"><div class="hl-bs-bar-fill hl-bs-bar-fill--accent" style="--hl-w: 36%;"></div></div>
-                    <span class="hl-bs-amt">−₹14.42 L</span>
-                  </div>
+          <!-- Slide 0: Unified Balance Sheet (Brushed Silver-Titanium / Brushed Gunmetal Titanium) -->
+          <article class="hl-slide hl-slide--m0 is-active is-deck-settled" id="hl-slide-0" data-slide-idx="0" aria-label="Slide 1 of 4: Unified Balance Sheet">
+            <div class="hl-deck-rig">
+              <div class="hl-plate hl-plate--front">
+                <div class="hl-plate-sheen" aria-hidden="true"></div>
+                <div class="hl-slide-head">
+                  <span class="hl-slide-eyebrow">01 · Balance Sheet</span>
+                  <h3 class="hl-slide-headline">
+                    Every rupee accounted for.
+                    <span>Reconciled to the exact paisa.</span>
+                  </h3>
                 </div>
-                <div class="hl-bs-summary-card">
-                  <span class="hl-bs-summary-kicker">Sample Net Worth</span>
-                  <div class="hl-bs-summary-val">₹1,24,80,000<span style="opacity: 0.52; font-weight: 500;">.00</span></div>
-                  <div class="hl-bs-summary-sub">4 asset classes · 0 double-counted transfers</div>
-                  <div class="hl-bs-reconcile">Assets ₹1.39 Cr − Liab &amp; Tax ₹14.42 L = Net Worth</div>
-                </div>
-              </div>
-            </div>
-          </article>
-
-          <!-- Slide 1: Stock-Style Net Worth -->
-          <article class="hl-slide" id="hl-slide-1" data-slide-idx="1" aria-label="Slide 2 of 4: Stock-Style Net Worth">
-            <div class="hl-slide-head">
-              <span class="hl-slide-eyebrow">02 · Net Worth</span>
-              <h3 class="hl-slide-headline">
-                Track wealth like a live market.
-                <span>Emerald gains. Coral pullbacks.</span>
-              </h3>
-            </div>
-            <div class="hl-slide-visual">
-              <div class="hl-ticker-box">
-                <div class="hl-ticker-top">
-                  <div>
-                    <div class="hl-stat-lbl">Sample Net Worth Trajectory</div>
-                    <div class="hl-ticker-num">₹1,24,80,000<span style="opacity: 0.48; font-weight: 500;">.00</span></div>
-                  </div>
-                  <span class="hl-ticker-delta">+₹4,12,000 (+3.41%) vs Oct</span>
-                </div>
-                <svg class="hl-nw-svg" viewBox="0 0 640 176" role="img" aria-label="Illustrative split-baseline net worth curve with delta strip">
-                  <defs>
-                    <clipPath id="hlClipAbove"><rect x="0" y="0" width="640" height="88"/></clipPath>
-                    <clipPath id="hlClipBelow"><rect x="0" y="88" width="640" height="58"/></clipPath>
-                    <linearGradient id="hlWashPos" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stop-color="#22c55e" stop-opacity="0.24"/>
-                      <stop offset="100%" stop-color="#22c55e" stop-opacity="0.01"/>
-                    </linearGradient>
-                    <linearGradient id="hlWashNeg" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stop-color="#f87171" stop-opacity="0.02"/>
-                      <stop offset="100%" stop-color="#f87171" stop-opacity="0.24"/>
-                    </linearGradient>
-                  </defs>
-                  <line x1="12" y1="26" x2="572" y2="26" stroke="var(--border)" stroke-width="1" opacity="0.45"/>
-                  <line x1="12" y1="88" x2="572" y2="88" stroke="var(--text-dim)" stroke-width="1" stroke-dasharray="3 4" opacity="0.65"/>
-                  <line x1="12" y1="132" x2="572" y2="132" stroke="var(--border)" stroke-width="1" opacity="0.45"/>
-                  <text x="582" y="30" font-size="10.5" fill="var(--text-muted)">₹1.26 Cr</text>
-                  <text x="582" y="92" font-size="10.5" fill="var(--text-muted)">₹1.21 Cr</text>
-                  <text x="582" y="136" font-size="10.5" fill="var(--text-muted)">₹1.19 Cr</text>
-                  <g clip-path="url(#hlClipAbove)">
-                    <polygon points="22,88 148,110 286,68 424,50 554,30 554,88" fill="url(#hlWashPos)"/>
-                    <polyline class="hl-nw-line" points="22,88 148,110 286,68 424,50 554,30" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                  </g>
-                  <g clip-path="url(#hlClipBelow)">
-                    <polygon points="22,88 148,110 286,68 424,50 554,30 554,88" fill="url(#hlWashNeg)"/>
-                    <polyline class="hl-nw-line" points="22,88 148,110 286,68 424,50 554,30" fill="none" stroke="#f87171" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-                  </g>
-                  <circle cx="554" cy="30" r="9" fill="#22c55e" fill-opacity="0.22"/>
-                  <circle cx="554" cy="30" r="4" fill="#22c55e" stroke="var(--card-bg)" stroke-width="2"/>
-                  <line x1="12" y1="156" x2="572" y2="156" stroke="var(--border)" stroke-width="1" opacity="0.6"/>
-                  <text x="582" y="154" font-size="10" font-weight="600" fill="var(--text-dim)">Δ step</text>
-                  <rect x="18" y="154.5" width="8" height="3" rx="1.5" fill="var(--text-dim)" opacity="0.5"/>
-                  <rect x="143" y="156" width="10" height="11" rx="2.5" fill="#f87171" opacity="0.9"/>
-                  <rect x="281" y="142" width="10" height="14" rx="2.5" fill="#22c55e" opacity="0.9"/>
-                  <rect x="419" y="146" width="10" height="10" rx="2.5" fill="#22c55e" opacity="0.9"/>
-                  <rect x="549" y="144" width="10" height="12" rx="2.5" fill="#22c55e" opacity="0.95"/>
-                </svg>
-              </div>
-            </div>
-          </article>
-
-          <!-- Slide 2: Reducing-Balance Debt -->
-          <article class="hl-slide" id="hl-slide-2" data-slide-idx="2" aria-label="Slide 3 of 4: Reducing-Balance Debt">
-            <div class="hl-slide-head">
-              <span class="hl-slide-eyebrow">03 · Debt Engine</span>
-              <h3 class="hl-slide-headline">
-                Cut years off your loan.
-                <span>See interest drop before you pay.</span>
-              </h3>
-            </div>
-            <div class="hl-slide-visual">
-              <div class="hl-debt-box">
-                <div class="hl-debt-top">
-                  <div>
-                    <div style="font-size: 13.5px; font-weight: 700;">Home Loan · 8.50% p.a. Reducing Balance</div>
-                    <div class="hl-stat-lbl" id="hl-loan-sub">Baseline schedule · Illustrative sample</div>
-                  </div>
-                  <button type="button" class="hl-interactive-pill" id="hl-prepay-toggle-btn" onclick="toggleHighlightsPrepay()">
-                    <span id="hl-prepay-btn-label">Simulate ₹3L Prepayment</span>
-                  </button>
-                </div>
-                <div class="hl-debt-metrics">
-                  <div class="hl-debt-stat">
-                    <span class="hl-stat-lbl">Principal Remaining</span>
-                    <span class="hl-stat-val" id="hl-loan-principal">₹42.0 L</span>
-                  </div>
-                  <div class="hl-debt-stat">
-                    <span class="hl-stat-lbl">Remaining Interest</span>
-                    <span class="hl-stat-val" id="hl-loan-interest">₹31.4 L</span>
-                  </div>
-                  <div class="hl-debt-stat">
-                    <span class="hl-stat-lbl">Tenure Impact</span>
-                    <span class="hl-stat-val is-pos" id="hl-loan-impact">Baseline EMI</span>
-                  </div>
-                </div>
-                <div style="display: flex; flex-direction: column; gap: 7px;">
-                  <div style="display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text-muted); font-variant-numeric: tabular-nums;">
-                    <span id="hl-asym-p-lbl">Principal 57%</span>
-                    <span id="hl-asym-i-lbl">Interest 43%</span>
-                  </div>
-                  <div class="hl-asym-track">
-                    <div class="hl-asym-p" id="hl-asym-p-bar" style="width: 57%;"></div>
-                    <div class="hl-asym-i" id="hl-asym-i-bar" style="width: 43%;"></div>
+                <div class="hl-slide-visual">
+                  <div class="hl-bs-stage">
+                    <div class="hl-bs-panel">
+                      <div class="hl-bs-row">
+                        <span class="hl-bs-name">Real Estate</span>
+                        <div class="hl-bs-bar-track"><div class="hl-bs-bar-fill" style="--hl-w: 88%;"></div></div>
+                        <span class="hl-bs-amt">₹1.12 Cr</span>
+                      </div>
+                      <div class="hl-bs-row">
+                        <span class="hl-bs-name">Equity &amp; MFs</span>
+                        <div class="hl-bs-bar-track"><div class="hl-bs-bar-fill" style="--hl-w: 44%;"></div></div>
+                        <span class="hl-bs-amt">₹18.75 L</span>
+                      </div>
+                      <div class="hl-bs-row">
+                        <span class="hl-bs-name">Deposits (FD/RD)</span>
+                        <div class="hl-bs-bar-track"><div class="hl-bs-bar-fill" style="--hl-w: 28%;"></div></div>
+                        <span class="hl-bs-amt">₹5.68 L</span>
+                      </div>
+                      <div class="hl-bs-row">
+                        <span class="hl-bs-name">Bank &amp; Cash</span>
+                        <div class="hl-bs-bar-track"><div class="hl-bs-bar-fill" style="--hl-w: 18%;"></div></div>
+                        <span class="hl-bs-amt">₹2.79 L</span>
+                      </div>
+                      <div class="hl-bs-divider" aria-hidden="true"></div>
+                      <div class="hl-bs-row">
+                        <span class="hl-bs-name">Loans &amp; Tax</span>
+                        <div class="hl-bs-bar-track"><div class="hl-bs-bar-fill hl-bs-bar-fill--accent" style="--hl-w: 36%;"></div></div>
+                        <span class="hl-bs-amt">−₹14.42 L</span>
+                      </div>
+                    </div>
+                    <div class="hl-bs-summary-card">
+                      <span class="hl-bs-summary-kicker">Sample Net Worth</span>
+                      <div class="hl-bs-summary-val">₹1,24,80,000<span style="opacity: 0.52; font-weight: 500;">.00</span></div>
+                      <div class="hl-bs-summary-sub">4 asset classes · 0 double-counted transfers</div>
+                      <div class="hl-bs-reconcile">Assets ₹1.39 Cr − Liab &amp; Tax ₹14.42 L = Net Worth</div>
+                    </div>
                   </div>
                 </div>
               </div>
             </div>
           </article>
 
-          <!-- Slide 3: Masked by Default -->
-          <article class="hl-slide" id="hl-slide-3" data-slide-idx="3" aria-label="Slide 4 of 4: Masked by Default">
-            <div class="hl-slide-head">
-              <span class="hl-slide-eyebrow">04 · Privacy</span>
-              <h3 class="hl-slide-headline">
-                Private on launch.
-                <span>Reveal only when you look.</span>
-              </h3>
-            </div>
-            <div class="hl-slide-visual">
-              <div class="hl-privacy-box">
-                <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-                  <span class="hl-stat-lbl">One tap masks every ₹ balance and neutralises gain/loss colour.</span>
-                  <button type="button" class="hl-interactive-pill" id="hl-privacy-toggle-btn" onclick="toggleHighlightsPrivacy()" aria-pressed="false">
-                    <span id="hl-privacy-btn-label">Reveal sample figures</span>
-                  </button>
+          <!-- Slide 1: Stock-Style Net Worth (Anodized Space Black Steel / Deep Obsidian-Bronze) -->
+          <article class="hl-slide hl-slide--m1 is-next" id="hl-slide-1" data-slide-idx="1" aria-label="Slide 2 of 4: Stock-Style Net Worth">
+            <div class="hl-deck-rig">
+              <div class="hl-plate hl-plate--front">
+                <div class="hl-plate-sheen" aria-hidden="true"></div>
+                <div class="hl-slide-head">
+                  <span class="hl-slide-eyebrow">02 · Net Worth</span>
+                  <h3 class="hl-slide-headline">
+                    Track wealth like a live market.
+                    <span>Emerald gains. Coral pullbacks.</span>
+                  </h3>
                 </div>
-                <div class="hl-privacy-cards">
-                  <div class="hl-privacy-card">
-                    <span class="hl-stat-lbl">Liquid Bank &amp; Cash</span>
-                    <span class="hl-stat-val" data-hl-mask="₹2,79,483.00">₹ ••••••</span>
+                <div class="hl-slide-visual">
+                  <div class="hl-ticker-box">
+                    <div class="hl-ticker-top">
+                      <div>
+                        <div class="hl-stat-lbl">Sample Net Worth Trajectory</div>
+                        <div class="hl-ticker-num">₹1,24,80,000<span style="opacity: 0.48; font-weight: 500;">.00</span></div>
+                      </div>
+                      <span class="hl-ticker-delta">+₹4,12,000 (+3.41%) vs Oct</span>
+                    </div>
+                    <svg class="hl-nw-svg" viewBox="0 0 640 176" role="img" aria-label="Illustrative split-baseline net worth curve with delta strip">
+                      <defs>
+                        <clipPath id="hlClipAbove"><rect x="0" y="0" width="640" height="88"/></clipPath>
+                        <clipPath id="hlClipBelow"><rect x="0" y="88" width="640" height="58"/></clipPath>
+                        <linearGradient id="hlWashPos" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stop-color="#22c55e" stop-opacity="0.24"/>
+                          <stop offset="100%" stop-color="#22c55e" stop-opacity="0.01"/>
+                        </linearGradient>
+                        <linearGradient id="hlWashNeg" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stop-color="#f87171" stop-opacity="0.02"/>
+                          <stop offset="100%" stop-color="#f87171" stop-opacity="0.24"/>
+                        </linearGradient>
+                      </defs>
+                      <line x1="12" y1="26" x2="572" y2="26" stroke="var(--border)" stroke-width="1" opacity="0.45"/>
+                      <line x1="12" y1="88" x2="572" y2="88" stroke="var(--text-dim)" stroke-width="1" stroke-dasharray="3 4" opacity="0.65"/>
+                      <line x1="12" y1="132" x2="572" y2="132" stroke="var(--border)" stroke-width="1" opacity="0.45"/>
+                      <text x="582" y="30" font-size="10.5" fill="var(--text-muted)">₹1.26 Cr</text>
+                      <text x="582" y="92" font-size="10.5" fill="var(--text-muted)">₹1.21 Cr</text>
+                      <text x="582" y="136" font-size="10.5" fill="var(--text-muted)">₹1.19 Cr</text>
+                      <g clip-path="url(#hlClipAbove)">
+                        <polygon points="22,88 148,110 286,68 424,50 554,30 554,88" fill="url(#hlWashPos)"/>
+                        <polyline class="hl-nw-line" points="22,88 148,110 286,68 424,50 554,30" fill="none" stroke="#22c55e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                      </g>
+                      <g clip-path="url(#hlClipBelow)">
+                        <polygon points="22,88 148,110 286,68 424,50 554,30 554,88" fill="url(#hlWashNeg)"/>
+                        <polyline class="hl-nw-line" points="22,88 148,110 286,68 424,50 554,30" fill="none" stroke="#f87171" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                      </g>
+                      <circle cx="554" cy="30" r="9" fill="#22c55e" fill-opacity="0.22"/>
+                      <circle cx="554" cy="30" r="4" fill="#22c55e" stroke="var(--card-bg)" stroke-width="2"/>
+                      <line x1="12" y1="156" x2="572" y2="156" stroke="var(--border)" stroke-width="1" opacity="0.6"/>
+                      <text x="582" y="154" font-size="10" font-weight="600" fill="var(--text-dim)">Δ step</text>
+                      <rect x="18" y="154.5" width="8" height="3" rx="1.5" fill="var(--text-dim)" opacity="0.5"/>
+                      <rect x="143" y="156" width="10" height="11" rx="2.5" fill="#f87171" opacity="0.9"/>
+                      <rect x="281" y="142" width="10" height="14" rx="2.5" fill="#22c55e" opacity="0.9"/>
+                      <rect x="419" y="146" width="10" height="10" rx="2.5" fill="#22c55e" opacity="0.9"/>
+                      <rect x="549" y="144" width="10" height="12" rx="2.5" fill="#22c55e" opacity="0.95"/>
+                    </svg>
                   </div>
-                  <div class="hl-privacy-card">
-                    <span class="hl-stat-lbl">Bank Deposits (FD/RD)</span>
-                    <span class="hl-stat-val" data-hl-mask="₹5,68,108.56">₹ ••••••</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Slide 2: Reducing-Balance Debt (Brushed Silver-Titanium / Brushed Gunmetal Titanium) -->
+          <article class="hl-slide hl-slide--m2 is-next" id="hl-slide-2" data-slide-idx="2" aria-label="Slide 3 of 4: Reducing-Balance Debt">
+            <div class="hl-deck-rig">
+              <div class="hl-plate hl-plate--front">
+                <div class="hl-plate-sheen" aria-hidden="true"></div>
+                <div class="hl-slide-head">
+                  <span class="hl-slide-eyebrow">03 · Debt Engine</span>
+                  <h3 class="hl-slide-headline">
+                    Cut years off your loan.
+                    <span>See interest drop before you pay.</span>
+                  </h3>
+                </div>
+                <div class="hl-slide-visual">
+                  <div class="hl-debt-box">
+                    <div class="hl-debt-top">
+                      <div>
+                        <div style="font-size: 13.5px; font-weight: 700;">Home Loan · 8.50% p.a. Reducing Balance</div>
+                        <div class="hl-stat-lbl" id="hl-loan-sub">Baseline schedule · Illustrative sample</div>
+                      </div>
+                      <button type="button" class="hl-interactive-pill" id="hl-prepay-toggle-btn" onclick="toggleHighlightsPrepay()">
+                        <span id="hl-prepay-btn-label">Simulate ₹3L Prepayment</span>
+                      </button>
+                    </div>
+                    <div class="hl-debt-metrics">
+                      <div class="hl-debt-stat">
+                        <span class="hl-stat-lbl">Principal Remaining</span>
+                        <span class="hl-stat-val" id="hl-loan-principal">₹42.0 L</span>
+                      </div>
+                      <div class="hl-debt-stat">
+                        <span class="hl-stat-lbl">Remaining Interest</span>
+                        <span class="hl-stat-val" id="hl-loan-interest">₹31.4 L</span>
+                      </div>
+                      <div class="hl-debt-stat">
+                        <span class="hl-stat-lbl">Tenure Impact</span>
+                        <span class="hl-stat-val is-pos" id="hl-loan-impact">Baseline EMI</span>
+                      </div>
+                    </div>
+                    <div style="display: flex; flex-direction: column; gap: 7px;">
+                      <div style="display: flex; justify-content: space-between; font-size: 11.5px; color: var(--text-muted); font-variant-numeric: tabular-nums;">
+                        <span id="hl-asym-p-lbl">Principal 57%</span>
+                        <span id="hl-asym-i-lbl">Interest 43%</span>
+                      </div>
+                      <div class="hl-asym-track">
+                        <div class="hl-asym-p" id="hl-asym-p-bar" style="width: 57%;"></div>
+                        <div class="hl-asym-i" id="hl-asym-i-bar" style="width: 43%;"></div>
+                      </div>
+                    </div>
                   </div>
-                  <div class="hl-privacy-card">
-                    <span class="hl-stat-lbl">Equity &amp; Mutual Funds</span>
-                    <span class="hl-stat-val" data-hl-mask="₹18,75,000.00" data-hl-pos="true">₹ ••••••</span>
-                  </div>
-                  <div class="hl-privacy-card">
-                    <span class="hl-stat-lbl">Unified Net Worth</span>
-                    <span class="hl-stat-val" data-hl-mask="₹1,24,80,000.00" data-hl-pos="true">₹ ••••••</span>
+                </div>
+              </div>
+            </div>
+          </article>
+
+          <!-- Slide 3: Masked by Default (Anodized Space Black Steel / Deep Obsidian-Bronze) -->
+          <article class="hl-slide hl-slide--m3 is-next" id="hl-slide-3" data-slide-idx="3" aria-label="Slide 4 of 4: Masked by Default">
+            <div class="hl-deck-rig">
+              <div class="hl-plate hl-plate--front">
+                <div class="hl-plate-sheen" aria-hidden="true"></div>
+                <div class="hl-slide-head">
+                  <span class="hl-slide-eyebrow">04 · Privacy</span>
+                  <h3 class="hl-slide-headline">
+                    Private on launch.
+                    <span>Reveal only when you look.</span>
+                  </h3>
+                </div>
+                <div class="hl-slide-visual">
+                  <div class="hl-privacy-box">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+                      <span class="hl-stat-lbl">One tap masks every ₹ balance and neutralises gain/loss colour.</span>
+                      <button type="button" class="hl-interactive-pill" id="hl-privacy-toggle-btn" onclick="toggleHighlightsPrivacy()" aria-pressed="false">
+                        <span id="hl-privacy-btn-label">Reveal sample figures</span>
+                      </button>
+                    </div>
+                    <div class="hl-privacy-cards">
+                      <div class="hl-privacy-card">
+                        <span class="hl-stat-lbl">Liquid Bank &amp; Cash</span>
+                        <span class="hl-stat-val" data-hl-mask="₹2,79,483.00">₹ ••••••</span>
+                      </div>
+                      <div class="hl-privacy-card">
+                        <span class="hl-stat-lbl">Bank Deposits (FD/RD)</span>
+                        <span class="hl-stat-val" data-hl-mask="₹5,68,108.56">₹ ••••••</span>
+                      </div>
+                      <div class="hl-privacy-card">
+                        <span class="hl-stat-lbl">Equity &amp; Mutual Funds</span>
+                        <span class="hl-stat-val" data-hl-mask="₹18,75,000.00" data-hl-pos="true">₹ ••••••</span>
+                      </div>
+                      <div class="hl-privacy-card">
+                        <span class="hl-stat-lbl">Unified Net Worth</span>
+                        <span class="hl-stat-val" data-hl-mask="₹1,24,80,000.00" data-hl-pos="true">₹ ••••••</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -9395,7 +9616,6 @@
           <h2 class="closing-cta-heading">Your ledger. <span>Ready when you are.</span></h2>
           <div class="closing-cta-actions">
             <button type="button" class="keynote-primary-pill" id="portal-footer-signin-btn" onclick="openPortalSignInFromAnyScroll()">Sign in</button>
-            <button type="button" class="keynote-demo-link" id="portal-footer-demo-btn" onclick="enterWorkspace({ demo: true })">Explore demo workspace →</button>
           </div>
         </div>
 
@@ -20490,6 +20710,7 @@
     clearTimeout(portalBreathTimer);
     clearTimeout(portalSettleTimer);
     clearTimeout(demoPrepayAutoTimer);
+    clearHighlightDeckTimers();
     stopDemoAutoplayTimer();
     stopPortalDustCanvas();
     clearPortalSensitiveInputs();
@@ -20646,6 +20867,8 @@
   let hlPrepayApplied = false;
   let hlPrivacyVisible = false;
   let demoPrepayAutoTimer = null;
+  let hlSettleTimer = null;
+  let hlGlintTimer = null;
 
   let phoneActiveTab = 0;
   let phonePrivacyVisible = false;
@@ -20698,6 +20921,13 @@
     hlLastTickTs = 0;
   }
 
+  function clearHighlightDeckTimers() {
+    clearTimeout(hlSettleTimer);
+    clearTimeout(hlGlintTimer);
+    hlSettleTimer = null;
+    hlGlintTimer = null;
+  }
+
   function tickHighlightsProgress(ts) {
     if (hasEnteredWorkspace || hlPlaybackState !== 'playing' || !hlInViewport || hlHovered || prefersReducedMotion()) {
       stopDemoAutoplayTimer();
@@ -20738,14 +20968,21 @@
 
   function goToHighlightSlide(idx, fromUser = false) {
     const safeIdx = Math.max(0, Math.min(HL_SLIDE_COUNT - 1, idx));
+    const changed = safeIdx !== hlActiveIdx;
     hlActiveIdx = safeIdx;
     hlProgressElapsed = 0;
     clearTimeout(demoPrepayAutoTimer);
+    clearHighlightDeckTimers();
 
     for (let i = 0; i < HL_SLIDE_COUNT; i++) {
       const slideEl = document.getElementById(`hl-slide-${i}`);
       const dotEl = document.getElementById(`hl-dot-${i}`);
-      if (slideEl) slideEl.classList.toggle('is-active', i === safeIdx);
+      if (slideEl) {
+        slideEl.classList.toggle('is-active', i === safeIdx);
+        slideEl.classList.toggle('is-prev', i < safeIdx);
+        slideEl.classList.toggle('is-next', i > safeIdx);
+        slideEl.classList.remove('is-deck-settled', 'is-glinting');
+      }
       if (dotEl) {
         dotEl.classList.toggle('is-active', i === safeIdx);
         dotEl.setAttribute('aria-selected', i === safeIdx ? 'true' : 'false');
@@ -20754,6 +20991,29 @@
 
     layoutHighlightsTrack();
     renderHighlightsDotFills(prefersReducedMotion() || hlPlaybackState === 'paused' ? 100 : 0);
+
+    const counterEl = document.getElementById('hl-slide-counter');
+    if (counterEl) counterEl.textContent = `0${safeIdx + 1} — 0${HL_SLIDE_COUNT}`;
+
+    const activeSlideEl = document.getElementById(`hl-slide-${safeIdx}`);
+    if (activeSlideEl) {
+      if (prefersReducedMotion()) {
+        activeSlideEl.classList.add('is-deck-settled');
+      } else {
+        if (changed) {
+          void activeSlideEl.offsetWidth;
+          activeSlideEl.classList.add('is-glinting');
+          hlGlintTimer = setTimeout(() => {
+            activeSlideEl.classList.remove('is-glinting');
+          }, 960);
+        }
+        hlSettleTimer = setTimeout(() => {
+          if (hlActiveIdx === safeIdx) {
+            activeSlideEl.classList.add('is-deck-settled');
+          }
+        }, 740);
+      }
+    }
 
     if (safeIdx === 2) {
       applyHighlightsPrepay(false);
