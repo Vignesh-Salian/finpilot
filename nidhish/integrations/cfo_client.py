@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timezone
 import os
 from typing import Any, Optional
 
@@ -26,6 +27,8 @@ class CFOIntelligenceBundle:
     properties_overview: dict[str, Any]
     subscriptions: dict[str, Any]
     upcoming_payments: dict[str, Any]
+    category_summary: dict[str, Any] = field(default_factory=dict)
+    budget_progress: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -234,6 +237,51 @@ def build_demo_bundle(base_url: str, as_of_date: Optional[str] = None) -> CFOInt
             ]
         },
         upcoming_payments={"payments": []},
+        category_summary={
+            "expenseCategories": [
+                {"categoryId": "cat_rent", "categoryName": "Rent & Housing", "categoryType": "EXPENSE", "totalAmountPaise": rupees(45_000), "transactionCount": 1},
+                {"categoryId": "cat_food", "categoryName": "Food & Dining", "categoryType": "EXPENSE", "totalAmountPaise": rupees(27_000), "transactionCount": 18},
+                {"categoryId": "cat_shop", "categoryName": "Shopping", "categoryType": "EXPENSE", "totalAmountPaise": rupees(19_500), "transactionCount": 9},
+                {"categoryId": "cat_util", "categoryName": "Utilities & Bills", "categoryType": "EXPENSE", "totalAmountPaise": rupees(11_000), "transactionCount": 4},
+                {"categoryId": "cat_subs", "categoryName": "Subscriptions", "categoryType": "EXPENSE", "totalAmountPaise": rupees(4_500), "transactionCount": 4},
+            ],
+            "totalIncomePaise": rupees(2_00_000),
+            "totalExpensePaise": rupees(1_15_000),
+        },
+        budget_progress={
+            "items": [
+                {
+                    "id": "bud_food",
+                    "categoryId": "cat_food",
+                    "categoryName": "Food & Dining",
+                    "month": datetime.now(timezone.utc).strftime("%Y-%m"),
+                    "budgetedPaise": rupees(20_000),
+                    "actualSpentPaise": rupees(27_000),
+                    "remainingPaise": -rupees(7_000),
+                    "utilizationPercentage": 135.0,
+                },
+                {
+                    "id": "bud_shop",
+                    "categoryId": "cat_shop",
+                    "categoryName": "Shopping",
+                    "month": datetime.now(timezone.utc).strftime("%Y-%m"),
+                    "budgetedPaise": rupees(18_000),
+                    "actualSpentPaise": rupees(19_500),
+                    "remainingPaise": -rupees(1_500),
+                    "utilizationPercentage": 108.3,
+                },
+                {
+                    "id": "bud_util",
+                    "categoryId": "cat_util",
+                    "categoryName": "Utilities & Bills",
+                    "month": datetime.now(timezone.utc).strftime("%Y-%m"),
+                    "budgetedPaise": rupees(12_000),
+                    "actualSpentPaise": rupees(11_000),
+                    "remainingPaise": rupees(1_000),
+                    "utilizationPercentage": 91.7,
+                },
+            ]
+        },
     )
 
 
@@ -270,6 +318,16 @@ class VigneshCFOClient:
                 # Fast health probe so offline fallback completes in <0.5s instead of waiting on full timeout
                 probe = client.get("/api/health", timeout=0.4)
                 probe.raise_for_status()
+                month_str = (as_of_date or datetime.now(timezone.utc).strftime("%Y-%m-%d"))[:7]
+                try:
+                    cat_sum = self._get_json(client, "/api/category-summary")
+                except Exception:
+                    cat_sum = {}
+                try:
+                    bud_prog = self._get_json(client, "/api/budgets", {"month": month_str, "progress": "true"})
+                except Exception:
+                    bud_prog = {"items": []}
+
                 return CFOIntelligenceBundle(
                     source="live_cfo",
                     base_url=self.base_url,
@@ -286,6 +344,8 @@ class VigneshCFOClient:
                     properties_overview=self._get_json(client, "/api/properties", params),
                     subscriptions=self._get_json(client, "/api/subscriptions"),
                     upcoming_payments=self._get_json(client, "/api/upcoming-payments", params),
+                    category_summary=cat_sum,
+                    budget_progress=bud_prog,
                 )
         except Exception:
             if allow_demo_fallback:
