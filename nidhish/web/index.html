@@ -1,289 +1,573 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>FinPilot — Personal CA & AI Copilot</title>
+  <title>FinPilot — Personal CA &amp; AI Copilot</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111113'/%3E%3Cpath d='M6.5 27V9.4L8.3 7.5L23.5 5L21.8 9.6L11.5 11.3V25.2L9.8 27Z' fill='%23F4EBE2'/%3E%3Cpath d='M13.3 15.6L21.2 14.3L19.6 18.6L13.3 19.7Z' fill='%23DFC4AC'/%3E%3Cpath d='M25.4 3.4L27.9 5.3L25.2 7.8L23.2 5.8Z' fill='%23FF7A38'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Instant Theme Bootstrapping synced with Vignesh's FinPilot shell -->
+  <script>
+    (function() {
+      const savedTheme = localStorage.getItem('finpilot-theme') || 'light';
+      document.documentElement.setAttribute('data-theme', savedTheme);
+    })();
+  </script>
   <style>
-    :root {
-      --bg: #0c0a09;
-      --bg-elev: #151210;
-      --glass: rgba(28, 23, 20, 0.78);
-      --border: rgba(217, 138, 84, 0.22);
-      --border-soft: rgba(255, 255, 255, 0.08);
-      --text: #f5f0eb;
-      --muted: #a6998f;
-      --copper: #e08d56;
-      --copper-bright: #f4b183;
-      --emerald: #34d399;
-      --amber: #fbbf24;
-      --rose: #fb7185;
-      --radius: 14px;
+    /* ==========================================================================
+       DESIGN TOKENS — Matched to Vignesh's FinPilot Editorial Light + Obsidian Dark
+       ========================================================================== */
+    :root, [data-theme="light"] {
+      color-scheme: light;
+      --bg: #f4f4f1;
+      --bg-surface: #ffffff;
+      --surface-subtle: #f8f8f5;
+      --sidebar-bg: #ffffff;
+      --card-bg: #ffffff;
+      --card-hover: #fafaf8;
+      --card-gradient: #ffffff;
+      --card-shadow: 0 1px 2px rgba(17, 17, 19, 0.04);
+      --border: #e6e6e1;
+      --border-subtle: #efefea;
+      --border-focus: #111113;
+
+      --accent: #ff4f17;
+      --signal-orange: #ff4f17;
+      --signal-orange-hover: #e5430f;
+
+      --text-bright: #111113;
+      --text-main: #2c2f34;
+      --text-muted: #6b7078;
+      --text-dim: #7b8088;
+
+      --income: #15803d;
+      --expense: #dc2626;
+      --warning: #b45309;
+      --info: #0369a1;
+
+      --btn-primary-bg: #111113;
+      --btn-primary-text: #ffffff;
+      --btn-primary-shadow: 0 1px 2px rgba(17, 17, 19, 0.12);
+
+      --nav-hover-bg: #f6f6f2;
+      --nav-active-bg: #f1f1ec;
+      --nav-active-text: #111113;
+
+      --pill-inactive-bg: #ecece7;
+      --pill-active-bg: #111113;
+      --pill-active-text: #ffffff;
+      --pill-green-bg: #dcfce7;
+      --pill-amber-bg: #fef3c7;
+      --pill-amber-text: #92400e;
+      --pill-red-bg: #fee2e2;
+      --pill-red-text: #b91c1c;
+      --pill-orange-bg: #fff1eb;
+      --pill-orange-text: #c2410c;
+      --pill-slate-bg: #ecece7;
+      --pill-slate-text: #475569;
+
+      --input-bg: #f8f8f5;
+      --input-border: #d8d8d2;
+      --track-bg: #ecece7;
+      --sticky-bg: rgba(255, 255, 255, 0.92);
+      --code-bg: #f4f4f0;
+      --sidebar-width: 236px;
+      --radius-sm: 10px;
+      --radius-md: 18px;
     }
-    * { box-sizing: border-box; }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #090807;
+      --bg-surface: #0c0a09;
+      --surface-subtle: #181411;
+      --sidebar-bg: #0c0a09;
+      --card-bg: #151210;
+      --card-hover: #1d1814;
+      --card-gradient: linear-gradient(180deg, rgba(32, 26, 22, 0.96) 0%, rgba(18, 15, 13, 0.98) 100%);
+      --card-shadow: inset 0 1px 0 rgba(255, 240, 225, 0.08), 0 14px 34px rgba(0, 0, 0, 0.45);
+      --border: rgba(255, 232, 210, 0.09);
+      --border-subtle: rgba(255, 232, 210, 0.055);
+      --border-focus: #ff6b2b;
+
+      --accent: #ff6b2b;
+      --signal-orange: #ff6b2b;
+      --signal-orange-hover: #ff8342;
+
+      --text-bright: #f5f2ee;
+      --text-main: #d8d1c9;
+      --text-muted: #a39b93;
+      --text-dim: #857d75;
+
+      --income: #4ade80;
+      --expense: #f87171;
+      --warning: #fbbf24;
+      --info: #60a5fa;
+
+      --btn-primary-bg: linear-gradient(180deg, #ff9452 0%, #f07834 100%);
+      --btn-primary-text: #111111;
+      --btn-primary-shadow: 0 4px 16px rgba(240, 120, 52, 0.34);
+
+      --nav-hover-bg: rgba(255, 224, 196, 0.05);
+      --nav-active-bg: linear-gradient(90deg, rgba(242, 130, 56, 0.28), rgba(186, 82, 28, 0.09));
+      --nav-active-text: #ff9c5e;
+
+      --pill-inactive-bg: #1c1714;
+      --pill-active-bg: rgba(242, 130, 56, 0.24);
+      --pill-active-text: #ff9c5e;
+      --pill-green-bg: rgba(34, 197, 94, 0.14);
+      --pill-amber-bg: rgba(251, 191, 36, 0.15);
+      --pill-amber-text: #fbbf24;
+      --pill-red-bg: rgba(248, 113, 113, 0.16);
+      --pill-red-text: #fca5a5;
+      --pill-orange-bg: rgba(255, 112, 42, 0.16);
+      --pill-orange-text: #ff9c5e;
+      --pill-slate-bg: rgba(148, 163, 184, 0.14);
+      --pill-slate-text: #cbd5e1;
+
+      --input-bg: #1d1815;
+      --input-border: rgba(255, 232, 210, 0.12);
+      --track-bg: rgba(255, 232, 210, 0.06);
+      --sticky-bg: rgba(14, 10, 8, 0.56);
+      --code-bg: #0f0c0a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      margin: 0;
-      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: radial-gradient(circle at 15% -10%, rgba(224,141,86,0.16), transparent 42%),
-                  radial-gradient(circle at 90% 10%, rgba(180,95,48,0.10), transparent 36%),
-                  var(--bg);
-      color: var(--text);
+      font-family: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: var(--bg);
+      color: var(--text-main);
+      line-height: 1.5;
       min-height: 100vh;
-    }
-    .disclaimer-bar {
-      background: rgba(224, 141, 86, 0.12);
-      border-bottom: 1px solid var(--border);
-      color: var(--copper-bright);
-      font-size: 12px;
-      padding: 8px 20px;
-      text-align: center;
-      letter-spacing: 0.01em;
-    }
-    header {
       display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      padding: 20px 28px;
-      border-bottom: 1px solid var(--border-soft);
-      background: rgba(12, 10, 9, 0.85);
-      backdrop-filter: blur(12px);
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .kpi-value, td, th, .bar-head b, .money { font-variant-numeric: tabular-nums; }
+    body.privacy-masked .money { filter: blur(6px); user-select: none; }
+
+    /* Fixed 236px Left Sidebar — Matching Vignesh's Shell */
+    .sidebar {
+      width: var(--sidebar-width);
+      flex-shrink: 0;
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--border);
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
       position: sticky;
       top: 0;
-      z-index: 20;
+      height: 100vh;
+      overflow-y: auto;
     }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .logo {
-      width: 38px; height: 38px; border-radius: 10px;
-      background: linear-gradient(135deg, #2d241f, #120e0c);
-      border: 1px solid var(--border);
-      display: grid; place-items: center;
-      font-weight: 800; color: var(--copper-bright);
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.08);
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 2px 10px 18px 10px;
+      margin-bottom: 8px;
     }
-    .brand h1 { font-size: 18px; margin: 0; font-weight: 700; }
-    .brand span { font-size: 12px; color: var(--muted); display: block; }
-    .status-pills { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-    .pill {
-      font-size: 11px; padding: 5px 10px; border-radius: 999px;
-      border: 1px solid var(--border-soft); background: var(--bg-elev);
-      color: var(--muted);
+    .brand-title {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text-bright);
     }
-    .pill.live { border-color: rgba(52,211,153,0.4); color: var(--emerald); }
-    .pill.copper { border-color: var(--border); color: var(--copper-bright); }
-    nav {
-      display: flex; gap: 6px; padding: 14px 28px 0; overflow-x: auto;
-      border-bottom: 1px solid var(--border-soft);
+    .brand-tag {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--signal-orange);
+      margin-left: auto;
     }
-    nav button {
-      background: transparent; color: var(--muted); border: none;
-      padding: 10px 16px; font-size: 13px; font-weight: 600;
-      border-bottom: 2px solid transparent; cursor: pointer; white-space: nowrap;
-      transition: all 0.15s ease;
+    .nav-group { display: flex; flex-direction: column; gap: 2px; margin-bottom: 16px; }
+    .nav-group-bottom { margin-top: auto; margin-bottom: 0; padding-top: 12px; border-top: 1px solid var(--border-subtle); }
+    .nav-section-label {
+      font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
+      color: var(--text-dim); padding: 6px 10px 4px;
     }
-    nav button:hover { color: var(--text); }
-    nav button.active { color: var(--copper-bright); border-bottom-color: var(--copper); }
-    main { max-width: 1280px; margin: 0 auto; padding: 24px 28px 60px; }
+    .nav-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .nav-item:hover { background: var(--nav-hover-bg); color: var(--text-bright); }
+    .nav-item.active {
+      background: var(--nav-active-bg);
+      color: var(--nav-active-text);
+      font-weight: 600;
+    }
+    .nav-item.active::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 7px; bottom: 7px;
+      width: 2.5px;
+      border-radius: 0 3px 3px 0;
+      background: var(--signal-orange);
+    }
+    .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.85; }
+
+    /* Main Workspace + 52px Sticky Editorial Top Bar */
+    .main-content { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .main-sticky-bar {
+      position: sticky; top: 0; z-index: 40; height: 52px;
+      background: var(--sticky-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .main-sticky-bar-inner {
+      max-width: 1320px; height: 100%; margin: 0 auto; padding: 0 28px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .sticky-breadcrumb { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--text-muted); }
+    .sticky-breadcrumb strong { color: var(--text-bright); font-weight: 700; letter-spacing: -0.02em; }
+    .sticky-bar-right { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+
+    .theme-toggle-pill {
+      display: inline-flex; align-items: center; gap: 2px; padding: 3px;
+      border-radius: 999px; background: var(--pill-inactive-bg); border: 1px solid var(--border);
+      cursor: pointer;
+    }
+    .theme-toggle-btn {
+      width: 26px; height: 24px; border-radius: 999px; display: grid; place-items: center;
+      color: var(--text-muted); transition: background 0.15s ease, color 0.15s ease;
+    }
+    [data-theme="light"] .theme-toggle-btn.sun,
+    [data-theme="dark"] .theme-toggle-btn.moon {
+      background: var(--card-bg); color: var(--text-bright);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.12);
+    }
+    .global-privacy-btn {
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+      border-radius: 999px; background: var(--pill-inactive-bg); border: 1px solid var(--border);
+      color: var(--text-bright); font-family: inherit; font-size: 12px; font-weight: 600;
+      cursor: pointer; white-space: nowrap;
+    }
+    .global-privacy-btn.active { background: var(--pill-active-bg); color: var(--pill-active-text); border-color: transparent; }
+    .status-pill {
+      font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 999px;
+      background: var(--pill-inactive-bg); color: var(--text-muted); border: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    .status-pill.live { background: var(--pill-green-bg); color: var(--income); border-color: transparent; }
+    .status-pill.accent { background: var(--pill-orange-bg); color: var(--pill-orange-text); border-color: transparent; }
+
+    .disclaimer-strip {
+      background: var(--pill-orange-bg);
+      color: var(--pill-orange-text);
+      border-bottom: 1px solid var(--border);
+      font-size: 11.5px; font-weight: 500; padding: 7px 28px; text-align: center;
+    }
+    .workspace { max-width: 1320px; width: 100%; margin: 0 auto; padding: 24px 28px 56px; }
+    .page-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
+    .page-header h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.03em; color: var(--text-bright); }
+    .page-header p { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+
     .tab { display: none; }
     .tab.active { display: block; }
     .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-top: 16px; }
     .card {
-      background: var(--glass);
-      border: 1px solid var(--border-soft);
-      border-radius: var(--radius);
-      padding: 18px 20px;
-      backdrop-filter: blur(10px);
+      background: var(--card-gradient);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--card-shadow);
     }
-    .card.highlight { border-color: var(--border); }
-    .card h3 { margin: 0 0 12px; font-size: 14px; color: var(--copper-bright); letter-spacing: 0.02em; }
-    .kpi-label { font-size: 12px; color: var(--muted); }
-    .kpi-value { font-size: 26px; font-weight: 700; margin-top: 6px; letter-spacing: -0.02em; }
-    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .card h3 { font-size: 14px; font-weight: 700; color: var(--text-bright); margin-bottom: 12px; letter-spacing: -0.01em; }
+    .kpi-label { font-size: 12px; color: var(--text-muted); font-weight: 500; }
+    .kpi-value { font-size: 26px; font-weight: 800; color: var(--text-bright); margin-top: 6px; letter-spacing: -0.03em; }
+    .kpi-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+
     .btn {
-      background: linear-gradient(135deg, var(--copper), #b86635);
-      color: #16110e; font-weight: 700; border: none; border-radius: 10px;
-      padding: 9px 15px; font-size: 13px; cursor: pointer;
+      background: var(--btn-primary-bg); color: var(--btn-primary-text);
+      box-shadow: var(--btn-primary-shadow); border: none; border-radius: var(--radius-sm);
+      padding: 9px 15px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
     }
     .btn.secondary {
-      background: var(--bg-elev); color: var(--text);
-      border: 1px solid var(--border-soft); font-weight: 600;
+      background: var(--surface-subtle); color: var(--text-bright);
+      border: 1px solid var(--border); box-shadow: none;
     }
-    .btn.danger { background: rgba(251,113,133,0.16); color: var(--rose); border: 1px solid rgba(251,113,133,0.35); }
+    .btn.danger { background: var(--pill-red-bg); color: var(--pill-red-text); box-shadow: none; }
     input, select, textarea {
-      width: 100%; background: #0f0c0a; color: var(--text);
-      border: 1px solid var(--border-soft); border-radius: 10px;
-      padding: 9px 12px; font-size: 13px; font-family: inherit;
+      width: 100%; background: var(--input-bg); color: var(--text-bright);
+      border: 1px solid var(--input-border); border-radius: var(--radius-sm);
+      padding: 8px 12px; font-family: inherit; font-size: 13px;
     }
-    label { font-size: 11px; color: var(--muted); display: block; margin-bottom: 4px; }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--border-focus); }
+    label { font-size: 11px; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 4px; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
+    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
     .bar-row { margin: 12px 0; }
     .bar-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }
-    .bar-track { height: 10px; background: rgba(255,255,255,0.06); border-radius: 99px; overflow: hidden; }
-    .bar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--copper), var(--copper-bright)); }
-    .bar-fill.alt { background: linear-gradient(90deg, #64748b, #94a3b8); }
+    .bar-track { height: 9px; background: var(--track-bg); border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 99px; background: var(--signal-orange); }
+    .bar-fill.alt { background: var(--text-dim); opacity: 0.55; }
+
     table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border-soft); }
-    th { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; }
-    .badge {
-      display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700;
-    }
-    .badge.accept, .badge.HIGH_OK { background: rgba(52,211,153,0.16); color: var(--emerald); }
-    .badge.send_for_review, .badge.WARNING, .badge.MEDIUM { background: rgba(251,191,36,0.16); color: var(--amber); }
-    .badge.abstain { background: rgba(148,163,184,0.16); color: #cbd5e1; }
-    .badge.HIGH, .badge.REJECT { background: rgba(251,113,133,0.16); color: var(--rose); }
-    .badge.INFO, .badge.COMMIT { background: rgba(224,141,86,0.18); color: var(--copper-bright); }
+    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border-subtle); }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-dim); font-weight: 600; }
+
+    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .badge.accept { background: var(--pill-green-bg); color: var(--income); }
+    .badge.send_for_review, .badge.MEDIUM, .badge.WARNING { background: var(--pill-amber-bg); color: var(--pill-amber-text); }
+    .badge.abstain { background: var(--pill-slate-bg); color: var(--pill-slate-text); }
+    .badge.HIGH, .badge.REJECT { background: var(--pill-red-bg); color: var(--pill-red-text); }
+    .badge.INFO, .badge.COMMIT { background: var(--pill-orange-bg); color: var(--pill-orange-text); }
+
     .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .chip {
-      font-size: 12px; padding: 6px 12px; border-radius: 999px; cursor: pointer;
-      border: 1px solid var(--border-soft); background: var(--bg-elev); color: var(--text);
+      font-family: inherit; font-size: 12px; font-weight: 500; padding: 6px 12px;
+      border-radius: 999px; cursor: pointer; border: 1px solid var(--border);
+      background: var(--surface-subtle); color: var(--text-bright);
     }
-    .chip:hover { border-color: var(--border); color: var(--copper-bright); }
-    .chat-log { max-height: 460px; overflow-y: auto; display: flex; flex-direction: column; gap: 12px; margin-bottom: 14px; }
-    .msg { padding: 14px 16px; border-radius: 12px; font-size: 13.5px; line-height: 1.5; }
-    .msg.user { background: rgba(224,141,86,0.15); border: 1px solid var(--border); align-self: flex-end; max-width: 82%; }
-    .msg.ca { background: #14110f; border: 1px solid var(--border-soft); align-self: flex-start; width: 100%; }
-    .part7 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; margin-top: 12px; }
-    .part7 div { background: rgba(255,255,255,0.03); padding: 9px 11px; border-radius: 8px; font-size: 12px; }
-    .part7 b { color: var(--copper-bright); display: block; font-size: 10.5px; text-transform: uppercase; margin-bottom: 3px; }
-    pre {
-      background: #0a0807; border: 1px solid var(--border-soft); border-radius: 10px;
-      padding: 12px; font-size: 11.5px; overflow-x: auto; color: #e2d9d0; max-height: 300px;
+    .chip:hover { border-color: var(--signal-orange); color: var(--signal-orange); }
+    .chat-log { max-height: 440px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+    .msg { padding: 13px 16px; border-radius: 12px; font-size: 13.5px; line-height: 1.55; }
+    .msg.user { background: var(--pill-orange-bg); color: var(--text-bright); border: 1px solid var(--border); align-self: flex-end; max-width: 82%; }
+    .msg.ca { background: var(--surface-subtle); border: 1px solid var(--border); align-self: flex-start; width: 100%; }
+    .part7 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; margin-top: 12px; }
+    .part7 div { background: var(--card-bg); border: 1px solid var(--border-subtle); padding: 9px 11px; border-radius: 9px; font-size: 12px; }
+    .part7 b { color: var(--signal-orange); display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 3px; }
+    .alert-item { border: 1px solid var(--border-subtle); background: var(--surface-subtle); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
+    pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-size: 11.5px; overflow-x: auto; max-height: 300px; color: var(--text-main); }
+
+    @media (max-width: 860px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: static; border-right: none; border-bottom: 1px solid var(--border); }
+      .nav-group-bottom { margin-top: 8px; }
+      .workspace { padding: 18px 16px 40px; }
     }
-    .alert-item {
-      border: 1px solid var(--border-soft); border-radius: 12px; padding: 12px 14px;
-      margin-bottom: 10px; background: rgba(255,255,255,0.02);
-    }
-    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
   </style>
 </head>
 <body>
-  <div class="disclaimer-bar">
-    FinPilot provides deterministic tax estimates and educational guidance for discussion with a Chartered Accountant (CA) — NOT licensed CA or legal advice.
-  </div>
-
-  <header>
+  <!-- Fixed 236px Sidebar matching Vignesh's FinPilot shell -->
+  <aside class="sidebar">
     <div class="brand">
-      <div class="logo">FP</div>
-      <div>
-        <h1>FinPilot · Personal CA Cockpit</h1>
-        <span>Statutory Tax Core · Official Gazette Gate · Zero-PII AI Copilot</span>
+      <svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+        <path d="M6.2 27.6 L6.2 9.4 L8.0 7.4 L23.8 4.8 L22.0 9.6 L11.4 11.4 L11.4 25.8 L9.6 27.6 Z" fill="currentColor"/>
+        <path d="M13.2 15.6 L21.4 14.2 L19.8 18.6 L13.2 19.7 Z" fill="var(--text-muted)"/>
+        <path d="M25.8 3.1 L28.4 5.1 L25.6 7.7 L23.5 5.6 Z" fill="var(--signal-orange)"/>
+      </svg>
+      <div class="brand-title">FinPilot</div>
+      <span class="brand-tag">CA</span>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-section-label">Tax Intelligence</div>
+      <button class="nav-item active" data-tab="cockpit" onclick="openTab('cockpit', 'CA Cockpit', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>
+        <span>CA Cockpit</span>
+      </button>
+      <button class="nav-item" data-tab="sim" onclick="openTab('sim', 'Capital Gains & Property', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+        <span>Gains Simulator</span>
+      </button>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-section-label">AI &amp; Compliance</div>
+      <button class="nav-item" data-tab="copilot" onclick="openTab('copilot', 'AI Copilot', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>11-Q AI Copilot</span>
+      </button>
+      <button class="nav-item" data-tab="ingest" onclick="openTab('ingest', 'Document Verifier', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/></svg>
+        <span>Verifier &amp; Upload</span>
+      </button>
+      <button class="nav-item" data-tab="rules" onclick="openTab('rules', 'Official Tax Rules', this)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span>Rules &amp; Audit Log</span>
+      </button>
+    </div>
+
+    <div class="nav-group nav-group-bottom">
+      <div class="nav-section-label">Connected Workspace</div>
+      <a class="nav-item" href="http://localhost:3000" target="_blank" rel="noopener">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        <span>Personal CFO (:3000)</span>
+      </a>
+    </div>
+  </aside>
+
+  <div class="main-content">
+    <div class="main-sticky-bar">
+      <div class="main-sticky-bar-inner">
+        <div class="sticky-breadcrumb">
+          <span>FinPilot</span><span>/</span><span>Personal CA</span><span>/</span><strong id="crumb-label">CA Cockpit</strong>
+        </div>
+        <div class="sticky-bar-right">
+          <span class="status-pill" id="bridge-pill">Bridge: checking…</span>
+          <span class="status-pill accent" id="llm-pill">LLM: deterministic</span>
+          <select id="fy-select" style="width:auto;padding:5px 10px;border-radius:999px;font-size:12px;" onchange="loadCockpit()">
+            <option value="FY 2026-27" selected>FY 2026-27</option>
+            <option value="FY 2025-26">FY 2025-26</option>
+            <option value="FY 2024-25">FY 2024-25</option>
+          </select>
+          <button type="button" class="global-privacy-btn" id="global-privacy-btn" onclick="togglePrivacy()" aria-pressed="false">
+            <span id="privacy-label">Hide balances</span>
+          </button>
+          <div class="theme-toggle-pill" onclick="toggleTheme()" role="button" tabindex="0" aria-label="Toggle Light or Dark Theme">
+            <div class="theme-toggle-btn sun">☀</div>
+            <div class="theme-toggle-btn moon">☾</div>
+          </div>
+        </div>
       </div>
     </div>
-    <div class="status-pills">
-      <span class="pill" id="bridge-pill">CFO Bridge: checking…</span>
-      <span class="pill copper" id="llm-pill">LLM: deterministic</span>
-      <select id="fy-select" style="width:auto;" onchange="loadCockpit()">
-        <option value="FY 2026-27" selected>FY 2026-27 (Tax Year 2026-27)</option>
-        <option value="FY 2025-26">FY 2025-26 (Finance Act 2025)</option>
-        <option value="FY 2024-25">FY 2024-25 (Finance No.2 Act 2024)</option>
-      </select>
+
+    <div class="disclaimer-strip">
+      FinPilot provides deterministic tax estimates &amp; educational guidance for discussion with a Chartered Accountant (CA) — NOT licensed CA or legal advice.
     </div>
-  </header>
 
-  <nav>
-    <button class="active" onclick="openTab('cockpit', this)">1. CA Cockpit</button>
-    <button onclick="openTab('copilot', this)">2. 11-Question AI Copilot</button>
-    <button onclick="openTab('sim', this)">3. Capital Gains &amp; Property Sim</button>
-    <button onclick="openTab('ingest', this)">4. Document Verifier &amp; CSV</button>
-    <button onclick="openTab('rules', this)">5. Official Tax Rules &amp; Audit</button>
-  </nav>
+    <div class="workspace">
+      <!-- TAB 1: CA COCKPIT -->
+      <section id="tab-cockpit" class="tab active">
+        <div class="page-header">
+          <div>
+            <h1>Personal CA Cockpit</h1>
+            <p>Unified 5-head statutory tax engine, regime break-even, Income-Tax Act 2025 crosswalk &amp; live CFO sync.</p>
+          </div>
+          <div class="row-actions">
+            <button class="btn" onclick="syncToCfo()">Sync Provision to CFO</button>
+            <button class="btn secondary" onclick="exportItrPrefill()">ITR Pre-fill JSON</button>
+          </div>
+        </div>
 
-  <main>
-    <!-- TAB 1: CA COCKPIT -->
-    <section id="tab-cockpit" class="tab active">
-      <div class="grid-4" id="kpi-row"></div>
-      <div class="grid-2">
-        <div class="card highlight">
-          <h3>Old vs. New Tax Regime Break-Even</h3>
-          <div id="regime-bars"></div>
-          <div class="row-actions" style="margin-top:14px;">
-            <button class="btn" onclick="syncToCfo()">Sync Tax Provision to Vignesh Net Worth</button>
-            <button class="btn secondary" onclick="exportItrPrefill()">Export ITR Pre-fill JSON</button>
+        <div class="card" style="margin-bottom:16px;">
+          <div class="form-grid" style="align-items:end;">
+            <div><label>Annual Gross Salary (₹)</label><input id="in-salary" type="number" value="1800000" /></div>
+            <div><label>Other 80C Deductions (₹)</label><input id="in-80c" type="number" value="150000" /></div>
+            <div><label>Health Insurance 80D (₹)</label><input id="in-80d" type="number" value="25000" /></div>
+            <div><label>NPS 80CCD(1B) (₹)</label><input id="in-nps" type="number" value="0" /></div>
+            <div><button class="btn" style="width:100%;" onclick="loadCockpit()">Recalculate Tax</button></div>
           </div>
           <div id="sync-status" class="kpi-sub" style="margin-top:8px;"></div>
         </div>
-        <div class="card">
-          <h3>5 Income Heads Breakdown</h3>
-          <div id="heads-table"></div>
-        </div>
-      </div>
-      <div class="grid-2">
-        <div class="card">
-          <h3>Proactive CFO &amp; Tax Alerts</h3>
-          <div id="alerts-box">Loading alerts…</div>
-        </div>
-        <div class="card">
-          <h3>Quarterly Advance Tax Schedule</h3>
-          <div id="advance-tax-box"></div>
-        </div>
-      </div>
-      <div class="card" style="margin-top:16px;">
-        <h3>Income-Tax Act 1961 → Income-Tax Act 2025 Section Crosswalk</h3>
-        <div id="crosswalk-box" style="overflow-x:auto;"></div>
-      </div>
-      <pre id="itr-preview" style="display:none;margin-top:14px;"></pre>
-    </section>
 
-    <!-- TAB 2: AI COPILOT -->
-    <section id="tab-copilot" class="tab">
-      <div class="card highlight">
-        <h3>Ask Your Grounded Personal CA Copilot (Zero-PII Protected)</h3>
-        <div class="chip-row">
-          <button class="chip" onclick="askPreset('Which tax regime is better for me, old or new?')">Old vs New Regime?</button>
-          <button class="chip" onclick="askPreset('How much capital gains tax if I sell my plot for 21L and save under 54EC?')">Sell Plot + Sec 54EC?</button>
-          <button class="chip" onclick="askPreset('Should I prepay my high-interest loan or keep my FD?')">Prepay Loan vs FD?</button>
-          <button class="chip" onclick="askPreset('What is my true post-tax net worth today?')">True Net Worth?</button>
-          <button class="chip" onclick="askPreset('What are my biggest spending leaks and subscriptions?')">Spending Leaks?</button>
-          <button class="chip" onclick="askPreset('What should I do next for my taxes?')">Next Best Action?</button>
-        </div>
-        <div class="chat-log" id="chat-log">
-          <div class="msg ca">Ask any of the 11 core financial questions. Sensitive identifiers (PAN, Aadhaar, bank account, phone, UPI ID) are scrubbed locally before reasoning, and prohibited secrets (UPI PIN, CVV, OTP) are hard-blocked.</div>
-        </div>
-        <div class="row-actions">
-          <input id="chat-input" placeholder="e.g., How much tax will I save under Old Regime? (Try adding PAN ABCDE1234F to see Zero-PII scrubbing)" onkeydown="if(event.key==='Enter')sendChat()" />
-          <button class="btn" onclick="sendChat()">Ask CA Copilot</button>
-        </div>
-      </div>
-    </section>
+        <div class="grid-4" id="kpi-row"></div>
 
-    <!-- TAB 3: SIMULATOR -->
-    <section id="tab-sim" class="tab">
-      <div class="grid-2">
-        <div class="card highlight">
-          <h3>Real Estate Capital Gains &amp; Sec 54 / 54EC Simulator</h3>
-          <div class="form-grid">
-            <div><label>Property Type</label><select id="sim-prop-type"><option>LAND_PLOT</option><option>RESIDENTIAL_APARTMENT</option><option>RESIDENTIAL_VILLA</option></select></div>
-            <div><label>Purchase Date</label><input id="sim-buy-date" type="date" value="2019-06-15" /></div>
-            <div><label>Sale Date</label><input id="sim-sell-date" type="date" value="2026-09-10" /></div>
-            <div><label>Cost Basis (₹)</label><input id="sim-cost" type="number" value="4000000" /></div>
-            <div><label>Sale Proceeds (₹)</label><input id="sim-proceeds" type="number" value="6500000" /></div>
-            <div><label>Sec 54 Reinvestment (₹)</label><input id="sim-54" type="number" value="0" /></div>
-            <div><label>Sec 54EC Bonds (₹, max 50L)</label><input id="sim-54ec" type="number" value="0" /></div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Old vs. New Tax Regime Comparison</h3>
+            <div id="regime-bars"></div>
           </div>
-          <button class="btn" style="margin-top:14px;" onclick="runPropertySim()">Simulate Real Estate Tax</button>
-          <div id="sim-prop-out" style="margin-top:14px;"></div>
+          <div class="card">
+            <h3>5 Income Heads Breakdown</h3>
+            <div id="heads-table"></div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h3>Proactive CFO &amp; Tax Alerts</h3>
+            <div id="alerts-box">Loading alerts…</div>
+          </div>
+          <div class="card">
+            <h3>Quarterly Advance Tax Schedule</h3>
+            <div id="advance-tax-box"></div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px;">
+          <h3>Income-Tax Act 1961 → Income-Tax Act 2025 Section Crosswalk</h3>
+          <div id="crosswalk-box" style="overflow-x:auto;"></div>
+        </div>
+        <pre id="itr-preview" style="display:none;margin-top:14px;"></pre>
+      </section>
+
+      <!-- TAB 2: AI COPILOT -->
+      <section id="tab-copilot" class="tab">
+        <div class="page-header">
+          <div>
+            <h1>11-Question AI Copilot</h1>
+            <p>Zero-PII guarded assistant grounded strictly in deterministic tax &amp; balance-sheet tools.</p>
+          </div>
         </div>
         <div class="card">
-          <h3>Equity / Mutual Fund STCG &amp; LTCG Simulator</h3>
-          <div class="form-grid">
-            <div><label>STCG u/s 111A (₹ @ 20%)</label><input id="sim-stcg" type="number" value="50000" /></div>
-            <div><label>LTCG u/s 112A (₹ @ 12.5% &gt; 1.25L)</label><input id="sim-ltcg" type="number" value="225000" /></div>
+          <div class="chip-row">
+            <button class="chip" onclick="askPreset('Which tax regime is better for me, old or new?')">Old vs New Regime?</button>
+            <button class="chip" onclick="askPreset('If I bought at 30L and sell my plot for 80L with 54EC bonds, how much tax?')">Plot 30L → 80L + 54EC?</button>
+            <button class="chip" onclick="askPreset('Should I prepay my high-interest loan or keep my FD?')">Prepay Loan vs FD?</button>
+            <button class="chip" onclick="askPreset('What is my true post-tax net worth today?')">True Net Worth?</button>
+            <button class="chip" onclick="askPreset('What are my biggest spending leaks and subscriptions?')">Spending Leaks?</button>
+            <button class="chip" onclick="askPreset('What should I do next for my taxes?')">Next Best Action?</button>
           </div>
-          <button class="btn" style="margin-top:14px;" onclick="runEquitySim()">Simulate Capital Gains Tax</button>
-          <div id="sim-eq-out" style="margin-top:14px;"></div>
+          <div class="chat-log" id="chat-log">
+            <div class="msg ca">Ask any of the 11 core financial questions. Sensitive identifiers (PAN, Aadhaar, bank account, mobile, UPI ID) are scrubbed locally before reasoning, and prohibited secrets (UPI PIN, CVV, OTP) are hard-blocked.</div>
+          </div>
+          <div class="row-actions">
+            <input id="chat-input" style="flex:1;" placeholder="Ask your Personal CA… (try adding PAN ABCDE1234F to verify Zero-PII scrubbing)" onkeydown="if(event.key==='Enter')sendChat()" />
+            <button class="btn" onclick="sendChat()">Ask Copilot</button>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- TAB 4: DOCUMENT VERIFIER & CSV -->
-    <section id="tab-ingest" class="tab">
-      <div class="grid-2">
-        <div class="card highlight">
-          <h3>Zero-Silent-Error Form 16 Verifier (Tri-State Gate)</h3>
-          <p class="kpi-sub" style="margin-bottom:10px;">Checks PAN/TAN format, Gross − Deductions == Taxable, quarterly TDS sum &amp; Form 26AS witness agreement.</p>
-          <textarea id="form16-json" rows="9">{
+      <!-- TAB 3: SIMULATOR -->
+      <section id="tab-sim" class="tab">
+        <div class="page-header">
+          <div>
+            <h1>Capital Gains &amp; Property Simulator</h1>
+            <p>Pre-sale tax impact for Sec 111A/112A equities, pre-July 2024 indexation, Sec 54/54EC &amp; Sec 194-IA TDS.</p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Real Estate Sale &amp; Sec 54 / 54EC</h3>
+            <div class="form-grid">
+              <div><label>Property Type</label><select id="sim-prop-type"><option>LAND_PLOT</option><option>RESIDENTIAL_APARTMENT</option><option>RESIDENTIAL_VILLA</option></select></div>
+              <div><label>Purchase Date</label><input id="sim-buy-date" type="date" value="2019-06-15" /></div>
+              <div><label>Sale Date</label><input id="sim-sell-date" type="date" value="2026-09-10" /></div>
+              <div><label>Cost Basis (₹)</label><input id="sim-cost" type="number" value="4000000" /></div>
+              <div><label>Sale Proceeds (₹)</label><input id="sim-proceeds" type="number" value="6500000" /></div>
+              <div><label>Sec 54 Reinvestment (₹)</label><input id="sim-54" type="number" value="0" /></div>
+              <div><label>Sec 54EC Bonds (₹, max 50L)</label><input id="sim-54ec" type="number" value="0" /></div>
+            </div>
+            <button class="btn" style="margin-top:14px;" onclick="runPropertySim()">Simulate Real Estate Tax</button>
+            <div id="sim-prop-out" style="margin-top:14px;"></div>
+          </div>
+          <div class="card">
+            <h3>Equity / Mutual Fund STCG &amp; LTCG</h3>
+            <div class="form-grid">
+              <div><label>STCG u/s 111A (₹ @ 20%)</label><input id="sim-stcg" type="number" value="50000" /></div>
+              <div><label>LTCG u/s 112A (₹ @ 12.5% &gt; 1.25L)</label><input id="sim-ltcg" type="number" value="225000" /></div>
+            </div>
+            <button class="btn" style="margin-top:14px;" onclick="runEquitySim()">Simulate Capital Gains Tax</button>
+            <div id="sim-eq-out" style="margin-top:14px;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: DOCUMENT VERIFIER & UPLOAD -->
+      <section id="tab-ingest" class="tab">
+        <div class="page-header">
+          <div>
+            <h1>Zero-Silent-Error Verifier &amp; Statement Parser</h1>
+            <p>Ephemeral in-memory CSV/PDF parsing and PatramGuard-style tri-state verification (accept / review / abstain).</p>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>Form 16 Arithmetic Invariant Verifier</h3>
+            <textarea id="form16-json" rows="9">{
   "employee_pan": "ABCDE1234F",
   "employer_tan": "BLRA12345B",
   "gross_salary_paise": 150000000,
@@ -293,129 +577,164 @@
   "total_tds_deducted_paise": 9750000,
   "form_26as_witness_tds_paise": 9750000
 }</textarea>
-          <div class="row-actions" style="margin-top:10px;">
-            <button class="btn" onclick="verifyForm16()">Verify Document</button>
-            <button class="btn secondary" onclick="tamperForm16()">Test Tampered Math</button>
+            <div class="row-actions" style="margin-top:10px;">
+              <button class="btn" onclick="verifyForm16()">Verify Form 16</button>
+              <button class="btn secondary" onclick="tamperForm16()">Test Tampered Math</button>
+            </div>
+            <div id="verify-out" style="margin-top:12px;"></div>
           </div>
-          <div id="verify-out" style="margin-top:12px;"></div>
-        </div>
-        <div class="card">
-          <h3>Ephemeral CSV Bank Statement Parser</h3>
-          <p class="kpi-sub" style="margin-bottom:10px;">In-memory parsing with SHA-256 duplicate fingerprinting &amp; running-balance invariant verification.</p>
-          <textarea id="csv-input" rows="9">Date,Narration,Debit,Credit,Balance
+          <div class="card">
+            <h3>CSV / PDF Bank Statement Parser</h3>
+            <textarea id="csv-input" rows="6">Date,Narration,Debit,Credit,Balance
 2026-09-01,SALARY NEFT ACME CORP,,100000.00,150000.00
 2026-09-02,UPI/SWIGGY/BANGALORE,500.00,,149500.00
 2026-09-02,UPI/SWIGGY/BANGALORE,500.00,,149000.00</textarea>
-          <button class="btn" style="margin-top:10px;" onclick="parseCsv()">Parse &amp; Deduplicate CSV</button>
-          <div id="csv-out" style="margin-top:12px;"></div>
+            <div class="row-actions" style="margin-top:10px;">
+              <button class="btn" onclick="parseCsv()">Parse &amp; Deduplicate CSV</button>
+              <label class="btn secondary" style="margin:0;display:inline-flex;align-items:center;">
+                Upload PDF Statement<input type="file" accept=".pdf" style="display:none;" onchange="uploadPdf(this)" />
+              </label>
+            </div>
+            <div id="csv-out" style="margin-top:12px;"></div>
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- TAB 5: OFFICIAL TAX RULES & AUDIT -->
-    <section id="tab-rules" class="tab">
-      <div class="grid-2">
-        <div class="card highlight">
-          <h3>"Never Blindly Trust AI" — Rule Proposal Tester</h3>
-          <div class="form-grid">
-            <div><label>Rule ID</label><input id="rp-id" value="RULE_SEC_112A_LTCG_EXEMPT" /></div>
-            <div><label>Value (Paise)</label><input id="rp-val" type="number" value="15000000" /></div>
-            <div><label>FY</label><input id="rp-fy" value="FY 2026-27" /></div>
-            <div><label>AY</label><input id="rp-ay" value="AY 2027-28" /></div>
-            <div style="grid-column:1/-1;"><label>Source URL (try egazette.gov.in vs blog.com)</label><input id="rp-url" value="https://egazette.gov.in/2026/notification-112a" /></div>
-            <div style="grid-column:1/-1;"><label>Document Text</label><input id="rp-doc" value="Finance Act 2026 Gazette Notification updating Section 112A exemption limit." /></div>
+      <!-- TAB 5: OFFICIAL TAX RULES & AUDIT -->
+      <section id="tab-rules" class="tab">
+        <div class="page-header">
+          <div>
+            <h1>Official Tax Rules &amp; Audit Trail</h1>
+            <p>Enforces "Never Blindly Trust AI" — exclusive government domain allowlist, SHA-256 hashes &amp; immutable rollback.</p>
           </div>
-          <div class="row-actions" style="margin-top:12px;">
-            <button class="btn" onclick="proposeRule()">Run 7-Check Validator</button>
-            <button class="btn danger" onclick="document.getElementById('rp-url').value='https://random-tax-blog.com/rumor';proposeRule()">Test Fake Blog Block</button>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <h3>7-Check Deterministic Proposal Validator</h3>
+            <div class="form-grid">
+              <div><label>Rule ID</label><input id="rp-id" value="RULE_SEC_112A_LTCG_EXEMPT" /></div>
+              <div><label>Value (Paise)</label><input id="rp-val" type="number" value="15000000" /></div>
+              <div><label>FY</label><input id="rp-fy" value="FY 2026-27" /></div>
+              <div><label>AY</label><input id="rp-ay" value="AY 2027-28" /></div>
+              <div style="grid-column:1/-1;"><label>Source URL</label><input id="rp-url" value="https://egazette.gov.in/2026/notification-112a" /></div>
+              <div style="grid-column:1/-1;"><label>Document Text</label><input id="rp-doc" value="Finance Act 2026 Gazette Notification updating Section 112A exemption limit." /></div>
+            </div>
+            <div class="row-actions" style="margin-top:12px;">
+              <button class="btn" onclick="proposeRule()">Validate Proposal</button>
+              <button class="btn danger" onclick="document.getElementById('rp-url').value='https://random-tax-blog.com/rumor';proposeRule()">Test Fake Blog Block</button>
+            </div>
+            <div id="rp-out" style="margin-top:12px;"></div>
           </div>
-          <div id="rp-out" style="margin-top:12px;"></div>
+          <div class="card">
+            <h3>Pending &amp; Recent Proposals</h3>
+            <div id="proposals-out">Loading…</div>
+          </div>
         </div>
-        <div class="card">
-          <h3>Pending &amp; Active Proposals</h3>
-          <div id="proposals-out">Loading…</div>
+        <div class="card" style="margin-top:16px;">
+          <h3>Immutable SHA-256 Rule Change Audit Trail</h3>
+          <div id="audit-out" style="overflow-x:auto;">Loading…</div>
         </div>
-      </div>
-      <div class="card" style="margin-top:16px;">
-        <h3>Immutable SHA-256 Rule Change Audit Trail</h3>
-        <div id="audit-out" style="overflow-x:auto;">Loading…</div>
-      </div>
-    </section>
-  </main>
+      </section>
+    </div>
+  </div>
 
   <script>
+    const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const fmt = (p) => (p < 0 ? '-' : '') + '₹' + Math.round(Math.abs(p || 0) / 100).toLocaleString('en-IN');
+    const moneySpan = (p) => `<span class="money">${fmt(p)}</span>`;
 
-    function openTab(id, btn) {
+    function toggleTheme() {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem('finpilot-theme', next);
+    }
+
+    function togglePrivacy() {
+      const masked = document.body.classList.toggle('privacy-masked');
+      const btn = document.getElementById('global-privacy-btn');
+      btn.classList.toggle('active', masked);
+      btn.setAttribute('aria-pressed', String(masked));
+      document.getElementById('privacy-label').textContent = masked ? 'Show balances' : 'Hide balances';
+    }
+
+    function openTab(id, label, btn) {
       document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-      document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.sidebar .nav-item').forEach(b => b.classList.remove('active'));
       document.getElementById('tab-' + id).classList.add('active');
       btn.classList.add('active');
+      document.getElementById('crumb-label').textContent = label;
       if (id === 'rules') loadRules();
     }
 
     async function loadHealth() {
-      const r = await fetch('/health');
-      const h = await r.json();
+      const h = await fetch('/health').then(r => r.json());
       const bp = document.getElementById('bridge-pill');
-      bp.textContent = h.cfo_bridge_status === 'live_cfo' ? 'CFO Bridge: LIVE (:3000)' : 'CFO Bridge: Demo Fallback';
-      if (h.cfo_bridge_status === 'live_cfo') bp.classList.add('live');
+      bp.textContent = h.cfo_bridge_status === 'live_cfo' ? 'CFO Bridge: LIVE (:3000)' : 'CFO Bridge: Demo';
+      bp.classList.toggle('live', h.cfo_bridge_status === 'live_cfo');
       document.getElementById('llm-pill').textContent = 'LLM: ' + h.llm_provider;
     }
 
+    function cockpitBody() {
+      return {
+        financial_year: document.getElementById('fy-select').value,
+        salary_gross_paise: Math.max(0, Number(document.getElementById('in-salary').value || 0)) * 100,
+        deduction_80c_other_paise: Math.max(0, Number(document.getElementById('in-80c').value || 0)) * 100,
+        deduction_80d_self_paise: Math.max(0, Number(document.getElementById('in-80d').value || 0)) * 100,
+        deduction_80ccd1b_nps_paise: Math.max(0, Number(document.getElementById('in-nps').value || 0)) * 100,
+      };
+    }
+
     async function loadCockpit() {
-      const fy = document.getElementById('fy-select').value;
+      const body = cockpitBody();
+      const fy = body.financial_year;
       const [ts, al, adv, rs] = await Promise.all([
-        fetch('/api/v1/internal/ca/tax-summary?financial_year=' + encodeURIComponent(fy)).then(r => r.json()),
+        fetch('/api/v1/internal/ca/tax-summary', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)}).then(r => r.json()),
         fetch('/api/v1/ca/proactive-alerts?financial_year=' + encodeURIComponent(fy)).then(r => r.json()),
         fetch('/api/v1/ca/advance-tax-schedule?financial_year=' + encodeURIComponent(fy)).then(r => r.json()),
         fetch('/api/v1/internal/ca/tax-rules/status?financial_year=' + encodeURIComponent(fy)).then(r => r.json()),
       ]);
 
       document.getElementById('kpi-row').innerHTML = `
-        <div class="card highlight"><div class="kpi-label">Recommended Regime</div><div class="kpi-value">${ts.recommended_regime}</div><div class="kpi-sub">Saves ${fmt(ts.tax_savings_paise)} vs alternate</div></div>
-        <div class="card"><div class="kpi-label">Net Tax Payable</div><div class="kpi-value">${fmt(ts.net_tax_payable_paise)}</div><div class="kpi-sub">After ${fmt(ts.tds_reconciliation.verified_tds_credit_paise)} verified TDS</div></div>
-        <div class="card"><div class="kpi-label">Old Regime Break-Even</div><div class="kpi-value">${fmt(ts.breakeven_deductions_paise)}</div><div class="kpi-sub">Minimum extra deductions needed</div></div>
-        <div class="card"><div class="kpi-label">TDS Reconciliation</div><div class="kpi-value" style="font-size:18px;">${ts.tds_reconciliation.status}</div><div class="kpi-sub">${ts.tax_year_label}</div></div>
+        <div class="card"><div class="kpi-label">Recommended Regime</div><div class="kpi-value">${escapeHtml(ts.recommended_regime)}</div><div class="kpi-sub">Saves ${moneySpan(ts.tax_savings_paise)}</div></div>
+        <div class="card"><div class="kpi-label">Net Tax Payable</div><div class="kpi-value">${moneySpan(ts.net_tax_payable_paise)}</div><div class="kpi-sub">After ${moneySpan(ts.tds_reconciliation.verified_tds_credit_paise)} TDS</div></div>
+        <div class="card"><div class="kpi-label">Old Regime Break-Even</div><div class="kpi-value">${moneySpan(ts.breakeven_deductions_paise)}</div><div class="kpi-sub">Extra deductions needed</div></div>
+        <div class="card"><div class="kpi-label">TDS Reconciliation</div><div class="kpi-value" style="font-size:18px;">${escapeHtml(ts.tds_reconciliation.status)}</div><div class="kpi-sub">${escapeHtml(ts.tax_year_label)}</div></div>
       `;
 
       const maxTax = Math.max(ts.new_regime.total_tax_paise, ts.old_regime.total_tax_paise, 1);
       document.getElementById('regime-bars').innerHTML = `
-        <div class="bar-row"><div class="bar-head"><span>New Regime</span><b>${fmt(ts.new_regime.total_tax_paise)}</b></div><div class="bar-track"><div class="bar-fill ${ts.recommended_regime==='NEW'?'':'alt'}" style="width:${(ts.new_regime.total_tax_paise/maxTax)*100}%"></div></div></div>
-        <div class="bar-row"><div class="bar-head"><span>Old Regime</span><b>${fmt(ts.old_regime.total_tax_paise)}</b></div><div class="bar-track"><div class="bar-fill ${ts.recommended_regime==='OLD'?'':'alt'}" style="width:${(ts.old_regime.total_tax_paise/maxTax)*100}%"></div></div></div>
-        <div class="kpi-sub" style="margin-top:8px;">Source: ${ts.source_citation} · ${ts.act_reference}</div>
+        <div class="bar-row"><div class="bar-head"><span>New Regime</span><b>${moneySpan(ts.new_regime.total_tax_paise)}</b></div><div class="bar-track"><div class="bar-fill ${ts.recommended_regime==='NEW'?'':'alt'}" style="width:${(ts.new_regime.total_tax_paise/maxTax)*100}%"></div></div></div>
+        <div class="bar-row"><div class="bar-head"><span>Old Regime</span><b>${moneySpan(ts.old_regime.total_tax_paise)}</b></div><div class="bar-track"><div class="bar-fill ${ts.recommended_regime==='OLD'?'':'alt'}" style="width:${(ts.old_regime.total_tax_paise/maxTax)*100}%"></div></div></div>
+        <div class="kpi-sub" style="margin-top:8px;">Source: ${escapeHtml(ts.source_citation)}</div>
       `;
 
       document.getElementById('heads-table').innerHTML = `<table><thead><tr><th>Income Head</th><th>Amount</th></tr></thead><tbody>
-        ${Object.entries(ts.income_heads_paise).map(([k,v]) => `<tr><td>${k.replace('_',' ').toUpperCase()}</td><td><b>${fmt(v)}</b></td></tr>`).join('')}
+        ${Object.entries(ts.income_heads_paise).map(([k,v]) => `<tr><td>${escapeHtml(k.replace('_',' ').toUpperCase())}</td><td><b>${moneySpan(v)}</b></td></tr>`).join('')}
       </tbody></table>`;
 
       document.getElementById('alerts-box').innerHTML = (al.alerts || []).map(a => `
         <div class="alert-item">
-          <div class="row-actions" style="justify-content:space-between;"><b>${a.title}</b><span class="badge ${a.severity}">${a.severity}</span></div>
-          <div class="kpi-sub" style="margin-top:4px;">${a.summary}</div>
-          <div class="kpi-sub" style="color:var(--copper-bright);margin-top:4px;">${a.tax_section_ref}</div>
-        </div>
-      `).join('') || '<div class="kpi-sub">No active alerts.</div>';
+          <div class="row-actions" style="justify-content:space-between;"><b>${escapeHtml(a.title)}</b><span class="badge ${escapeHtml(a.severity)}">${escapeHtml(a.severity)}</span></div>
+          <div class="kpi-sub">${escapeHtml(a.summary)}</div>
+        </div>`).join('') || '<div class="kpi-sub">No active alerts.</div>';
 
       document.getElementById('advance-tax-box').innerHTML = adv.advance_tax_applicable
-        ? `<table><thead><tr><th>Quarter</th><th>Due Date</th><th>Target %</th><th>Shortfall</th></tr></thead><tbody>
-            ${adv.schedule.map(q => `<tr><td>${q.installment}</td><td>${q.due_date}</td><td>${q.cumulative_pct}%</td><td>${fmt(q.shortfall_paise)}</td></tr>`).join('')}
-          </tbody></table><div class="kpi-sub" style="margin-top:8px;">Est. Sec 234B interest if unpaid: ${fmt(adv.interest_234b_estimate_paise)}/mo</div>`
+        ? `<table><thead><tr><th>Quarter</th><th>Due</th><th>%</th><th>Shortfall</th></tr></thead><tbody>
+            ${adv.schedule.map(q => `<tr><td>${escapeHtml(q.installment)}</td><td>${escapeHtml(q.due_date)}</td><td>${escapeHtml(q.cumulative_pct)}%</td><td>${moneySpan(q.shortfall_paise)}</td></tr>`).join('')}
+          </tbody></table><div class="kpi-sub" style="margin-top:8px;">Sec 234B est.: ${moneySpan(adv.interest_234b_estimate_paise)}/mo</div>`
         : '<div class="kpi-sub">Advance tax not applicable (net tax after TDS &lt; ₹10,000).</div>';
 
-      document.getElementById('crosswalk-box').innerHTML = `<table><thead><tr><th>1961 Act</th><th>Income-Tax Act 2025 Ref</th><th>Category</th><th>Summary</th></tr></thead><tbody>
-        ${Object.values(rs.section_crosswalk).map(c => `<tr><td><b>${c.act_1961}</b></td><td style="color:var(--copper-bright)">${c.act_2025_ref}</td><td><span class="badge INFO">${c.category}</span></td><td>${c.summary}</td></tr>`).join('')}
+      document.getElementById('crosswalk-box').innerHTML = `<table><thead><tr><th>1961 Act</th><th>Income-Tax Act 2025</th><th>Category</th><th>Summary</th></tr></thead><tbody>
+        ${Object.values(rs.section_crosswalk).map(c => `<tr><td><b>${escapeHtml(c.act_1961)}</b></td><td style="color:var(--signal-orange);font-weight:600;">${escapeHtml(c.act_2025_ref)}</td><td><span class="badge INFO">${escapeHtml(c.category)}</span></td><td>${escapeHtml(c.summary)}</td></tr>`).join('')}
       </tbody></table>`;
     }
 
     async function syncToCfo() {
-      const fy = document.getElementById('fy-select').value;
-      const res = await fetch('/api/v1/internal/ca/tax-summary?financial_year=' + encodeURIComponent(fy) + '&sync_to_cfo=true').then(r => r.json());
-      const box = document.getElementById('sync-status');
-      box.textContent = res.cfo_sync && res.cfo_sync.error
-        ? 'Live CFO server (:3000) offline — calculated provision is ' + fmt(res.accrued_tax_provision_paise)
-        : 'Synced provision ' + fmt(res.accrued_tax_provision_paise) + ' to Vignesh Net Worth!';
+      const body = {...cockpitBody(), sync_to_cfo: true};
+      const res = await fetch('/api/v1/internal/ca/tax-summary', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)}).then(r => r.json());
+      document.getElementById('sync-status').textContent = res.cfo_sync && res.cfo_sync.error
+        ? 'CFO server (:3000) offline — computed provision ' + fmt(res.accrued_tax_provision_paise)
+        : 'Synced tax provision ' + fmt(res.accrued_tax_provision_paise) + ' to Vignesh Net Worth.';
     }
 
     async function exportItrPrefill() {
@@ -434,32 +753,31 @@
       if (!q) return;
       input.value = '';
       const log = document.getElementById('chat-log');
-      log.innerHTML += `<div class="msg user">${q}</div>`;
-      const fy = document.getElementById('fy-select').value;
+      log.innerHTML += `<div class="msg user">${escapeHtml(q)}</div>`;
+      const body = cockpitBody();
       const resp = await fetch('/api/v1/ca/copilot/ask', {
-        method: 'POST', headers: {'Content-Type':'application/json'},
-        body: JSON.stringify({question: q, financial_year: fy}),
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({question: q, financial_year: body.financial_year, salary_gross_paise: body.salary_gross_paise, deduction_80c_other_paise: body.deduction_80c_other_paise, deduction_80d_self_paise: body.deduction_80d_self_paise}),
       });
       const data = await resp.json();
       if (!resp.ok) {
-        log.innerHTML += `<div class="msg ca"><span class="badge HIGH">BLOCKED</span> ${data.detail}</div>`;
+        log.innerHTML += `<div class="msg ca"><span class="badge HIGH">BLOCKED</span> ${escapeHtml(data.detail)}</div>`;
         return;
       }
-      let extra = `<div class="kpi-sub" style="margin-top:8px;">Source: ${data.data_source} · Provider: ${data.provider_used} · PII scrubbed: <b>${data.pii_redactions}</b></div>`;
-      if (data.widgets) {
-        for (const w of data.widgets) {
-          if (w.type === 'metric_grid') {
-            extra += `<div class="part7">${w.items.map(i => `<div><b>${i.label}</b>${i.value}</div>`).join('')}</div>`;
-          } else if (w.type === 'comparison_bars') {
-            const mx = Math.max(...w.bars.map(b => b.value_paise), 1);
-            extra += w.bars.map(b => `<div class="bar-row"><div class="bar-head"><span>${b.label}</span><b>${b.display}</b></div><div class="bar-track"><div class="bar-fill" style="width:${(b.value_paise/mx)*100}%"></div></div></div>`).join('');
-          }
+      const safeAnswer = escapeHtml(data.answer).replace(/\*\*(.*?)\*\*/g, '<b>$1</b>');
+      let extra = `<div class="kpi-sub" style="margin-top:8px;">Source: ${escapeHtml(data.data_source)} · Provider: ${escapeHtml(data.provider_used)} · PII scrubbed: <b>${escapeHtml(data.pii_redactions)}</b></div>`;
+      for (const w of (data.widgets || [])) {
+        if (w.type === 'metric_grid') {
+          extra += `<div class="part7">${w.items.map(i => `<div><b>${escapeHtml(i.label)}</b><span class="money">${escapeHtml(i.value)}</span></div>`).join('')}</div>`;
+        } else if (w.type === 'comparison_bars') {
+          const mx = Math.max(...w.bars.map(b => b.value_paise), 1);
+          extra += w.bars.map(b => `<div class="bar-row"><div class="bar-head"><span>${escapeHtml(b.label)}</span><b class="money">${escapeHtml(b.display)}</b></div><div class="bar-track"><div class="bar-fill" style="width:${(b.value_paise/mx)*100}%"></div></div></div>`).join('');
         }
       }
       if (data.cfo_7part_card) {
-        extra += `<div class="part7">${Object.entries(data.cfo_7part_card).map(([k,v]) => `<div><b>${k.replace('_',' ')}</b>${v}</div>`).join('')}</div>`;
+        extra += `<div class="part7">${Object.entries(data.cfo_7part_card).map(([k,v]) => `<div><b>${escapeHtml(k.replace('_',' '))}</b>${escapeHtml(v)}</div>`).join('')}</div>`;
       }
-      log.innerHTML += `<div class="msg ca">${data.answer.replace(/\*\*(.*?)\*\*/g, '<b>$1</b>')}${extra}</div>`;
+      log.innerHTML += `<div class="msg ca">${safeAnswer}${extra}</div>`;
       log.scrollTop = log.scrollHeight;
     }
 
@@ -475,17 +793,15 @@
         sec_54_reinvestment_paise: Number(document.getElementById('sim-54').value) * 100,
         sec_54ec_bond_paise: Number(document.getElementById('sim-54ec').value) * 100,
       };
-      const d = await fetch('/api/v1/internal/ca/simulate-impact', {
-        method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)
-      }).then(r => r.json());
+      const d = await fetch('/api/v1/internal/ca/simulate-impact', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)}).then(r => r.json());
       document.getElementById('sim-prop-out').innerHTML = `<div class="part7">
-        <div><b>Method</b>${d.recommended_method}</div>
-        <div><b>Optimal Tax</b>${fmt(d.optimal_tax_paise)}</div>
-        <div><b>12.5% No Index</b>${fmt(d.tax_without_indexation_paise)}</div>
-        <div><b>20% Indexed</b>${d.tax_with_indexation_paise != null ? fmt(d.tax_with_indexation_paise) : 'N/A'}</div>
-        <div><b>Sec 54EC Applied</b>${fmt(d.sec_54ec_exemption_paise)}</div>
-        <div><b>Sec 194-IA TDS</b>${fmt(d.tds_194ia_paise)}</div>
-      </div><div class="kpi-sub" style="margin-top:8px;">${d.notes}</div>`;
+        <div><b>Method</b>${escapeHtml(d.recommended_method)}</div>
+        <div><b>Optimal Tax</b>${moneySpan(d.optimal_tax_paise)}</div>
+        <div><b>12.5% No Index</b>${moneySpan(d.tax_without_indexation_paise)}</div>
+        <div><b>20% Indexed</b>${d.tax_with_indexation_paise != null ? moneySpan(d.tax_with_indexation_paise) : 'N/A'}</div>
+        <div><b>Sec 54EC Applied</b>${moneySpan(d.sec_54ec_exemption_paise)}</div>
+        <div><b>Sec 194-IA TDS</b>${moneySpan(d.tds_194ia_paise)}</div>
+      </div><div class="kpi-sub" style="margin-top:8px;">${escapeHtml(d.notes)}</div>`;
     }
 
     async function runEquitySim() {
@@ -499,10 +815,10 @@
         })
       }).then(r => r.json());
       document.getElementById('sim-eq-out').innerHTML = `<div class="part7">
-        <div><b>STCG 111A Tax</b>${fmt(d.stcg_111a_tax_paise)}</div>
-        <div><b>LTCG 112A Exempt Used</b>${fmt(d.ltcg_112a_exemption_used_paise)}</div>
-        <div><b>LTCG 112A Tax</b>${fmt(d.ltcg_112a_tax_paise)}</div>
-        <div><b>Total Special Tax</b>${fmt(d.total_special_rate_tax_paise)}</div>
+        <div><b>STCG 111A Tax</b>${moneySpan(d.stcg_111a_tax_paise)}</div>
+        <div><b>LTCG 112A Exempt</b>${moneySpan(d.ltcg_112a_exemption_used_paise)}</div>
+        <div><b>LTCG 112A Tax</b>${moneySpan(d.ltcg_112a_tax_paise)}</div>
+        <div><b>Total Special Tax</b>${moneySpan(d.total_special_rate_tax_paise)}</div>
       </div>`;
     }
 
@@ -517,28 +833,44 @@
     }
 
     async function verifyForm16() {
-      const payload = JSON.parse(document.getElementById('form16-json').value);
-      const d = await fetch('/api/v1/ca/ingestion/verify-tax-doc', {
-        method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({doc_type:'FORM_16', payload})
-      }).then(r => r.json());
-      document.getElementById('verify-out').innerHTML = `
-        <div style="margin-bottom:8px;">Overall: <span class="badge ${d.overall_status}">${d.overall_status.toUpperCase()}</span> · Accepted ${d.accepted_count} · Review ${d.review_count} · Abstained ${d.abstained_count}</div>
-        <table><thead><tr><th>Field</th><th>Status</th><th>Reason</th></tr></thead><tbody>
-        ${d.decisions.map(x => `<tr><td>${x.field}</td><td><span class="badge ${x.status}">${x.status}</span></td><td>${x.reasons.join('; ')}</td></tr>`).join('')}
+      try {
+        const payload = JSON.parse(document.getElementById('form16-json').value);
+        const d = await fetch('/api/v1/ca/ingestion/verify-tax-doc', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({doc_type:'FORM_16', payload})}).then(r => r.json());
+        document.getElementById('verify-out').innerHTML = `
+          <div style="margin-bottom:8px;">Overall: <span class="badge ${escapeHtml(d.overall_status)}">${escapeHtml(d.overall_status.toUpperCase())}</span> · Accept ${d.accepted_count} · Review ${d.review_count} · Abstain ${d.abstained_count}</div>
+          <table><thead><tr><th>Field</th><th>Status</th><th>Reason</th></tr></thead><tbody>
+          ${d.decisions.map(x => `<tr><td>${escapeHtml(x.field)}</td><td><span class="badge ${escapeHtml(x.status)}">${escapeHtml(x.status)}</span></td><td>${escapeHtml(x.reasons.join('; '))}</td></tr>`).join('')}
+          </tbody></table>`;
+      } catch (e) {
+        document.getElementById('verify-out').innerHTML = `<span class="badge HIGH">Invalid JSON</span> ${escapeHtml(e.message)}`;
+      }
+    }
+
+    function renderParsedStatement(d) {
+      document.getElementById('csv-out').innerHTML = `
+        <div class="kpi-sub" style="margin-bottom:8px;">Format: <b>${escapeHtml(d.source_format)}</b> · Parsed: <b>${d.transactions.length}</b> · Duplicates: <b>${d.duplicate_count}</b> · Balance OK: <b>${escapeHtml(d.balance_invariant_ok)}</b></div>
+        <table><thead><tr><th>Date</th><th>Channel</th><th>Type</th><th>Amount</th><th>Dup</th></tr></thead><tbody>
+        ${d.transactions.map(t => `<tr><td>${escapeHtml(t.transaction_date)}</td><td>${escapeHtml(t.channel)}</td><td>${escapeHtml(t.tx_type)}</td><td>${moneySpan(t.amount_paise)}</td><td>${t.potential_duplicate?'⚠️':'—'}</td></tr>`).join('')}
         </tbody></table>`;
     }
 
     async function parseCsv() {
-      const d = await fetch('/api/v1/ca/ingestion/parse-statement', {
-        method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({csv_content: document.getElementById('csv-input').value, account_id:'acc_hdfc'})
-      }).then(r => r.json());
-      document.getElementById('csv-out').innerHTML = `
-        <div class="kpi-sub" style="margin-bottom:8px;">Parsed: <b>${d.transactions.length}</b> · Duplicates: <b>${d.duplicate_count}</b> · Running Balance OK: <b>${d.balance_invariant_ok}</b></div>
-        <table><thead><tr><th>Date</th><th>Channel</th><th>Type</th><th>Amount</th><th>Dup?</th></tr></thead><tbody>
-        ${d.transactions.map(t => `<tr><td>${t.transaction_date}</td><td>${t.channel}</td><td>${t.tx_type}</td><td>${fmt(t.amount_paise)}</td><td>${t.potential_duplicate?'⚠️':'—'}</td></tr>`).join('')}
-        </tbody></table>`;
+      const d = await fetch('/api/v1/ca/ingestion/parse-statement', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({csv_content: document.getElementById('csv-input').value, account_id:'acc_hdfc'})}).then(r => r.json());
+      renderParsedStatement(d);
+    }
+
+    async function uploadPdf(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const buf = await file.arrayBuffer();
+      const b64 = btoa(String.fromCharCode(...new Uint8Array(buf)));
+      const resp = await fetch('/api/v1/ca/ingestion/parse-pdf', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({pdf_base64: b64, account_id:'acc_pdf'})});
+      const d = await resp.json();
+      if (!resp.ok) {
+        document.getElementById('csv-out').innerHTML = `<span class="badge HIGH">ERROR</span> ${escapeHtml(d.detail)}`;
+        return;
+      }
+      renderParsedStatement(d);
     }
 
     async function proposeRule() {
@@ -561,15 +893,13 @@
         })
       }).then(r => r.json());
       document.getElementById('rp-out').innerHTML = `
-        <div style="margin-bottom:8px;">Proposal <b>${d.proposal_id}</b>: <span class="badge ${d.validation.passed?'accept':'HIGH'}">${d.validation.passed?'VALIDATION PASSED':'BLOCKED'}</span></div>
-        ${d.validation.checks.map(c => `<div class="kpi-sub">${c.passed?'✅':'❌'} <b>${c.check_name}:</b> ${c.message}</div>`).join('')}`;
+        <div style="margin-bottom:8px;">Proposal <b>${escapeHtml(d.proposal_id)}</b>: <span class="badge ${d.validation.passed?'accept':'HIGH'}">${d.validation.passed?'PASSED':'BLOCKED'}</span></div>
+        ${d.validation.checks.map(c => `<div class="kpi-sub">${c.passed?'✅':'❌'} <b>${escapeHtml(c.check_name)}:</b> ${escapeHtml(c.message)}</div>`).join('')}`;
       loadRules();
     }
 
     async function approveProposal(pid) {
-      await fetch('/api/v1/ca/rules/' + pid + '/approve', {
-        method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({approved_by:'UI-Reviewer'})
-      });
+      await fetch('/api/v1/ca/rules/' + encodeURIComponent(pid) + '/approve', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({approved_by:'UI-Reviewer'})});
       loadRules();
     }
 
@@ -580,12 +910,11 @@
       ]);
       document.getElementById('proposals-out').innerHTML = props.proposals.slice(0, 6).map(p => `
         <div class="alert-item row-actions" style="justify-content:space-between;">
-          <div><b>${p.proposal_id}</b> · ${p.payload.rule_id}<div class="kpi-sub">${p.status} · ${p.payload.source_url}</div></div>
-          ${p.status === 'PENDING_APPROVAL' ? `<button class="btn" onclick="approveProposal('${p.proposal_id}')">Approve</button>` : ''}
-        </div>
-      `).join('');
+          <div><b>${escapeHtml(p.proposal_id)}</b> · ${escapeHtml(p.payload.rule_id)}<div class="kpi-sub">${escapeHtml(p.status)} · ${escapeHtml(p.payload.source_url)}</div></div>
+          ${p.status === 'PENDING_APPROVAL' ? `<button class="btn" onclick="approveProposal('${escapeHtml(p.proposal_id)}')">Approve</button>` : ''}
+        </div>`).join('');
       document.getElementById('audit-out').innerHTML = `<table><thead><tr><th>Change ID</th><th>Action</th><th>Rule</th><th>New Value</th><th>Source</th><th>Checksum</th></tr></thead><tbody>
-        ${audit.audit_log.map(a => `<tr><td>${a.change_id}</td><td><span class="badge ${a.action}">${a.action}</span></td><td>${a.rule_id}</td><td>${a.new_value}</td><td>${a.source_authority}</td><td><code>${a.checksum}</code></td></tr>`).join('')}
+        ${audit.audit_log.map(a => `<tr><td>${escapeHtml(a.change_id)}</td><td><span class="badge ${escapeHtml(a.action)}">${escapeHtml(a.action)}</span></td><td>${escapeHtml(a.rule_id)}</td><td>${escapeHtml(a.new_value)}</td><td>${escapeHtml(a.source_authority)}</td><td><code>${escapeHtml(a.checksum)}</code></td></tr>`).join('')}
       </tbody></table>`;
     }
 

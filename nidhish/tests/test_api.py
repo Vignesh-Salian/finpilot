@@ -115,6 +115,8 @@ class TestPersonalCAAPI(unittest.TestCase):
         self.assertEqual(ui.status_code, 200)
         self.assertIn("FinPilot", ui.text)
         self.assertIn("text/html", ui.headers.get("content-type", ""))
+        for token in ("data-theme", "Plus Jakarta Sans", "escapeHtml", "sidebar", "global-privacy-btn"):
+            self.assertIn(token, ui.text)
 
 
 if __name__ == "__main__":
