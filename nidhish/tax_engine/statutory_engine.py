@@ -291,6 +291,20 @@ def compute_advance_tax_schedule(
     return True, schedule, interest_234b
 
 
+def extract_portfolio_prices(portfolio_overview: Optional[dict[str, Any]]) -> dict[str, int]:
+    """Extract {symbol: lastMarketPricePaise} from Vignesh's /api/investments/portfolio payload."""
+    prices: dict[str, int] = {}
+    if not portfolio_overview:
+        return prices
+    for holding in portfolio_overview.get("holdings", []) or []:
+        inst = holding.get("instrument") or {}
+        symbol = inst.get("symbol")
+        price = inst.get("lastMarketPricePaise")
+        if symbol and isinstance(price, int) and price > 0:
+            prices[str(symbol)] = price
+    return prices
+
+
 def compute_full_statutory_tax(
     inp: FiveHeadIncomeInput,
     deposits_telemetry: Optional[dict[str, Any]] = None,
@@ -300,6 +314,7 @@ def compute_full_statutory_tax(
     financial_year: str = "FY 2026-27",
     sec_54_by_property_paise: Optional[dict[str, int]] = None,
     sec_54ec_by_property_paise: Optional[dict[str, int]] = None,
+    portfolio_overview: Optional[dict[str, Any]] = None,
 ) -> StatutoryTaxReport:
     fy_rules = get_rules(financial_year)
     limits = fy_rules.deduction_limits or DEFAULT_DEDUCTION_LIMITS
@@ -317,6 +332,7 @@ def compute_full_statutory_tax(
     cg = compute_capital_gains_from_telemetry(
         investments_telemetry or {},
         financial_year=financial_year,
+        current_prices_by_symbol=extract_portfolio_prices(portfolio_overview),
     )
     # Map linked home-loan interest to let-out properties so it is NEVER double-deducted
     rental_prop_ids = {

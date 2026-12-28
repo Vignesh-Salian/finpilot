@@ -62,9 +62,20 @@ def compute_deposit_tax_from_telemetry(
         threshold = rupees(100_000 if is_senior_citizen else 50_000)
         rate = 10.0
 
-    # Check per-bank TDS applicability when bankId/institutionName present
-    applicable = fy_interest > threshold
-    estimated_tds = round(fy_interest * rate / 100.0) if applicable else 0
+    # Section 194A TDS applies per bank (threshold checked independently per banking institution)
+    deposits_list = telemetry.get("deposits") or []
+    if deposits_list:
+        by_bank: dict[str, int] = {}
+        for dep in deposits_list:
+            bank_key = str(dep.get("bankId") or dep.get("institutionName") or dep.get("depositId") or "default").strip().lower()
+            by_bank[bank_key] = by_bank.get(bank_key, 0) + int(dep.get("fyAccruedInterestPaise", 0))
+        estimated_tds = sum(
+            round(bank_int * rate / 100.0) for bank_int in by_bank.values() if bank_int > threshold
+        )
+        applicable = any(bank_int > threshold for bank_int in by_bank.values())
+    else:
+        applicable = fy_interest > threshold
+        estimated_tds = round(fy_interest * rate / 100.0) if applicable else 0
 
     if is_senior_citizen:
         ded_80tta = 0

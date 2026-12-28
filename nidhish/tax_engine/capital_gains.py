@@ -165,9 +165,12 @@ def compute_capital_gains_from_telemetry(
     stcg_111a += ipo_gains
 
     # Statutory loss set-off:
-    # STCL can offset STCG first, then LTCG; LTCL can ONLY offset LTCG.
+    # STCL offsets STCG_111A -> LTCG_112A -> LTCG_OTHER -> STCG_SLAB.
+    # LTCL offsets LTCG_112A -> LTCG_OTHER only.
     net_stcg_111a = stcg_111a
     net_ltcg_112a = ltcg_112a
+    net_ltcg_other = ltcg_other
+    net_stcg_slab = stcg_slab
     cf_stcl = 0
     cf_ltcl = 0
 
@@ -178,11 +181,50 @@ def compute_capital_gains_from_telemetry(
             used = min(loss, net_ltcg_112a)
             net_ltcg_112a -= used
             loss -= used
+        if loss > 0 and net_ltcg_other > 0:
+            used = min(loss, net_ltcg_other)
+            net_ltcg_other -= used
+            loss -= used
+        if loss > 0 and net_stcg_slab > 0:
+            used = min(loss, net_stcg_slab)
+            net_stcg_slab -= used
+            loss -= used
         cf_stcl = loss
 
+    if net_stcg_slab < 0:
+        loss = -net_stcg_slab
+        net_stcg_slab = 0
+        if net_stcg_111a > 0:
+            used = min(loss, net_stcg_111a)
+            net_stcg_111a -= used
+            loss -= used
+        if loss > 0 and net_ltcg_112a > 0:
+            used = min(loss, net_ltcg_112a)
+            net_ltcg_112a -= used
+            loss -= used
+        if loss > 0 and net_ltcg_other > 0:
+            used = min(loss, net_ltcg_other)
+            net_ltcg_other -= used
+            loss -= used
+        cf_stcl += loss
+
     if net_ltcg_112a < 0:
-        cf_ltcl = -net_ltcg_112a
+        loss = -net_ltcg_112a
         net_ltcg_112a = 0
+        if net_ltcg_other > 0:
+            used = min(loss, net_ltcg_other)
+            net_ltcg_other -= used
+            loss -= used
+        cf_ltcl = loss
+
+    if net_ltcg_other < 0:
+        loss = -net_ltcg_other
+        net_ltcg_other = 0
+        if net_ltcg_112a > 0:
+            used = min(loss, net_ltcg_112a)
+            net_ltcg_112a -= used
+            loss -= used
+        cf_ltcl += loss
 
     exemption_used = min(net_ltcg_112a, cg_rules.ltcg_112a_exemption_paise)
     exemption_remaining = max(0, cg_rules.ltcg_112a_exemption_paise - exemption_used)
@@ -190,7 +232,7 @@ def compute_capital_gains_from_telemetry(
 
     stcg_tax = round(max(0, net_stcg_111a) * cg_rules.stcg_111a_rate_percent / 100.0)
     ltcg_112a_tax = round(taxable_ltcg_112a * cg_rules.ltcg_112a_rate_percent / 100.0)
-    ltcg_other_tax = round(max(0, ltcg_other) * cg_rules.property_ltcg_without_indexation_rate_percent / 100.0)
+    ltcg_other_tax = round(max(0, net_ltcg_other) * cg_rules.property_ltcg_without_indexation_rate_percent / 100.0)
 
     # Harvesting analyzer over openLots
     opportunities: list[HarvestingOpportunity] = []
@@ -246,8 +288,8 @@ def compute_capital_gains_from_telemetry(
         financial_year=financial_year,
         stcg_111a_gross_paise=stcg_111a,
         ltcg_112a_gross_paise=ltcg_112a,
-        stcg_slab_paise=stcg_slab,
-        ltcg_other_paise=ltcg_other,
+        stcg_slab_paise=net_stcg_slab,
+        ltcg_other_paise=net_ltcg_other,
         ipo_listing_gains_paise=ipo_gains,
         net_stcg_111a_paise=net_stcg_111a,
         net_ltcg_112a_paise=net_ltcg_112a,
