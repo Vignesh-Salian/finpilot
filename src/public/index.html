@@ -5385,9 +5385,1530 @@
     [data-theme="dark"] .accounts-subsection-subtotal.is-credit-due {
       color: #fbbf24;
     }
+
+    /* ==========================================================================
+       APPLE-KEYNOTE MINIMAL LANDING & 3D MACHINED TITANIUM CARD AUTH (#auth-portal)
+       Warm Obsidian Dark Keynote + Editorial Alabaster Daylight Edition
+       ========================================================================== */
+    body.portal-locked {
+      overflow: hidden;
+    }
+    body.portal-locked .app-shell {
+      display: none;
+    }
+    body.workspace-entering .app-shell {
+      animation: workspaceReveal 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes workspaceReveal {
+      from { opacity: 0; transform: scale(0.988); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .auth-portal {
+      position: fixed;
+      inset: 0;
+      z-index: 900;
+      height: 100svh;
+      min-height: 100svh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      /* Daylight Gallery Studio Look: warm alabaster spotlight + soft edge vignette */
+      background:
+        radial-gradient(940px 540px at 50% 42%, #ffffff 0%, #f5f4ef 46%, #e9e7e1 80%, #e1dfd8 100%);
+      color: #111113;
+      transition: opacity 0.44s cubic-bezier(0.22, 1, 0.36, 1), transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @media (max-height: 640px), (max-width: 560px) {
+      .auth-portal {
+        overflow-y: auto;
+      }
+    }
+    .auth-portal.is-hidden {
+      display: none;
+    }
+    .auth-portal.is-exiting {
+      opacity: 0;
+      transform: scale(1.03);
+      pointer-events: none;
+    }
+    [data-theme="dark"] .auth-portal {
+      /* Richer Warm Obsidian + Copper-Ember Keynote Backdrop */
+      background:
+        radial-gradient(920px 490px at 50% 46%, rgba(232, 108, 42, 0.28) 0%, rgba(120, 48, 16, 0.12) 45%, rgba(28, 14, 9, 0.04) 70%, transparent 82%),
+        radial-gradient(1200px 640px at 50% -4%, rgba(62, 32, 18, 0.42) 0%, transparent 66%),
+        #070606;
+      color: #f5f2ee;
+    }
+
+    /* Whisper-Quiet 52px Translucent Hairline-less Top Bar */
+    .auth-portal-nav {
+      position: relative;
+      z-index: 20;
+      width: 100%;
+      max-width: 1220px;
+      height: 52px;
+      margin: 0 auto;
+      padding: 0 28px;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 16px;
+      flex-shrink: 0;
+      background: transparent;
+    }
+    @media (max-width: 780px) {
+      .auth-portal-nav {
+        grid-template-columns: auto 1fr;
+        padding: 0 18px;
+      }
+    }
+    .auth-portal-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      justify-self: start;
+    }
+    .auth-portal-nav-center {
+      display: inline-flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: #7c8088;
+      user-select: none;
+    }
+    .auth-portal-nav-center span {
+      opacity: 0.82;
+      transition: opacity 0.2s ease, color 0.2s ease;
+    }
+    [data-theme="dark"] .auth-portal-nav-center {
+      color: #8b827a;
+    }
+    @media (max-width: 780px) {
+      .auth-portal-nav-center {
+        display: none;
+      }
+    }
+    .auth-portal-nav-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      justify-self: end;
+    }
+    .auth-nav-signin-link {
+      background: transparent;
+      border: none;
+      padding: 4px 2px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: #111113;
+      cursor: pointer;
+      transition: color 0.16s ease, opacity 0.16s ease;
+    }
+    .auth-nav-signin-link:hover {
+      color: #ff4f17;
+    }
+    .auth-nav-signin-link:focus-visible {
+      outline: 2px solid var(--signal-orange);
+      outline-offset: 3px;
+      border-radius: 4px;
+    }
+    [data-theme="dark"] .auth-nav-signin-link {
+      color: #e8e1da;
+    }
+    [data-theme="dark"] .auth-nav-signin-link:hover {
+      color: #ff9c5e;
+    }
+
+    /* Centered Monolithic Keynote Stage (Single Column, Zero Scroll on Desktop) */
+    .auth-portal-stage {
+      position: relative;
+      z-index: 5;
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: clamp(12px, 2.4vh, 32px) 24px clamp(16px, 3vh, 36px) 24px;
+      min-height: 0;
+    }
+
+    /* Top Centered Eyebrow */
+    .keynote-eyebrow {
+      position: relative;
+      z-index: 12;
+      font-size: clamp(14px, 1.3vw, 17px);
+      font-weight: 600;
+      letter-spacing: 0.015em;
+      color: #52565c;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .auth-portal.is-ready .keynote-eyebrow {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .auth-portal.is-flipped .keynote-eyebrow {
+      opacity: 0.45;
+    }
+    [data-theme="dark"] .keynote-eyebrow {
+      color: #b7aba0;
+    }
+
+    /* Hero Centerpiece: Monumental Metallic-Grain Wordmark + 3D Machined Card */
+    .keynote-centerpiece {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+    }
+
+    /* Monumental Edge-to-Edge Metallic Wordmark Layer (Shifted above center so ALL 7 letters breathe cleanly) */
+    .keynote-wordmark-layer {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      user-select: none;
+      overflow: hidden;
+      z-index: 1;
+      opacity: 0;
+      transform: translateY(calc(clamp(-90px, -10.8vh, -66px) + 16px)) scale(0.985);
+      transition:
+        opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+        filter 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .auth-portal.is-ready .keynote-wordmark-layer {
+      opacity: 1;
+      transform: translateY(clamp(-90px, -10.8vh, -66px)) scale(1);
+    }
+    .auth-portal.is-flipped .keynote-wordmark-layer {
+      opacity: 0.22;
+      filter: blur(7px);
+      transform: translateY(clamp(-58px, -6.8vh, -38px)) scale(0.98);
+    }
+
+    .keynote-wordmark-text {
+      position: relative;
+      font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
+      font-size: clamp(7.2rem, 20vw, 20rem);
+      font-weight: 800;
+      line-height: 0.88;
+      letter-spacing: -0.04em;
+      white-space: nowrap;
+      padding: 0 0.04em;
+      /* Daylight Gallery: Sculpted deeper pewter-graphite gradient with unmistakable contrast */
+      background: linear-gradient(
+        180deg,
+        #47443e 0%,
+        #6d6961 28%,
+        #8f8b82 56%,
+        #c7c3ba 84%,
+        rgba(233, 231, 225, 0.32) 100%
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: url(#capitalGrainFilter);
+    }
+    [data-theme="dark"] .keynote-wordmark-text {
+      /* Dark Keynote: Brighter brushed champagne-copper metallic depth */
+      background: linear-gradient(
+        180deg,
+        #e8cbb4 0%,
+        #c8a184 30%,
+        #a88266 56%,
+        #5e4231 82%,
+        #3f2d22 100%
+      );
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    /* Lightweight HTML5 Canvas for Subtle Metallic Micro-Dust Particle Drift */
+    .keynote-dust-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+      transition: opacity 0.55s ease, filter 0.55s ease;
+    }
+    .auth-portal.is-flipped .keynote-dust-canvas {
+      opacity: 0.18;
+      filter: blur(4px);
+    }
+
+    /* Ambient rim spotlight directly behind the 3D card */
+    .keynote-card-halo {
+      position: absolute;
+      width: min(560px, 84vw);
+      height: 280px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(17, 17, 19, 0.08) 0%, transparent 68%);
+      transform: translateY(clamp(78px, 10.8vh, 98px));
+      pointer-events: none;
+      z-index: 3;
+      transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .auth-portal.is-flipped .keynote-card-halo {
+      transform: translateY(0);
+    }
+    [data-theme="dark"] .keynote-card-halo {
+      background: radial-gradient(ellipse at center, rgba(236, 118, 48, 0.30) 0%, rgba(164, 68, 22, 0.12) 46%, transparent 74%);
+    }
+
+    /* 3D Perspective Stage & Vertical Offset (Card overlaps ONLY bottom ~24–30% of Capital at rest; centers cleanly when flipped) */
+    .keynote-flip-scene {
+      position: relative;
+      z-index: 10;
+      perspective: 1700px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 8px;
+      transform: translateY(clamp(78px, 10.8vh, 98px));
+      transition: transform 0.68s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .auth-portal.is-flipped .keynote-flip-scene {
+      transform: translateY(0);
+    }
+    .keynote-float-wrap {
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+    }
+    .keynote-float-wrap.is-breathing {
+      animation: keynoteCardBreath 6s ease-in-out infinite;
+    }
+    @keyframes keynoteCardBreath {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-2px); }
+    }
+
+    /* True 3D Machined Metal Slab Rig (~9px Physical Thickness; slimmer 360x222 front card, expands to crisp 408px Auth Vault) */
+    .keynote-card-rig {
+      position: relative;
+      width: min(360px, 86vw);
+      height: 222px;
+      transform-style: preserve-3d;
+      -webkit-transform-style: preserve-3d;
+      will-change: transform, width, height;
+      transition:
+        transform 1.02s cubic-bezier(0.16, 1, 0.3, 1),
+        opacity 0.72s cubic-bezier(0.16, 1, 0.3, 1),
+        width 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+        height 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateZ(0) rotateY(0deg) rotateX(0deg) scale(1);
+    }
+    /* Crisp resting front face once entrance completes (eliminates Chromium translateZ subpixel softening at idle) */
+    .keynote-card-rig.is-front-settled:not(.is-flipped):not(.is-tilting):not(.is-entering) {
+      transform: none;
+      transform-style: flat;
+      -webkit-transform-style: flat;
+      will-change: auto;
+    }
+    .keynote-card-rig.is-front-settled:not(.is-flipped):not(.is-tilting):not(.is-entering) .keynote-face-front {
+      transform: none;
+    }
+    .keynote-card-rig.is-front-settled:not(.is-flipped):not(.is-tilting):not(.is-entering) .card-edge-slice,
+    .keynote-card-rig.is-front-settled:not(.is-flipped):not(.is-tilting):not(.is-entering) .card-edge-plane {
+      opacity: 0;
+    }
+    /* Choreographed edge-on entrance state (150ms–1150ms pivot forward into view) */
+    .keynote-card-rig.is-entering {
+      opacity: 0;
+      transform: translateZ(-24px) rotateY(-84deg) rotateX(10deg) scale(0.92);
+    }
+    .keynote-card-rig.is-tilting {
+      transition: transform 0.07s linear;
+    }
+    /* Signature 180deg Y-Axis Flip at exact scale(1) (zero 3D upscale blur) */
+    .keynote-card-rig.is-flipped {
+      width: min(408px, 90vw);
+      height: 410px;
+      transform: translateZ(0) rotateY(180deg) rotateX(0deg) scale(1);
+      transition:
+        transform 0.80s cubic-bezier(0.16, 1, 0.3, 1),
+        width 0.56s cubic-bezier(0.22, 1, 0.36, 1),
+        height 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .keynote-card-rig.is-flipped.is-signup {
+      height: 472px;
+    }
+    /* Once flip lands: settle onto native 2D layer for 100% razor-sharp text & natural auto-fit height (ZERO dead empty gap) */
+    .keynote-card-rig.is-flipped.is-settled {
+      height: auto;
+      transform: none !important;
+      transform-style: flat !important;
+      -webkit-transform-style: flat !important;
+      will-change: auto;
+    }
+    .keynote-card-rig.is-flipped.is-settled .card-edge-slice,
+    .keynote-card-rig.is-flipped.is-settled .card-edge-plane,
+    .keynote-card-rig.is-flipped.is-settled .keynote-face-front {
+      display: none !important;
+    }
+    .keynote-card-rig.is-flipped.is-settled .keynote-face-back {
+      position: relative;
+      inset: auto;
+      transform: none !important;
+    }
+
+    /* Core Laminate Thickness Slices (Solidify 18px Curved Corners Across 9px Depth) */
+    .card-edge-slice {
+      position: absolute;
+      inset: 0;
+      border-radius: 18px;
+      pointer-events: none;
+      background: linear-gradient(135deg, #2d3036 0%, #c6c9d0 26%, #4e525b 50%, #e5e7eb 74%, #26282d 100%);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+    }
+    [data-theme="dark"] .card-edge-slice {
+      background: linear-gradient(135deg, #2b211b 0%, #c29a7c 26%, #523e31 50%, #e2bea1 74%, #241b16 100%);
+      border-color: rgba(255, 224, 196, 0.24);
+    }
+    .card-edge-slice.s1 { transform: translateZ(3.2px); }
+    .card-edge-slice.s2 { transform: translateZ(1.6px); }
+    .card-edge-slice.s3 { transform: translateZ(0px); }
+    .card-edge-slice.s4 { transform: translateZ(-1.6px); }
+    .card-edge-slice.s5 { transform: translateZ(-3.2px); }
+
+    /* True 9px Machined Orthogonal Side Planes (Glint Visibly During Pivot & 180° Turn) */
+    .card-edge-plane {
+      position: absolute;
+      pointer-events: none;
+      backface-visibility: visible;
+    }
+    .card-edge-right,
+    .card-edge-left {
+      top: 16px;
+      bottom: 16px;
+      width: 9px;
+      background: linear-gradient(
+        180deg,
+        #3c3f46 0%,
+        #eef0f4 20%,
+        #686c75 44%,
+        #ffffff 66%,
+        #484b54 85%,
+        #282a30 100%
+      );
+      box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.35);
+    }
+    .card-edge-right {
+      right: -4.5px;
+      transform: rotateY(90deg);
+    }
+    .card-edge-left {
+      left: -4.5px;
+      transform: rotateY(-90deg);
+    }
+    .card-edge-top,
+    .card-edge-bottom {
+      left: 16px;
+      right: 16px;
+      height: 9px;
+      background: linear-gradient(
+        90deg,
+        #3c3f46 0%,
+        #eef0f4 24%,
+        #6a6e77 52%,
+        #f8fafc 76%,
+        #32353c 100%
+      );
+    }
+    .card-edge-top {
+      top: -4.5px;
+      transform: rotateX(90deg);
+    }
+    .card-edge-bottom {
+      bottom: -4.5px;
+      transform: rotateX(-90deg);
+    }
+    [data-theme="dark"] .card-edge-right,
+    [data-theme="dark"] .card-edge-left {
+      background: linear-gradient(
+        180deg,
+        #3a2c24 0%,
+        #e6bfa1 20%,
+        #6c5140 44%,
+        #f7d9c2 66%,
+        #4a372c 85%,
+        #221914 100%
+      );
+      box-shadow: inset 0 0 0 0.5px rgba(255, 232, 210, 0.35);
+    }
+    [data-theme="dark"] .card-edge-top,
+    [data-theme="dark"] .card-edge-bottom {
+      background: linear-gradient(
+        90deg,
+        #3a2c24 0%,
+        #e6bfa1 24%,
+        #6e5342 52%,
+        #f6d7bf 76%,
+        #2a201a 100%
+      );
+    }
+
+    /* Card Faces (Strict backface-visibility isolation at ±4.5px from core) */
+    .keynote-face {
+      position: absolute;
+      inset: 0;
+      border-radius: 18px;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      overflow: hidden;
+    }
+
+    /* FRONT FACE: Museum-Clean Satin Brushed Charcoal-Titanium / Espresso-Copper Metal Card */
+    .keynote-face-front {
+      transform: translateZ(4.5px);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px 22px 18px 22px;
+      text-align: left;
+      color: #f5f5f4;
+      background:
+        repeating-linear-gradient(
+          112deg,
+          rgba(255, 255, 255, 0.018) 0px,
+          rgba(255, 255, 255, 0.018) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        radial-gradient(ellipse 90% 72% at 86% 10%, rgba(255, 246, 236, 0.16) 0%, transparent 58%),
+        linear-gradient(146deg, #2b2c32 0%, #191a1f 52%, #101114 100%);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      /* Multi-layered soft daylight gallery studio floating shadow */
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.38),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.68),
+        0 2px 5px rgba(17, 17, 19, 0.10),
+        0 14px 28px rgba(17, 17, 19, 0.18),
+        0 34px 66px rgba(17, 17, 19, 0.24);
+    }
+    .keynote-face-front:focus-visible {
+      outline: 2px solid var(--signal-orange);
+      outline-offset: 4px;
+    }
+    [data-theme="dark"] .keynote-face-front {
+      background:
+        repeating-linear-gradient(
+          112deg,
+          rgba(255, 232, 210, 0.02) 0px,
+          rgba(255, 232, 210, 0.02) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        radial-gradient(ellipse 90% 76% at 86% 10%, rgba(242, 140, 76, 0.32) 0%, rgba(146, 66, 24, 0.12) 44%, transparent 68%),
+        linear-gradient(146deg, #2e231c 0%, #19130f 54%, #0e0a09 100%);
+      border-color: rgba(255, 224, 196, 0.24);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 236, 218, 0.34),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.82),
+        0 18px 40px rgba(0, 0, 0, 0.65),
+        0 38px 80px rgba(0, 0, 0, 0.82);
+    }
+    .keynote-card-rig.is-flipped .keynote-face-front {
+      pointer-events: none;
+    }
+
+    /* Subtle Satin Grain + Diagonal Entrance Light Sweep + Pointer Specular Glare */
+    .keynote-metal-grain {
+      position: absolute;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+      background-size: 160px 160px;
+      opacity: 0.055;
+      mix-blend-mode: overlay;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .keynote-metal-sheen {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        118deg,
+        transparent 22%,
+        rgba(255, 255, 255, 0.04) 40%,
+        rgba(255, 244, 232, 0.26) 50%,
+        rgba(255, 255, 255, 0.04) 60%,
+        transparent 78%
+      );
+      transform: translateX(-140%);
+      pointer-events: none;
+      z-index: 2;
+    }
+    .auth-portal.is-ready .keynote-metal-sheen {
+      animation: keynoteSheenSweep 1.15s cubic-bezier(0.22, 1, 0.36, 1) 0.72s 1 both;
+    }
+    @keyframes keynoteSheenSweep {
+      from { transform: translateX(-140%); }
+      to { transform: translateX(140%); }
+    }
+    .keynote-metal-glare {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        circle 240px at var(--pg-x, 50%) var(--pg-y, 50%),
+        rgba(255, 242, 228, 0.22) 0%,
+        rgba(255, 242, 228, 0.05) 42%,
+        transparent 74%
+      );
+      opacity: var(--pg-op, 0);
+      mix-blend-mode: soft-light;
+      pointer-events: none;
+      z-index: 2;
+      transition: opacity 0.24s ease;
+    }
+
+    .keynote-card-top,
+    .keynote-card-mid,
+    .keynote-card-bottom {
+      position: relative;
+      z-index: 3;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .keynote-card-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13.5px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: rgba(255, 255, 255, 0.92);
+    }
+    .keynote-card-tier {
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.64);
+    }
+    .keynote-card-chip-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .keynote-card-digits {
+      position: relative;
+      z-index: 3;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 14.5px;
+      letter-spacing: 0.24em;
+      color: rgba(255, 255, 255, 0.68);
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
+    }
+    .keynote-card-holder {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.74);
+    }
+    .keynote-card-curr {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.74);
+    }
+
+    /* BACK FACE: Snug Razor-Sharp Back-of-Card Auth Vault with Metallic Magnetic Top Strip */
+    .keynote-face-back {
+      transform: rotateY(180deg) translateZ(4.5px);
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid rgba(17, 17, 19, 0.10);
+      color: #111113;
+      box-shadow:
+        0 4px 10px rgba(17, 17, 19, 0.06),
+        0 24px 56px rgba(17, 17, 19, 0.14);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
+    [data-theme="dark"] .keynote-face-back {
+      background:
+        radial-gradient(ellipse 90% 42% at 50% 0%, rgba(236, 122, 52, 0.14) 0%, transparent 68%),
+        linear-gradient(180deg, rgba(28, 22, 18, 0.94) 0%, rgba(15, 12, 11, 0.98) 100%);
+      border-color: rgba(255, 228, 204, 0.16);
+      color: #f5f2ee;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 236, 218, 0.16),
+        0 28px 68px rgba(0, 0, 0, 0.78);
+    }
+    .keynote-card-rig.is-flipped .keynote-face-back {
+      pointer-events: auto;
+    }
+
+    /* Edge-to-Edge Metallic Magnetic Top Band (echoing anodized card back) */
+    .vault-mag-strip {
+      width: 100%;
+      height: 44px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.022) 0px,
+          rgba(255, 255, 255, 0.022) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        linear-gradient(135deg, #26272c 0%, #15161a 56%, #1f2026 100%);
+      border-bottom: 1px solid rgba(17, 17, 19, 0.16);
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+    [data-theme="dark"] .vault-mag-strip {
+      background:
+        repeating-linear-gradient(
+          90deg,
+          rgba(255, 232, 210, 0.025) 0px,
+          rgba(255, 232, 210, 0.025) 1px,
+          transparent 1px,
+          transparent 3px
+        ),
+        linear-gradient(135deg, #31241c 0%, #1b1410 58%, #281d17 100%);
+      border-bottom-color: rgba(255, 228, 204, 0.13);
+    }
+    .vault-mag-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.10em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.84);
+    }
+    .vault-mag-sep {
+      color: rgba(255, 255, 255, 0.32);
+    }
+    .vault-mag-sub {
+      color: rgba(255, 255, 255, 0.56);
+      font-weight: 600;
+    }
+
+    .portal-flip-back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.88);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+    .portal-flip-back-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.38);
+    }
+    .portal-flip-back-btn:focus-visible {
+      outline: 2px solid var(--signal-orange);
+      outline-offset: 2px;
+    }
+    [data-theme="dark"] .portal-flip-back-btn {
+      border-color: rgba(255, 228, 204, 0.20);
+      background: rgba(255, 228, 204, 0.08);
+      color: #e8dfd7;
+    }
+    [data-theme="dark"] .portal-flip-back-btn:hover {
+      color: #ff9c5e;
+      border-color: rgba(246, 148, 84, 0.48);
+      background: rgba(242, 130, 56, 0.16);
+    }
+
+    .vault-auth-body {
+      padding: 16px 22px 18px 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .vault-auth-heading-block {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .vault-auth-title {
+      font-size: 19px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      color: #111113;
+    }
+    .vault-auth-title-muted {
+      color: #7b8089;
+      font-weight: 600;
+    }
+    [data-theme="dark"] .vault-auth-title {
+      color: #faf7f4;
+    }
+    [data-theme="dark"] .vault-auth-title-muted {
+      color: #a3978d;
+    }
+    .vault-auth-subtitle {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .portal-auth-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 3px;
+      border-radius: 999px;
+      background: #ecece7;
+      border: 1px solid #e2e2dc;
+      gap: 3px;
+    }
+    [data-theme="dark"] .portal-auth-tabs {
+      background: rgba(18, 14, 12, 0.94);
+      border-color: rgba(255, 228, 204, 0.11);
+    }
+    .portal-auth-tab {
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #52565c;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    }
+    .portal-auth-tab.active {
+      background: #111113;
+      color: #ffffff;
+    }
+    .portal-auth-tab:focus-visible {
+      outline: 2px solid var(--signal-orange);
+      outline-offset: 1px;
+    }
+    [data-theme="dark"] .portal-auth-tab {
+      color: #a39b93;
+    }
+    [data-theme="dark"] .portal-auth-tab.active {
+      background: rgba(242, 130, 56, 0.24);
+      border-color: rgba(245, 142, 74, 0.38);
+      color: #ff9c5e;
+    }
+
+    .portal-auth-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .portal-name-collapse {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease, margin 0.28s ease;
+      margin-bottom: -10px;
+      pointer-events: none;
+    }
+    .portal-name-collapse.is-open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      margin-bottom: 0;
+      pointer-events: auto;
+    }
+    .portal-name-collapse-inner {
+      overflow: hidden;
+    }
+    .portal-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .portal-field label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .portal-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .portal-field input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1px solid #d9d9d2;
+      background: #fafaf8;
+      color: #111113;
+      font-family: inherit;
+      font-size: 13px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+    }
+    .portal-field input:focus {
+      background: #ffffff;
+      border-color: #ff4f17;
+      box-shadow: 0 0 0 3px rgba(255, 79, 23, 0.12);
+    }
+    [data-theme="dark"] .portal-field input {
+      background: #1b1613;
+      border-color: rgba(255, 228, 204, 0.14);
+      color: #f5f2ee;
+    }
+    [data-theme="dark"] .portal-field input:focus {
+      background: #211b17;
+      border-color: #f68c42;
+      box-shadow: 0 0 0 3px rgba(246, 140, 66, 0.20);
+    }
+    /* Override Chromium/WebKit pale-blue/slate-blue autofill clash in both Light and Dark modes */
+    .portal-field input:-webkit-autofill,
+    .portal-field input:-webkit-autofill:hover,
+    .portal-field input:-webkit-autofill:focus,
+    .portal-field input:-webkit-autofill:active {
+      -webkit-box-shadow: 0 0 0 1000px #f8f8f5 inset !important;
+      box-shadow: 0 0 0 1000px #f8f8f5 inset !important;
+      -webkit-text-fill-color: #111113 !important;
+      caret-color: #111113;
+      transition: background-color 5000s ease-in-out 0s;
+    }
+    .portal-field input:-webkit-autofill:focus {
+      -webkit-box-shadow: 0 0 0 1000px #ffffff inset, 0 0 0 3px rgba(255, 79, 23, 0.12) !important;
+      box-shadow: 0 0 0 1000px #ffffff inset, 0 0 0 3px rgba(255, 79, 23, 0.12) !important;
+    }
+    [data-theme="dark"] .portal-field input:-webkit-autofill,
+    [data-theme="dark"] .portal-field input:-webkit-autofill:hover,
+    [data-theme="dark"] .portal-field input:-webkit-autofill:focus,
+    [data-theme="dark"] .portal-field input:-webkit-autofill:active {
+      -webkit-box-shadow: 0 0 0 1000px #191513 inset !important;
+      box-shadow: 0 0 0 1000px #191513 inset !important;
+      -webkit-text-fill-color: #f5f2ee !important;
+      caret-color: #f5f2ee;
+      transition: background-color 5000s ease-in-out 0s;
+    }
+    [data-theme="dark"] .portal-field input:-webkit-autofill:focus {
+      -webkit-box-shadow: 0 0 0 1000px #1d1815 inset, 0 0 0 3px rgba(246, 140, 66, 0.20) !important;
+      box-shadow: 0 0 0 1000px #1d1815 inset, 0 0 0 3px rgba(246, 140, 66, 0.20) !important;
+    }
+    .portal-pw-toggle {
+      position: absolute;
+      right: 7px;
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .portal-pw-toggle:hover {
+      color: var(--text-bright);
+    }
+    .portal-pw-toggle:focus-visible {
+      outline: 2px solid var(--signal-orange);
+      outline-offset: 1px;
+    }
+
+    .portal-auth-error {
+      display: none;
+      padding: 7px 10px;
+      border-radius: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.35;
+      background: rgba(220, 38, 38, 0.08);
+      border: 1px solid rgba(220, 38, 38, 0.26);
+      color: #b91c1c;
+    }
+    .portal-auth-error.is-visible {
+      display: block;
+    }
+    [data-theme="dark"] .portal-auth-error {
+      background: rgba(248, 113, 113, 0.12);
+      border-color: rgba(248, 113, 113, 0.34);
+      color: #fca5a5;
+    }
+
+    .portal-submit-btn {
+      width: 100%;
+      margin-top: 2px;
+      padding: 10px 18px;
+      border-radius: 999px;
+      border: 1px solid #111113;
+      background: #111113;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.12s ease;
+    }
+    .portal-submit-btn:hover {
+      background: #ff4f17;
+      border-color: #ff4f17;
+      transform: translateY(-1px);
+    }
+    .portal-submit-btn:focus-visible {
+      outline: 2px solid var(--signal-orange);
+      outline-offset: 2px;
+    }
+    [data-theme="dark"] .portal-submit-btn {
+      background: #ff8e4d;
+      border-color: #ffa168;
+      color: #111111;
+    }
+    [data-theme="dark"] .portal-submit-btn:hover {
+      background: #ffa168;
+      border-color: #ffb888;
+      color: #111111;
+    }
+
+    .portal-auth-footer {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      margin-top: 2px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+      text-align: center;
+    }
+    .portal-text-link {
+      background: transparent;
+      border: none;
+      padding: 0;
+      color: #111113;
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+    .portal-text-link:hover {
+      color: #ff4f17;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .portal-text-link:focus-visible {
+      outline: 2px solid var(--signal-orange);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+    [data-theme="dark"] .portal-text-link {
+      color: #ff9c5e;
+    }
+    [data-theme="dark"] .portal-text-link:hover {
+      color: #ffb888;
+    }
+    .portal-preview-note {
+      font-size: 10.5px;
+      line-height: 1.4;
+      color: var(--text-muted);
+    }
+
+    /* Bottom Action Anchor (Single Compact Focal Pill + Whisper-Quiet Subline) */
+    .keynote-bottom-anchor {
+      position: relative;
+      z-index: 12;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 11px;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.18s, transform 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.18s;
+    }
+    .auth-portal.is-ready .keynote-bottom-anchor {
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .auth-portal.is-flipped .keynote-bottom-anchor {
+      opacity: 0;
+      transform: translateY(6px);
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .keynote-primary-pill {
+      padding: 10px 28px;
+      border-radius: 999px;
+      border: 1px solid #111113;
+      background: #111113;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(17, 17, 19, 0.14);
+      transition: background 0.16s ease, border-color 0.16s ease, transform 0.15s ease, box-shadow 0.16s ease;
+    }
+    .keynote-primary-pill:hover {
+      background: #ff4f17;
+      border-color: #ff4f17;
+      transform: translateY(-1px);
+      box-shadow: 0 12px 28px rgba(255, 79, 23, 0.24);
+    }
+    .keynote-primary-pill:focus-visible {
+      outline: 2px solid var(--signal-orange);
+      outline-offset: 3px;
+    }
+    [data-theme="dark"] .keynote-primary-pill {
+      background: #ff8a45;
+      border-color: #ff9c5e;
+      color: #111111;
+      box-shadow: 0 8px 26px rgba(255, 138, 69, 0.32);
+    }
+    [data-theme="dark"] .keynote-primary-pill:hover {
+      background: #ff9c5e;
+      border-color: #ffb27e;
+      color: #111111;
+      box-shadow: 0 10px 32px rgba(255, 156, 94, 0.42);
+    }
+    .keynote-subline {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      font-size: 12.5px;
+      font-weight: 500;
+      color: #6b7078;
+    }
+    [data-theme="dark"] .keynote-subline {
+      color: #8f867e;
+    }
+    .keynote-demo-link {
+      background: transparent;
+      border: none;
+      padding: 0;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #111113;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+    .keynote-demo-link:hover {
+      color: #ff4f17;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .keynote-demo-link:focus-visible {
+      outline: 2px solid var(--signal-orange);
+      outline-offset: 2px;
+      border-radius: 4px;
+    }
+    [data-theme="dark"] .keynote-demo-link {
+      color: #d8cfc6;
+    }
+    [data-theme="dark"] .keynote-demo-link:hover {
+      color: #ff9c5e;
+    }
+
+    /* Profile Avatar Popover Menu (Preferences + Lock / Sign out) */
+    .profile-menu-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
+    .profile-popover {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      min-width: 210px;
+      padding: 6px;
+      border-radius: 13px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      box-shadow: 0 14px 36px rgba(17, 17, 19, 0.16);
+      z-index: 120;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .profile-popover.is-open {
+      display: flex;
+    }
+    [data-theme="dark"] .profile-popover {
+      background: #1b1613;
+      border-color: rgba(255, 228, 204, 0.14);
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.68);
+    }
+    .profile-popover-header {
+      padding: 6px 10px 8px 10px;
+      border-bottom: 1px solid var(--border-subtle);
+      margin-bottom: 4px;
+    }
+    .profile-popover-name {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-bright);
+    }
+    .profile-popover-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    .profile-popover-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .profile-popover-item:hover {
+      background: var(--nav-hover-bg);
+      color: var(--text-bright);
+    }
+    .profile-popover-item.is-lock {
+      color: var(--signal-orange);
+    }
+    [data-theme="dark"] .profile-popover-item.is-lock {
+      color: #ff9c5e;
+    }
+    .profile-popover-item.is-lock:hover {
+      background: rgba(255, 79, 23, 0.10);
+    }
+
+    /* Respect reduced motion: clean crossfades instead of particles, 3D tilt, edge-on pivot & flip */
+    @media (prefers-reduced-motion: reduce) {
+      .keynote-float-wrap,
+      .keynote-metal-sheen,
+      body.workspace-entering .app-shell {
+        animation: none !important;
+      }
+      .keynote-metal-sheen,
+      .keynote-dust-canvas,
+      .card-edge-slice,
+      .card-edge-plane {
+        display: none !important;
+      }
+      .keynote-eyebrow,
+      .keynote-wordmark-layer,
+      .keynote-bottom-anchor {
+        transition: opacity 0.2s ease !important;
+        transform: none !important;
+      }
+      .keynote-card-rig {
+        transition: height 0.2s ease, opacity 0.2s ease !important;
+        transform: none !important;
+      }
+      .keynote-card-rig.is-entering,
+      .keynote-card-rig.is-flipped {
+        transform: none !important;
+      }
+      .keynote-face-front,
+      .keynote-face-back {
+        transform: none !important;
+        transition: opacity 0.22s ease !important;
+      }
+      .keynote-face-back {
+        opacity: 0;
+        visibility: hidden;
+      }
+      .keynote-card-rig.is-flipped .keynote-face-front {
+        opacity: 0;
+        visibility: hidden;
+      }
+      .keynote-card-rig.is-flipped .keynote-face-back {
+        opacity: 1;
+        visibility: visible;
+      }
+      .auth-portal {
+        transition: opacity 0.22s ease !important;
+        transform: none !important;
+      }
+    }
   </style>
 </head>
-<body>
+<body class="portal-locked">
+
+<!-- ========================================================================
+     0. APPLE-KEYNOTE LANDING & 3D MACHINED TITANIUM CARD AUTH (#auth-portal)
+     Zero real user ₹ data or /api/* requests fetched until workspace entry
+     ======================================================================== -->
+<div id="auth-portal" class="auth-portal" role="region" aria-label="FinPilot Private CFO Entry">
+  <!-- Subtle SVG metallic stipple noise filter for monumental wordmark -->
+  <svg width="0" height="0" style="position: absolute; pointer-events: none;" aria-hidden="true">
+    <defs>
+      <filter id="capitalGrainFilter" x="0%" y="0%" width="100%" height="100%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.95" numOctaves="2" seed="7" result="noise"/>
+        <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0.22 0.78" in="noise" result="grainMask"/>
+        <feComposite in="SourceGraphic" in2="grainMask" operator="in"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Whisper-Quiet 52px Translucent Top Bar -->
+  <header class="auth-portal-nav">
+    <div class="auth-portal-brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <rect x="2" y="2" width="20" height="20" rx="6" fill="#111113"/>
+          <path d="M7.5 15.5L11 10.5L13.5 12.8L16.5 8.5" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="16.5" cy="8.5" r="2" fill="#ff4f17"/>
+        </svg>
+      </span>
+      <div class="brand-title" style="font-size: 15.5px;">Fin<span class="brand-accent">Pilot</span><span class="brand-dot" aria-hidden="true"></span></div>
+    </div>
+
+    <div class="auth-portal-nav-center" aria-hidden="true">
+      <span>Cash Flow</span>
+      <span>Investments</span>
+      <span>Loans</span>
+      <span>Net Worth</span>
+      <span>Vault</span>
+    </div>
+
+    <div class="auth-portal-nav-right">
+      <div class="theme-toggle-pill" id="portal-theme-toggle" onclick="toggleTheme()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleTheme();}" title="Toggle Theme (Light / Dark)" role="button" tabindex="0" aria-label="Toggle Light or Dark Theme">
+        <div class="theme-toggle-btn btn-sun">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+        </div>
+        <div class="theme-toggle-btn btn-moon">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </div>
+      </div>
+
+      <button type="button" class="auth-nav-signin-link" id="portal-nav-signin-btn" onclick="flipAuthCard(true, 'signin')">Sign in</button>
+    </div>
+  </header>
+
+  <!-- Centered Monolithic Keynote Stage -->
+  <main class="auth-portal-stage">
+    <div class="keynote-eyebrow">FinPilot Private CFO</div>
+
+    <div class="keynote-centerpiece" id="keynote-centerpiece">
+      <!-- Monumental Metallic-Grain Wordmark behind the 3D card -->
+      <div class="keynote-wordmark-layer" aria-hidden="true">
+        <div class="keynote-wordmark-text">Capital</div>
+      </div>
+
+      <!-- Subtle Drifting Metallic Micro-Dust Particle Canvas -->
+      <canvas id="portal-dust-canvas" class="keynote-dust-canvas" aria-hidden="true"></canvas>
+
+      <!-- Warm Copper / Studio Rim Halo behind Card -->
+      <div class="keynote-card-halo" aria-hidden="true"></div>
+
+      <!-- True 3D Machined Metal Card & Auth Vault Flip Rig -->
+      <div class="keynote-flip-scene">
+        <div class="keynote-float-wrap" id="keynote-float-wrap">
+          <div class="keynote-card-rig is-entering" id="auth-flip-card">
+            <!-- Core Brushed Metallic Laminate Slices (Curved Corner Depth) -->
+            <div class="card-edge-slice s1" aria-hidden="true"></div>
+            <div class="card-edge-slice s2" aria-hidden="true"></div>
+            <div class="card-edge-slice s3" aria-hidden="true"></div>
+            <div class="card-edge-slice s4" aria-hidden="true"></div>
+            <div class="card-edge-slice s5" aria-hidden="true"></div>
+
+            <!-- 9px Machined Orthogonal Side Planes -->
+            <div class="card-edge-plane card-edge-right" aria-hidden="true"></div>
+            <div class="card-edge-plane card-edge-left" aria-hidden="true"></div>
+            <div class="card-edge-plane card-edge-top" aria-hidden="true"></div>
+            <div class="card-edge-plane card-edge-bottom" aria-hidden="true"></div>
+
+            <!-- FRONT FACE: Museum-Clean Brushed Titanium / Anodized Metal Card -->
+            <div class="keynote-face keynote-face-front" id="portal-metal-card" role="button" tabindex="0" aria-hidden="false" aria-label="Click FinPilot Private CFO metal card to flip into Sign In" onclick="flipAuthCard(true, 'signin')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();flipAuthCard(true,'signin');}">
+              <div class="keynote-metal-grain" aria-hidden="true"></div>
+              <div class="keynote-metal-sheen" aria-hidden="true"></div>
+              <div class="keynote-metal-glare" aria-hidden="true"></div>
+
+              <div class="keynote-card-top">
+                <span class="keynote-card-brand">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect x="2" y="2" width="20" height="20" rx="6" fill="rgba(255,255,255,0.11)" stroke="rgba(255,255,255,0.18)"/>
+                    <path d="M7.5 15.5L11 10.5L13.5 12.8L16.5 8.5" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="16.5" cy="8.5" r="2" fill="#ff8a45"/>
+                  </svg>
+                  <span>FinPilot</span>
+                </span>
+                <span class="keynote-card-tier">PRIVATE CFO</span>
+              </div>
+
+              <div class="keynote-card-mid">
+                <span class="keynote-card-chip-wrap" aria-hidden="true">
+                  <svg width="42" height="31" viewBox="0 0 42 31" fill="none">
+                    <defs>
+                      <linearGradient id="keynoteChipGrad" x1="0" y1="0" x2="1" y2="1">
+                        <stop offset="0%" stop-color="#f3e6d8"/>
+                        <stop offset="48%" stop-color="#b8a594"/>
+                        <stop offset="100%" stop-color="#e5d5c5"/>
+                      </linearGradient>
+                    </defs>
+                    <rect x="1" y="1" width="40" height="29" rx="5.5" fill="url(#keynoteChipGrad)" stroke="rgba(255,255,255,0.45)" stroke-width="1"/>
+                    <line x1="14" y1="1" x2="14" y2="30" stroke="rgba(17,17,19,0.34)" stroke-width="1"/>
+                    <line x1="28" y1="1" x2="28" y2="30" stroke="rgba(17,17,19,0.34)" stroke-width="1"/>
+                    <line x1="1" y1="11" x2="14" y2="11" stroke="rgba(17,17,19,0.34)" stroke-width="1"/>
+                    <line x1="28" y1="11" x2="41" y2="11" stroke="rgba(17,17,19,0.34)" stroke-width="1"/>
+                    <line x1="1" y1="20" x2="14" y2="20" stroke="rgba(17,17,19,0.34)" stroke-width="1"/>
+                    <line x1="28" y1="20" x2="41" y2="20" stroke="rgba(17,17,19,0.34)" stroke-width="1"/>
+                  </svg>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.48)" stroke-width="1.9" stroke-linecap="round">
+                    <path d="M8.5 16.5a5 5 0 0 1 0-9"></path>
+                    <path d="M12.5 19a9 9 0 0 1 0-14"></path>
+                    <path d="M16.5 21.5a13 13 0 0 1 0-19"></path>
+                  </svg>
+                </span>
+              </div>
+
+              <div class="keynote-card-digits" aria-hidden="true">••••  ••••  ••••</div>
+
+              <div class="keynote-card-bottom">
+                <span class="keynote-card-holder">Private Ledger</span>
+                <span class="keynote-card-curr">INR</span>
+              </div>
+            </div>
+
+            <!-- BACK FACE: Razor-Sharp Back-of-Card Auth Vault with Metallic Top Strip -->
+            <div class="keynote-face keynote-face-back" id="auth-face-back" aria-hidden="true">
+              <div class="vault-mag-strip">
+                <span class="vault-mag-brand">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                    <rect x="2" y="2" width="20" height="20" rx="6" fill="rgba(255,255,255,0.12)" stroke="rgba(255,255,255,0.20)"/>
+                    <path d="M7.5 15.5L11 10.5L13.5 12.8L16.5 8.5" stroke="#ffffff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+                    <circle cx="16.5" cy="8.5" r="2" fill="#ff8e4d"/>
+                  </svg>
+                  <span>FinPilot</span>
+                  <span class="vault-mag-sep" aria-hidden="true">·</span>
+                  <span class="vault-mag-sub">Private Vault</span>
+                </span>
+
+                <button type="button" class="portal-flip-back-btn" id="portal-flip-back-btn" onclick="flipAuthCard(false)" title="Flip back to card" aria-label="Flip back to FinPilot metal card">
+                  <span aria-hidden="true">←</span>
+                  <span>Flip</span>
+                </button>
+              </div>
+
+              <div class="vault-auth-body">
+                <div class="vault-auth-heading-block">
+                  <div class="vault-auth-title">Access your <span class="vault-auth-title-muted">vault.</span></div>
+                  <div class="vault-auth-subtitle" id="vault-auth-subtitle">Sign in to your Personal CFO workspace</div>
+                </div>
+
+                <div class="portal-auth-tabs" role="tablist" aria-label="Authentication mode">
+                  <button type="button" class="portal-auth-tab active" id="portal-tab-signin" role="tab" aria-selected="true" onclick="setAuthPortalMode('signin')">Sign In</button>
+                  <button type="button" class="portal-auth-tab" id="portal-tab-signup" role="tab" aria-selected="false" onclick="setAuthPortalMode('signup')">Create Account</button>
+                </div>
+
+                <form id="portal-auth-form" class="portal-auth-form" novalidate>
+                  <div class="portal-name-collapse" id="portal-name-collapse">
+                    <div class="portal-name-collapse-inner">
+                      <div class="portal-field">
+                        <label for="portal-auth-name">Full name</label>
+                        <input type="text" id="portal-auth-name" autocomplete="name" placeholder="e.g. Vignesh" maxlength="48">
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="portal-field">
+                    <label for="portal-auth-email">Email</label>
+                    <input type="email" id="portal-auth-email" autocomplete="username" placeholder="you@finpilot.local" required>
+                  </div>
+
+                  <div class="portal-field">
+                    <label for="portal-auth-password">Password</label>
+                    <div class="portal-input-wrap">
+                      <input type="password" id="portal-auth-password" autocomplete="current-password" placeholder="At least 6 characters" required style="padding-right: 38px;">
+                      <button type="button" class="portal-pw-toggle" id="portal-pw-toggle-btn" onclick="togglePortalPasswordVisibility()" aria-label="Show password" aria-pressed="false" title="Show password">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div id="portal-auth-error" class="portal-auth-error" role="alert" aria-live="polite"></div>
+
+                  <button type="submit" class="portal-submit-btn" id="portal-submit-btn">
+                    <span id="portal-submit-label">Enter FinPilot</span>
+                    <span aria-hidden="true">→</span>
+                  </button>
+                </form>
+
+                <div class="portal-auth-footer">
+                  <button type="button" class="portal-text-link" id="portal-back-demo-link" onclick="enterWorkspace({ demo: true })">Quick Demo Entry</button>
+                  <div class="portal-preview-note">Preview session — backend auth &amp; DB storage wire in a later step.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Action Anchor -->
+    <div class="keynote-bottom-anchor" id="keynote-bottom-anchor">
+      <button type="button" class="keynote-primary-pill" id="portal-open-signin-btn" onclick="flipAuthCard(true, 'signin')">Sign in</button>
+      <div class="keynote-subline">
+        <span>Click card to flip</span>
+        <span aria-hidden="true">·</span>
+        <button type="button" class="keynote-demo-link" id="portal-explore-demo-btn" onclick="enterWorkspace({ demo: true })">Explore demo workspace</button>
+      </div>
+    </div>
+  </main>
+</div>
 
 <div class="app-shell">
   <!-- ========================================================================
@@ -5579,12 +7100,28 @@
             <span>Show balances</span>
           </button>
 
-          <!-- Compact Avatar Shortcut to Profile / Settings -->
-          <button type="button" class="user-profile-pill" id="header-profile-pill" onclick="openSettingsModal(true)" title="Profile & preferences" aria-label="Profile and preferences">
-            <span class="user-avatar-circle" id="header-user-initials">V</span>
-            <span class="user-name" id="header-user-name" style="display: none;">Vignesh</span>
-            <span class="user-role-badge" id="header-user-role" style="display: none;">Owner</span>
-          </button>
+          <!-- Compact Avatar Menu (Profile / Settings + Lock / Sign out) -->
+          <div class="profile-menu-wrap" id="header-profile-menu-wrap">
+            <button type="button" class="user-profile-pill" id="header-profile-pill" onclick="toggleProfilePopover(event)" title="Account &amp; Lock" aria-label="Account menu" aria-haspopup="menu" aria-expanded="false">
+              <span class="user-avatar-circle" id="header-user-initials">V</span>
+              <span class="user-name" id="header-user-name" style="display: none;">Vignesh</span>
+              <span class="user-role-badge" id="header-user-role" style="display: none;">Owner</span>
+            </button>
+            <div class="profile-popover" id="header-profile-popover" role="menu" aria-label="Account actions">
+              <div class="profile-popover-header">
+                <div class="profile-popover-name" id="popover-user-name">Vignesh</div>
+                <div class="profile-popover-sub">Personal CFO Preview</div>
+              </div>
+              <button type="button" class="profile-popover-item" role="menuitem" onclick="closeProfilePopover(); openSettingsModal(true);">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                <span>Profile &amp; Preferences</span>
+              </button>
+              <button type="button" class="profile-popover-item is-lock" id="header-lock-workspace-btn" role="menuitem" onclick="lockWorkspace()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                <span>Lock / Sign out</span>
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -7886,7 +9423,7 @@
 
   function setTheme(theme) {
     applyTheme(theme);
-    if (typeof loadDashboardData === 'function') {
+    if (hasEnteredWorkspace && typeof loadDashboardData === 'function') {
       loadDashboardData();
     }
   }
@@ -16058,13 +17595,535 @@
     }, 120);
   }, { passive: true });
 
-  // Initial Boot
+  // =========================================================================
+  // APPLE-KEYNOTE 3D MACHINED TITANIUM CARD & AUTH PORTAL (UI-ONLY GATE)
+  // =========================================================================
+  const UI_ENTERED_KEY = 'finpilot_ui_entered';
+  let hasEnteredWorkspace = false;
+  let profileGreetingInitialized = false;
+  let isPortalCardFlipped = false;
+  let authPortalMode = 'signin';
+  let portalTiltBound = false;
+  let portalDustRafId = null;
+  let portalDustParticles = [];
+  let portalEntranceTimer = null;
+  let portalBreathTimer = null;
+  let portalSettleTimer = null;
+
+  function prefersReducedMotion() {
+    try {
+      return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    } catch {
+      return false;
+    }
+  }
+
+  function readUiEnteredSession() {
+    try {
+      return window.sessionStorage.getItem(UI_ENTERED_KEY) === '1';
+    } catch {
+      return false;
+    }
+  }
+
+  function writeUiEnteredSession(entered) {
+    try {
+      if (entered) {
+        window.sessionStorage.setItem(UI_ENTERED_KEY, '1');
+      } else {
+        window.sessionStorage.removeItem(UI_ENTERED_KEY);
+      }
+    } catch {
+      // Ignore restricted storage environments
+    }
+  }
+
+  function clearPortalAuthError() {
+    const errEl = document.getElementById('portal-auth-error');
+    const flipCard = document.getElementById('auth-flip-card');
+    if (errEl) {
+      errEl.textContent = '';
+      errEl.classList.remove('is-visible');
+    }
+    if (flipCard) flipCard.classList.remove('has-error');
+  }
+
+  function showPortalAuthError(msg) {
+    const errEl = document.getElementById('portal-auth-error');
+    const flipCard = document.getElementById('auth-flip-card');
+    if (errEl) {
+      errEl.textContent = msg;
+      errEl.classList.add('is-visible');
+    }
+    if (flipCard) flipCard.classList.add('has-error');
+  }
+
+  function clearPortalSensitiveInputs() {
+    const pwEl = document.getElementById('portal-auth-password');
+    if (pwEl) {
+      pwEl.value = '';
+      pwEl.type = 'password';
+    }
+    const pwBtn = document.getElementById('portal-pw-toggle-btn');
+    if (pwBtn) {
+      pwBtn.setAttribute('aria-pressed', 'false');
+      pwBtn.setAttribute('aria-label', 'Show password');
+      pwBtn.setAttribute('title', 'Show password');
+      pwBtn.innerHTML = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+    }
+  }
+
+  function togglePortalPasswordVisibility() {
+    const pwEl = document.getElementById('portal-auth-password');
+    const pwBtn = document.getElementById('portal-pw-toggle-btn');
+    if (!pwEl || !pwBtn) return;
+    const isNowText = pwEl.type === 'password';
+    pwEl.type = isNowText ? 'text' : 'password';
+    pwBtn.setAttribute('aria-pressed', isNowText ? 'true' : 'false');
+    pwBtn.setAttribute('aria-label', isNowText ? 'Hide password' : 'Show password');
+    pwBtn.setAttribute('title', isNowText ? 'Hide password' : 'Show password');
+    pwBtn.innerHTML = isNowText
+      ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>'
+      : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>';
+  }
+
+  function setAuthPortalMode(mode) {
+    authPortalMode = mode === 'signup' ? 'signup' : 'signin';
+    clearPortalAuthError();
+
+    const signinTab = document.getElementById('portal-tab-signin');
+    const signupTab = document.getElementById('portal-tab-signup');
+    const nameCollapse = document.getElementById('portal-name-collapse');
+    const submitLabel = document.getElementById('portal-submit-label');
+    const subtitleEl = document.getElementById('vault-auth-subtitle');
+    const pwEl = document.getElementById('portal-auth-password');
+    const flipCard = document.getElementById('auth-flip-card');
+    const isSignup = authPortalMode === 'signup';
+
+    if (signinTab && signupTab) {
+      signinTab.classList.toggle('active', !isSignup);
+      signinTab.setAttribute('aria-selected', !isSignup ? 'true' : 'false');
+      signupTab.classList.toggle('active', isSignup);
+      signupTab.setAttribute('aria-selected', isSignup ? 'true' : 'false');
+    }
+    if (nameCollapse) {
+      nameCollapse.classList.toggle('is-open', isSignup);
+    }
+    if (flipCard) {
+      flipCard.classList.toggle('is-signup', isSignup);
+    }
+    if (submitLabel) {
+      submitLabel.textContent = isSignup ? 'Create & Enter FinPilot' : 'Enter FinPilot';
+    }
+    if (subtitleEl) {
+      subtitleEl.textContent = isSignup
+        ? 'Create your local Personal CFO profile'
+        : 'Sign in to your Personal CFO workspace';
+    }
+    if (pwEl) {
+      pwEl.setAttribute('autocomplete', isSignup ? 'new-password' : 'current-password');
+    }
+  }
+
+  function flipAuthCard(toBack, mode) {
+    if (mode) setAuthPortalMode(mode);
+    clearPortalAuthError();
+    clearTimeout(portalSettleTimer);
+    isPortalCardFlipped = !!toBack;
+
+    const portal = document.getElementById('auth-portal');
+    const flipCard = document.getElementById('auth-flip-card');
+    const floatWrap = document.getElementById('keynote-float-wrap');
+    const frontFace = document.getElementById('portal-metal-card');
+    const backFace = document.getElementById('auth-face-back');
+
+    if (isPortalCardFlipped) {
+      if (flipCard) {
+        flipCard.classList.remove('is-tilting', 'is-entering', 'is-settled', 'is-front-settled');
+        void flipCard.offsetWidth;
+        flipCard.style.transform = '';
+        flipCard.classList.add('is-flipped');
+      }
+      if (portal) portal.classList.add('is-flipped');
+      if (frontFace) {
+        frontFace.style.setProperty('--pg-op', '0');
+        frontFace.setAttribute('aria-hidden', 'true');
+      }
+      if (backFace) backFace.setAttribute('aria-hidden', 'false');
+      if (floatWrap) floatWrap.classList.remove('is-breathing');
+
+      // Once 180deg flip finishes, promote back face onto a crisp native 2D layer (zero Chromium 3D blur, exact auto-fit height)
+      const settleDelay = prefersReducedMotion() ? 20 : 820;
+      portalSettleTimer = setTimeout(() => {
+        if (!hasEnteredWorkspace && isPortalCardFlipped && flipCard) {
+          flipCard.classList.add('is-settled');
+        }
+      }, settleDelay);
+
+      setTimeout(() => {
+        const target = authPortalMode === 'signup'
+          ? document.getElementById('portal-auth-name')
+          : document.getElementById('portal-auth-email');
+        if (target && !hasEnteredWorkspace && isPortalCardFlipped) target.focus();
+      }, prefersReducedMotion() ? 40 : 420);
+    } else {
+      if (flipCard) {
+        // If settled on 2D layer, restore 3D back-face matrix for one frame before animating back to 0deg
+        if (flipCard.classList.contains('is-settled')) {
+          flipCard.classList.remove('is-settled');
+          void flipCard.offsetWidth;
+        }
+        flipCard.classList.remove('is-tilting', 'is-entering', 'is-flipped', 'is-front-settled');
+        flipCard.style.transform = '';
+        // Re-settle resting front face onto crisp 2D layer once 180->0 flip finishes
+        const frontSettleDelay = prefersReducedMotion() ? 20 : 840;
+        portalSettleTimer = setTimeout(() => {
+          if (!hasEnteredWorkspace && !isPortalCardFlipped && !flipCard.classList.contains('is-tilting')) {
+            flipCard.classList.add('is-front-settled');
+          }
+        }, frontSettleDelay);
+      }
+      if (portal) portal.classList.remove('is-flipped');
+      if (frontFace) {
+        frontFace.style.setProperty('--pg-op', '0');
+        frontFace.setAttribute('aria-hidden', 'false');
+      }
+      if (backFace) backFace.setAttribute('aria-hidden', 'true');
+      if (frontFace) {
+        setTimeout(() => {
+          if (!hasEnteredWorkspace && !isPortalCardFlipped) frontFace.focus();
+        }, prefersReducedMotion() ? 40 : 280);
+      }
+    }
+  }
+
+  function bindPortalMetalCardTilt() {
+    if (portalTiltBound) return;
+    const front = document.getElementById('portal-metal-card');
+    const rig = document.getElementById('auth-flip-card');
+    const floatWrap = document.getElementById('keynote-float-wrap');
+    if (!front || !rig) return;
+    portalTiltBound = true;
+
+    front.addEventListener('mousemove', (e) => {
+      if (isPortalCardFlipped || rig.classList.contains('is-entering') || prefersReducedMotion()) return;
+      const rect = front.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const px = (e.clientX - rect.left) / rect.width;
+      const py = (e.clientY - rect.top) / rect.height;
+      const rotY = ((px - 0.5) * 14).toFixed(2); // capped at ±7deg
+      const rotX = ((0.5 - py) * 14).toFixed(2); // capped at ±7deg
+      if (floatWrap) floatWrap.classList.remove('is-breathing');
+      rig.classList.remove('is-front-settled');
+      rig.classList.add('is-tilting');
+      rig.style.transform = `translateZ(8px) rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+      // Specular highlight glides opposite the pointer for physical metallic response
+      front.style.setProperty('--pg-x', `${((1 - px) * 100).toFixed(1)}%`);
+      front.style.setProperty('--pg-y', `${((1 - py) * 100).toFixed(1)}%`);
+      front.style.setProperty('--pg-op', '1');
+    });
+
+    front.addEventListener('mouseleave', () => {
+      rig.classList.remove('is-tilting');
+      if (!isPortalCardFlipped) {
+        rig.style.transform = '';
+        clearTimeout(portalSettleTimer);
+        portalSettleTimer = setTimeout(() => {
+          if (!hasEnteredWorkspace && !isPortalCardFlipped && !rig.classList.contains('is-tilting')) {
+            rig.classList.add('is-front-settled');
+          }
+        }, 380);
+      }
+      front.style.setProperty('--pg-op', '0');
+    });
+  }
+
+  // Lightweight Metallic Dust Particle Drift around the Monumental Wordmark
+  function stopPortalDustCanvas() {
+    if (portalDustRafId !== null) {
+      cancelAnimationFrame(portalDustRafId);
+      portalDustRafId = null;
+    }
+  }
+
+  function startPortalDustCanvas() {
+    stopPortalDustCanvas();
+    if (hasEnteredWorkspace || prefersReducedMotion()) return;
+    const canvas = document.getElementById('portal-dust-canvas');
+    const stage = document.getElementById('keynote-centerpiece');
+    if (!canvas || !stage) return;
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let cw = 0;
+    let ch = 0;
+    const resize = () => {
+      const rect = stage.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      cw = Math.max(320, Math.round(rect.width));
+      ch = Math.max(240, Math.round(rect.height));
+      canvas.width = Math.round(cw * dpr);
+      canvas.height = Math.round(ch * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
+    resize();
+
+    const count = Math.min(96, Math.max(52, Math.round(cw / 14)));
+    portalDustParticles = Array.from({ length: count }, (_, idx) => ({
+      x: (Math.random() * 0.88 + 0.06) * cw,
+      y: ch * 0.39 + (Math.random() - 0.5) * Math.min(250, ch * 0.48),
+      r: 0.65 + Math.random() * 1.15,
+      vx: (Math.random() - 0.5) * 0.14,
+      vy: -0.05 - Math.random() * 0.12,
+      phase: idx * 0.65 + Math.random() * Math.PI * 2,
+      alpha: 0.22 + Math.random() * 0.44
+    }));
+
+    const tick = (now) => {
+      if (hasEnteredWorkspace || prefersReducedMotion()) {
+        stopPortalDustCanvas();
+        return;
+      }
+      const rect = stage.getBoundingClientRect();
+      if (Math.abs(rect.width - cw) > 12 || Math.abs(rect.height - ch) > 12) {
+        resize();
+      }
+      ctx.clearRect(0, 0, cw, ch);
+      const dark = isDarkTheme();
+      const t = now * 0.0011;
+
+      for (let i = 0; i < portalDustParticles.length; i++) {
+        const p = portalDustParticles[i];
+        p.x += p.vx + Math.sin(t + p.phase) * 0.07;
+        p.y += p.vy;
+        const bandCenter = ch * 0.39;
+        const bandHalf = Math.min(150, ch * 0.34);
+        if (p.y < bandCenter - bandHalf || p.x < 16 || p.x > cw - 16) {
+          p.x = (Math.random() * 0.88 + 0.06) * cw;
+          p.y = bandCenter + bandHalf * (0.4 + Math.random() * 0.6);
+        }
+        const shimmer = 0.55 + 0.45 * Math.sin(t * 1.4 + p.phase);
+        const a = (p.alpha * shimmer * (dark ? 0.90 : 0.62)).toFixed(3);
+        ctx.fillStyle = dark
+          ? (i % 3 === 0 ? `rgba(252, 174, 118, ${a})` : `rgba(232, 206, 184, ${a})`)
+          : `rgba(92, 88, 80, ${a})`;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      portalDustRafId = requestAnimationFrame(tick);
+    };
+
+    portalDustRafId = requestAnimationFrame(tick);
+  }
+
+  // Choreographed Apple-Keynote Reveal Sequence (0ms wordmark, 150ms–1150ms edge-on card pivot)
+  function playKeynoteEntrance() {
+    clearTimeout(portalEntranceTimer);
+    clearTimeout(portalBreathTimer);
+    clearTimeout(portalSettleTimer);
+
+    const portal = document.getElementById('auth-portal');
+    const rig = document.getElementById('auth-flip-card');
+    const floatWrap = document.getElementById('keynote-float-wrap');
+    if (!portal || !rig) return;
+
+    rig.classList.remove('is-settled', 'is-front-settled');
+
+    if (prefersReducedMotion()) {
+      portal.classList.add('is-ready');
+      rig.classList.remove('is-entering');
+      rig.classList.add('is-front-settled');
+      return;
+    }
+
+    portal.classList.remove('is-ready');
+    rig.classList.add('is-entering');
+    if (floatWrap) floatWrap.classList.remove('is-breathing');
+
+    requestAnimationFrame(() => {
+      portal.classList.add('is-ready');
+      startPortalDustCanvas();
+      portalEntranceTimer = setTimeout(() => {
+        if (!hasEnteredWorkspace && !isPortalCardFlipped) {
+          rig.classList.remove('is-entering');
+        }
+      }, 150);
+      portalBreathTimer = setTimeout(() => {
+        if (!hasEnteredWorkspace && !isPortalCardFlipped && !rig.classList.contains('is-tilting')) {
+          rig.classList.add('is-front-settled');
+        }
+      }, 1250);
+    });
+  }
+
+  function enterWorkspace(options = {}) {
+    const portal = document.getElementById('auth-portal');
+    clearTimeout(portalEntranceTimer);
+    clearTimeout(portalBreathTimer);
+    clearTimeout(portalSettleTimer);
+    stopPortalDustCanvas();
+    clearPortalSensitiveInputs();
+    clearPortalAuthError();
+
+    // Update local non-sensitive display name if supplied on Create Account
+    const providedName = options && typeof options.displayName === 'string' ? options.displayName.trim() : '';
+    if (providedName && typeof onDisplayNameInput === 'function') {
+      onDisplayNameInput(providedName);
+    }
+
+    hasEnteredWorkspace = true;
+    writeUiEnteredSession(true);
+
+    const bootWorkspaceData = () => {
+      if (!profileGreetingInitialized) {
+        profileGreetingInitialized = true;
+        initProfileGreeting();
+      } else {
+        updatePersonalGreeting();
+      }
+      updateCardBalancesToggleUI();
+      loadDashboardData();
+    };
+
+    const instant = !!options.instant || prefersReducedMotion();
+    if (instant || !portal) {
+      if (portal) {
+        portal.classList.add('is-hidden');
+        portal.classList.remove('is-exiting');
+      }
+      document.body.classList.remove('portal-locked', 'workspace-entering');
+      bootWorkspaceData();
+      return;
+    }
+
+    portal.classList.add('is-exiting');
+    setTimeout(() => {
+      portal.classList.add('is-hidden');
+      portal.classList.remove('is-exiting');
+      document.body.classList.remove('portal-locked');
+      document.body.classList.add('workspace-entering');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      bootWorkspaceData();
+      setTimeout(() => {
+        document.body.classList.remove('workspace-entering');
+      }, 460);
+    }, 420);
+  }
+
+  function lockWorkspace() {
+    closeProfilePopover();
+    if (typeof closeModals === 'function') closeModals();
+
+    hasEnteredWorkspace = false;
+    writeUiEnteredSession(false);
+    clearPortalSensitiveInputs();
+    clearPortalAuthError();
+    flipAuthCard(false, 'signin');
+
+    const portal = document.getElementById('auth-portal');
+    if (portal) {
+      portal.classList.remove('is-hidden', 'is-exiting');
+      portal.scrollTop = 0;
+    }
+    document.body.classList.add('portal-locked');
+    document.body.classList.remove('workspace-entering');
+    playKeynoteEntrance();
+  }
+
+  function toggleProfilePopover(e) {
+    if (e) e.stopPropagation();
+    const pop = document.getElementById('header-profile-popover');
+    const btn = document.getElementById('header-profile-pill');
+    const nameEl = document.getElementById('popover-user-name');
+    if (!pop || !btn) return;
+    if (nameEl && typeof currentUser === 'object' && currentUser && currentUser.displayName) {
+      nameEl.textContent = currentUser.displayName;
+    }
+    const willOpen = !pop.classList.contains('is-open');
+    pop.classList.toggle('is-open', willOpen);
+    btn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+  }
+
+  function closeProfilePopover() {
+    const pop = document.getElementById('header-profile-popover');
+    const btn = document.getElementById('header-profile-pill');
+    if (pop) pop.classList.remove('is-open');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+  }
+
+  document.addEventListener('click', (e) => {
+    const wrap = document.getElementById('header-profile-menu-wrap');
+    if (wrap && !wrap.contains(e.target)) {
+      closeProfilePopover();
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    const pop = document.getElementById('header-profile-popover');
+    if (pop && pop.classList.contains('is-open')) {
+      closeProfilePopover();
+      return;
+    }
+    if (!hasEnteredWorkspace && isPortalCardFlipped) {
+      flipAuthCard(false);
+    }
+  });
+
+  const portalAuthForm = document.getElementById('portal-auth-form');
+  if (portalAuthForm) {
+    portalAuthForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      clearPortalAuthError();
+
+      const emailInput = document.getElementById('portal-auth-email');
+      const pwInput = document.getElementById('portal-auth-password');
+      const nameInput = document.getElementById('portal-auth-name');
+
+      const email = emailInput ? emailInput.value.trim() : '';
+      const pwLen = pwInput ? pwInput.value.length : 0;
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+      if (!email || !emailRegex.test(email)) {
+        showPortalAuthError('Please enter a valid email address (for example, you@finpilot.local).');
+        if (emailInput) emailInput.focus();
+        return;
+      }
+      if (pwLen < 6) {
+        showPortalAuthError('Password must be at least 6 characters long.');
+        if (pwInput) pwInput.focus();
+        return;
+      }
+
+      const displayName = authPortalMode === 'signup' && nameInput ? nameInput.value.trim() : '';
+      enterWorkspace({ displayName });
+    });
+  }
+
+  function initAuthPortalBoot() {
+    bindPortalMetalCardTilt();
+    const params = new URLSearchParams(window.location.search);
+    const shouldEnterImmediately = params.get('app') === '1' || readUiEnteredSession();
+    if (shouldEnterImmediately) {
+      enterWorkspace({ instant: true });
+    } else {
+      hasEnteredWorkspace = false;
+      document.body.classList.add('portal-locked');
+      const portal = document.getElementById('auth-portal');
+      if (portal) portal.classList.remove('is-hidden', 'is-exiting');
+      playKeynoteEntrance();
+    }
+  }
+
+  // Initial Boot (Zero /api/* requests until workspace entry)
   initTheme();
-  initProfileGreeting();
   updateCardBalancesToggleUI();
   updateMonthPickerBounds();
   initStickyBreadcrumbScrollSpy();
-  loadDashboardData();
+  initAuthPortalBoot();
 </script>
 
 </body>
