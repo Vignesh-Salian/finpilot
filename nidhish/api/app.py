@@ -24,7 +24,7 @@ from nidhish.api.schemas import (
     TdsReconcileRequest,
     VerifyTaxDocRequest,
 )
-from nidhish.copilot import PersonalCACopilot, ProactiveAlertEngine
+from nidhish.copilot import PersonalCACopilot, ProactiveAlertEngine, SavingsOptimizer, is_loopback_url, probe_local_llm
 from nidhish.ingestion import StatementParser, TaxDocumentVerifier
 from nidhish.integrations import VigneshCFOClient
 from nidhish.rule_updater import ProposedRuleChange, RuleType, SourceAuthorityLevel, VersionedRuleStore
@@ -64,6 +64,7 @@ def create_app(
     cfo = cfo_client or VigneshCFOClient()
     copilot = PersonalCACopilot(cfo_client=cfo)
     alert_engine = ProactiveAlertEngine()
+    savings_optimizer = SavingsOptimizer()
     stmt_parser = StatementParser()
     doc_verifier = TaxDocumentVerifier()
 
@@ -277,6 +278,51 @@ def create_app(
         alerts = alert_engine.evaluate(bundle, rep)
         return {"data_source": bundle.source, "alerts": [a.to_dict() for a in alerts]}
 
+    @app.get("/api/v1/ca/savings-plan")
+    def api_savings_plan(
+        financial_year: str = Query(default="FY 2026-27"),
+        salary_gross_paise: int = Query(default=rupees(18_00_000), ge=0),
+        deduction_80c_other_paise: int = Query(default=rupees(1_50_000), ge=0),
+        deduction_80d_self_paise: int = Query(default=rupees(25_000), ge=0),
+    ) -> dict[str, Any]:
+        try:
+            bundle, rep = _compute_tax_bundle(
+                financial_year=financial_year,
+                salary_gross_paise=salary_gross_paise,
+                ded_80c=deduction_80c_other_paise,
+                ded_80d=deduction_80d_self_paise,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        plan = savings_optimizer.build_plan(bundle, rep)
+        return {"data_source": bundle.source, **plan.to_dict()}
+
+    @app.get("/api/v1/ca/copilot/dossier")
+    def api_copilot_dossier(
+        financial_year: str = Query(default="FY 2026-27"),
+        salary_gross_paise: int = Query(default=rupees(18_00_000), ge=0),
+    ) -> dict[str, Any]:
+        try:
+            bundle, rep = _compute_tax_bundle(financial_year=financial_year, salary_gross_paise=salary_gross_paise)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        plan = savings_optimizer.build_plan(bundle, rep)
+        return {
+            "data_source": bundle.source,
+            "dossier": plan.scrubbed_prompt_dossier,
+            "total_potential_annual_savings_paise": plan.total_potential_annual_savings_paise,
+            "pii_redactions": plan.pii_redactions,
+        }
+
+    @app.get("/api/v1/ca/copilot/local-llm/status")
+    def api_local_llm_status(base_url: str = Query(default="http://localhost:11434/v1")) -> dict[str, Any]:
+        if not is_loopback_url(base_url):
+            raise HTTPException(
+                status_code=400,
+                detail="Only loopback URLs (localhost / 127.0.0.1) are permitted for local AI detection.",
+            )
+        return probe_local_llm(base_url=base_url)
+
     @app.get("/api/v1/ca/itr-prefill")
     def api_itr_prefill(financial_year: str = Query(default="FY 2026-27")) -> dict[str, Any]:
         try:
@@ -375,9 +421,12 @@ def create_app(
                 ),
                 financial_year=req.financial_year,
                 extra_names=tuple(req.extra_names),
+                history=req.history,
+                local_llm_url=req.local_llm_url,
+                local_llm_model=req.local_llm_model,
             )
             return res.to_dict()
-        except ProhibitedCredentialError as exc:
+        except (ProhibitedCredentialError, ValueError) as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
     @app.post("/api/v1/ca/copilot/stream")
@@ -392,8 +441,11 @@ def create_app(
                 ),
                 financial_year=req.financial_year,
                 extra_names=tuple(req.extra_names),
+                history=req.history,
+                local_llm_url=req.local_llm_url,
+                local_llm_model=req.local_llm_model,
             )
-        except ProhibitedCredentialError as exc:
+        except (ProhibitedCredentialError, ValueError) as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 
         def _event_gen():

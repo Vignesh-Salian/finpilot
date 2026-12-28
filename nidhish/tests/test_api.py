@@ -115,8 +115,28 @@ class TestPersonalCAAPI(unittest.TestCase):
         self.assertEqual(ui.status_code, 200)
         self.assertIn("FinPilot", ui.text)
         self.assertIn("text/html", ui.headers.get("content-type", ""))
-        for token in ("data-theme", "Plus Jakarta Sans", "escapeHtml", "sidebar", "global-privacy-btn"):
+        for token in ("data-theme", "Plus Jakarta Sans", "escapeHtml", "sidebar", "global-privacy-btn", "connect-ai-modal", "Copy Zero-PII Prompt"):
             self.assertIn(token, ui.text)
+
+    def test_savings_plan_dossier_and_local_llm_ssrf_guard(self):
+        sp = self.client.get("/api/v1/ca/savings-plan")
+        self.assertEqual(sp.status_code, 200)
+        self.assertGreater(sp.json()["total_potential_annual_savings_paise"], 0)
+        self.assertGreater(len(sp.json()["recommendations"]), 0)
+
+        dos = self.client.get("/api/v1/ca/copilot/dossier")
+        self.assertEqual(dos.status_code, 200)
+        self.assertIn("FinPilot", dos.json()["dossier"])
+
+        # SSRF block on non-loopback local-llm URL
+        bad_llm = self.client.get("/api/v1/ca/copilot/local-llm/status?base_url=https://evil.example.com/v1")
+        self.assertEqual(bad_llm.status_code, 400)
+
+        bad_ask = self.client.post(
+            "/api/v1/ca/copilot/ask",
+            json={"question": "Where can I save money?", "local_llm_url": "https://evil.example.com/v1"},
+        )
+        self.assertEqual(bad_ask.status_code, 400)
 
 
 if __name__ == "__main__":

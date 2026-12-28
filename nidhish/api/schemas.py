@@ -115,3 +115,6 @@ class CopilotAskRequest(BaseModel):
     deduction_80c_other_paise: int = Field(default=15_000_000, ge=0)
     deduction_80d_self_paise: int = Field(default=2_500_000, ge=0)
     extra_names: list[str] = Field(default_factory=list)
+    history: list[dict[str, str]] = Field(default_factory=list)
+    local_llm_url: Optional[str] = None
+    local_llm_model: Optional[str] = None

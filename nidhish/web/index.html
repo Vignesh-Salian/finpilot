@@ -9,6 +9,75 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <!-- Instant Theme Bootstrapping synced with Vignesh's FinPilot shell -->
+  <!-- Zero-Key Connect Your AI Modal (No API Keys Ever Requested!) -->
+  <div class="modal-overlay" id="connect-ai-modal" onclick="if(event.target===this)closeConnectAiModal()">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-label="Connect Your AI">
+      <div class="modal-head">
+        <div>
+          <h3 style="margin:0;font-size:17px;color:var(--text-bright);">Connect Your AI — Zero API Keys</h3>
+          <div class="kpi-sub">FinPilot never asks for or stores cloud API keys. Your data stays in your control.</div>
+        </div>
+        <button class="btn secondary" onclick="closeConnectAiModal()">Close</button>
+      </div>
+      <div class="modal-tabs">
+        <button class="chip" id="mtab-btn-local" onclick="switchModalTab('local')">1. Local AI (Ollama / LM Studio)</button>
+        <button class="chip" id="mtab-btn-mcp" onclick="switchModalTab('mcp')">2. MCP Server (9 Tools)</button>
+        <button class="chip" id="mtab-btn-dossier" onclick="switchModalTab('dossier')">3. Copy Zero-PII Dossier</button>
+      </div>
+
+      <div class="modal-tab-panel active" id="mtab-local">
+        <p class="kpi-sub" style="margin-bottom:12px;">Run a free open-source model directly on your laptop (100% offline, loopback-only security). No keys, no cloud upload.</p>
+        <div class="form-grid">
+          <div>
+            <label>Local AI Endpoint (Loopback Only)</label>
+            <select id="local-llm-url">
+              <option value="http://localhost:11434/v1">Ollama (localhost:11434/v1)</option>
+              <option value="http://localhost:1234/v1">LM Studio (localhost:1234/v1)</option>
+            </select>
+          </div>
+          <div>
+            <label>Detected / Selected Model</label>
+            <input id="local-llm-model" value="qwen2.5:7b" placeholder="e.g. qwen2.5:7b or llama3.2" />
+          </div>
+        </div>
+        <div class="row-actions" style="margin-top:12px;">
+          <button class="btn secondary" onclick="detectLocalModels()">Detect Local Models</button>
+          <button class="btn" onclick="saveLocalAiMode(true)">Use Local AI</button>
+          <button class="btn secondary" onclick="saveLocalAiMode(false)">Use Deterministic Only</button>
+        </div>
+        <div id="local-llm-status" class="kpi-sub" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="modal-tab-panel" id="mtab-mcp">
+        <p class="kpi-sub" style="margin-bottom:10px;">Plug FinPilot directly into Antigravity, Claude Desktop (free), Gemini CLI, or VS Code. FinPilot never sees your AI account or keys.</p>
+        <pre id="mcp-snippet">{
+  "mcpServers": {
+    "finpilot-personal-ca": {
+      "command": "python",
+      "args": ["-m", "nidhish.mcp_server.server"],
+      "env": {
+        "FINPILOT_CFO_BASE_URL": "http://localhost:3000",
+        "FINPILOT_RULES_DB_PATH": "nidhish/data/tax_rules.db"
+      }
+    }
+  }
+}</pre>
+        <div class="row-actions" style="margin-top:10px;">
+          <button class="btn" onclick="copyTextById('mcp-snippet', this)">Copy MCP Config</button>
+          <span class="kpi-sub">Test free: <code>npx @modelcontextprotocol/inspector python -m nidhish.mcp_server.server</code></span>
+        </div>
+      </div>
+
+      <div class="modal-tab-panel" id="mtab-dossier">
+        <p class="kpi-sub" style="margin-bottom:10px;">Prefer ChatGPT, Gemini, or Claude in your browser? Copy this PII-scrubbed snapshot with exact FinPilot math and paste it there — zero keys shared.</p>
+        <pre id="dossier-preview">Loading Zero-PII dossier…</pre>
+        <div class="row-actions" style="margin-top:10px;">
+          <button class="btn" onclick="copyZeroPiiDossier(this)">Copy Zero-PII Prompt</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function() {
       const savedTheme = localStorage.getItem('finpilot-theme') || 'light';
@@ -351,6 +420,27 @@
     .alert-item { border: 1px solid var(--border-subtle); background: var(--surface-subtle); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
     pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-size: 11.5px; overflow-x: auto; max-height: 300px; color: var(--text-main); }
 
+    /* Zero-Key Connect Your AI Modal */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 100;
+      background: rgba(10, 8, 7, 0.62); backdrop-filter: blur(6px);
+      align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal-box {
+      background: var(--card-bg); border: 1px solid var(--border);
+      border-radius: var(--radius-md); width: 100%; max-width: 680px;
+      padding: 22px; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+      max-height: 88vh; overflow-y: auto;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-tabs { display: flex; gap: 6px; margin-bottom: 16px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 8px; flex-wrap: wrap; }
+    .modal-tab-panel { display: none; }
+    .modal-tab-panel.active { display: block; }
+    details.prompt-inspector { margin-top: 10px; font-size: 11.5px; }
+    details.prompt-inspector summary { cursor: pointer; color: var(--text-muted); font-weight: 600; }
+    details.prompt-inspector pre { margin-top: 6px; max-height: 220px; }
+
     @media (max-width: 860px) {
       body { flex-direction: column; }
       .sidebar { width: 100%; height: auto; position: static; border-right: none; border-bottom: 1px solid var(--border); }
@@ -417,7 +507,7 @@
         </div>
         <div class="sticky-bar-right">
           <span class="status-pill" id="bridge-pill">Bridge: checking…</span>
-          <span class="status-pill accent" id="llm-pill">LLM: deterministic</span>
+          <button type="button" class="status-pill accent" id="llm-pill" style="cursor:pointer;" onclick="openConnectAiModal()">Connect Your AI · Deterministic</button>
           <select id="fy-select" style="width:auto;padding:5px 10px;border-radius:999px;font-size:12px;" onchange="loadCockpit()">
             <option value="FY 2026-27" selected>FY 2026-27</option>
             <option value="FY 2025-26">FY 2025-26</option>
@@ -488,6 +578,19 @@
         </div>
 
         <div class="card" style="margin-top:16px;">
+          <div class="row-actions" style="justify-content:space-between;margin-bottom:12px;">
+            <div>
+              <h3 style="margin:0;">Where You Can Save Money — 6-Pillar Savings Plan</h3>
+              <div class="kpi-sub" id="savings-meta">Loading personalized savings analysis…</div>
+            </div>
+            <div class="row-actions">
+              <button class="btn secondary" onclick="copyZeroPiiDossier(this)">Copy Zero-PII Prompt</button>
+            </div>
+          </div>
+          <div id="savings-plan-box">Loading…</div>
+        </div>
+
+        <div class="card" style="margin-top:16px;">
           <h3>Income-Tax Act 1961 → Income-Tax Act 2025 Section Crosswalk</h3>
           <div id="crosswalk-box" style="overflow-x:auto;"></div>
         </div>
@@ -504,18 +607,19 @@
         </div>
         <div class="card">
           <div class="chip-row">
+            <button class="chip" onclick="askPreset('Where can I save money this year?')">Where can I save money?</button>
             <button class="chip" onclick="askPreset('Which tax regime is better for me, old or new?')">Old vs New Regime?</button>
             <button class="chip" onclick="askPreset('If I bought at 30L and sell my plot for 80L with 54EC bonds, how much tax?')">Plot 30L → 80L + 54EC?</button>
             <button class="chip" onclick="askPreset('Should I prepay my high-interest loan or keep my FD?')">Prepay Loan vs FD?</button>
             <button class="chip" onclick="askPreset('What is my true post-tax net worth today?')">True Net Worth?</button>
             <button class="chip" onclick="askPreset('What are my biggest spending leaks and subscriptions?')">Spending Leaks?</button>
-            <button class="chip" onclick="askPreset('What should I do next for my taxes?')">Next Best Action?</button>
           </div>
           <div class="chat-log" id="chat-log">
-            <div class="msg ca">Ask any of the 11 core financial questions. Sensitive identifiers (PAN, Aadhaar, bank account, mobile, UPI ID) are scrubbed locally before reasoning, and prohibited secrets (UPI PIN, CVV, OTP) are hard-blocked.</div>
+            <div class="msg ca">Ask any of the 11 core financial questions — zero API keys required! Use <b>Connect Your AI</b> in the top bar for Local Ollama/LM Studio, MCP Server, or Copy Zero-PII Prompt mode. Sensitive identifiers are scrubbed before reasoning, and prohibited secrets (UPI PIN, CVV, OTP) are hard-blocked.</div>
           </div>
           <div class="row-actions">
-            <input id="chat-input" style="flex:1;" placeholder="Ask your Personal CA… (try adding PAN ABCDE1234F to verify Zero-PII scrubbing)" onkeydown="if(event.key==='Enter')sendChat()" />
+            <input id="chat-input" style="flex:1;" placeholder="Ask your Personal CA… (follow-up questions supported!)" onkeydown="if(event.key==='Enter')sendChat()" />
+            <button class="btn secondary" onclick="clearChat()">Clear</button>
             <button class="btn" onclick="sendChat()">Ask Copilot</button>
           </div>
         </div>
@@ -638,6 +742,75 @@
     </div>
   </div>
 
+  <!-- Zero-Key Connect Your AI Modal (No API Keys Ever Requested!) -->
+  <div class="modal-overlay" id="connect-ai-modal" onclick="if(event.target===this)closeConnectAiModal()">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-label="Connect Your AI">
+      <div class="modal-head">
+        <div>
+          <h3 style="margin:0;font-size:17px;color:var(--text-bright);">Connect Your AI — Zero API Keys</h3>
+          <div class="kpi-sub">FinPilot never asks for or stores cloud API keys. Your data stays in your control.</div>
+        </div>
+        <button class="btn secondary" onclick="closeConnectAiModal()">Close</button>
+      </div>
+      <div class="modal-tabs">
+        <button class="chip" id="mtab-btn-local" onclick="switchModalTab('local')">1. Local AI (Ollama / LM Studio)</button>
+        <button class="chip" id="mtab-btn-mcp" onclick="switchModalTab('mcp')">2. MCP Server (9 Tools)</button>
+        <button class="chip" id="mtab-btn-dossier" onclick="switchModalTab('dossier')">3. Copy Zero-PII Dossier</button>
+      </div>
+
+      <div class="modal-tab-panel active" id="mtab-local">
+        <p class="kpi-sub" style="margin-bottom:12px;">Run a free open-source model directly on your laptop (100% offline, loopback-only security). No keys, no cloud upload.</p>
+        <div class="form-grid">
+          <div>
+            <label>Local AI Endpoint (Loopback Only)</label>
+            <select id="local-llm-url">
+              <option value="http://localhost:11434/v1">Ollama (localhost:11434/v1)</option>
+              <option value="http://localhost:1234/v1">LM Studio (localhost:1234/v1)</option>
+            </select>
+          </div>
+          <div>
+            <label>Detected / Selected Model</label>
+            <input id="local-llm-model" value="qwen2.5:7b" placeholder="e.g. qwen2.5:7b or llama3.2" />
+          </div>
+        </div>
+        <div class="row-actions" style="margin-top:12px;">
+          <button class="btn secondary" onclick="detectLocalModels()">Detect Local Models</button>
+          <button class="btn" onclick="saveLocalAiMode(true)">Use Local AI</button>
+          <button class="btn secondary" onclick="saveLocalAiMode(false)">Use Deterministic Only</button>
+        </div>
+        <div id="local-llm-status" class="kpi-sub" style="margin-top:10px;"></div>
+      </div>
+
+      <div class="modal-tab-panel" id="mtab-mcp">
+        <p class="kpi-sub" style="margin-bottom:10px;">Plug FinPilot directly into Antigravity, Claude Desktop (free), Gemini CLI, or VS Code. FinPilot never sees your AI account or keys.</p>
+        <pre id="mcp-snippet">{
+  "mcpServers": {
+    "finpilot-personal-ca": {
+      "command": "python",
+      "args": ["-m", "nidhish.mcp_server.server"],
+      "env": {
+        "FINPILOT_CFO_BASE_URL": "http://localhost:3000",
+        "FINPILOT_RULES_DB_PATH": "nidhish/data/tax_rules.db"
+      }
+    }
+  }
+}</pre>
+        <div class="row-actions" style="margin-top:10px;">
+          <button class="btn" onclick="copyTextById('mcp-snippet', this)">Copy MCP Config</button>
+          <span class="kpi-sub">Test free: <code>npx @modelcontextprotocol/inspector python -m nidhish.mcp_server.server</code></span>
+        </div>
+      </div>
+
+      <div class="modal-tab-panel" id="mtab-dossier">
+        <p class="kpi-sub" style="margin-bottom:10px;">Prefer ChatGPT, Gemini, or Claude in your browser? Copy this PII-scrubbed snapshot with exact FinPilot math and paste it there — zero keys shared.</p>
+        <pre id="dossier-preview">Loading Zero-PII dossier…</pre>
+        <div class="row-actions" style="margin-top:10px;">
+          <button class="btn" onclick="copyZeroPiiDossier(this)">Copy Zero-PII Prompt</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script>
     const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const fmt = (p) => (p < 0 ? '-' : '') + '₹' + Math.round(Math.abs(p || 0) / 100).toLocaleString('en-IN');
@@ -666,12 +839,90 @@
       if (id === 'rules') loadRules();
     }
 
+    let chatHistory = [];
+    let latestDossierText = '';
+    const getLocalAiConfig = () => {
+      try { return JSON.parse(localStorage.getItem('finpilot-local-ai') || '{}'); } catch { return {}; }
+    };
+    const updateAiPill = () => {
+      const cfg = getLocalAiConfig();
+      const pill = document.getElementById('llm-pill');
+      if (cfg.enabled && cfg.url) {
+        pill.textContent = 'Connect Your AI · Local (' + (cfg.model || 'Ollama') + ')';
+        pill.classList.add('live');
+      } else {
+        pill.textContent = 'Connect Your AI · Deterministic';
+        pill.classList.remove('live');
+      }
+    };
+
+    function openConnectAiModal() {
+      const cfg = getLocalAiConfig();
+      if (cfg.url) document.getElementById('local-llm-url').value = cfg.url;
+      if (cfg.model) document.getElementById('local-llm-model').value = cfg.model;
+      document.getElementById('connect-ai-modal').classList.add('open');
+      loadDossierPreview();
+    }
+    function closeConnectAiModal() {
+      document.getElementById('connect-ai-modal').classList.remove('open');
+    }
+    function switchModalTab(name) {
+      document.querySelectorAll('.modal-tab-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById('mtab-' + name).classList.add('active');
+      if (name === 'dossier') loadDossierPreview();
+    }
+    async function detectLocalModels() {
+      const url = document.getElementById('local-llm-url').value;
+      const out = document.getElementById('local-llm-status');
+      out.textContent = 'Checking ' + url + ' …';
+      const d = await fetch('/api/v1/ca/copilot/local-llm/status?base_url=' + encodeURIComponent(url)).then(r => r.json());
+      if (d.reachable) {
+        if (d.models && d.models.length) document.getElementById('local-llm-model').value = d.models[0];
+        out.textContent = 'Connected! Models found: ' + (d.models.join(', ') || 'none listed yet (run `ollama pull qwen2.5:7b`)');
+      } else {
+        out.textContent = 'Not reachable on localhost. Start Ollama/LM Studio, or stay on Deterministic / Copy Dossier mode.';
+      }
+    }
+    function saveLocalAiMode(enabled) {
+      localStorage.setItem('finpilot-local-ai', JSON.stringify({
+        enabled,
+        url: document.getElementById('local-llm-url').value,
+        model: document.getElementById('local-llm-model').value.trim() || 'qwen2.5:7b',
+      }));
+      updateAiPill();
+      document.getElementById('local-llm-status').textContent = enabled ? 'Local AI enabled (zero keys sent anywhere).' : 'Switched to Deterministic mode.';
+    }
+    async function loadDossierPreview() {
+      const fy = document.getElementById('fy-select').value;
+      const sal = Math.max(0, Number(document.getElementById('in-salary').value || 0)) * 100;
+      const d = await fetch('/api/v1/ca/copilot/dossier?financial_year=' + encodeURIComponent(fy) + '&salary_gross_paise=' + sal).then(r => r.json());
+      latestDossierText = d.dossier || '';
+      document.getElementById('dossier-preview').textContent = latestDossierText;
+    }
+    async function copyZeroPiiDossier(btn) {
+      if (!latestDossierText) await loadDossierPreview();
+      try { await navigator.clipboard.writeText(latestDossierText); } catch {}
+      const orig = btn.textContent;
+      btn.textContent = 'Copied Zero-PII Prompt!';
+      setTimeout(() => btn.textContent = orig, 1600);
+    }
+    async function copyTextById(id, btn) {
+      try { await navigator.clipboard.writeText(document.getElementById(id).textContent); } catch {}
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      setTimeout(() => btn.textContent = orig, 1400);
+    }
+    function clearChat() {
+      chatHistory = [];
+      document.getElementById('chat-log').innerHTML = '<div class="msg ca">Chat cleared. Ask any question about taxes, savings, loans, or net worth.</div>';
+    }
+
     async function loadHealth() {
       const h = await fetch('/health').then(r => r.json());
       const bp = document.getElementById('bridge-pill');
       bp.textContent = h.cfo_bridge_status === 'live_cfo' ? 'CFO Bridge: LIVE (:3000)' : 'CFO Bridge: Demo';
       bp.classList.toggle('live', h.cfo_bridge_status === 'live_cfo');
-      document.getElementById('llm-pill').textContent = 'LLM: ' + h.llm_provider;
+      updateAiPill();
     }
 
     function cockpitBody() {
@@ -687,12 +938,22 @@
     async function loadCockpit() {
       const body = cockpitBody();
       const fy = body.financial_year;
-      const [ts, al, adv, rs] = await Promise.all([
+      const [ts, al, adv, rs, sp] = await Promise.all([
         fetch('/api/v1/internal/ca/tax-summary', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)}).then(r => r.json()),
         fetch('/api/v1/ca/proactive-alerts?financial_year=' + encodeURIComponent(fy)).then(r => r.json()),
         fetch('/api/v1/ca/advance-tax-schedule?financial_year=' + encodeURIComponent(fy)).then(r => r.json()),
         fetch('/api/v1/internal/ca/tax-rules/status?financial_year=' + encodeURIComponent(fy)).then(r => r.json()),
+        fetch('/api/v1/ca/savings-plan?financial_year=' + encodeURIComponent(fy) + '&salary_gross_paise=' + body.salary_gross_paise + '&deduction_80c_other_paise=' + body.deduction_80c_other_paise + '&deduction_80d_self_paise=' + body.deduction_80d_self_paise).then(r => r.json()),
       ]);
+      latestDossierText = sp.scrubbed_prompt_dossier || '';
+      document.getElementById('savings-meta').innerHTML = `Total potential: <b>${moneySpan(sp.total_potential_annual_savings_paise)}/yr</b> · Savings rate: <b>${escapeHtml(sp.savings_rate_pct)}%</b> · Emergency runway: <b>${escapeHtml(sp.emergency_runway_months)} mo</b>`;
+      document.getElementById('savings-plan-box').innerHTML = `<div class="part7">${(sp.recommendations || []).map(r => `
+        <div>
+          <span class="badge ${escapeHtml(r.priority)}">${escapeHtml(r.pillar)}</span>
+          <b style="margin-top:6px;">${escapeHtml(r.title)}</b>
+          <div class="kpi-sub">${escapeHtml(r.summary)}</div>
+          <div style="margin-top:6px;font-weight:700;color:var(--income);">${moneySpan(r.annual_savings_paise)}/yr</div>
+        </div>`).join('')}</div>`;
 
       document.getElementById('kpi-row').innerHTML = `
         <div class="card"><div class="kpi-label">Recommended Regime</div><div class="kpi-value">${escapeHtml(ts.recommended_regime)}</div><div class="kpi-sub">Saves ${moneySpan(ts.tax_savings_paise)}</div></div>
@@ -755,15 +1016,27 @@
       const log = document.getElementById('chat-log');
       log.innerHTML += `<div class="msg user">${escapeHtml(q)}</div>`;
       const body = cockpitBody();
+      const cfg = getLocalAiConfig();
+      const reqPayload = {
+        question: q,
+        financial_year: body.financial_year,
+        salary_gross_paise: body.salary_gross_paise,
+        deduction_80c_other_paise: body.deduction_80c_other_paise,
+        deduction_80d_self_paise: body.deduction_80d_self_paise,
+        history: chatHistory.slice(-6),
+        ...(cfg.enabled && cfg.url ? {local_llm_url: cfg.url, local_llm_model: cfg.model} : {}),
+      };
       const resp = await fetch('/api/v1/ca/copilot/ask', {
         method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({question: q, financial_year: body.financial_year, salary_gross_paise: body.salary_gross_paise, deduction_80c_other_paise: body.deduction_80c_other_paise, deduction_80d_self_paise: body.deduction_80d_self_paise}),
+        body: JSON.stringify(reqPayload),
       });
       const data = await resp.json();
       if (!resp.ok) {
         log.innerHTML += `<div class="msg ca"><span class="badge HIGH">BLOCKED</span> ${escapeHtml(data.detail)}</div>`;
         return;
       }
+      chatHistory.push({role: 'user', content: q});
+      chatHistory.push({role: 'assistant', content: data.answer});
       const safeAnswer = escapeHtml(data.answer).replace(/\*\*(.*?)\*\*/g, '<b>$1</b>');
       let extra = `<div class="kpi-sub" style="margin-top:8px;">Source: ${escapeHtml(data.data_source)} · Provider: ${escapeHtml(data.provider_used)} · PII scrubbed: <b>${escapeHtml(data.pii_redactions)}</b></div>`;
       for (const w of (data.widgets || [])) {
@@ -772,10 +1045,15 @@
         } else if (w.type === 'comparison_bars') {
           const mx = Math.max(...w.bars.map(b => b.value_paise), 1);
           extra += w.bars.map(b => `<div class="bar-row"><div class="bar-head"><span>${escapeHtml(b.label)}</span><b class="money">${escapeHtml(b.display)}</b></div><div class="bar-track"><div class="bar-fill" style="width:${(b.value_paise/mx)*100}%"></div></div></div>`).join('');
+        } else if (w.type === 'savings_plan') {
+          extra += `<div class="part7">${w.items.map(i => `<div><span class="badge ${escapeHtml(i.priority)}">${escapeHtml(i.pillar)}</span><b style="margin-top:4px;">${escapeHtml(i.title)}</b><span class="money">${escapeHtml(i.annual_savings)}/yr</span></div>`).join('')}</div>`;
         }
       }
       if (data.cfo_7part_card) {
         extra += `<div class="part7">${Object.entries(data.cfo_7part_card).map(([k,v]) => `<div><b>${escapeHtml(k.replace('_',' '))}</b>${escapeHtml(v)}</div>`).join('')}</div>`;
+      }
+      if (data.scrubbed_prompt_sent) {
+        extra += `<details class="prompt-inspector"><summary>Inspect exact Zero-PII prompt sent to AI</summary><pre>${escapeHtml(data.scrubbed_prompt_sent)}</pre></details>`;
       }
       log.innerHTML += `<div class="msg ca">${safeAnswer}${extra}</div>`;
       log.scrollTop = log.scrollHeight;
