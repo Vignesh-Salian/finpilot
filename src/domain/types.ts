@@ -842,5 +842,74 @@ export interface LoansTaxTelemetryResponse {
   loans: LoanTaxTelemetryItem[];
 }
 
+// ===== Unified Net Worth Engine (Milestone 9 / Step 10) =====
+
+export type NetWorthAssetCategoryKey =
+  | 'LIQUID_CASH'
+  | 'FIXED_DEPOSITS'
+  | 'RECURRING_DEPOSITS'
+  | 'EQUITY_STOCKS'
+  | 'MUTUAL_FUNDS_ETFS'
+  | 'BONDS_GSECS'
+  | 'GOLD_METALS'
+  | 'REAL_ESTATE';
+
+export type NetWorthLiabilityCategoryKey =
+  | 'CREDIT_CARDS'
+  | 'HOME_LOAN'
+  | 'PERSONAL_LOAN'
+  | 'VEHICLE_LOAN'
+  | 'EDUCATION_LOAN'
+  | 'GOLD_LOAN'
+  | 'BUSINESS_LOAN'
+  | 'CREDIT_CARD_LOAN';
+
+export interface NetWorthBreakdownItem {
+  key: string;
+  label: string;
+  amountPaise: number;
+  shareBps: number; // integer basis points (0..10000)
+  count: number;
+}
+
+export interface NetWorthSnapshot {
+  id: string;
+  snapshotDate: string; // ISO YYYY-MM-DD (unique per date)
+  totalAssetsPaise: number;
+  totalLiabilitiesPaise: number;
+  accruedTaxProvisionPaise: number;
+  netWorthPaise: number;
+  liquidAssetsPaise: number;
+  depositsCurrentValuePaise: number;
+  investmentsCurrentValuePaise: number;
+  propertyCurrentValuePaise: number;
+  creditCardLiabilitiesPaise: number;
+  loanLiabilitiesPaise: number;
+  note?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface NetWorthTrajectoryMetrics {
+  snapshotCount: number;
+  latestSnapshotDate: string | null;
+  previousSnapshotDate: string | null;
+  growthSinceLastSnapshotPaise: number | null;
+  growthSinceLastSnapshotBps: number | null;
+  growthSinceLastMonthPaise: number | null;
+  wealthVelocityPaisePerMonth: number | null;
+}
+
+export interface UnifiedNetWorthReport extends NetWorthSummary {
+  accruedTaxProvisionPaise: number;
+  totalObligationsPaise: number;
+  liquidRatioBps: number;
+  debtToAssetRatioBps: number;
+  assetBreakdown: NetWorthBreakdownItem[];
+  liabilityBreakdown: NetWorthBreakdownItem[];
+  trajectory: NetWorthTrajectoryMetrics;
+  snapshots: NetWorthSnapshot[];
+}
+
 
 

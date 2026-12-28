@@ -451,25 +451,26 @@
     }
     @media (max-height: 780px) {
       .sidebar {
-        padding: 12px 12px 10px 12px;
+        padding: 10px 12px 8px 12px;
       }
       .brand {
-        padding: 2px 10px 10px 10px;
+        padding: 2px 10px 8px 10px;
         margin-bottom: 2px;
       }
       .nav-group {
         gap: 1px;
-        margin-bottom: 6px;
+        margin-bottom: 4px;
       }
       .nav-section-label {
-        padding: 4px 10px 2px 10px;
+        padding: 3px 10px 1px 10px;
+        font-size: 9.5px;
       }
       .nav-item {
-        padding: 5.5px 10px;
-        font-size: 12.5px;
+        padding: 4.5px 10px;
+        font-size: 12px;
       }
       .nav-group-system {
-        padding-top: 6px;
+        padding-top: 5px;
       }
     }
     .nav-item.active::before {
@@ -4260,6 +4261,442 @@
       border-bottom: none;
     }
 
+    /* ==========================================================================
+       MILESTONE 9 (STEP 10): UNIFIED NET WORTH & BALANCE SHEET
+       ========================================================================== */
+    .net-worth-section {
+      margin-bottom: 24px;
+    }
+    .nw-hero-banner {
+      background: var(--obsidian);
+      color: #ffffff;
+      border: 1px solid var(--obsidian-border);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .nw-hero-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--obsidian-muted);
+    }
+    .nw-hero-amount {
+      font-size: clamp(24px, 2.4vw, 30px);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+      line-height: 1.15;
+      margin-top: 4px;
+    }
+    .nw-hero-amount .paise-dec {
+      color: #8e9299;
+      font-weight: 600;
+    }
+    .nw-hero-equation {
+      font-size: 11px;
+      color: #a1a1aa;
+      margin-top: 4px;
+    }
+    .nw-hero-pills {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .nw-metric-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #e4e4e7;
+      font-size: 11px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .nw-metric-pill.is-pos {
+      background: rgba(74, 222, 128, 0.14);
+      border-color: rgba(74, 222, 128, 0.28);
+      color: #86efac;
+    }
+    .nw-metric-pill.is-neg {
+      background: rgba(248, 113, 113, 0.16);
+      border-color: rgba(248, 113, 113, 0.30);
+      color: #fca5a5;
+    }
+    .nw-hero-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .btn-nw-primary {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--signal-orange);
+      background: var(--signal-orange);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+    .btn-nw-primary:hover {
+      background: var(--signal-orange-hover);
+    }
+    .btn-nw-ghost {
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(255, 255, 255, 0.06);
+      color: #f4f4f5;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-nw-ghost:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.42);
+    }
+    .nw-matrix-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 14px;
+    }
+    @media (max-width: 860px) {
+      .nw-matrix-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .nw-matrix-panel {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    .nw-matrix-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+    .nw-matrix-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .nw-matrix-total {
+      font-size: 13px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-bright);
+    }
+    .nw-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .nw-row-top {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .nw-row-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      color: var(--text-main);
+      font-weight: 600;
+    }
+    .nw-row-right {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .nw-row-pct {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .nw-row-val {
+      font-weight: 700;
+      color: var(--text-bright);
+    }
+    .nw-bar-track {
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--progress-track-bg);
+      overflow: hidden;
+    }
+    .nw-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--text-bright);
+      transition: width 0.25s ease;
+    }
+    .nw-bar-fill.is-liability {
+      background: var(--signal-orange);
+    }
+    .nw-bar-fill.is-tax {
+      background: var(--warning);
+    }
+    .nw-trajectory-box {
+      margin-top: 16px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .nw-traj-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .nw-traj-heading {
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      color: var(--text-bright);
+      line-height: 1.2;
+    }
+    .nw-traj-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 264px;
+      gap: 16px;
+      align-items: stretch;
+    }
+    @media (max-width: 1020px) {
+      .nw-traj-split {
+        grid-template-columns: 1fr;
+      }
+    }
+    .nw-chart-stage {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-subtle);
+      border-radius: 14px;
+      padding: 14px 14px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-width: 0;
+    }
+    .nw-traj-summary-rail {
+      background: var(--obsidian);
+      color: #ffffff;
+      border: 1px solid var(--obsidian-border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+    .nw-rail-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #1c1d21;
+    }
+    .nw-rail-kicker {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--obsidian-muted);
+    }
+    .nw-rail-date-pill {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #e4e4e7;
+      background: rgba(255, 255, 255, 0.08);
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .nw-rail-metric {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid #1c1d21;
+    }
+    .nw-rail-metric:last-of-type {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .nw-rail-lbl {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: #8e9299;
+    }
+    .nw-rail-val {
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      color: #ffffff;
+    }
+    .nw-rail-val.is-pos {
+      color: #86efac;
+    }
+    .nw-rail-val.is-neg {
+      color: #fca5a5;
+    }
+    .nw-rail-sub {
+      font-size: 10.5px;
+      color: #8e9299;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.35;
+    }
+    .nw-rail-footnote {
+      margin-top: auto;
+      padding-top: 8px;
+      border-top: 1px solid #1c1d21;
+      font-size: 10px;
+      color: #71717a;
+      line-height: 1.4;
+    }
+    .nw-chart-wrap {
+      position: relative;
+      width: 100%;
+    }
+    .nw-chart-svg {
+      width: 100%;
+      height: 224px;
+      display: block;
+      overflow: visible;
+    }
+    .nw-chart-bar {
+      transition: opacity 0.16s ease, filter 0.16s ease;
+      cursor: pointer;
+    }
+    .nw-chart-bar:hover,
+    .nw-chart-bar:focus {
+      opacity: 0.88;
+      outline: none;
+    }
+    .nw-chart-node-hit {
+      cursor: pointer;
+    }
+    .nw-chart-tooltip {
+      position: absolute;
+      pointer-events: none;
+      z-index: 20;
+      min-width: 220px;
+      background: var(--obsidian);
+      color: #f4f4f5;
+      border: 1px solid var(--obsidian-border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 11px;
+      font-variant-numeric: tabular-nums;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.14s ease;
+    }
+    .nw-chart-tooltip.is-visible {
+      opacity: 1;
+      visibility: visible;
+    }
+    .nw-tooltip-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      line-height: 1.5;
+    }
+    .nw-tooltip-lbl {
+      color: #a1a1aa;
+    }
+    .nw-tooltip-val {
+      font-weight: 700;
+      color: #ffffff;
+      white-space: nowrap;
+    }
+    .nw-snap-delta {
+      display: inline-flex;
+      align-items: center;
+      font-size: 10.5px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--pill-inactive-bg);
+      color: var(--pill-inactive-text);
+      white-space: nowrap;
+    }
+    .nw-snap-delta.is-pos {
+      background: var(--pill-green-bg);
+      color: var(--income);
+    }
+    .nw-snap-delta.is-neg {
+      background: var(--pill-red-bg);
+      color: var(--pill-red-text);
+    }
+    .nw-memory-note {
+      font-size: 10.5px;
+      color: var(--text-dim);
+      line-height: 1.4;
+    }
+    .nw-snapshot-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .nw-snapshot-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      background: var(--row-bg);
+      border: 1px solid var(--border-subtle);
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+      flex-wrap: wrap;
+    }
+
     .form-submit-btn {
       width: 100%;
       background: var(--btn-emerald-bg);
@@ -4481,6 +4918,15 @@
             <circle cx="14.5" cy="14.5" r="1"></circle>
           </svg>
           <span>Loans &amp; EMI</span>
+        </a>
+
+        <a class="nav-item" id="nav-net-worth" title="Net Worth" onclick="scrollToDashboardSection('.net-worth-section', this, 'Unified Net Worth')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
+            <polyline points="2 17 12 22 22 17"></polyline>
+            <polyline points="2 12 12 17 22 12"></polyline>
+          </svg>
+          <span>Net Worth</span>
         </a>
       </div>
 
@@ -5045,6 +5491,96 @@
       <div class="sub-derived-note">
         <span>Reducing-balance amortization &amp; prepayment scenarios are read-only • Never auto-debits bank accounts</span>
         <span>Deducted from Unified Net Worth • Feeds Section 24(b), 80C &amp; 80E Tax Telemetry</span>
+      </div>
+    </section>
+
+    <!-- 5.97. Unified Net Worth & Balance Sheet (Milestone 9 / Step 10) -->
+    <section class="net-worth-section glass-card">
+      <div class="card-header-row" style="flex-wrap: wrap; gap: 8px; margin-bottom: 12px;">
+        <div class="card-title">
+          <span>Unified Net Worth <span class="heading-muted">&amp; Balance Sheet</span></span>
+          <span class="card-tag" id="nw-snapshots-badge">0 Snapshots</span>
+        </div>
+      </div>
+
+      <div class="nw-hero-banner">
+        <div style="min-width: 0;">
+          <div class="nw-hero-label">Unified Net Worth</div>
+          <div class="nw-hero-amount" id="nw-hero-net-worth">₹ ••••••</div>
+          <div class="nw-hero-equation">Assets − (Liabilities + Accrued Tax Provision)</div>
+        </div>
+        <div class="nw-hero-pills" id="nw-trajectory-pills">
+          <span class="nw-metric-pill" id="nw-mom-pill">MoM: —</span>
+          <span class="nw-metric-pill" id="nw-velocity-pill">Velocity: —</span>
+        </div>
+        <div class="nw-hero-actions">
+          <button type="button" class="btn-nw-ghost" onclick="openNwTaxProvisionModal()">Tax Provision</button>
+          <button type="button" class="btn-nw-primary" onclick="openNwSnapshotModal()">+ Capture Snapshot</button>
+        </div>
+      </div>
+
+      <div class="deposits-kpi-grid">
+        <div class="deposit-kpi-tile">
+          <div class="deposit-kpi-label">Total Assets</div>
+          <div class="deposit-kpi-value" id="nw-kpi-assets">₹ ••••••</div>
+          <div class="form-field-hint" id="nw-kpi-assets-sub" style="margin-top: 2px;">Across active classes</div>
+        </div>
+        <div class="deposit-kpi-tile">
+          <div class="deposit-kpi-label">Total Liabilities</div>
+          <div class="deposit-kpi-value" id="nw-kpi-liabilities">₹ ••••••</div>
+          <div class="form-field-hint" id="nw-kpi-liab-sub" style="margin-top: 2px;">Cards &amp; active loans</div>
+        </div>
+        <div class="deposit-kpi-tile">
+          <div class="deposit-kpi-label">Accrued Tax Provision</div>
+          <div class="deposit-kpi-value" id="nw-kpi-tax">₹ ••••••</div>
+          <div class="form-field-hint" style="margin-top: 2px;">External CA Tax Engine input</div>
+        </div>
+        <div class="deposit-kpi-tile">
+          <div class="deposit-kpi-label">Debt-to-Asset Ratio</div>
+          <div class="deposit-kpi-value" id="nw-kpi-debt-ratio">0.0%</div>
+          <div class="form-field-hint" id="nw-kpi-liquid-sub" style="margin-top: 2px;">Excl. tax provision • Liquid: 0.0%</div>
+        </div>
+      </div>
+
+      <div class="nw-matrix-grid">
+        <div class="nw-matrix-panel">
+          <div class="nw-matrix-head">
+            <span class="nw-matrix-title">What You Own (Assets)</span>
+            <span class="nw-matrix-total" id="nw-assets-matrix-total">₹ ••••••</span>
+          </div>
+          <div id="nw-assets-breakdown-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
+        </div>
+
+        <div class="nw-matrix-panel">
+          <div class="nw-matrix-head">
+            <span class="nw-matrix-title">What You Owe (Liabilities &amp; Tax)</span>
+            <span class="nw-matrix-total" id="nw-liabilities-matrix-total">₹ ••••••</span>
+          </div>
+          <div id="nw-liabilities-breakdown-list" style="display: flex; flex-direction: column; gap: 10px;"></div>
+        </div>
+      </div>
+
+      <div class="nw-trajectory-box">
+        <div class="nw-traj-header">
+          <div>
+            <div class="nw-traj-heading">Net Worth <span class="heading-muted">Trajectory</span></div>
+            <div style="font-size: 11.5px; color: var(--text-muted); margin-top: 3px;" id="nw-trajectory-caption">Capture periodic snapshots to track wealth velocity over time</div>
+          </div>
+          <div class="segmented-switch-track" id="nw-scale-tabs" style="display: none;">
+            <button type="button" class="segmented-switch-btn active" data-scale="ZOOMED" onclick="setNwChartScaleMode('ZOOMED')">Zoomed</button>
+            <button type="button" class="segmented-switch-btn" data-scale="ZERO" onclick="setNwChartScaleMode('ZERO')">From ₹0</button>
+          </div>
+        </div>
+        <div class="nw-traj-split" id="nw-traj-split">
+          <div class="nw-chart-stage" id="nw-trajectory-chart-container"></div>
+          <aside class="nw-traj-summary-rail" id="nw-traj-summary-rail" aria-label="Latest Checkpoint Summary"></aside>
+        </div>
+        <div class="nw-snapshot-list" id="nw-snapshots-list"></div>
+      </div>
+
+      <div class="sub-derived-note">
+        <span>Zero double-counting • Transfers &amp; asset purchases are net-worth neutral • Read-only balance sheet synthesis</span>
+        <span>External tax provision only (statutory tax logic owned by Nidhish CA Engine)</span>
       </div>
     </section>
 
@@ -6387,6 +6923,54 @@
   </div>
 </div>
 
+<!-- Modal 20: Capture Net Worth Snapshot -->
+<div class="modal-overlay" id="nw-snapshot-modal" onclick="if(event.target === this) closeModals()">
+  <div class="modal-box" style="max-width: 440px;">
+    <div class="modal-header">
+      <div class="modal-title">Capture Net Worth Snapshot</div>
+      <button class="modal-close" onclick="closeModals()">&times;</button>
+    </div>
+    <form id="nw-snapshot-form">
+      <div class="form-group">
+        <label for="nw-snap-date">Snapshot Date</label>
+        <input type="date" id="nw-snap-date" required>
+        <div class="form-field-hint">Re-capturing an existing date cleanly refreshes that date's checkpoint.</div>
+      </div>
+      <div class="form-group">
+        <label for="nw-snap-note">Checkpoint Note (Optional)</label>
+        <input type="text" id="nw-snap-note" placeholder="e.g. Dec 2026 Year-End Balance Sheet">
+      </div>
+      <div class="nw-memory-note" style="margin-bottom: 10px;">Saved in server memory for this session (resets on server restart until DB storage is added)</div>
+      <div class="modal-btn-row">
+        <button type="button" class="btn-cancel" onclick="closeModals()">Cancel</button>
+        <button type="submit" class="form-submit-btn" style="flex: 1; margin-top: 0;">Save Snapshot</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal 21: External Accrued Tax Provision (Nidhish CA Engine Handshake) -->
+<div class="modal-overlay" id="nw-tax-modal" onclick="if(event.target === this) closeModals()">
+  <div class="modal-box" style="max-width: 440px;">
+    <div class="modal-header">
+      <div class="modal-title">Accrued Tax Provision</div>
+      <button class="modal-close" onclick="closeModals()">&times;</button>
+    </div>
+    <form id="nw-tax-form">
+      <div class="form-field-hint" id="nw-tax-privacy-hint" style="display: none; margin-bottom: 10px;"></div>
+      <div class="form-group">
+        <label for="nw-tax-amount">Estimated Unpaid Tax Provision (₹)</label>
+        <input type="number" id="nw-tax-amount" step="0.01" min="0" placeholder="0.00">
+        <div class="form-field-hint">Supplied by Nidhish's Statutory Tax Engine (GET /ca/tax-summary). Deducted from Unified Net Worth without altering bank balances.</div>
+      </div>
+      <div class="modal-btn-row">
+        <button type="button" class="btn-cancel" onclick="closeModals()">Cancel</button>
+        <button type="submit" class="form-submit-btn" style="flex: 1; margin-top: 0;">Update Provision</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <!-- Toast for alerts -->
 <div id="toast-msg"></div>
 
@@ -6469,6 +7053,9 @@
   let loanFilter = 'ALL';
   let activePrepaySimLoanId = null;
   let activeScheduleLoanId = null;
+  let unifiedNetWorthReport = null;
+  let nwChartScaleMode = 'ZOOMED';
+  let nwChartPoints = [];
   let dismissedUrgentStripKey = null;
   let subscriptionStatusFilter = 'ALL';
   let isSubscriptionsExpanded = false;
@@ -7350,7 +7937,7 @@
     try {
       const { startDate, endDate } = getMonthDateRange(currentMonth);
 
-      const [accRes, catRes, txRes, cfRes, csRes, bgRes, capRes, merRes, bnkRes, subRes, upRes, depRes, invRes, propRes, loanRes, logoCfgRes] = await Promise.all([
+      const [accRes, catRes, txRes, cfRes, csRes, bgRes, capRes, merRes, bnkRes, subRes, upRes, depRes, invRes, propRes, loanRes, nwRes, logoCfgRes] = await Promise.all([
         fetch('/api/accounts'),
         fetch('/api/categories'),
         fetch('/api/transactions'),
@@ -7366,6 +7953,7 @@
         fetch('/api/investments/portfolio'),
         fetch('/api/properties'),
         fetch('/api/loans'),
+        fetch('/api/net-worth'),
         logoConfig.logoDevToken ? Promise.resolve(null) : fetch('/api/config/logos').catch(() => null)
       ]);
 
@@ -7455,6 +8043,18 @@
         loansList = [];
       }
       try {
+        if (nwRes) {
+          const parsedNw = await safeParseJsonResponse(nwRes);
+          if (parsedNw.ok && parsedNw.data && typeof parsedNw.data === 'object') {
+            unifiedNetWorthReport = parsedNw.data;
+          } else if (parsedNw.isHtmlError) {
+            showToast(parsedNw.error, true);
+          }
+        }
+      } catch (e) {
+        unifiedNetWorthReport = null;
+      }
+      try {
         currentBudgetCapacity = await capRes.json();
       } catch (e) {
         currentBudgetCapacity = null;
@@ -7504,6 +8104,7 @@
       renderInvestments();
       renderProperties();
       renderLoans();
+      renderUnifiedNetWorth();
       renderRecentTransactions();
     } catch (err) {
       showToast('Error loading dashboard: ' + err.message, true);
@@ -7919,6 +8520,7 @@
     renderInvestments();
     renderProperties();
     renderLoans();
+    renderUnifiedNetWorth();
     renderRecentTransactions();
     if (activePrepaySimLoanId) {
       const prepayEl = document.getElementById('loan-prepay-modal');
@@ -13928,6 +14530,671 @@
     );
   }
 
+  // =========================================================================
+  // MILESTONE 9 (STEP 10): UNIFIED NET WORTH & BALANCE SHEET UI
+  // =========================================================================
+  async function safeParseJsonResponse(res) {
+    const contentType = (res.headers && res.headers.get('content-type')) || '';
+    if (!contentType.toLowerCase().includes('application/json')) {
+      return {
+        ok: false,
+        status: res.status,
+        isHtmlError: true,
+        data: null,
+        error: 'API endpoint unavailable — please restart the FinPilot server'
+      };
+    }
+    try {
+      const data = await res.json();
+      return {
+        ok: res.ok,
+        status: res.status,
+        isHtmlError: false,
+        data,
+        error: data && data.error ? data.error : `Request failed (${res.status})`
+      };
+    } catch (err) {
+      return {
+        ok: false,
+        status: res.status,
+        isHtmlError: true,
+        data: null,
+        error: 'API endpoint unavailable — please restart the FinPilot server'
+      };
+    }
+  }
+
+  function formatPaiseCompact(paise, spanPaise = null) {
+    const isNeg = paise < 0;
+    const absRupees = Math.abs(paise) / 100;
+    const spanRupees = spanPaise !== null ? Math.abs(spanPaise) / 100 : null;
+    const sign = isNeg ? '−' : '';
+    if (absRupees >= 1e7) {
+      const decimals = spanRupees !== null && spanRupees < 5e5 ? 3 : 2;
+      return `${sign}₹${(absRupees / 1e7).toFixed(decimals)} Cr`;
+    }
+    if (absRupees >= 1e5) {
+      const decimals = spanRupees !== null && spanRupees < 5e3 ? 2 : 1;
+      return `${sign}₹${(absRupees / 1e5).toFixed(decimals)} L`;
+    }
+    if (absRupees >= 1e3) {
+      return `${sign}₹${(absRupees / 1e3).toFixed(1)} K`;
+    }
+    return `${sign}₹${Math.round(absRupees).toLocaleString('en-IN')}`;
+  }
+
+  function formatShortSnapshotDate(iso, includeYear = false) {
+    const parts = String(iso || '').split('-');
+    if (parts.length !== 3) return iso || '';
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const mIdx = parseInt(parts[1], 10) - 1;
+    const day = parseInt(parts[2], 10);
+    const mName = months[mIdx] || parts[1];
+    return includeYear ? `${mName} ${day}, '${parts[0].slice(2)}` : `${mName} ${day}`;
+  }
+
+  function setNwChartScaleMode(mode) {
+    nwChartScaleMode = mode === 'ZERO' ? 'ZERO' : 'ZOOMED';
+    renderUnifiedNetWorth();
+  }
+
+  function showNwChartTooltip(idx) {
+    const pt = nwChartPoints[idx];
+    const tip = document.getElementById('nw-chart-tooltip');
+    const wrap = document.getElementById('nw-chart-wrap');
+    if (!pt || !tip || !wrap) return;
+
+    const s = pt.snap;
+    const maskVal = (p) => (showCardBalances ? formatPaise(p || 0) : '₹ ••••••');
+    let deltaHtml = '';
+    if (pt.deltaPaise !== null) {
+      if (!showCardBalances) {
+        deltaHtml = `<div class="nw-tooltip-row"><span class="nw-tooltip-lbl">vs Prior</span><span class="nw-tooltip-val">₹ ••••••</span></div>`;
+      } else {
+        const d = pt.deltaPaise;
+        const dColor = d > 0 ? '#86efac' : (d < 0 ? '#fca5a5' : '#ffffff');
+        deltaHtml = `<div class="nw-tooltip-row"><span class="nw-tooltip-lbl">vs Prior</span><span class="nw-tooltip-val" style="color: ${dColor};">${d > 0 ? '+' : ''}${formatPaise(d)}</span></div>`;
+      }
+    }
+
+    tip.innerHTML = `
+      <div style="font-weight: 700; color: #ffffff; margin-bottom: 5px; display: flex; justify-content: space-between; gap: 10px;">
+        <span>${escapeHtml(s.snapshotDate)}</span>
+        ${s.note ? `<span style="color: #a1a1aa; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 130px;">${escapeHtml(s.note)}</span>` : ''}
+      </div>
+      <div class="nw-tooltip-row"><span class="nw-tooltip-lbl">Net Worth</span><span class="nw-tooltip-val">${maskVal(s.netWorthPaise)}</span></div>
+      <div class="nw-tooltip-row"><span class="nw-tooltip-lbl">Assets</span><span class="nw-tooltip-val">${maskVal(s.totalAssetsPaise)}</span></div>
+      <div class="nw-tooltip-row"><span class="nw-tooltip-lbl">Liabilities</span><span class="nw-tooltip-val">${maskVal(s.totalLiabilitiesPaise)}</span></div>
+      <div class="nw-tooltip-row"><span class="nw-tooltip-lbl">Tax Provision</span><span class="nw-tooltip-val">${maskVal(s.accruedTaxProvisionPaise)}</span></div>
+      ${deltaHtml}
+    `;
+
+    const wrapRect = wrap.getBoundingClientRect();
+    const xPct = pt.x / pt.svgW;
+    const yPct = pt.y / pt.svgH;
+    const leftPx = Math.min(Math.max(115, xPct * wrapRect.width), Math.max(115, wrapRect.width - 115));
+    const topPx = Math.max(10, yPct * wrapRect.height - 12);
+    tip.style.left = `${leftPx}px`;
+    tip.style.top = `${topPx}px`;
+    tip.style.transform = yPct < 0.48 ? 'translate(-50%, 18px)' : 'translate(-50%, -100%)';
+    tip.classList.add('is-visible');
+  }
+
+  function hideNwChartTooltip() {
+    const tip = document.getElementById('nw-chart-tooltip');
+    if (tip) tip.classList.remove('is-visible');
+  }
+
+  function renderUnifiedNetWorth() {
+    const nw = unifiedNetWorthReport;
+    if (!nw) return;
+
+    const maskVal = (paise) => (showCardBalances ? formatPaise(paise || 0) : '₹ ••••••');
+    const heroEl = document.getElementById('nw-hero-net-worth');
+    if (heroEl) heroEl.innerHTML = formatPaiseEditorialHtml(nw.netWorthPaise || 0);
+
+    const snaps = Array.isArray(nw.snapshots) ? nw.snapshots : [];
+    const snapBadge = document.getElementById('nw-snapshots-badge');
+    if (snapBadge) snapBadge.textContent = `${snaps.length} Snapshot${snaps.length === 1 ? '' : 's'}`;
+
+    const traj = nw.trajectory || {};
+    const momPill = document.getElementById('nw-mom-pill');
+    if (momPill) {
+      if (traj.growthSinceLastMonthPaise === null || traj.growthSinceLastMonthPaise === undefined) {
+        momPill.className = 'nw-metric-pill';
+        momPill.textContent = snaps.length >= 2 ? 'MoM: Same month' : 'MoM: Capture 2+ months';
+      } else if (!showCardBalances) {
+        momPill.className = 'nw-metric-pill';
+        momPill.textContent = 'MoM: ₹ ••••••';
+      } else {
+        const g = traj.growthSinceLastMonthPaise;
+        momPill.className = `nw-metric-pill ${g > 0 ? 'is-pos' : (g < 0 ? 'is-neg' : '')}`;
+        momPill.textContent = `MoM: ${g > 0 ? '+' : ''}${formatPaise(g)}`;
+      }
+    }
+
+    const velPill = document.getElementById('nw-velocity-pill');
+    if (velPill) {
+      if (traj.wealthVelocityPaisePerMonth === null || traj.wealthVelocityPaisePerMonth === undefined) {
+        velPill.className = 'nw-metric-pill';
+        velPill.textContent = 'Velocity: —';
+      } else if (!showCardBalances) {
+        velPill.className = 'nw-metric-pill';
+        velPill.textContent = 'Velocity: ₹ ••••••';
+      } else {
+        const v = traj.wealthVelocityPaisePerMonth;
+        velPill.className = `nw-metric-pill ${v > 0 ? 'is-pos' : (v < 0 ? 'is-neg' : '')}`;
+        velPill.textContent = `Velocity: ${v > 0 ? '+' : ''}${formatPaise(v)} per mo avg`;
+      }
+    }
+
+    const assetsKpi = document.getElementById('nw-kpi-assets');
+    const assetsSub = document.getElementById('nw-kpi-assets-sub');
+    const liabKpi = document.getElementById('nw-kpi-liabilities');
+    const liabSub = document.getElementById('nw-kpi-liab-sub');
+    const taxKpi = document.getElementById('nw-kpi-tax');
+    const ratioKpi = document.getElementById('nw-kpi-debt-ratio');
+    const liquidSub = document.getElementById('nw-kpi-liquid-sub');
+
+    const hasAssetBreakdown = Array.isArray(nw.assetBreakdown);
+    const hasLiabBreakdown = Array.isArray(nw.liabilityBreakdown);
+    const assetBuckets = hasAssetBreakdown ? nw.assetBreakdown : [];
+    const liabBuckets = hasLiabBreakdown ? nw.liabilityBreakdown : [];
+
+    if (assetsKpi) assetsKpi.textContent = maskVal(nw.totalAssetsPaise);
+    if (assetsSub) {
+      if (!hasAssetBreakdown && (nw.totalAssetsPaise || 0) > 0) {
+        assetsSub.textContent = 'Restart server for asset breakdown';
+      } else if (assetBuckets.length > 0) {
+        assetsSub.textContent = `${assetBuckets.length} active asset class${assetBuckets.length === 1 ? '' : 'es'}`;
+      } else if ((nw.totalAssetsPaise || 0) > 0) {
+        assetsSub.textContent = 'Active balance sheet assets';
+      } else {
+        assetsSub.textContent = 'No assets recorded';
+      }
+    }
+
+    if (liabKpi) liabKpi.textContent = maskVal(nw.liabilitiesPaise);
+    if (liabSub) {
+      if (!hasLiabBreakdown && (nw.liabilitiesPaise || 0) > 0) {
+        liabSub.textContent = 'Restart server for liability breakdown';
+      } else if (liabBuckets.length > 0) {
+        liabSub.textContent = `${liabBuckets.length} liability categor${liabBuckets.length === 1 ? 'y' : 'ies'}`;
+      } else if ((nw.liabilitiesPaise || 0) > 0) {
+        liabSub.textContent = 'Active liabilities';
+      } else {
+        liabSub.textContent = 'Debt-free';
+      }
+    }
+
+    if (taxKpi) taxKpi.textContent = maskVal(nw.accruedTaxProvisionPaise);
+    if (ratioKpi) ratioKpi.textContent = `${((nw.debtToAssetRatioBps || 0) / 100).toFixed(1)}%`;
+    if (liquidSub) liquidSub.textContent = `Excl. tax provision • Liquid: ${((nw.liquidRatioBps || 0) / 100).toFixed(1)}%`;
+
+    const assetsMatrixTotal = document.getElementById('nw-assets-matrix-total');
+    const liabMatrixTotal = document.getElementById('nw-liabilities-matrix-total');
+    const totalObligations = nw.totalObligationsPaise !== undefined
+      ? nw.totalObligationsPaise
+      : ((nw.liabilitiesPaise || 0) + (nw.accruedTaxProvisionPaise || 0));
+    if (assetsMatrixTotal) assetsMatrixTotal.textContent = maskVal(nw.totalAssetsPaise);
+    if (liabMatrixTotal) liabMatrixTotal.textContent = maskVal(totalObligations);
+
+    const assetsListEl = document.getElementById('nw-assets-breakdown-list');
+    if (assetsListEl) {
+      if (assetBuckets.length === 0) {
+        const msg = (nw.totalAssetsPaise || 0) > 0
+          ? 'Restart server to load full balance sheet breakdown.'
+          : 'No assets recorded yet.';
+        assetsListEl.innerHTML = `<div style="font-size: 12px; color: var(--text-muted); padding: 8px 0;">${msg}</div>`;
+      } else {
+        assetsListEl.innerHTML = assetBuckets.map(item => {
+          const pct = Math.min(100, Math.max(0, (item.shareBps || 0) / 100));
+          return `
+            <div class="nw-row">
+              <div class="nw-row-top">
+                <span class="nw-row-left">
+                  <span>${escapeHtml(item.label)}</span>
+                  <span class="accounts-subsection-count">${item.count}</span>
+                </span>
+                <span class="nw-row-right">
+                  <span class="nw-row-pct">${pct.toFixed(1)}%</span>
+                  <span class="nw-row-val">${maskVal(item.amountPaise)}</span>
+                </span>
+              </div>
+              <div class="nw-bar-track">
+                <div class="nw-bar-fill" style="width: ${pct.toFixed(1)}%;"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    const liabListEl = document.getElementById('nw-liabilities-breakdown-list');
+    if (liabListEl) {
+      const obligations = [...liabBuckets];
+      const rows = obligations.map(item => {
+        const pct = totalObligations > 0 ? Math.min(100, Math.max(0, (item.amountPaise * 100) / totalObligations)) : 0;
+        return {
+          label: item.label,
+          badge: String(item.count),
+          amountPaise: item.amountPaise,
+          pct,
+          barClass: 'is-liability'
+        };
+      });
+      if ((nw.accruedTaxProvisionPaise || 0) > 0) {
+        const taxPct = totalObligations > 0 ? Math.min(100, Math.max(0, (nw.accruedTaxProvisionPaise * 100) / totalObligations)) : 0;
+        rows.push({
+          label: 'Accrued Tax Provision',
+          badge: 'External',
+          amountPaise: nw.accruedTaxProvisionPaise,
+          pct: taxPct,
+          barClass: 'is-tax'
+        });
+      }
+
+      if (rows.length === 0) {
+        const msg = (nw.liabilitiesPaise || 0) > 0
+          ? 'Restart server to load full balance sheet breakdown.'
+          : 'Zero active liabilities or tax provisions.';
+        liabListEl.innerHTML = `<div style="font-size: 12px; color: var(--text-muted); padding: 8px 0;">${msg}</div>`;
+      } else {
+        liabListEl.innerHTML = rows.map(r => `
+          <div class="nw-row">
+            <div class="nw-row-top">
+              <span class="nw-row-left">
+                <span>${escapeHtml(r.label)}</span>
+                <span class="accounts-subsection-count">${escapeHtml(r.badge)}</span>
+              </span>
+              <span class="nw-row-right">
+                <span class="nw-row-pct">${r.pct.toFixed(1)}%</span>
+                <span class="nw-row-val">${maskVal(r.amountPaise)}</span>
+              </span>
+            </div>
+            <div class="nw-bar-track">
+              <div class="nw-bar-fill ${r.barClass}" style="width: ${r.pct.toFixed(1)}%;"></div>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    // Historical Trajectory Editorial Column Chart + Matte-Black Highlight Rail + Snapshot History
+    const chartEl = document.getElementById('nw-trajectory-chart-container');
+    const railEl = document.getElementById('nw-traj-summary-rail');
+    const splitEl = document.getElementById('nw-traj-split');
+    const listEl = document.getElementById('nw-snapshots-list');
+    const capEl = document.getElementById('nw-trajectory-caption');
+    const scaleTabsEl = document.getElementById('nw-scale-tabs');
+
+    if (scaleTabsEl) {
+      scaleTabsEl.style.display = snaps.length >= 2 ? 'inline-flex' : 'none';
+      scaleTabsEl.querySelectorAll('.segmented-switch-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.scale === nwChartScaleMode);
+      });
+    }
+
+    if (capEl) {
+      capEl.textContent = snaps.length >= 2
+        ? `${snaps[0].snapshotDate} → ${snaps[snaps.length - 1].snapshotDate} • ${snaps.length} checkpoints (${nwChartScaleMode === 'ZERO' ? 'From ₹0' : 'Zoomed'})`
+        : 'Capture periodic snapshots to track wealth velocity over time';
+    }
+
+    // Matte-Black Executive Highlight Rail
+    if (railEl) {
+      if (snaps.length === 0) {
+        if (splitEl) splitEl.style.gridTemplateColumns = '1fr';
+        railEl.style.display = 'none';
+      } else {
+        if (splitEl) splitEl.style.gridTemplateColumns = '';
+        railEl.style.display = 'flex';
+        const latestSnap = snaps[snaps.length - 1];
+        const prevSnap = snaps.length >= 2 ? snaps[snaps.length - 2] : null;
+        const periodDelta = prevSnap ? (latestSnap.netWorthPaise - prevSnap.netWorthPaise) : null;
+        const latestObl = (latestSnap.totalLiabilitiesPaise || 0) + (latestSnap.accruedTaxProvisionPaise || 0);
+
+        let deltaText = '—';
+        let deltaCls = '';
+        let deltaSub = 'Capture 2+ checkpoints to compare';
+        if (periodDelta !== null) {
+          if (!showCardBalances) {
+            deltaText = '₹ ••••••';
+            deltaCls = '';
+            deltaSub = `vs ${prevSnap.snapshotDate}`;
+          } else {
+            deltaText = `${periodDelta > 0 ? '+' : ''}${formatPaise(periodDelta)}`;
+            deltaCls = periodDelta > 0 ? 'is-pos' : (periodDelta < 0 ? 'is-neg' : '');
+            const pctStr = Math.abs(prevSnap.netWorthPaise) > 0
+              ? `${periodDelta > 0 ? '+' : ''}${((periodDelta * 100) / Math.abs(prevSnap.netWorthPaise)).toFixed(2)}%`
+              : '';
+            deltaSub = `vs ${prevSnap.snapshotDate}${pctStr ? ' (' + pctStr + ')' : ''}`;
+          }
+        }
+
+        const taxBreakdownSub = (latestSnap.accruedTaxProvisionPaise || 0) > 0
+          ? `Liab ${maskVal(latestSnap.totalLiabilitiesPaise)} • Tax ${maskVal(latestSnap.accruedTaxProvisionPaise)}`
+          : 'Excludes ₹0 tax provision';
+
+        railEl.innerHTML = `
+          <div class="nw-rail-head">
+            <span class="nw-rail-kicker">Latest Checkpoint</span>
+            <span class="nw-rail-date-pill">${escapeHtml(formatShortSnapshotDate(latestSnap.snapshotDate, true))}</span>
+          </div>
+          <div class="nw-rail-metric">
+            <span class="nw-rail-lbl">Period Change</span>
+            <span class="nw-rail-val ${deltaCls}">${escapeHtml(deltaText)}</span>
+            <span class="nw-rail-sub">${escapeHtml(deltaSub)}</span>
+          </div>
+          <div class="nw-rail-metric">
+            <span class="nw-rail-lbl">Latest Assets</span>
+            <span class="nw-rail-val">${maskVal(latestSnap.totalAssetsPaise)}</span>
+          </div>
+          <div class="nw-rail-metric">
+            <span class="nw-rail-lbl">Latest Liab + Tax</span>
+            <span class="nw-rail-val">${maskVal(latestObl)}</span>
+            <span class="nw-rail-sub">${escapeHtml(taxBreakdownSub)}</span>
+          </div>
+          <div class="nw-rail-footnote">Saved in server memory for this session (resets on server restart until DB storage is added)</div>
+        `;
+      }
+    }
+
+    nwChartPoints = [];
+    if (chartEl) {
+      if (snaps.length < 2) {
+        chartEl.innerHTML = `<div style="font-size: 12px; color: var(--text-muted); padding: 18px 10px; text-align: center;">${snaps.length === 0 ? 'No balance sheet snapshots yet — click "+ Capture Snapshot" to record your first checkpoint.' : '1 snapshot recorded — capture another checkpoint in a later period to plot your trajectory.'}</div>`;
+      } else {
+        const W = 580;
+        const H = 224;
+        const padLeft = 72;
+        const padRight = 24;
+        const padTop = 44; // Generous headroom for matte-black floating pill above active/latest bar
+        const padBottom = 34; // Generous footroom for centered X-axis date labels strictly below baseline
+        const plotW = W - padLeft - padRight;
+        const plotH = H - padTop - padBottom;
+        const baselineY = padTop + plotH;
+
+        const vals = snaps.map(s => s.netWorthPaise);
+        const minV = Math.min(...vals);
+        const maxV = Math.max(...vals);
+        const rawSpan = maxV - minV;
+
+        let yMin, yMax;
+        if (nwChartScaleMode === 'ZERO') {
+          yMin = Math.min(0, minV);
+          yMax = Math.max(0, maxV * 1.18);
+          if (yMax <= yMin) yMax = yMin + 100000;
+        } else {
+          // Comfortable vertical padding (~45% below min & ~32% above max) so bars have poised, calm proportions
+          const padLow = rawSpan > 0
+            ? Math.max(rawSpan * 0.65, Math.abs(maxV) * 0.0025)
+            : Math.max(Math.abs(maxV) * 0.05, 100000);
+          const padHigh = rawSpan > 0
+            ? Math.max(rawSpan * 0.35, Math.abs(maxV) * 0.0018)
+            : Math.max(Math.abs(maxV) * 0.05, 100000);
+          yMin = minV - padLow;
+          yMax = maxV + padHigh;
+        }
+        const ySpan = Math.max(1, yMax - yMin);
+
+        // Compute centered slot X positions and rounded vertical bar geometry
+        const slotW = plotW / snaps.length;
+        const barW = Math.min(54, Math.max(18, Math.round(slotW * 0.38)));
+
+        const coords = snaps.map((s, idx) => {
+          const cx = padLeft + slotW * (idx + 0.5);
+          const topY = baselineY - ((s.netWorthPaise - yMin) * plotH) / ySpan;
+          const clampedTopY = Math.min(baselineY - 8, Math.max(padTop + 2, topY));
+          const prev = idx > 0 ? snaps[idx - 1] : null;
+          const deltaPaise = prev ? (s.netWorthPaise - prev.netWorthPaise) : null;
+          return {
+            x: Number(cx.toFixed(1)),
+            y: Number(clampedTopY.toFixed(1)),
+            barX: Number((cx - barW / 2).toFixed(1)),
+            barH: Number((baselineY - clampedTopY).toFixed(1)),
+            svgW: W,
+            svgH: H,
+            snap: s,
+            deltaPaise
+          };
+        });
+        nwChartPoints = coords;
+
+        // 4 faint horizontal hairlines (no heavy dashed boxes) + compact left Y-axis ticks
+        const tickCount = 4;
+        let gridHtml = '';
+        for (let t = 0; t < tickCount; t++) {
+          const ratio = t / (tickCount - 1);
+          const gy = Number((padTop + ratio * plotH).toFixed(1));
+          const tickValPaise = Math.round(yMax - ratio * ySpan);
+          const tickLabel = showCardBalances ? formatPaiseCompact(tickValPaise, ySpan) : '••••';
+          const isBase = t === tickCount - 1;
+          gridHtml += `
+            <line x1="${padLeft}" y1="${gy}" x2="${W - padRight}" y2="${gy}" stroke="var(--border)" stroke-width="1" opacity="${isBase ? '0.95' : '0.45'}"/>
+            <text x="${padLeft - 10}" y="${gy + 3.5}" text-anchor="end" font-size="10.5" fill="var(--text-muted)">${escapeHtml(tickLabel)}</text>
+          `;
+        }
+
+        // Centered short X-axis date labels strictly below baseline (auto-thin if >8 checkpoints)
+        const multiYear = new Set(snaps.map(s => s.snapshotDate.slice(0, 4))).size > 1;
+        const labelStep = snaps.length > 8 ? Math.ceil(snaps.length / 7) : 1;
+        const xLabelsHtml = coords.map((c, idx) => {
+          const isEdge = idx === 0 || idx === coords.length - 1;
+          if (!isEdge && idx % labelStep !== 0) return '';
+          const isLatest = idx === coords.length - 1;
+          return `<text x="${c.x}" y="${baselineY + 21}" text-anchor="middle" font-size="11" font-weight="${isLatest ? '700' : '500'}" fill="${isLatest ? 'var(--text-bright)' : 'var(--text-muted)'}">${escapeHtml(formatShortSnapshotDate(c.snap.snapshotDate, multiYear))}</text>`;
+        }).join('');
+
+        // Sleek rounded-top editorial column bars (latest bar #FF4F17 when visible; neutral #6b7280 when hidden)
+        const barsHtml = coords.map((c, i) => {
+          const isLast = i === coords.length - 1;
+          const barFill = showCardBalances
+            ? (isLast ? '#ff4f17' : 'var(--text-bright)')
+            : '#6b7280';
+          const barOpacity = showCardBalances ? (isLast ? '1' : '0.86') : (isLast ? '0.82' : '0.52');
+          const r = Math.min(9, Math.floor(barW / 2), Math.floor(c.barH / 2));
+          // SVG path with rounded top corners only and flat baseline sit
+          const x0 = c.barX;
+          const x1 = Number((c.barX + barW).toFixed(1));
+          const y0 = c.y;
+          const y1 = baselineY;
+          const d = `M ${x0} ${y1} L ${x0} ${y0 + r} Q ${x0} ${y0} ${x0 + r} ${y0} L ${x1 - r} ${y0} Q ${x1} ${y0} ${x1} ${y0 + r} L ${x1} ${y1} Z`;
+          return `
+            <path class="nw-chart-bar" d="${d}" fill="${barFill}" fill-opacity="${barOpacity}" tabindex="0"
+              aria-label="${escapeHtml(c.snap.snapshotDate)} Net Worth checkpoint"
+              onmouseenter="showNwChartTooltip(${i})"
+              onmouseleave="hideNwChartTooltip()"
+              onfocus="showNwChartTooltip(${i})"
+              onblur="hideNwChartTooltip()"/>
+          `;
+        }).join('');
+
+        // Matte-black floating callout pill above the latest checkpoint bar
+        const activePt = coords[coords.length - 1];
+        const pillText = `${formatShortSnapshotDate(activePt.snap.snapshotDate, false)} • ${showCardBalances ? formatPaiseCompact(activePt.snap.netWorthPaise, ySpan) : '₹ ••••••'}`;
+        const pillW = Math.max(114, pillText.length * 6.8 + 22);
+        const pillH = 24;
+        const rawPillX = activePt.x - pillW / 2;
+        const pillX = Number(Math.min(Math.max(padLeft, rawPillX), W - padRight - pillW).toFixed(1));
+        const pillY = Number(Math.max(4, activePt.y - pillH - 11).toFixed(1));
+        const notchX = Number(Math.min(Math.max(pillX + 12, activePt.x), pillX + pillW - 12).toFixed(1));
+        const pillHtml = `
+          <g class="nw-floating-pill" aria-hidden="true">
+            <rect x="${pillX}" y="${pillY}" width="${pillW}" height="${pillH}" rx="12" fill="#111113" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+            <polygon points="${notchX - 4.5},${pillY + pillH - 0.5} ${notchX + 4.5},${pillY + pillH - 0.5} ${notchX},${pillY + pillH + 5}" fill="#111113"/>
+            <text x="${Number((pillX + pillW / 2).toFixed(1))}" y="${Number((pillY + 15.5).toFixed(1))}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#ffffff">${escapeHtml(pillText)}</text>
+          </g>
+        `;
+
+        chartEl.innerHTML = `
+          <div class="nw-chart-wrap" id="nw-chart-wrap">
+            <svg class="nw-chart-svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Net Worth Trajectory">
+              ${gridHtml}
+              ${barsHtml}
+              ${pillHtml}
+              ${xLabelsHtml}
+            </svg>
+            <div class="nw-chart-tooltip" id="nw-chart-tooltip" role="tooltip"></div>
+          </div>
+        `;
+      }
+    }
+
+    if (listEl) {
+      if (snaps.length === 0) {
+        listEl.innerHTML = '';
+      } else {
+        const enrichedNewestFirst = snaps.map((s, idx) => {
+          const prev = idx > 0 ? snaps[idx - 1] : null;
+          return { snap: s, deltaPaise: prev ? (s.netWorthPaise - prev.netWorthPaise) : null };
+        }).reverse().slice(0, 6);
+
+        listEl.innerHTML = enrichedNewestFirst.map(({ snap: s, deltaPaise }) => {
+          let deltaBadgeHtml = '';
+          if (deltaPaise !== null) {
+            if (!showCardBalances) {
+              deltaBadgeHtml = `<span class="nw-snap-delta">₹ ••••••</span>`;
+            } else {
+              const cls = deltaPaise > 0 ? 'is-pos' : (deltaPaise < 0 ? 'is-neg' : '');
+              deltaBadgeHtml = `<span class="nw-snap-delta ${cls}">${deltaPaise > 0 ? '+' : ''}${formatPaise(deltaPaise)}</span>`;
+            }
+          }
+          const taxPart = (s.accruedTaxProvisionPaise || 0) > 0
+            ? ` • Tax ${maskVal(s.accruedTaxProvisionPaise)}`
+            : '';
+          return `
+            <div class="nw-snapshot-row" data-snapshot-id="${s.id}">
+              <div style="display: flex; align-items: center; gap: 8px; min-width: 0;">
+                <span class="card-tag">${escapeHtml(s.snapshotDate)}</span>
+                ${s.note ? `<span style="color: var(--text-main); font-weight: 500;">${escapeHtml(s.note)}</span>` : '<span style="color: var(--text-muted);">Balance Sheet Checkpoint</span>'}
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0; flex-wrap: wrap;">
+                <span style="font-size: 11px; color: var(--text-muted);">Assets ${maskVal(s.totalAssetsPaise)} • Liab ${maskVal(s.totalLiabilitiesPaise)}${taxPart}</span>
+                ${deltaBadgeHtml}
+                <span style="font-weight: 700; color: var(--text-bright);">${maskVal(s.netWorthPaise)}</span>
+                <button type="button" class="btn-action-icon btn-action-delete" title="Delete Snapshot" aria-label="Delete Snapshot" onclick="openDeleteSnapshotConfirm('${s.id}')">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+  }
+
+  function openNwSnapshotModal() {
+    document.getElementById('nw-snap-date').value = getLocalTodayISO();
+    document.getElementById('nw-snap-note').value = '';
+    document.getElementById('nw-snapshot-modal').style.display = 'flex';
+  }
+
+  document.getElementById('nw-snapshot-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const snapshotDate = document.getElementById('nw-snap-date').value;
+    const note = document.getElementById('nw-snap-note').value.trim();
+    try {
+      const res = await fetch('/api/net-worth/snapshots', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ snapshotDate, note: note || undefined })
+      });
+      const parsed = await safeParseJsonResponse(res);
+      if (!parsed.ok) {
+        showToast(parsed.error || 'Failed to capture snapshot', true);
+        return;
+      }
+      closeModals();
+      showToast(`Net Worth snapshot saved for ${snapshotDate}.`);
+      await loadDashboardData();
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
+
+  function openDeleteSnapshotConfirm(id) {
+    const snaps = Array.isArray(unifiedNetWorthReport?.snapshots) ? unifiedNetWorthReport.snapshots : [];
+    const snap = snaps.find(s => s.id === id);
+    if (!snap) return;
+    const nwVal = showCardBalances ? formatPaise(snap.netWorthPaise) : '₹ ••••••';
+    openConfirmModal(
+      'Delete Net Worth Snapshot',
+      `Are you sure you want to delete the snapshot from <strong>${escapeHtml(snap.snapshotDate)}</strong> (${nwVal})?`,
+      'Deleting this historical checkpoint updates your trajectory curve only. Live accounts, assets, and loans remain untouched.',
+      async () => {
+        try {
+          const res = await fetch(`/api/net-worth/snapshots/${id}`, { method: 'DELETE' });
+          const parsed = await safeParseJsonResponse(res);
+          if (!parsed.ok) {
+            showToast(parsed.error || 'Failed to delete snapshot', true);
+            return;
+          }
+          closeModals();
+          showToast('Snapshot deleted.');
+          await loadDashboardData();
+        } catch (err) {
+          showToast(err.message, true);
+        }
+      }
+    );
+  }
+
+  function openNwTaxProvisionModal() {
+    const formEl = document.getElementById('nw-tax-form');
+    const amtEl = document.getElementById('nw-tax-amount');
+    const hintEl = document.getElementById('nw-tax-privacy-hint');
+    const curPaise = unifiedNetWorthReport?.accruedTaxProvisionPaise || 0;
+    const hideSaved = !showCardBalances;
+    if (formEl) formEl.dataset.hiddenMoney = hideSaved ? 'true' : 'false';
+    if (hintEl) {
+      if (hideSaved) {
+        hintEl.textContent = 'Current saved tax provision is hidden while balances are masked. Enter a new value or click Show balances first.';
+        hintEl.style.display = 'block';
+      } else {
+        hintEl.style.display = 'none';
+        hintEl.textContent = '';
+      }
+    }
+    if (amtEl) {
+      amtEl.value = hideSaved ? '' : (curPaise / 100).toFixed(2);
+      amtEl.placeholder = hideSaved ? 'Hidden — enter new ₹ amount' : '0.00';
+    }
+    document.getElementById('nw-tax-modal').style.display = 'flex';
+  }
+
+  document.getElementById('nw-tax-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const raw = document.getElementById('nw-tax-amount').value.trim();
+    if (raw === '') {
+      closeModals();
+      return;
+    }
+    const val = parseFloat(raw);
+    if (!Number.isFinite(val) || val < 0) {
+      showToast('Enter a valid non-negative rupee amount.', true);
+      return;
+    }
+    const accruedTaxProvisionPaise = Math.round(val * 100);
+    try {
+      const res = await fetch('/api/net-worth/tax-provision', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ accruedTaxProvisionPaise })
+      });
+      const parsed = await safeParseJsonResponse(res);
+      if (!parsed.ok) {
+        showToast(parsed.error || 'Failed to update tax provision', true);
+        return;
+      }
+      closeModals();
+      showToast('Accrued tax provision updated.');
+      await loadDashboardData();
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
+
   // Sidebar navigation & sticky breadcrumb helpers
   function setActiveNavItem(el, breadcrumbLabel) {
     if (el) {
@@ -13955,6 +15222,7 @@
   function initStickyBreadcrumbScrollSpy() {
     const sections = [
       { sel: '.transactions-card', navId: 'nav-transactions', label: 'Transactions' },
+      { sel: '.net-worth-section', navId: 'nav-net-worth', label: 'Unified Net Worth' },
       { sel: '.loans-section', navId: 'nav-loans', label: 'Loans & Debt' },
       { sel: '.property-section', navId: 'nav-property', label: 'Real Estate & Plots' },
       { sel: '.investments-section', navId: 'nav-investments', label: 'Investments' },
