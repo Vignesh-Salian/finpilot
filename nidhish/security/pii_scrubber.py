@@ -24,7 +24,7 @@ _PII_PATTERNS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("IFSC", re.compile(r"\b[A-Z]{4}0[A-Z0-9]{6}\b")),
     ("EMAIL", re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b")),
     ("UPI_ID", re.compile(r"\b[a-zA-Z0-9._-]{2,}@(?:oksbi|okhdfcbank|okaxis|okicici|ybl|ibl|axl|paytm|upi)\b", re.IGNORECASE)),
-    ("PHONE", re.compile(r"(?<!\d)(?:\+91[\s-]?)?[6-9]\d{9}(?!\d)")),
+    ("PHONE", re.compile(r"(?<![\d₹])(?<!paise\s)(?:\+91[\s-]?)?[6-9]\d{9}(?!\d|\s*paise\b)", re.IGNORECASE)),
     ("SURVEY", re.compile(r"\b(?:Survey|Khata)\s*(?:No\.?|#)\s*[A-Z0-9/-]+\b", re.IGNORECASE)),
     ("ACCT", re.compile(r"\b\d{11,18}\b")),
 )

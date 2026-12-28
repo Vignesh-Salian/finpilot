@@ -94,7 +94,12 @@ class RollbackRuleRequest(BaseModel):
 
 
 class StatementParseRequest(BaseModel):
-    csv_content: str
+    csv_content: str = Field(min_length=1)
+    account_id: str = "acc_primary"
+
+
+class PdfStatementParseRequest(BaseModel):
+    pdf_base64: str = Field(min_length=1)
     account_id: str = "acc_primary"
 
 

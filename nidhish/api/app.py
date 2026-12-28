@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import base64
 from datetime import date, datetime, timezone
 import json
 import os
@@ -14,6 +15,7 @@ from nidhish.api.schemas import (
     ApproveRuleRequest,
     CompareRegimesRequest,
     CopilotAskRequest,
+    PdfStatementParseRequest,
     ProposeRuleRequest,
     RollbackRuleRequest,
     SimulateImpactRequest,
@@ -119,7 +121,10 @@ def create_app(
         salary_gross_paise: int = Query(default=rupees(18_00_000), ge=0),
         sync_to_cfo: bool = Query(default=False),
     ) -> dict[str, Any]:
-        bundle, rep = _compute_tax_bundle(financial_year=financial_year, salary_gross_paise=salary_gross_paise)
+        try:
+            bundle, rep = _compute_tax_bundle(financial_year=financial_year, salary_gross_paise=salary_gross_paise)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
         cfo_sync_result: Optional[dict[str, Any]] = None
         if sync_to_cfo:
             try:
@@ -156,7 +161,10 @@ def create_app(
             advance_tax_paid_paise=req.advance_tax_paid_paise,
             self_assessment_tax_paid_paise=req.self_assessment_tax_paid_paise,
         )
-        bundle, rep = _compute_tax_bundle(financial_year=req.financial_year, extra=inp)
+        try:
+            bundle, rep = _compute_tax_bundle(financial_year=req.financial_year, extra=inp)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
         sync_res = None
         if req.sync_to_cfo:
             try:
@@ -223,12 +231,15 @@ def create_app(
     # --- Public CA APIs ---
     @app.post("/api/v1/ca/compare-regimes")
     def api_compare_regimes(req: CompareRegimesRequest) -> dict[str, Any]:
-        res = compare_regimes(
-            gross_income_paise=req.gross_income_paise,
-            old_regime_deductions_paise=req.old_regime_deductions_paise,
-            is_salaried=req.is_salaried,
-            financial_year=req.financial_year,
-        )
+        try:
+            res = compare_regimes(
+                gross_income_paise=req.gross_income_paise,
+                old_regime_deductions_paise=req.old_regime_deductions_paise,
+                is_salaried=req.is_salaried,
+                financial_year=req.financial_year,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
         return {
             "financial_year": res.financial_year,
             "source_citation": res.source_citation,
@@ -244,7 +255,10 @@ def create_app(
 
     @app.get("/api/v1/ca/advance-tax-schedule")
     def api_advance_tax(financial_year: str = Query(default="FY 2026-27")) -> dict[str, Any]:
-        bundle, rep = _compute_tax_bundle(financial_year=financial_year)
+        try:
+            bundle, rep = _compute_tax_bundle(financial_year=financial_year)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
         return {
             "data_source": bundle.source,
             "financial_year": rep.financial_year,
@@ -256,13 +270,19 @@ def create_app(
 
     @app.get("/api/v1/ca/proactive-alerts")
     def api_proactive_alerts(financial_year: str = Query(default="FY 2026-27")) -> dict[str, Any]:
-        bundle, rep = _compute_tax_bundle(financial_year=financial_year)
+        try:
+            bundle, rep = _compute_tax_bundle(financial_year=financial_year)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
         alerts = alert_engine.evaluate(bundle, rep)
         return {"data_source": bundle.source, "alerts": [a.to_dict() for a in alerts]}
 
     @app.get("/api/v1/ca/itr-prefill")
     def api_itr_prefill(financial_year: str = Query(default="FY 2026-27")) -> dict[str, Any]:
-        _, rep = _compute_tax_bundle(financial_year=financial_year)
+        try:
+            _, rep = _compute_tax_bundle(financial_year=financial_year)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
         return rep.to_itr_prefill_json()
 
     # --- Official Tax Rules Governance APIs ---
@@ -321,8 +341,20 @@ def create_app(
     # --- Ingestion & Zero-Silent-Error Verification APIs ---
     @app.post("/api/v1/ca/ingestion/parse-statement")
     def api_parse_statement(req: StatementParseRequest) -> dict[str, Any]:
+        if not req.csv_content.strip():
+            raise HTTPException(status_code=400, detail="CSV statement content cannot be empty.")
         res = stmt_parser.parse_csv_bytes(req.csv_content.encode("utf-8"), account_id=req.account_id)
         return res.to_dict()
+
+    @app.post("/api/v1/ca/ingestion/parse-pdf")
+    def api_parse_pdf_statement(req: PdfStatementParseRequest) -> dict[str, Any]:
+        try:
+            pdf_bytes = base64.b64decode(req.pdf_base64, validate=True)
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=f"Invalid base64 PDF payload: {exc}") from exc
+        if not pdf_bytes.startswith(b"%PDF"):
+            raise HTTPException(status_code=400, detail="Payload is not a valid PDF document.")
+        return stmt_parser.parse_pdf_bytes(pdf_bytes, account_id=req.account_id).to_dict()
 
     @app.post("/api/v1/ca/ingestion/verify-tax-doc")
     def api_verify_tax_doc(req: VerifyTaxDocRequest) -> dict[str, Any]:

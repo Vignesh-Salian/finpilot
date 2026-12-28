@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
+import re
 from typing import Any, Optional
 
 from nidhish.copilot.llm_router import FreeLLMRouter
@@ -51,6 +52,57 @@ class CopilotResponse:
 def _fmt_inr(paise: int) -> str:
     sign = "-" if paise < 0 else ""
     return f"{sign}₹{abs(paise) // 100:,}"
+
+
+_INR_AMOUNT_RE = re.compile(
+    r"(?:₹|rs\.?|inr)?\s*(\d+(?:\.\d+)?)\s*(cr|crore|crores|l|lac|lacs|lakh|lakhs|k)?\b",
+    re.IGNORECASE,
+)
+
+
+def _extract_property_amounts_paise(
+    question_low: str,
+    properties_overview: dict[str, Any],
+) -> tuple[int, int, int, str]:
+    """Extract (cost_basis_paise, sale_proceeds_paise, sec_54ec_paise, label) from NL or live properties."""
+    def _parse_inr(num_s: str, unit_s: Optional[str]) -> int:
+        val = float(num_s)
+        u = (unit_s or "").lower()
+        if u in ("cr", "crore", "crores"):
+            return round(val * 10_000_000 * 100)
+        if u in ("l", "lac", "lacs", "lakh", "lakhs"):
+            return round(val * 100_000 * 100)
+        if u == "k":
+            return round(val * 1_000 * 100)
+        return round(val * 100)
+
+    cost_m = re.search(r"(?:bought|purchased|cost|paid|acquired)\s+(?:at|for|of)?\s*(?:₹|rs\.?|inr)?\s*(\d+(?:\.\d+)?)\s*(cr|crore|crores|l|lac|lacs|lakh|lakhs|k)\b", question_low)
+    sell_m = re.search(r"(?:sell|sold|sale)\s+(?:my\s+)?(?:plot|property|flat|house|land)?\s*(?:at|for|of)?\s*(?:₹|rs\.?|inr)?\s*(\d+(?:\.\d+)?)\s*(cr|crore|crores|l|lac|lacs|lakh|lakhs|k)\b", question_low)
+
+    cost_p = _parse_inr(cost_m.group(1), cost_m.group(2)) if cost_m else 0
+    sell_p = _parse_inr(sell_m.group(1), sell_m.group(2)) if sell_m else 0
+    label = "User-Specified Property"
+
+    if not cost_p and not sell_p:
+        props = properties_overview.get("properties") or []
+        owned = [p for p in props if str(p.get("status", "")) != "SOLD"]
+        if owned:
+            p0 = owned[0]
+            cost_p = int(p0.get("totalCostBasisPaise", 0))
+            sell_p = int(p0.get("effectiveCurrentValuePaise") or p0.get("currentEstimatedValuePaise") or 0)
+            label = str(p0.get("name", "Owned Property"))
+
+    if cost_p <= 0 and sell_p > 0:
+        cost_p = round(sell_p * 0.70)
+    elif cost_p <= 0:
+        cost_p = rupees(15_00_000)
+        label = "Example Land Plot"
+    if sell_p <= 0:
+        sell_p = rupees(21_00_000) if cost_p == rupees(15_00_000) else round(cost_p * 1.4)
+
+    gain = max(0, sell_p - cost_p)
+    sec_54ec = min(gain, rupees(50_00_000)) if "54ec" in question_low or "bond" in question_low else 0
+    return cost_p, sell_p, sec_54ec, label
 
 
 class PersonalCACopilot:
@@ -107,45 +159,49 @@ class PersonalCACopilot:
 
         if any(k in q_low for k in ("plot", "property", "real estate", "54ec", "sell")):
             cat = "REAL_ESTATE_CAPITAL_GAINS"
+            cost_p, sell_p, sec_54ec_p, prop_label = _extract_property_amounts_paise(
+                q_low, cfo.properties_overview
+            )
             sim = compute_property_sale_tax(
                 {
                     "propertyId": "sim_plot",
-                    "propertyName": "Simulated Land Plot",
+                    "propertyName": prop_label,
                     "propertyType": "LAND_PLOT",
                     "purchaseDate": "2022-01-15",
                     "saleDate": "2026-09-10",
                     "holdingDays": 1699,
-                    "totalCostBasisPaise": rupees(15_00_000),
-                    "grossSaleProceedsPaise": rupees(21_00_000),
+                    "totalCostBasisPaise": cost_p,
+                    "grossSaleProceedsPaise": sell_p,
                     "saleExpensesPaise": 0,
                     "improvements": [],
                 },
-                sec_54ec_bond_paise=rupees(6_00_000),
+                sec_54ec_bond_paise=sec_54ec_p,
                 financial_year=financial_year,
             )
+            tax_no_54ec = round(sim.raw_gain_paise * 0.125)
             fallback = (
-                f"Selling a plot acquired in Jan 2022 for ₹15L at ₹21L yields {_fmt_inr(sim.raw_gain_paise)} LTCG. "
-                f"Without rollover, tax at 12.5% is {_fmt_inr(round(sim.raw_gain_paise * 0.125))}. "
-                f"Investing {_fmt_inr(sim.sec_54ec_exemption_paise)} in Section 54EC bonds within 6 months reduces that tax to ₹0. "
-                f"({sim.notes})"
+                f"Selling {prop_label} (cost {_fmt_inr(cost_p)}) for {_fmt_inr(sell_p)} yields "
+                f"{_fmt_inr(sim.raw_gain_paise)} LTCG. Without rollover, tax at 12.5% is {_fmt_inr(tax_no_54ec)}. "
+                f"With Sec 54EC bonds ({_fmt_inr(sim.sec_54ec_exemption_paise)}), tax drops to "
+                f"{_fmt_inr(sim.optimal_tax_paise)}. Sec 194-IA TDS: {_fmt_inr(sim.tds_194ia_paise)}. ({sim.notes})"
             )
             card_7part = {
-                "what": "Invest up to ₹6,00,000 LTCG in NHAI/REC/PFC Sec 54EC bonds within 6 months of sale.",
-                "why": "Eliminates 12.5% LTCG tax completely while preserving principal in AAA-rated bonds.",
-                "data": "Cost basis ₹15,00,000; gross sale ₹21,00,000; holding 1,699 days (> 24 months).",
+                "what": f"Invest up to {_fmt_inr(min(sim.raw_gain_paise, rupees(50_00_000)))} LTCG in NHAI/REC/PFC Sec 54EC bonds within 6 months of sale.",
+                "why": "Reduces 12.5% LTCG tax while preserving principal in AAA-rated infrastructure bonds.",
+                "data": f"Cost basis {_fmt_inr(cost_p)}; gross sale {_fmt_inr(sell_p)}; holding 1,699 days (> 24 months).",
                 "assumptions": "Assumes no transfer/brokerage expenses and timely 6-month bond subscription.",
-                "estimated_impact": f"Saves {_fmt_inr(round(sim.raw_gain_paise * 0.125))} in LTCG tax (excl. cess).",
+                "estimated_impact": f"Saves up to {_fmt_inr(round(min(sim.raw_gain_paise, rupees(50_00_000)) * 0.125))} in LTCG tax (excl. cess).",
                 "risks": "5-year mandatory lock-in on 54EC bonds; interest on bonds is taxable.",
                 "tax_rules": "Section 54EC (Act 2025: Sec 85), max ₹50L cap; Section 194-IA 1% TDS if sale ≥ ₹50L.",
             }
             widgets.append(
                 {
                     "type": "metric_grid",
-                    "title": "Property Sale Tax Simulation (Sec 54EC)",
+                    "title": f"Property Sale Tax Simulation ({prop_label})",
                     "items": [
                         {"label": "Gross LTCG", "value": _fmt_inr(sim.raw_gain_paise)},
-                        {"label": "Tax w/o 54EC (12.5%)", "value": _fmt_inr(round(sim.raw_gain_paise * 0.125))},
-                        {"label": "Tax w/ 54EC Bonds", "value": _fmt_inr(sim.optimal_tax_paise)},
+                        {"label": "Tax w/o 54EC (12.5%)", "value": _fmt_inr(tax_no_54ec)},
+                        {"label": "Optimal Tax", "value": _fmt_inr(sim.optimal_tax_paise)},
                         {"label": "Sec 194-IA TDS", "value": _fmt_inr(sim.tds_194ia_paise)},
                     ],
                 }
