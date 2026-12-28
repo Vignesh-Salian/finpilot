@@ -142,7 +142,7 @@
       --track-bg: #ecece7;
       --sticky-bg: rgba(255, 255, 255, 0.92);
       --code-bg: #f4f4f0;
-      --sidebar-width: 236px;
+      --sidebar-width: 224px;
       --radius-sm: 10px;
       --radius-md: 18px;
     }
@@ -204,6 +204,7 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { overflow-x: hidden; }
     body {
       font-family: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background-color: var(--bg);
@@ -303,12 +304,21 @@
       border-bottom: 1px solid var(--border);
     }
     .main-sticky-bar-inner {
-      max-width: 1320px; height: 100%; margin: 0 auto; padding: 0 28px;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      max-width: 1320px; height: 100%; margin: 0 auto; padding: 0 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
-    .sticky-breadcrumb { display: flex; align-items: center; gap: 7px; font-size: 13px; color: var(--text-muted); }
+    .sticky-breadcrumb {
+      display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-muted);
+      white-space: nowrap; flex-shrink: 0;
+    }
     .sticky-breadcrumb strong { color: var(--text-bright); font-weight: 700; letter-spacing: -0.02em; }
-    .sticky-bar-right { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+    .sticky-bar-right { display: flex; align-items: center; gap: 7px; flex-wrap: nowrap; flex-shrink: 0; }
+    .fy-pill-select {
+      width: auto !important; min-width: 102px; flex-shrink: 0;
+      padding: 5px 10px !important; border-radius: 999px !important;
+      font-size: 11.5px !important; font-weight: 600; white-space: nowrap;
+      line-height: 1.2; height: 29px;
+    }
 
     .theme-toggle-pill {
       display: inline-flex; align-items: center; gap: 2px; padding: 3px;
@@ -325,16 +335,17 @@
       box-shadow: 0 1px 2px rgba(0,0,0,0.12);
     }
     .global-privacy-btn {
-      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px;
+      display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; height: 29px;
       border-radius: 999px; background: var(--pill-inactive-bg); border: 1px solid var(--border);
-      color: var(--text-bright); font-family: inherit; font-size: 12px; font-weight: 600;
-      cursor: pointer; white-space: nowrap;
+      color: var(--text-bright); font-family: inherit; font-size: 11.5px; font-weight: 600;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
     }
     .global-privacy-btn.active { background: var(--pill-active-bg); color: var(--pill-active-text); border-color: transparent; }
     .status-pill {
-      font-size: 11px; font-weight: 600; padding: 5px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 600; padding: 5px 10px; height: 29px; border-radius: 999px;
+      display: inline-flex; align-items: center;
       background: var(--pill-inactive-bg); color: var(--text-muted); border: 1px solid var(--border);
-      white-space: nowrap;
+      white-space: nowrap; flex-shrink: 0;
     }
     .status-pill.live { background: var(--pill-green-bg); color: var(--income); border-color: transparent; }
     .status-pill.accent { background: var(--pill-orange-bg); color: var(--pill-orange-text); border-color: transparent; }
@@ -352,7 +363,12 @@
 
     .tab { display: none; }
     .tab.active { display: block; }
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+    .cockpit-input-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; gap: 10px; align-items: end; }
+    @media (max-width: 960px) {
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .cockpit-input-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin-top: 16px; }
     .card {
       background: var(--card-gradient);
@@ -506,9 +522,9 @@
           <span>FinPilot</span><span>/</span><span>Personal CA</span><span>/</span><strong id="crumb-label">CA Cockpit</strong>
         </div>
         <div class="sticky-bar-right">
-          <span class="status-pill" id="bridge-pill">Bridge: checking…</span>
-          <button type="button" class="status-pill accent" id="llm-pill" style="cursor:pointer;" onclick="openConnectAiModal()">Connect Your AI · Deterministic</button>
-          <select id="fy-select" style="width:auto;padding:5px 10px;border-radius:999px;font-size:12px;" onchange="loadCockpit()">
+          <span class="status-pill" id="bridge-pill">Demo CFO</span>
+          <button type="button" class="status-pill accent" id="llm-pill" style="cursor:pointer;" title="Connect Your AI (Zero API Keys)" onclick="openConnectAiModal()">Connect AI</button>
+          <select id="fy-select" class="fy-pill-select" onchange="loadCockpit()">
             <option value="FY 2026-27" selected>FY 2026-27</option>
             <option value="FY 2025-26">FY 2025-26</option>
             <option value="FY 2024-25">FY 2024-25</option>
@@ -543,12 +559,12 @@
         </div>
 
         <div class="card" style="margin-bottom:16px;">
-          <div class="form-grid" style="align-items:end;">
+          <div class="cockpit-input-row">
             <div><label>Annual Gross Salary (₹)</label><input id="in-salary" type="number" value="1800000" /></div>
             <div><label>Other 80C Deductions (₹)</label><input id="in-80c" type="number" value="150000" /></div>
             <div><label>Health Insurance 80D (₹)</label><input id="in-80d" type="number" value="25000" /></div>
             <div><label>NPS 80CCD(1B) (₹)</label><input id="in-nps" type="number" value="0" /></div>
-            <div><button class="btn" style="width:100%;" onclick="loadCockpit()">Recalculate Tax</button></div>
+            <div><button class="btn" style="white-space:nowrap;" onclick="loadCockpit()">Recalculate Tax</button></div>
           </div>
           <div id="sync-status" class="kpi-sub" style="margin-top:8px;"></div>
         </div>
@@ -848,10 +864,12 @@
       const cfg = getLocalAiConfig();
       const pill = document.getElementById('llm-pill');
       if (cfg.enabled && cfg.url) {
-        pill.textContent = 'Connect Your AI · Local (' + (cfg.model || 'Ollama') + ')';
+        pill.textContent = 'AI: Local';
+        pill.title = 'Connected to ' + (cfg.model || 'Ollama') + ' on ' + cfg.url;
         pill.classList.add('live');
       } else {
-        pill.textContent = 'Connect Your AI · Deterministic';
+        pill.textContent = 'Connect AI';
+        pill.title = 'Connect Your AI (Zero API Keys) — Local Ollama, MCP Server, or Copy Zero-PII Prompt';
         pill.classList.remove('live');
       }
     };
@@ -920,7 +938,8 @@
     async function loadHealth() {
       const h = await fetch('/health').then(r => r.json());
       const bp = document.getElementById('bridge-pill');
-      bp.textContent = h.cfo_bridge_status === 'live_cfo' ? 'CFO Bridge: LIVE (:3000)' : 'CFO Bridge: Demo';
+      bp.textContent = h.cfo_bridge_status === 'live_cfo' ? 'Live CFO' : 'Demo CFO';
+      bp.title = h.cfo_bridge_status === 'live_cfo' ? 'Connected to Vignesh CFO (:3000)' : 'Using demo fallback telemetry (start npm start on :3000 for live data)';
       bp.classList.toggle('live', h.cfo_bridge_status === 'live_cfo');
       updateAiPill();
     }
@@ -955,11 +974,12 @@
           <div style="margin-top:6px;font-weight:700;color:var(--income);">${moneySpan(r.annual_savings_paise)}/yr</div>
         </div>`).join('')}</div>`;
 
+      const tdsOk = ts.tds_reconciliation.status === 'RECONCILED';
       document.getElementById('kpi-row').innerHTML = `
         <div class="card"><div class="kpi-label">Recommended Regime</div><div class="kpi-value">${escapeHtml(ts.recommended_regime)}</div><div class="kpi-sub">Saves ${moneySpan(ts.tax_savings_paise)}</div></div>
         <div class="card"><div class="kpi-label">Net Tax Payable</div><div class="kpi-value">${moneySpan(ts.net_tax_payable_paise)}</div><div class="kpi-sub">After ${moneySpan(ts.tds_reconciliation.verified_tds_credit_paise)} TDS</div></div>
         <div class="card"><div class="kpi-label">Old Regime Break-Even</div><div class="kpi-value">${moneySpan(ts.breakeven_deductions_paise)}</div><div class="kpi-sub">Extra deductions needed</div></div>
-        <div class="card"><div class="kpi-label">TDS Reconciliation</div><div class="kpi-value" style="font-size:18px;">${escapeHtml(ts.tds_reconciliation.status)}</div><div class="kpi-sub">${escapeHtml(ts.tax_year_label)}</div></div>
+        <div class="card"><div class="kpi-label">TDS Reconciliation</div><div class="kpi-value" style="font-size:20px;color:${tdsOk ? 'var(--income)' : 'var(--warning)'};">${tdsOk ? 'Reconciled' : 'Mismatch'}</div><div class="kpi-sub">${escapeHtml(ts.tax_year_label)}</div></div>
       `;
 
       const maxTax = Math.max(ts.new_regime.total_tax_paise, ts.old_regime.total_tax_paise, 1);
