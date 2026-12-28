@@ -51,7 +51,18 @@ class CopilotResponse:
 
 def _fmt_inr(paise: int) -> str:
     sign = "-" if paise < 0 else ""
-    return f"{sign}₹{abs(paise) // 100:,}"
+    s = str(abs(paise) // 100)
+    if len(s) > 3:
+        last3 = s[-3:]
+        rest = s[:-3]
+        groups: list[str] = []
+        while len(rest) > 2:
+            groups.insert(0, rest[-2:])
+            rest = rest[:-2]
+        if rest:
+            groups.insert(0, rest)
+        s = ",".join(groups) + "," + last3
+    return f"{sign}₹{s}"
 
 
 _INR_AMOUNT_RE = re.compile(
