@@ -7,77 +7,7 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111113'/%3E%3Cpath d='M6.5 27V9.4L8.3 7.5L23.5 5L21.8 9.6L11.5 11.3V25.2L9.8 27Z' fill='%23F4EBE2'/%3E%3Cpath d='M13.3 15.6L21.2 14.3L19.6 18.6L13.3 19.7Z' fill='%23DFC4AC'/%3E%3Cpath d='M25.4 3.4L27.9 5.3L25.2 7.8L23.2 5.8Z' fill='%23FF7A38'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-  <!-- Instant Theme Bootstrapping synced with Vignesh's FinPilot shell -->
-  <!-- Zero-Key Connect Your AI Modal (No API Keys Ever Requested!) -->
-  <div class="modal-overlay" id="connect-ai-modal" onclick="if(event.target===this)closeConnectAiModal()">
-    <div class="modal-box" role="dialog" aria-modal="true" aria-label="Connect Your AI">
-      <div class="modal-head">
-        <div>
-          <h3 style="margin:0;font-size:17px;color:var(--text-bright);">Connect Your AI — Zero API Keys</h3>
-          <div class="kpi-sub">FinPilot never asks for or stores cloud API keys. Your data stays in your control.</div>
-        </div>
-        <button class="btn secondary" onclick="closeConnectAiModal()">Close</button>
-      </div>
-      <div class="modal-tabs">
-        <button class="chip" id="mtab-btn-local" onclick="switchModalTab('local')">1. Local AI (Ollama / LM Studio)</button>
-        <button class="chip" id="mtab-btn-mcp" onclick="switchModalTab('mcp')">2. MCP Server (9 Tools)</button>
-        <button class="chip" id="mtab-btn-dossier" onclick="switchModalTab('dossier')">3. Copy Zero-PII Dossier</button>
-      </div>
-
-      <div class="modal-tab-panel active" id="mtab-local">
-        <p class="kpi-sub" style="margin-bottom:12px;">Run a free open-source model directly on your laptop (100% offline, loopback-only security). No keys, no cloud upload.</p>
-        <div class="form-grid">
-          <div>
-            <label>Local AI Endpoint (Loopback Only)</label>
-            <select id="local-llm-url">
-              <option value="http://localhost:11434/v1">Ollama (localhost:11434/v1)</option>
-              <option value="http://localhost:1234/v1">LM Studio (localhost:1234/v1)</option>
-            </select>
-          </div>
-          <div>
-            <label>Detected / Selected Model</label>
-            <input id="local-llm-model" value="qwen2.5:7b" placeholder="e.g. qwen2.5:7b or llama3.2" />
-          </div>
-        </div>
-        <div class="row-actions" style="margin-top:12px;">
-          <button class="btn secondary" onclick="detectLocalModels()">Detect Local Models</button>
-          <button class="btn" onclick="saveLocalAiMode(true)">Use Local AI</button>
-          <button class="btn secondary" onclick="saveLocalAiMode(false)">Use Deterministic Only</button>
-        </div>
-        <div id="local-llm-status" class="kpi-sub" style="margin-top:10px;"></div>
-      </div>
-
-      <div class="modal-tab-panel" id="mtab-mcp">
-        <p class="kpi-sub" style="margin-bottom:10px;">Plug FinPilot directly into Antigravity, Claude Desktop (free), Gemini CLI, or VS Code. FinPilot never sees your AI account or keys.</p>
-        <pre id="mcp-snippet">{
-  "mcpServers": {
-    "finpilot-personal-ca": {
-      "command": "python",
-      "args": ["-m", "nidhish.mcp_server.server"],
-      "env": {
-        "FINPILOT_CFO_BASE_URL": "http://localhost:3000",
-        "FINPILOT_RULES_DB_PATH": "nidhish/data/tax_rules.db"
-      }
-    }
-  }
-}</pre>
-        <div class="row-actions" style="margin-top:10px;">
-          <button class="btn" onclick="copyTextById('mcp-snippet', this)">Copy MCP Config</button>
-          <span class="kpi-sub">Test free: <code>npx @modelcontextprotocol/inspector python -m nidhish.mcp_server.server</code></span>
-        </div>
-      </div>
-
-      <div class="modal-tab-panel" id="mtab-dossier">
-        <p class="kpi-sub" style="margin-bottom:10px;">Prefer ChatGPT, Gemini, or Claude in your browser? Copy this PII-scrubbed snapshot with exact FinPilot math and paste it there — zero keys shared.</p>
-        <pre id="dossier-preview">Loading Zero-PII dossier…</pre>
-        <div class="row-actions" style="margin-top:10px;">
-          <button class="btn" onclick="copyZeroPiiDossier(this)">Copy Zero-PII Prompt</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script>
     (function() {
       const savedTheme = localStorage.getItem('finpilot-theme') || 'light';
@@ -86,30 +16,34 @@
   </script>
   <style>
     /* ==========================================================================
-       DESIGN TOKENS — Matched to Vignesh's FinPilot Editorial Light + Obsidian Dark
+       DESIGN TOKENS — Editorial Light + Warm Obsidian Dark (FinPilot Parity)
        ========================================================================== */
     :root, [data-theme="light"] {
       color-scheme: light;
       --bg: #f4f4f1;
+      --bg-canvas: #f4f4f1;
       --bg-surface: #ffffff;
-      --surface-subtle: #f8f8f5;
+      --surface-subtle: #f7f7f4;
       --sidebar-bg: #ffffff;
       --card-bg: #ffffff;
-      --card-hover: #fafaf8;
+      --card-hover: #fbfbf9;
       --card-gradient: #ffffff;
-      --card-shadow: 0 1px 2px rgba(17, 17, 19, 0.04);
-      --border: #e6e6e1;
-      --border-subtle: #efefea;
+      --card-shadow: 0 1px 2px rgba(17, 17, 19, 0.04), 0 4px 14px rgba(17, 17, 19, 0.025);
+      --border: rgba(17, 17, 19, 0.085);
+      --border-strong: rgba(17, 17, 19, 0.14);
+      --border-subtle: rgba(17, 17, 19, 0.06);
       --border-focus: #111113;
+      --focus-ring: rgba(255, 79, 23, 0.13);
 
       --accent: #ff4f17;
       --signal-orange: #ff4f17;
       --signal-orange-hover: #e5430f;
 
       --text-bright: #111113;
-      --text-main: #2c2f34;
-      --text-muted: #6b7078;
-      --text-dim: #7b8088;
+      --text-main: #2a2c31;
+      --text-subtitle: #5a5b60;
+      --text-muted: #5a5b60;
+      --text-dim: #7c7e85;
 
       --income: #15803d;
       --expense: #dc2626;
@@ -117,114 +51,188 @@
       --info: #0369a1;
 
       --btn-primary-bg: #111113;
+      --btn-primary-hover: #26262a;
       --btn-primary-text: #ffffff;
-      --btn-primary-shadow: 0 1px 2px rgba(17, 17, 19, 0.12);
+      --btn-primary-shadow: 0 1px 2px rgba(17, 17, 19, 0.14);
 
-      --nav-hover-bg: #f6f6f2;
-      --nav-active-bg: #f1f1ec;
+      --nav-hover-bg: #f4f4f0;
+      --nav-active-bg: #f0f0eb;
       --nav-active-text: #111113;
 
+      --pill-bg: #ffffff;
       --pill-inactive-bg: #ecece7;
       --pill-active-bg: #111113;
       --pill-active-text: #ffffff;
-      --pill-green-bg: #dcfce7;
+      --pill-green-bg: rgba(22, 163, 74, 0.11);
       --pill-amber-bg: #fef3c7;
       --pill-amber-text: #92400e;
       --pill-red-bg: #fee2e2;
       --pill-red-text: #b91c1c;
-      --pill-orange-bg: #fff1eb;
-      --pill-orange-text: #c2410c;
+      --pill-orange-bg: rgba(255, 79, 23, 0.08);
+      --pill-orange-border: rgba(255, 79, 23, 0.24);
+      --pill-orange-text: #c93e12;
       --pill-slate-bg: #ecece7;
       --pill-slate-text: #475569;
 
-      --input-bg: #f8f8f5;
-      --input-border: #d8d8d2;
-      --track-bg: #ecece7;
-      --sticky-bg: rgba(255, 255, 255, 0.92);
-      --code-bg: #f4f4f0;
-      --sidebar-width: 224px;
+      --input-bg: #fafaf7;
+      --input-border: rgba(17, 17, 19, 0.12);
+      --track-bg: #e7e6e0;
+      --bar-suboptimal: #a3a39e;
+      --sticky-bg: rgba(244, 244, 241, 0.88);
+      --code-bg: #f2f2ec;
+
+      /* Gemini-style Copilot Light Tokens */
+      --gem-pill-bg: #ffffff;
+      --gem-pill-border: rgba(17, 17, 19, 0.06);
+      --gem-pill-shadow: 0 8px 30px rgba(17, 17, 19, 0.06), 0 1px 3px rgba(17, 17, 19, 0.04);
+      --gem-halo: radial-gradient(ellipse 68% 72% at 50% 56%, rgba(255, 110, 48, 0.14) 0%, rgba(255, 172, 122, 0.07) 48%, transparent 74%);
+      --gem-user-bg: #ecebe6;
+      --gem-user-text: #111113;
+      --gem-chip-bg: #eaeae4;
+      --gem-chip-hover: #e1e0d9;
+      --gem-send-bg: #111113;
+      --gem-send-text: #ffffff;
+      --gem-send-muted-bg: #e5e4de;
+      --gem-send-muted-text: #9a9b9f;
+      --gem-fade-end: #f4f4f1;
+
+      --sidebar-width: 232px;
       --radius-sm: 10px;
-      --radius-md: 18px;
+      --radius-md: 16px;
+      --radius-lg: 18px;
     }
 
     [data-theme="dark"] {
       color-scheme: dark;
       --bg: #090807;
-      --bg-surface: #0c0a09;
-      --surface-subtle: #181411;
+      --bg-canvas:
+        radial-gradient(880px 380px at 80% -6%, rgba(214, 90, 32, 0.20) 0%, rgba(110, 44, 16, 0.08) 44%, transparent 74%),
+        radial-gradient(540px 280px at 18% 0%, rgba(255, 115, 45, 0.06) 0%, transparent 65%),
+        #090807;
+      --bg-surface: #0e0c0a;
+      --surface-subtle: rgba(255, 236, 218, 0.045);
       --sidebar-bg: #0c0a09;
-      --card-bg: #151210;
-      --card-hover: #1d1814;
-      --card-gradient: linear-gradient(180deg, rgba(32, 26, 22, 0.96) 0%, rgba(18, 15, 13, 0.98) 100%);
-      --card-shadow: inset 0 1px 0 rgba(255, 240, 225, 0.08), 0 14px 34px rgba(0, 0, 0, 0.45);
+      --card-bg: #161311;
+      --card-hover: #1e1915;
+      --card-gradient: linear-gradient(180deg, rgba(32, 26, 22, 0.94) 0%, rgba(18, 15, 13, 0.97) 100%);
+      --card-shadow: inset 0 1px 0 rgba(255, 240, 225, 0.075), 0 12px 30px rgba(0, 0, 0, 0.42);
       --border: rgba(255, 232, 210, 0.09);
+      --border-strong: rgba(255, 232, 210, 0.16);
       --border-subtle: rgba(255, 232, 210, 0.055);
-      --border-focus: #ff6b2b;
+      --border-focus: rgba(255, 142, 77, 0.55);
+      --focus-ring: rgba(255, 142, 77, 0.18);
 
-      --accent: #ff6b2b;
-      --signal-orange: #ff6b2b;
-      --signal-orange-hover: #ff8342;
+      --accent: #ff8e4d;
+      --signal-orange: #ff8e4d;
+      --signal-orange-hover: #ffa066;
 
-      --text-bright: #f5f2ee;
-      --text-main: #d8d1c9;
-      --text-muted: #a39b93;
-      --text-dim: #857d75;
+      --text-bright: #faf7f4;
+      --text-main: #ddd5cd;
+      --text-subtitle: #a8a099;
+      --text-muted: #a8a099;
+      --text-dim: #827a72;
 
       --income: #4ade80;
       --expense: #f87171;
       --warning: #fbbf24;
       --info: #60a5fa;
 
-      --btn-primary-bg: linear-gradient(180deg, #ff9452 0%, #f07834 100%);
+      --btn-primary-bg: #ff8e4d;
+      --btn-primary-hover: #ffa066;
       --btn-primary-text: #111111;
-      --btn-primary-shadow: 0 4px 16px rgba(240, 120, 52, 0.34);
+      --btn-primary-shadow: 0 4px 16px rgba(255, 142, 77, 0.25);
 
-      --nav-hover-bg: rgba(255, 224, 196, 0.05);
-      --nav-active-bg: linear-gradient(90deg, rgba(242, 130, 56, 0.28), rgba(186, 82, 28, 0.09));
-      --nav-active-text: #ff9c5e;
+      --nav-hover-bg: rgba(255, 228, 204, 0.05);
+      --nav-active-bg: linear-gradient(90deg, rgba(242, 130, 56, 0.22), rgba(186, 82, 28, 0.07));
+      --nav-active-text: #ff9f66;
 
-      --pill-inactive-bg: #1c1714;
-      --pill-active-bg: rgba(242, 130, 56, 0.24);
-      --pill-active-text: #ff9c5e;
-      --pill-green-bg: rgba(34, 197, 94, 0.14);
+      --pill-bg: rgba(28, 23, 20, 0.85);
+      --pill-inactive-bg: rgba(255, 232, 210, 0.06);
+      --pill-active-bg: #ff8e4d;
+      --pill-active-text: #111111;
+      --pill-green-bg: rgba(74, 222, 128, 0.14);
       --pill-amber-bg: rgba(251, 191, 36, 0.15);
       --pill-amber-text: #fbbf24;
       --pill-red-bg: rgba(248, 113, 113, 0.16);
       --pill-red-text: #fca5a5;
-      --pill-orange-bg: rgba(255, 112, 42, 0.16);
-      --pill-orange-text: #ff9c5e;
+      --pill-orange-bg: rgba(255, 142, 77, 0.11);
+      --pill-orange-border: rgba(255, 142, 77, 0.28);
+      --pill-orange-text: #ffa46e;
       --pill-slate-bg: rgba(148, 163, 184, 0.14);
       --pill-slate-text: #cbd5e1;
 
-      --input-bg: #1d1815;
+      --input-bg: rgba(24, 19, 16, 0.9);
       --input-border: rgba(255, 232, 210, 0.12);
-      --track-bg: rgba(255, 232, 210, 0.06);
-      --sticky-bg: rgba(14, 10, 8, 0.56);
-      --code-bg: #0f0c0a;
+      --track-bg: rgba(255, 232, 210, 0.08);
+      --bar-suboptimal: #6f6861;
+      --sticky-bg: rgba(12, 10, 9, 0.72);
+      --code-bg: #120f0d;
+
+      /* Gemini-style Copilot Dark Tokens */
+      --gem-pill-bg: #161413;
+      --gem-pill-border: rgba(255, 255, 255, 0.08);
+      --gem-pill-shadow: inset 0 1px 0 rgba(255, 240, 225, 0.08), 0 14px 36px rgba(0, 0, 0, 0.52);
+      --gem-halo: radial-gradient(ellipse 68% 72% at 50% 56%, rgba(236, 112, 46, 0.22) 0%, rgba(142, 58, 22, 0.10) 48%, transparent 74%);
+      --gem-user-bg: #23201e;
+      --gem-user-text: #faf7f4;
+      --gem-chip-bg: rgba(255, 236, 220, 0.06);
+      --gem-chip-hover: rgba(255, 236, 220, 0.11);
+      --gem-send-bg: #ff8e4d;
+      --gem-send-text: #111111;
+      --gem-send-muted-bg: rgba(255, 236, 220, 0.08);
+      --gem-send-muted-text: #6f6760;
+      --gem-fade-end: #090807;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    :root { accent-color: var(--signal-orange); }
     html, body { overflow-x: hidden; }
     body {
-      font-family: "Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background-color: var(--bg);
+      font-family: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg-canvas);
+      background-attachment: fixed;
       color: var(--text-main);
-      line-height: 1.5;
+      font-size: 14px;
+      font-weight: 400;
+      line-height: 1.55;
       min-height: 100vh;
       display: flex;
       -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
       transition: background-color 0.2s ease, color 0.2s ease;
     }
-    .kpi-value, td, th, .bar-head b, .money { font-variant-numeric: tabular-nums; }
-    body.privacy-masked .money { filter: blur(6px); user-select: none; }
 
-    /* Fixed 236px Left Sidebar — Matching Vignesh's Shell */
+    .kpi-value, td, th, .bar-head b, .money, .fy-pill-select, .mono-num {
+      font-variant-numeric: tabular-nums;
+    }
+    code, pre, .mono-tag {
+      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    }
+    .mono-tag {
+      font-size: 0.86em;
+      font-weight: 500;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: var(--code-bg);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-bright);
+    }
+    #crosswalk-box .mono-tag {
+      white-space: nowrap;
+      display: inline-block;
+    }
+    .money { font-variant-numeric: tabular-nums; }
+
+    /* ==========================================================================
+       LEFT SIDEBAR — Matched to FinPilot Personal CFO Shell
+       ========================================================================== */
     .sidebar {
       width: var(--sidebar-width);
       flex-shrink: 0;
       background: var(--sidebar-bg);
       border-right: 1px solid var(--border);
-      padding: 18px 14px;
+      padding: 18px 14px 16px;
       display: flex;
       flex-direction: column;
       position: sticky;
@@ -235,29 +243,47 @@
     .brand {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       padding: 2px 10px 18px 10px;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
     .brand-title {
-      font-size: 17px;
-      font-weight: 800;
-      letter-spacing: -0.03em;
+      font-size: 16.5px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
       color: var(--text-bright);
+      line-height: 1;
     }
     .brand-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       font-size: 10px;
-      font-weight: 700;
+      font-weight: 600;
       letter-spacing: 0.06em;
       text-transform: uppercase;
-      color: var(--signal-orange);
-      margin-left: auto;
+      line-height: 1;
+      padding: 3px 6px;
+      border-radius: 6px;
+      background: var(--pill-orange-bg);
+      border: 1px solid var(--pill-orange-border);
+      color: var(--pill-orange-text);
     }
-    .nav-group { display: flex; flex-direction: column; gap: 2px; margin-bottom: 16px; }
-    .nav-group-bottom { margin-top: auto; margin-bottom: 0; padding-top: 12px; border-top: 1px solid var(--border-subtle); }
+    .nav-group { display: flex; flex-direction: column; gap: 2px; margin-bottom: 14px; }
+    .nav-group-bottom {
+      margin-top: auto;
+      margin-bottom: 0;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+    }
     .nav-section-label {
-      font-size: 10px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase;
-      color: var(--text-dim); padding: 6px 10px 4px;
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      padding: 6px 10px 4px;
+      user-select: none;
     }
     .nav-item {
       position: relative;
@@ -265,13 +291,14 @@
       align-items: center;
       gap: 10px;
       padding: 8px 10px;
-      border-radius: 7px;
+      border-radius: 8px;
       border: none;
       background: transparent;
       color: var(--text-muted);
       font-family: inherit;
       font-size: 13px;
       font-weight: 500;
+      line-height: 1.35;
       text-decoration: none;
       cursor: pointer;
       width: 100%;
@@ -294,77 +321,246 @@
     }
     .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; opacity: 0.85; }
 
-    /* Main Workspace + 52px Sticky Editorial Top Bar */
+    .workspace-switcher-chip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-main);
+      font-size: 12.5px;
+      font-weight: 500;
+      text-decoration: none;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+    .workspace-switcher-chip:hover {
+      border-color: var(--border-strong);
+      background: var(--card-hover);
+      color: var(--text-bright);
+    }
+    .workspace-switcher-left { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+    .workspace-switcher-left svg { width: 14px; height: 14px; color: var(--text-muted); flex-shrink: 0; }
+    .workspace-port-tag {
+      font-family: "JetBrains Mono", ui-monospace, monospace;
+      font-size: 10.5px;
+      font-weight: 500;
+      color: var(--text-dim);
+      padding: 2px 5px;
+      border-radius: 5px;
+      background: var(--pill-inactive-bg);
+    }
+
+    /* ==========================================================================
+       MAIN WORKSPACE + UNIFIED 56px STICKY TOP BAR
+       ========================================================================== */
     .main-content { flex: 1; min-width: 0; display: flex; flex-direction: column; }
     .main-sticky-bar {
-      position: sticky; top: 0; z-index: 40; height: 52px;
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: 56px;
       background: var(--sticky-bg);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--border);
     }
     .main-sticky-bar-inner {
-      max-width: 1320px; height: 100%; margin: 0 auto; padding: 0 20px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      max-width: 1320px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
     .sticky-breadcrumb {
-      display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-muted);
-      white-space: nowrap; flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
     }
-    .sticky-breadcrumb strong { color: var(--text-bright); font-weight: 700; letter-spacing: -0.02em; }
-    .sticky-bar-right { display: flex; align-items: center; gap: 7px; flex-wrap: nowrap; flex-shrink: 0; }
+    .sticky-breadcrumb .crumb-sep { opacity: 0.45; }
+    .sticky-breadcrumb strong {
+      color: var(--text-bright);
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+    .sticky-bar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: nowrap;
+      flex-shrink: 0;
+    }
+    .topbar-control {
+      height: 32px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      line-height: 1;
+      white-space: nowrap;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 12px;
+      border: 1px solid var(--border);
+      background: var(--pill-bg);
+      color: var(--text-main);
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+    .status-pill { cursor: default; }
+    .status-dot {
+      width: 6.5px;
+      height: 6.5px;
+      border-radius: 50%;
+      background: var(--text-dim);
+      flex-shrink: 0;
+    }
+    .status-pill.live .status-dot {
+      background: #16a34a;
+      box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.16);
+    }
+    [data-theme="dark"] .status-pill.live .status-dot {
+      background: #4ade80;
+      box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.16);
+    }
+    .connect-ai-pill {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--pill-orange-text);
+      background: var(--pill-orange-bg);
+      border-color: var(--pill-orange-border);
+    }
+    .connect-ai-pill:hover { border-color: var(--signal-orange); }
+    .connect-ai-pill.live {
+      color: var(--income);
+      background: var(--pill-green-bg);
+      border-color: rgba(22, 163, 74, 0.25);
+    }
     .fy-pill-select {
-      width: auto !important; min-width: 102px; flex-shrink: 0;
-      padding: 5px 10px !important; border-radius: 999px !important;
-      font-size: 11.5px !important; font-weight: 600; white-space: nowrap;
-      line-height: 1.2; height: 29px;
+      width: auto !important;
+      min-width: 112px;
+      height: 32px !important;
+      padding: 0 12px !important;
+      border-radius: 999px !important;
+      border: 1px solid var(--border) !important;
+      background: var(--pill-bg) !important;
+      color: var(--text-bright) !important;
+      font-size: 12.5px !important;
+      font-weight: 500;
+      cursor: pointer;
+      flex-shrink: 0;
     }
+    .fy-pill-select:hover { border-color: var(--border-strong) !important; }
+    .global-privacy-btn {
+      cursor: pointer;
+      font-weight: 600;
+      background: #111113;
+      color: #ffffff;
+      border-color: #111113;
+    }
+    .global-privacy-btn:hover { opacity: 0.92; }
+    .global-privacy-btn.active {
+      background: var(--pill-bg);
+      color: var(--text-bright);
+      border-color: var(--border-strong);
+    }
+    [data-theme="dark"] .global-privacy-btn {
+      background: rgba(255, 232, 210, 0.08);
+      color: #faf7f4;
+      border-color: rgba(255, 232, 210, 0.14);
+    }
+    [data-theme="dark"] .global-privacy-btn.active {
+      background: var(--pill-orange-bg);
+      color: var(--pill-orange-text);
+      border-color: var(--pill-orange-border);
+    }
+    .global-privacy-btn svg { width: 13.5px; height: 13.5px; flex-shrink: 0; }
 
     .theme-toggle-pill {
-      display: inline-flex; align-items: center; gap: 2px; padding: 3px;
-      border-radius: 999px; background: var(--pill-inactive-bg); border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      height: 32px;
+      border-radius: 999px;
+      background: var(--pill-inactive-bg);
+      border: 1px solid var(--border);
       cursor: pointer;
+      flex-shrink: 0;
     }
     .theme-toggle-btn {
-      width: 26px; height: 24px; border-radius: 999px; display: grid; place-items: center;
-      color: var(--text-muted); transition: background 0.15s ease, color 0.15s ease;
+      width: 26px;
+      height: 24px;
+      border-radius: 999px;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      color: var(--text-muted);
+      transition: background 0.15s ease, color 0.15s ease;
     }
     [data-theme="light"] .theme-toggle-btn.sun,
     [data-theme="dark"] .theme-toggle-btn.moon {
-      background: var(--card-bg); color: var(--text-bright);
-      box-shadow: 0 1px 2px rgba(0,0,0,0.12);
+      background: var(--card-bg);
+      color: var(--text-bright);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
     }
-    .global-privacy-btn {
-      display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; height: 29px;
-      border-radius: 999px; background: var(--pill-inactive-bg); border: 1px solid var(--border);
-      color: var(--text-bright); font-family: inherit; font-size: 11.5px; font-weight: 600;
-      cursor: pointer; white-space: nowrap; flex-shrink: 0;
-    }
-    .global-privacy-btn.active { background: var(--pill-active-bg); color: var(--pill-active-text); border-color: transparent; }
-    .status-pill {
-      font-size: 11px; font-weight: 600; padding: 5px 10px; height: 29px; border-radius: 999px;
-      display: inline-flex; align-items: center;
-      background: var(--pill-inactive-bg); color: var(--text-muted); border: 1px solid var(--border);
-      white-space: nowrap; flex-shrink: 0;
-    }
-    .status-pill.live { background: var(--pill-green-bg); color: var(--income); border-color: transparent; }
-    .status-pill.accent { background: var(--pill-orange-bg); color: var(--pill-orange-text); border-color: transparent; }
 
-    .disclaimer-strip {
-      background: var(--pill-orange-bg);
-      color: var(--pill-orange-text);
-      border-bottom: 1px solid var(--border);
-      font-size: 11.5px; font-weight: 500; padding: 7px 28px; text-align: center;
+    /* ==========================================================================
+       WORKSPACE CONTAINER & GENERAL SECTIONS
+       ========================================================================== */
+    .workspace {
+      max-width: 1320px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 28px 28px 48px;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
     }
-    .workspace { max-width: 1320px; width: 100%; margin: 0 auto; padding: 24px 28px 56px; }
-    .page-header { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 20px; flex-wrap: wrap; }
-    .page-header h1 { font-size: 26px; font-weight: 700; letter-spacing: -0.03em; color: var(--text-bright); }
-    .page-header p { font-size: 13px; color: var(--text-muted); margin-top: 2px; }
+    .workspace.copilot-mode {
+      padding-top: 16px;
+      padding-bottom: 0;
+    }
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 22px;
+      flex-wrap: wrap;
+    }
+    .page-header h1 {
+      font-size: 27px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      color: var(--text-bright);
+    }
+    .page-header p {
+      font-size: 14px;
+      font-weight: 400;
+      color: var(--text-subtitle);
+      margin-top: 5px;
+      line-height: 1.5;
+    }
 
     .tab { display: none; }
     .tab.active { display: block; }
-    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
-    .cockpit-input-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)) auto; gap: 10px; align-items: end; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+    .cockpit-input-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)) auto; gap: 10px; align-items: end; }
+    @media (max-width: 1100px) {
+      .cockpit-input-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
     @media (max-width: 960px) {
       .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .cockpit-input-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -374,102 +570,690 @@
       background: var(--card-gradient);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
-      padding: 20px;
+      padding: 20px 22px;
       box-shadow: var(--card-shadow);
     }
-    .card h3 { font-size: 14px; font-weight: 700; color: var(--text-bright); margin-bottom: 12px; letter-spacing: -0.01em; }
+    .card h3 {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-bright);
+      margin-bottom: 14px;
+      letter-spacing: -0.015em;
+    }
     .kpi-label { font-size: 12px; color: var(--text-muted); font-weight: 500; }
-    .kpi-value { font-size: 26px; font-weight: 800; color: var(--text-bright); margin-top: 6px; letter-spacing: -0.03em; }
-    .kpi-sub { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+    .kpi-value {
+      font-size: 24px;
+      font-weight: 700;
+      color: var(--text-bright);
+      margin-top: 6px;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+    }
+    .kpi-sub { font-size: 12.5px; color: var(--text-muted); margin-top: 4px; line-height: 1.45; }
 
     .btn {
-      background: var(--btn-primary-bg); color: var(--btn-primary-text);
-      box-shadow: var(--btn-primary-shadow); border: none; border-radius: var(--radius-sm);
-      padding: 9px 15px; font-family: inherit; font-size: 13px; font-weight: 600; cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      box-shadow: var(--btn-primary-shadow);
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 9px 15px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.2;
+      cursor: pointer;
+      transition: background 0.15s ease, opacity 0.15s ease;
     }
+    .btn:hover { background: var(--btn-primary-hover); }
     .btn.secondary {
-      background: var(--surface-subtle); color: var(--text-bright);
-      border: 1px solid var(--border); box-shadow: none;
+      background: var(--surface-subtle);
+      color: var(--text-bright);
+      border: 1px solid var(--border);
+      box-shadow: none;
     }
+    .btn.secondary:hover { border-color: var(--border-strong); background: var(--card-hover); }
     .btn.danger { background: var(--pill-red-bg); color: var(--pill-red-text); box-shadow: none; }
     input, select, textarea {
-      width: 100%; background: var(--input-bg); color: var(--text-bright);
-      border: 1px solid var(--input-border); border-radius: var(--radius-sm);
-      padding: 8px 12px; font-family: inherit; font-size: 13px;
+      width: 100%;
+      background: var(--input-bg);
+      color: var(--text-bright);
+      border: 1px solid var(--input-border);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 13.5px;
+      line-height: 1.4;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
-    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--border-focus); }
-    label { font-size: 11px; font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 4px; }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--border-focus);
+      box-shadow: 0 0 0 3px var(--focus-ring);
+    }
+    label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 5px;
+    }
     .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; }
     .row-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
-    .bar-row { margin: 12px 0; }
-    .bar-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 5px; }
-    .bar-track { height: 9px; background: var(--track-bg); border-radius: 99px; overflow: hidden; }
-    .bar-fill { height: 100%; border-radius: 99px; background: var(--signal-orange); }
-    .bar-fill.alt { background: var(--text-dim); opacity: 0.55; }
+    .bar-row { margin: 11px 0; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 13px; margin-bottom: 6px; }
+    .bar-track { height: 8px; background: var(--track-bg); border-radius: 99px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 99px; background: var(--signal-orange); transition: width 0.25s ease; }
+    .bar-fill.alt { background: var(--bar-suboptimal); }
 
-    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-    th, td { text-align: left; padding: 9px 10px; border-bottom: 1px solid var(--border-subtle); }
-    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-dim); font-weight: 600; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--border-subtle); }
+    th {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.055em;
+      color: var(--text-dim);
+      font-weight: 600;
+    }
 
-    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.015em;
+      white-space: nowrap;
+    }
     .badge.accept { background: var(--pill-green-bg); color: var(--income); }
     .badge.send_for_review, .badge.MEDIUM, .badge.WARNING { background: var(--pill-amber-bg); color: var(--pill-amber-text); }
     .badge.abstain { background: var(--pill-slate-bg); color: var(--pill-slate-text); }
     .badge.HIGH, .badge.REJECT { background: var(--pill-red-bg); color: var(--pill-red-text); }
     .badge.INFO, .badge.COMMIT { background: var(--pill-orange-bg); color: var(--pill-orange-text); }
 
-    .chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
     .chip {
-      font-family: inherit; font-size: 12px; font-weight: 500; padding: 6px 12px;
-      border-radius: 999px; cursor: pointer; border: 1px solid var(--border);
-      background: var(--surface-subtle); color: var(--text-bright);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-main);
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
     }
-    .chip:hover { border-color: var(--signal-orange); color: var(--signal-orange); }
-    .chat-log { max-height: 440px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
-    .msg { padding: 13px 16px; border-radius: 12px; font-size: 13.5px; line-height: 1.55; }
-    .msg.user { background: var(--pill-orange-bg); color: var(--text-bright); border: 1px solid var(--border); align-self: flex-end; max-width: 82%; }
-    .msg.ca { background: var(--surface-subtle); border: 1px solid var(--border); align-self: flex-start; width: 100%; }
-    .part7 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; margin-top: 12px; }
-    .part7 div { background: var(--card-bg); border: 1px solid var(--border-subtle); padding: 9px 11px; border-radius: 9px; font-size: 12px; }
-    .part7 b { color: var(--signal-orange); display: block; font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 3px; }
-    .alert-item { border: 1px solid var(--border-subtle); background: var(--surface-subtle); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; }
-    pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 10px; padding: 12px; font-size: 11.5px; overflow-x: auto; max-height: 300px; color: var(--text-main); }
+    .chip:hover { border-color: var(--signal-orange); color: var(--text-bright); }
+    .chip.active {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-text);
+      border-color: transparent;
+      font-weight: 600;
+    }
 
-    /* Zero-Key Connect Your AI Modal */
+    .part7 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px; margin-top: 12px; }
+    .part7 > div {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-subtle);
+      padding: 11px 13px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .part7 b {
+      color: var(--signal-orange);
+      display: block;
+      font-size: 10.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 4px;
+    }
+    .alert-item {
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-subtle);
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin-bottom: 10px;
+    }
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 14px;
+      font-size: 12px;
+      line-height: 1.5;
+      overflow-x: auto;
+      max-height: 320px;
+      color: var(--text-main);
+    }
+
+    .workspace-footnote {
+      margin-top: auto;
+      padding-top: 28px;
+      font-size: 12px;
+      color: var(--text-dim);
+      text-align: center;
+      line-height: 1.5;
+    }
+    .workspace.copilot-mode .workspace-footnote { display: none; }
+
+    /* Readable API Error Banner & Quiet Sandbox Notice */
+    .api-error-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 11px 15px;
+      margin-bottom: 16px;
+      border-radius: 12px;
+      background: var(--pill-red-bg);
+      color: var(--pill-red-text);
+      border: 1px solid rgba(220, 38, 38, 0.25);
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .api-error-banner.is-visible { display: flex; }
+    .sandbox-notice {
+      padding: 11px 15px;
+      margin-bottom: 16px;
+      border-radius: 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    .sandbox-notice strong { color: var(--text-bright); font-weight: 600; }
+
+    /* ==========================================================================
+       GEMINI-STYLE AI COPILOT CONVERSATIONAL INTERFACE (max-width: 780px)
+       ========================================================================== */
+    .gem-shell {
+      max-width: 780px;
+      width: 100%;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      min-height: calc(100vh - 80px);
+      position: relative;
+    }
+    .gem-shell.is-empty {
+      justify-content: center;
+      padding-bottom: 10vh;
+    }
+    .gem-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      margin-bottom: 26px;
+    }
+    .gem-spark-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 14px;
+      background: var(--pill-orange-bg);
+      border: 1px solid var(--pill-orange-border);
+      color: var(--signal-orange);
+    }
+    .gem-hero h1 {
+      font-size: clamp(28px, 3.2vw, 34px);
+      font-weight: 500;
+      letter-spacing: -0.025em;
+      line-height: 1.18;
+      color: var(--text-bright);
+    }
+    .gem-hero p {
+      font-size: 14.5px;
+      font-weight: 400;
+      color: var(--text-subtitle);
+      margin-top: 8px;
+    }
+    .gem-shell:not(.is-empty) .gem-empty-only {
+      display: none;
+    }
+
+    /* Ambient halo behind empty-state floating pill */
+    .gem-composer-anchor {
+      position: relative;
+      width: 100%;
+    }
+    .gem-shell.is-empty .gem-composer-anchor::before {
+      content: '';
+      position: absolute;
+      inset: -26px -22px -28px;
+      background: var(--gem-halo);
+      filter: blur(22px);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .gem-shell:not(.is-empty) .gem-composer-dock {
+      position: sticky;
+      bottom: 0;
+      z-index: 25;
+      padding-top: 26px;
+      padding-bottom: 14px;
+      background: linear-gradient(to bottom, transparent 0%, var(--gem-fade-end) 34%, var(--gem-fade-end) 100%);
+    }
+
+    /* Floating Pill Prompt Bar */
+    .gem-pill {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      min-height: 60px;
+      padding: 11px 14px;
+      border-radius: 28px;
+      background: var(--gem-pill-bg);
+      border: 1px solid var(--gem-pill-border);
+      box-shadow: var(--gem-pill-shadow);
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+    .gem-pill:focus-within {
+      border-color: var(--pill-orange-border);
+      box-shadow: var(--gem-pill-shadow), 0 0 0 3px var(--focus-ring);
+    }
+
+    /* Left + Button & Popover */
+    .gem-plus-wrap {
+      position: relative;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      padding-bottom: 1px;
+    }
+    .gem-plus-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .gem-plus-btn:hover {
+      background: var(--gem-chip-bg);
+      color: var(--text-bright);
+    }
+    .gem-plus-menu {
+      display: none;
+      position: absolute;
+      left: 0;
+      bottom: calc(100% + 12px);
+      width: 280px;
+      padding: 6px;
+      border-radius: 16px;
+      background: var(--card-bg);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
+      z-index: 40;
+    }
+    .gem-plus-menu.open { display: flex; flex-direction: column; gap: 2px; }
+    .gem-menu-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 9px 11px;
+      border: none;
+      border-radius: 10px;
+      background: transparent;
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .gem-menu-item:hover:not(:disabled) {
+      background: var(--nav-hover-bg);
+      color: var(--text-bright);
+    }
+    .gem-menu-item:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+    .gem-menu-item svg { width: 15px; height: 15px; color: var(--text-muted); flex-shrink: 0; }
+    .gem-guard-detail {
+      display: none;
+      margin: 4px 6px 6px;
+      padding: 10px 11px;
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-subtle);
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+    .gem-guard-detail.open { display: block; }
+    .gem-guard-detail strong { color: var(--text-bright); display: block; margin-bottom: 3px; }
+
+    /* Center Borderless Textarea (zero browser artifacts / stray blue dots) */
+    .gem-textarea {
+      flex: 1;
+      min-width: 0;
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+      background: transparent !important;
+      appearance: none;
+      -webkit-appearance: none;
+      resize: none;
+      padding: 7px 2px !important;
+      min-height: 38px;
+      max-height: 160px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 400;
+      line-height: 1.5;
+      color: var(--text-bright);
+      caret-color: var(--signal-orange);
+      overflow-y: auto;
+    }
+    .gem-textarea::placeholder { color: var(--text-dim); opacity: 0.9; }
+
+    /* Right Controls inside Pill */
+    .gem-pill-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+      padding-bottom: 1px;
+    }
+    .gem-provider-chip {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: none;
+      background: var(--gem-chip-bg);
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .gem-provider-chip:hover {
+      background: var(--gem-chip-hover);
+      color: var(--text-bright);
+    }
+    .gem-send-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: none;
+      background: var(--gem-send-muted-bg);
+      color: var(--gem-send-muted-text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.16s ease, color 0.16s ease, transform 0.12s ease;
+    }
+    .gem-send-btn.is-ready {
+      background: var(--gem-send-bg);
+      color: var(--gem-send-text);
+    }
+    .gem-send-btn.is-ready:hover { transform: scale(1.04); }
+    .gem-send-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .gem-send-btn svg { width: 16px; height: 16px; }
+
+    /* Prompt Suggestion Pills below Hero Pill */
+    .gem-suggestions {
+      margin-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+    .gem-sugg-pill {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: none;
+      background: var(--gem-chip-bg);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.12s ease;
+    }
+    .gem-sugg-pill:hover {
+      background: var(--gem-chip-hover);
+      color: var(--text-bright);
+      transform: translateY(-1px);
+    }
+    .gem-sugg-more-btn {
+      padding: 8px 12px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+    .gem-sugg-more-btn:hover {
+      color: var(--text-bright);
+      background: var(--gem-chip-bg);
+    }
+    .gem-extra-tray {
+      display: none;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .gem-extra-tray.is-open { display: flex; }
+
+    .gem-disclaimer {
+      margin-top: 10px;
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--text-dim);
+      line-height: 1.4;
+    }
+
+    /* Borderless Gemini-Style Active Conversation Stream */
+    .chat-log {
+      display: none;
+      flex-direction: column;
+      gap: 28px;
+      flex: 1;
+      padding: 12px 0 28px;
+    }
+    .gem-shell:not(.is-empty) .chat-log { display: flex; }
+    .gem-turn-user {
+      align-self: flex-end;
+      max-width: 76%;
+      padding: 12px 18px;
+      border-radius: 20px;
+      background: var(--gem-user-bg);
+      color: var(--gem-user-text);
+      font-size: 14.5px;
+      font-weight: 400;
+      line-height: 1.55;
+    }
+    .gem-turn-ai {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      width: 100%;
+    }
+    .gem-ai-avatar {
+      width: 26px;
+      height: 26px;
+      margin-top: 2px;
+      border-radius: 8px;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+      background: var(--pill-orange-bg);
+      color: var(--signal-orange);
+    }
+    .gem-ai-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .gem-ai-meta {
+      font-size: 11.5px;
+      color: var(--text-dim);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .gem-ai-prose {
+      font-size: 15px;
+      font-weight: 400;
+      line-height: 1.65;
+      color: var(--text-bright);
+    }
+    .gem-ai-prose b { font-weight: 600; }
+    .gem-tonal-bars {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: var(--surface-subtle);
+    }
+    .gem-tonal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .gem-tonal-tile {
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: var(--surface-subtle);
+    }
+    .gem-tonal-tile-lbl {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+    .gem-tonal-tile-val {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-bright);
+      font-variant-numeric: tabular-nums;
+    }
+    .gem-action-bar {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 12px;
+    }
+    .gem-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 30px;
+      padding: 0 9px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+    .gem-icon-btn:hover {
+      background: var(--gem-chip-bg);
+      color: var(--text-bright);
+    }
+    .gem-icon-btn.is-active {
+      background: var(--gem-chip-bg);
+      color: var(--signal-orange);
+    }
+    .gem-icon-btn svg { width: 14px; height: 14px; }
+    .gem-prompt-drawer {
+      display: none;
+      margin-top: 10px;
+    }
+    .gem-prompt-drawer.open { display: block; }
+    .gem-prompt-drawer pre {
+      max-height: 220px;
+      font-size: 11.5px;
+      border-radius: 12px;
+    }
+
+    /* ==========================================================================
+       ZERO-KEY CONNECT YOUR AI MODAL
+       ========================================================================== */
     .modal-overlay {
-      display: none; position: fixed; inset: 0; z-index: 100;
-      background: rgba(10, 8, 7, 0.62); backdrop-filter: blur(6px);
-      align-items: center; justify-content: center; padding: 20px;
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(10, 8, 7, 0.58);
+      backdrop-filter: blur(6px);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
     }
     .modal-overlay.open { display: flex; }
     .modal-box {
-      background: var(--card-bg); border: 1px solid var(--border);
-      border-radius: var(--radius-md); width: 100%; max-width: 680px;
-      padding: 22px; box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
-      max-height: 88vh; overflow-y: auto;
+      background: var(--card-bg);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 680px;
+      padding: 24px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.36);
+      max-height: 88vh;
+      overflow-y: auto;
     }
-    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
-    .modal-tabs { display: flex; gap: 6px; margin-bottom: 16px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 8px; flex-wrap: wrap; }
+    .modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+    .modal-tabs { display: flex; gap: 6px; margin-bottom: 16px; border-bottom: 1px solid var(--border-subtle); padding-bottom: 10px; flex-wrap: wrap; }
     .modal-tab-panel { display: none; }
     .modal-tab-panel.active { display: block; }
-    details.prompt-inspector { margin-top: 10px; font-size: 11.5px; }
-    details.prompt-inspector summary { cursor: pointer; color: var(--text-muted); font-weight: 600; }
-    details.prompt-inspector pre { margin-top: 6px; max-height: 220px; }
 
+    @media (max-width: 1024px) {
+      .main-sticky-bar-inner { padding: 0 18px; }
+      .workspace { padding: 22px 18px 40px; }
+    }
     @media (max-width: 860px) {
       body { flex-direction: column; }
       .sidebar { width: 100%; height: auto; position: static; border-right: none; border-bottom: 1px solid var(--border); }
       .nav-group-bottom { margin-top: 8px; }
-      .workspace { padding: 18px 16px 40px; }
+      .sticky-bar-right { gap: 6px; }
+      .sticky-breadcrumb { display: none; }
+      .gem-provider-chip { display: none; }
     }
   </style>
 </head>
 <body>
-  <!-- Fixed 236px Sidebar matching Vignesh's FinPilot shell -->
+  <!-- Fixed Left Sidebar matching FinPilot Personal CFO Shell -->
   <aside class="sidebar">
     <div class="brand">
-      <svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+      <svg width="22" height="22" viewBox="0 0 32 32" fill="none" aria-hidden="true">
         <path d="M6.2 27.6 L6.2 9.4 L8.0 7.4 L23.8 4.8 L22.0 9.6 L11.4 11.4 L11.4 25.8 L9.6 27.6 Z" fill="currentColor"/>
         <path d="M13.2 15.6 L21.4 14.2 L19.8 18.6 L13.2 19.7 Z" fill="var(--text-muted)"/>
         <path d="M25.8 3.1 L28.4 5.1 L25.6 7.7 L23.5 5.6 Z" fill="var(--signal-orange)"/>
@@ -494,7 +1278,7 @@
       <div class="nav-section-label">AI &amp; Compliance</div>
       <button class="nav-item" data-tab="copilot" onclick="openTab('copilot', 'AI Copilot', this)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-        <span>11-Q AI Copilot</span>
+        <span>AI Copilot</span>
       </button>
       <button class="nav-item" data-tab="ingest" onclick="openTab('ingest', 'Document Verifier', this)">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><path d="M9 15l2 2 4-4"/></svg>
@@ -508,9 +1292,12 @@
 
     <div class="nav-group nav-group-bottom">
       <div class="nav-section-label">Connected Workspace</div>
-      <a class="nav-item" href="http://localhost:3000" target="_blank" rel="noopener">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-        <span>Personal CFO (:3000)</span>
+      <a class="workspace-switcher-chip" href="http://localhost:3000" target="_blank" rel="noopener">
+        <span class="workspace-switcher-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+          <span>Personal CFO</span>
+        </span>
+        <span class="workspace-port-tag">:3000</span>
       </a>
     </div>
   </aside>
@@ -519,32 +1306,40 @@
     <div class="main-sticky-bar">
       <div class="main-sticky-bar-inner">
         <div class="sticky-breadcrumb">
-          <span>FinPilot</span><span>/</span><span>Personal CA</span><span>/</span><strong id="crumb-label">CA Cockpit</strong>
+          <span>FinPilot</span><span class="crumb-sep">/</span><span>Personal CA</span><span class="crumb-sep">/</span><strong id="crumb-label">CA Cockpit</strong>
         </div>
         <div class="sticky-bar-right">
-          <span class="status-pill" id="bridge-pill">Demo CFO</span>
-          <button type="button" class="status-pill accent" id="llm-pill" style="cursor:pointer;" title="Connect Your AI (Zero API Keys)" onclick="openConnectAiModal()">Connect AI</button>
-          <select id="fy-select" class="fy-pill-select" onchange="loadCockpit()">
+          <span class="topbar-control status-pill" id="bridge-pill">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="bridge-pill-label">Demo CFO</span>
+          </span>
+          <button type="button" class="topbar-control connect-ai-pill" id="llm-pill" title="Connect Your AI (Zero API Keys)" onclick="openConnectAiModal()">Connect AI</button>
+          <select id="fy-select" class="fy-pill-select" onchange="loadCockpit()" aria-label="Financial Year">
             <option value="FY 2026-27" selected>FY 2026-27</option>
             <option value="FY 2025-26">FY 2025-26</option>
             <option value="FY 2024-25">FY 2024-25</option>
           </select>
-          <button type="button" class="global-privacy-btn" id="global-privacy-btn" onclick="togglePrivacy()" aria-pressed="false">
+          <button type="button" class="topbar-control global-privacy-btn" id="global-privacy-btn" onclick="togglePrivacy()" aria-pressed="false">
+            <svg id="privacy-eye-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/>
+              <path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/>
+              <line x1="1" y1="1" x2="23" y2="23"/>
+            </svg>
             <span id="privacy-label">Hide balances</span>
           </button>
-          <div class="theme-toggle-pill" onclick="toggleTheme()" role="button" tabindex="0" aria-label="Toggle Light or Dark Theme">
-            <div class="theme-toggle-btn sun">☀</div>
-            <div class="theme-toggle-btn moon">☾</div>
+          <div class="theme-toggle-pill" onclick="toggleTheme()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleTheme();}" role="button" tabindex="0" aria-label="Toggle Light or Dark Theme">
+            <div class="theme-toggle-btn sun" aria-hidden="true">☀</div>
+            <div class="theme-toggle-btn moon" aria-hidden="true">☾</div>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="disclaimer-strip">
-      FinPilot provides deterministic tax estimates &amp; educational guidance for discussion with a Chartered Accountant (CA) — NOT licensed CA or legal advice.
-    </div>
-
-    <div class="workspace">
+    <div class="workspace" id="main-workspace">
+      <div class="api-error-banner" id="global-api-error" role="alert">
+        <span id="global-api-error-text"></span>
+        <button type="button" class="btn secondary" style="padding:4px 10px;font-size:12px;" onclick="hideApiError()">Dismiss</button>
+      </div>
       <!-- TAB 1: CA COCKPIT -->
       <section id="tab-cockpit" class="tab active">
         <div class="page-header">
@@ -554,19 +1349,23 @@
           </div>
           <div class="row-actions">
             <button class="btn" onclick="syncToCfo()">Sync Provision to CFO</button>
-            <button class="btn secondary" onclick="exportItrPrefill()">ITR Pre-fill JSON</button>
+            <button class="btn secondary" id="itr-toggle-btn" onclick="openItrPrefillModal()">ITR Pre-fill JSON</button>
           </div>
         </div>
 
         <div class="card" style="margin-bottom:16px;">
           <div class="cockpit-input-row">
-            <div><label>Annual Gross Salary (₹)</label><input id="in-salary" type="number" value="1800000" /></div>
-            <div><label>Other 80C Deductions (₹)</label><input id="in-80c" type="number" value="150000" /></div>
-            <div><label>Health Insurance 80D (₹)</label><input id="in-80d" type="number" value="25000" /></div>
-            <div><label>NPS 80CCD(1B) (₹)</label><input id="in-nps" type="number" value="0" /></div>
-            <div><button class="btn" style="white-space:nowrap;" onclick="loadCockpit()">Recalculate Tax</button></div>
+            <div><label>Annual Gross Salary (₹)</label><input id="in-salary" type="number" value="0" min="0" placeholder="0" /></div>
+            <div><label>Other 80C (₹)</label><input id="in-80c" type="number" value="0" min="0" placeholder="0" /></div>
+            <div><label>Health 80D (₹)</label><input id="in-80d" type="number" value="0" min="0" placeholder="0" /></div>
+            <div><label>NPS 80CCD(1B) (₹)</label><input id="in-nps" type="number" value="0" min="0" placeholder="0" /></div>
+            <div><label>TDS Paid — Form 16 (₹)</label><input id="in-tds" type="number" value="0" min="0" placeholder="0" /></div>
+            <div class="row-actions" style="flex-wrap:nowrap;">
+              <button class="btn secondary" type="button" style="white-space:nowrap;" onclick="loadSampleInputs()">Load Sample</button>
+              <button class="btn" type="button" style="white-space:nowrap;" onclick="loadCockpit()">Recalculate Tax</button>
+            </div>
           </div>
-          <div id="sync-status" class="kpi-sub" style="margin-top:8px;"></div>
+          <div id="sync-status" class="kpi-sub" style="margin-top:8px;">Enter your salary &amp; deductions above, or click <b>Load Sample</b> to preview a ₹18L salaried profile.</div>
         </div>
 
         <div class="grid-4" id="kpi-row"></div>
@@ -610,33 +1409,102 @@
           <h3>Income-Tax Act 1961 → Income-Tax Act 2025 Section Crosswalk</h3>
           <div id="crosswalk-box" style="overflow-x:auto;"></div>
         </div>
-        <pre id="itr-preview" style="display:none;margin-top:14px;"></pre>
       </section>
 
-      <!-- TAB 2: AI COPILOT -->
+      <!-- TAB 2: AI COPILOT (Gemini-Style Conversational Interface) -->
       <section id="tab-copilot" class="tab">
-        <div class="page-header">
-          <div>
-            <h1>11-Question AI Copilot</h1>
-            <p>Zero-PII guarded assistant grounded strictly in deterministic tax &amp; balance-sheet tools.</p>
+        <div class="gem-shell is-empty" id="copilot-shell">
+          <!-- Centered Empty State Greeting -->
+          <div class="gem-hero gem-empty-only">
+            <div class="gem-spark-badge" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 32 32" fill="none">
+                <path d="M6.2 27.6 L6.2 9.4 L8.0 7.4 L23.8 4.8 L22.0 9.6 L11.4 11.4 L11.4 25.8 L9.6 27.6 Z" fill="currentColor"/>
+                <path d="M13.2 15.6 L21.4 14.2 L19.8 18.6 L13.2 19.7 Z" fill="currentColor" opacity="0.58"/>
+                <path d="M25.8 3.1 L28.4 5.1 L25.6 7.7 L23.5 5.6 Z" fill="currentColor"/>
+              </svg>
+            </div>
+            <h1>Ask your Personal CA</h1>
+            <p>Tax, net worth &amp; cash-flow checks grounded in your ledger.</p>
           </div>
-        </div>
-        <div class="card">
-          <div class="chip-row">
-            <button class="chip" onclick="askPreset('Where can I save money this year?')">Where can I save money?</button>
-            <button class="chip" onclick="askPreset('Which tax regime is better for me, old or new?')">Old vs New Regime?</button>
-            <button class="chip" onclick="askPreset('If I bought at 30L and sell my plot for 80L with 54EC bonds, how much tax?')">Plot 30L → 80L + 54EC?</button>
-            <button class="chip" onclick="askPreset('Should I prepay my high-interest loan or keep my FD?')">Prepay Loan vs FD?</button>
-            <button class="chip" onclick="askPreset('What is my true post-tax net worth today?')">True Net Worth?</button>
-            <button class="chip" onclick="askPreset('What are my biggest spending leaks and subscriptions?')">Spending Leaks?</button>
-          </div>
-          <div class="chat-log" id="chat-log">
-            <div class="msg ca">Ask any of the 11 core financial questions — zero API keys required! Use <b>Connect Your AI</b> in the top bar for Local Ollama/LM Studio, MCP Server, or Copy Zero-PII Prompt mode. Sensitive identifiers are scrubbed before reasoning, and prohibited secrets (UPI PIN, CVV, OTP) are hard-blocked.</div>
-          </div>
-          <div class="row-actions">
-            <input id="chat-input" style="flex:1;" placeholder="Ask your Personal CA… (follow-up questions supported!)" onkeydown="if(event.key==='Enter')sendChat()" />
-            <button class="btn secondary" onclick="clearChat()">Clear</button>
-            <button class="btn" onclick="sendChat()">Ask Copilot</button>
+
+          <!-- Active Borderless Conversation Thread -->
+          <div class="chat-log" id="chat-log" aria-live="polite"></div>
+
+          <!-- Floating Pill Prompt Bar (Centered in Empty State, Docked in Active Chat) -->
+          <div class="gem-composer-dock">
+            <div class="gem-composer-anchor">
+              <div class="gem-pill">
+                <div class="gem-plus-wrap">
+                  <button type="button" class="gem-plus-btn" id="gem-plus-btn" onclick="togglePlusMenu(event)" aria-label="Copilot actions" aria-expanded="false" aria-controls="gem-plus-menu" title="More options">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                  </button>
+                  <div class="gem-plus-menu" id="gem-plus-menu" role="menu">
+                    <button type="button" class="gem-menu-item" role="menuitem" onclick="jumpToUploadFromCopilot()">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+                      <span>Attach PDF / CSV statement</span>
+                    </button>
+                    <button type="button" class="gem-menu-item" role="menuitem" onclick="toggleGuardDetail(event)">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                      <span>Zero-PII guard info</span>
+                    </button>
+                    <div class="gem-guard-detail" id="gem-guard-detail">
+                      <strong>Zero-PII &amp; Zero-Key Protection</strong>
+                      Zero API keys required · Local Ollama/LM Studio, MCP Server · UPI PIN, CVV, OTP &amp; passwords hard-blocked.
+                    </div>
+                    <button type="button" class="gem-menu-item" id="gem-menu-clear-btn" role="menuitem" onclick="clearChat(); closePlusMenu();" disabled>
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                      <span>New chat / Clear</span>
+                    </button>
+                  </div>
+                </div>
+
+                <textarea
+                  id="chat-input"
+                  class="gem-textarea"
+                  rows="1"
+                  spellcheck="false"
+                  autocomplete="off"
+                  data-gramm="false"
+                  data-gramm_editor="false"
+                  data-enable-grammarly="false"
+                  placeholder="Ask FinPilot CA..."
+                  oninput="onComposerInput(this)"
+                  onkeydown="handleComposerKeydown(event)"
+                ></textarea>
+
+                <div class="gem-pill-right">
+                  <button type="button" class="gem-provider-chip" id="gem-provider-chip" onclick="openConnectAiModal()" title="Configure Local Ollama, MCP Server, or Zero-PII Dossier">Local · Zero-PII</button>
+                  <button type="button" class="gem-send-btn" id="copilot-send-btn" onclick="sendChat()" aria-label="Send message" title="Ask Copilot">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Compact Rounded Prompt Pills (Empty State Only) -->
+            <div class="gem-empty-only">
+              <div class="gem-suggestions">
+                <button type="button" class="gem-sugg-pill" onclick="askPreset('What is my true post-tax net worth today?')">True net worth</button>
+                <button type="button" class="gem-sugg-pill" onclick="askPreset('Which tax regime is better for me, old or new?')">Old vs New regime</button>
+                <button type="button" class="gem-sugg-pill" onclick="askPreset('Where can I save money this year?')">Save tax</button>
+                <button type="button" class="gem-sugg-pill" onclick="askPreset('If I bought at 30L and sell my plot for 80L with 54EC bonds, how much tax?')">Plot sale &amp; 54EC</button>
+                <button type="button" class="gem-sugg-pill" onclick="askPreset('Should I prepay my high-interest loan or keep my FD?')">Loan vs FD</button>
+                <button type="button" class="gem-sugg-more-btn" id="starter-toggle-btn" onclick="toggleAllQuestions()" aria-expanded="false">
+                  <span id="starter-toggle-label">More questions</span>
+                  <svg id="starter-toggle-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" style="transition:transform 0.16s ease;"><polyline points="6 9 12 15 18 9"/></svg>
+                </button>
+              </div>
+              <div class="gem-extra-tray" id="copilot-starter-extra" aria-hidden="true">
+                <button type="button" class="gem-sugg-pill" onclick="askPreset('What are my biggest spending leaks and subscriptions?')">Spending leaks</button>
+                <button type="button" class="gem-sugg-pill" onclick="askPreset('How much advance tax do I owe this quarter to avoid 234B interest?')">Advance tax due</button>
+                <button type="button" class="gem-sugg-pill" onclick="askPreset('Do I have any TDS mismatch between Form 16, 26AS, and AIS?')">Form 16 vs 26AS</button>
+                <button type="button" class="gem-sugg-pill" onclick="askPreset('How much tax-free LTCG under 112A can I harvest before March 31?')">Sec 112A harvest</button>
+                <button type="button" class="gem-sugg-pill" onclick="askPreset('Is my emergency fund runway healthy or do I hold idle cash?')">Emergency runway</button>
+                <button type="button" class="gem-sugg-pill" onclick="askPreset('What is the single highest-impact financial move I should make next?')">Next best move</button>
+              </div>
+            </div>
+
+            <p class="gem-disclaimer">Deterministic estimates — verify with a Chartered Accountant.</p>
           </div>
         </div>
       </section>
@@ -653,7 +1521,14 @@
           <div class="card">
             <h3>Real Estate Sale &amp; Sec 54 / 54EC</h3>
             <div class="form-grid">
-              <div><label>Property Type</label><select id="sim-prop-type"><option>LAND_PLOT</option><option>RESIDENTIAL_APARTMENT</option><option>RESIDENTIAL_VILLA</option></select></div>
+              <div>
+                <label>Property Type</label>
+                <select id="sim-prop-type">
+                  <option value="LAND_PLOT">Land / Plot</option>
+                  <option value="RESIDENTIAL_APARTMENT">Residential Apartment</option>
+                  <option value="RESIDENTIAL_VILLA">Residential Villa</option>
+                </select>
+              </div>
               <div><label>Purchase Date</label><input id="sim-buy-date" type="date" value="2019-06-15" /></div>
               <div><label>Sale Date</label><input id="sim-sell-date" type="date" value="2026-09-10" /></div>
               <div><label>Cost Basis (₹)</label><input id="sim-cost" type="number" value="4000000" /></div>
@@ -687,6 +1562,7 @@
         <div class="grid-2">
           <div class="card">
             <h3>Form 16 Arithmetic Invariant Verifier</h3>
+            <div class="kpi-sub" style="margin-bottom:10px;">Sample Form 16 payload in integer paise (₹1 = 100 paise, e.g., <code class="mono-tag">150000000</code> = ₹15,00,000). Edit fields or test tampering below.</div>
             <textarea id="form16-json" rows="9">{
   "employee_pan": "ABCDE1234F",
   "employer_tan": "BLRA12345B",
@@ -705,14 +1581,16 @@
           </div>
           <div class="card">
             <h3>CSV / PDF Bank Statement Parser</h3>
+            <div class="kpi-sub" style="margin-bottom:10px;">Sample CSV below contains two identical same-day Swiggy debits (flagged as a potential duplicate for review) alongside a distinct coffee debit so you can inspect duplicate vs. unique detection.</div>
             <textarea id="csv-input" rows="6">Date,Narration,Debit,Credit,Balance
 2026-09-01,SALARY NEFT ACME CORP,,100000.00,150000.00
-2026-09-02,UPI/SWIGGY/BANGALORE,500.00,,149500.00
-2026-09-02,UPI/SWIGGY/BANGALORE,500.00,,149000.00</textarea>
+2026-09-02,UPI/SWIGGY/ORDER-101,500.00,,149500.00
+2026-09-02,UPI/SWIGGY/ORDER-101,500.00,,149000.00
+2026-09-02,UPI/BLUE-TOKAI/COFFEE,250.00,,148750.00</textarea>
             <div class="row-actions" style="margin-top:10px;">
               <button class="btn" onclick="parseCsv()">Parse &amp; Deduplicate CSV</button>
               <label class="btn secondary" style="margin:0;display:inline-flex;align-items:center;">
-                Upload PDF Statement<input type="file" accept=".pdf" style="display:none;" onchange="uploadPdf(this)" />
+                Upload PDF Statement<input type="file" id="pdf-upload-input" accept=".pdf" style="display:none;" onchange="uploadPdf(this)" />
               </label>
             </div>
             <div id="csv-out" style="margin-top:12px;"></div>
@@ -727,6 +1605,9 @@
             <h1>Official Tax Rules &amp; Audit Trail</h1>
             <p>Enforces "Never Blindly Trust AI" — exclusive government domain allowlist, SHA-256 hashes &amp; immutable rollback.</p>
           </div>
+        </div>
+        <div class="sandbox-notice" role="note">
+          <strong>Sandbox Demo</strong> — approved rule changes are saved to the audit log only and do not alter active statutory calculator rules.
         </div>
         <div class="grid-2">
           <div class="card">
@@ -755,21 +1636,44 @@
           <div id="audit-out" style="overflow-x:auto;">Loading…</div>
         </div>
       </section>
+
+      <p class="workspace-footnote">Deterministic tax estimates for discussion with a Chartered Accountant — not licensed CA or legal advice.</p>
     </div>
   </div>
 
-  <!-- Zero-Key Connect Your AI Modal (No API Keys Ever Requested!) -->
+  <!-- ITR Pre-fill Draft Modal (Collapsed by Default — Never Dumped Open on Cockpit) -->
+  <div class="modal-overlay" id="itr-prefill-modal" onclick="if(event.target===this)closeItrPrefillModal()">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-label="ITR Pre-fill JSON Draft">
+      <div class="modal-head">
+        <div>
+          <div class="row-actions" style="gap:8px;margin-bottom:4px;">
+            <h3 style="margin:0;font-size:17px;font-weight:700;letter-spacing:-0.02em;color:var(--text-bright);">ITR Pre-fill JSON</h3>
+            <span class="badge MEDIUM">Draft export — not for direct e-filing</span>
+          </div>
+          <div class="kpi-sub">Structured summary for review with your Chartered Accountant.</div>
+        </div>
+        <button class="btn secondary" type="button" onclick="closeItrPrefillModal()">Close</button>
+      </div>
+      <pre id="itr-modal-pre">Loading ITR pre-fill draft…</pre>
+      <div class="row-actions" style="margin-top:12px;">
+        <button class="btn" type="button" onclick="downloadItrPrefillJson()">Download .json</button>
+        <button class="btn secondary" type="button" onclick="copyTextById('itr-modal-pre', this)">Copy JSON</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Single Canonical Zero-Key Connect Your AI Modal -->
   <div class="modal-overlay" id="connect-ai-modal" onclick="if(event.target===this)closeConnectAiModal()">
     <div class="modal-box" role="dialog" aria-modal="true" aria-label="Connect Your AI">
       <div class="modal-head">
         <div>
-          <h3 style="margin:0;font-size:17px;color:var(--text-bright);">Connect Your AI — Zero API Keys</h3>
+          <h3 style="margin:0;font-size:17px;font-weight:700;letter-spacing:-0.02em;color:var(--text-bright);">Connect Your AI — Zero API Keys</h3>
           <div class="kpi-sub">FinPilot never asks for or stores cloud API keys. Your data stays in your control.</div>
         </div>
         <button class="btn secondary" onclick="closeConnectAiModal()">Close</button>
       </div>
       <div class="modal-tabs">
-        <button class="chip" id="mtab-btn-local" onclick="switchModalTab('local')">1. Local AI (Ollama / LM Studio)</button>
+        <button class="chip active" id="mtab-btn-local" onclick="switchModalTab('local')">1. Local AI (Ollama / LM Studio)</button>
         <button class="chip" id="mtab-btn-mcp" onclick="switchModalTab('mcp')">2. MCP Server (9 Tools)</button>
         <button class="chip" id="mtab-btn-dossier" onclick="switchModalTab('dossier')">3. Copy Zero-PII Dossier</button>
       </div>
@@ -813,7 +1717,7 @@
 }</pre>
         <div class="row-actions" style="margin-top:10px;">
           <button class="btn" onclick="copyTextById('mcp-snippet', this)">Copy MCP Config</button>
-          <span class="kpi-sub">Test free: <code>npx @modelcontextprotocol/inspector python -m nidhish.mcp_server.server</code></span>
+          <span class="kpi-sub">Test free: <code class="mono-tag">npx @modelcontextprotocol/inspector python -m nidhish.mcp_server.server</code></span>
         </div>
       </div>
 
@@ -830,7 +1734,91 @@
   <script>
     const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const fmt = (p) => (p < 0 ? '-' : '') + '₹' + Math.round(Math.abs(p || 0) / 100).toLocaleString('en-IN');
-    const moneySpan = (p) => `<span class="money">${fmt(p)}</span>`;
+    let balancesMasked = false;
+    let currentBridgeSource = 'demo_fallback';
+    let latestItrJsonText = '';
+
+    const ENUM_LABELS = {
+      OPTIMIZE_TAX: 'Tax Saving',
+      CAPITAL_GAINS: 'Capital Gains',
+      HOUSE_PROPERTY: 'House Property',
+      BUSINESS_PROFESSION: 'Business / Profession',
+      LAND_PLOT: 'Land / Plot',
+      RESIDENTIAL_APARTMENT: 'Residential Apartment',
+      RESIDENTIAL_VILLA: 'Residential Villa',
+      REDUCE_DEBT: 'Reduce Debt',
+      SAVE: 'Save',
+      INVEST: 'Invest',
+      PROTECT: 'Protect',
+      REACH_GOALS: 'Reach Goals',
+      DEDUCTION: 'Deduction',
+      REBATE: 'Rebate',
+      TDS: 'TDS',
+      REGIME: 'Regime',
+      SALARY: 'Salary',
+      OTHER_SOURCES: 'Other Sources',
+      HIGH: 'High',
+      MEDIUM: 'Medium',
+      INFO: 'Info',
+      WARNING: 'Warning',
+      COMMIT: 'Commit',
+      REJECT: 'Rejected',
+      ACCEPT: 'Accepted',
+      SEND_FOR_REVIEW: 'Review',
+      ABSTAIN: 'Abstain',
+      '12.5%_NO_INDEXATION': '12.5% Flat (No Index)',
+      '20%_WITH_INDEXATION': '20% CII Indexed',
+      SLAB_STCG: 'Normal Slab (STCG)',
+    };
+    const humanizeEnum = (raw) => {
+      const k = String(raw ?? '').trim().toUpperCase();
+      return ENUM_LABELS[k] || String(raw ?? '').replace(/_/g, ' ');
+    };
+
+    const normalizeInrGrouping = (text) => {
+      return String(text ?? '').replace(/([+-]?)₹\s?([\d,]+)(?!\.\d)(?!\s?(?:L|Cr|K)\b)/g, (m, sign, digits) => {
+        const clean = digits.replace(/,/g, '');
+        if (!/^\d{4,}$/.test(clean)) return m;
+        return sign + '₹' + Number(clean).toLocaleString('en-IN');
+      });
+    };
+
+    const moneySpan = (p) => {
+      const raw = fmt(p);
+      return `<span class="money" data-raw="${escapeHtml(raw)}">${balancesMasked ? '₹ ••••••' : escapeHtml(raw)}</span>`;
+    };
+    const moneyTextSpan = (txt) => {
+      const raw = normalizeInrGrouping(txt);
+      return `<span class="money" data-raw="${escapeHtml(raw)}">${balancesMasked ? '₹ ••••••' : escapeHtml(raw)}</span>`;
+    };
+    const formatProseWithPrivacyAndTokens = (text) => {
+      let html = escapeHtml(normalizeInrGrouping(text)).replace(/\*\*(.*?)\*\*/g, '<b>$1</b>');
+      html = html.replace(/([+-]?₹\s?[\d,]+(?:\.\d+)?(?:\s?(?:L|Cr|K)\b)?)/g, (m) => {
+        return `<span class="money" data-raw="${m}">${balancesMasked ? '₹ ••••••' : m}</span>`;
+      });
+      html = html.replace(/\b(Sec(?:tion)?\s+(?:54EC|54|80C|80D|80CCD\(1B\)|80E|80TTA|80TTB|87A|111A|112A|194-IA|194A|234B|234C|24\(a\)|24\(b\)|44ADA))\b/g, '<span class="mono-tag">$1</span>');
+      return html;
+    };
+
+    function applyPrivacyMask() {
+      document.body.classList.toggle('privacy-masked', balancesMasked);
+      document.querySelectorAll('.money[data-raw]').forEach(el => {
+        el.textContent = balancesMasked ? '₹ ••••••' : el.dataset.raw;
+      });
+    }
+
+    function syncBridgeBadge(source) {
+      if (!source) return;
+      currentBridgeSource = source;
+      const isLive = source === 'live_cfo';
+      const bp = document.getElementById('bridge-pill');
+      const lbl = document.getElementById('bridge-pill-label');
+      if (lbl) lbl.textContent = isLive ? 'Live CFO' : 'Demo CFO';
+      if (bp) {
+        bp.title = isLive ? 'Connected to Vignesh CFO (:3000)' : 'Using demo fallback telemetry (start npm start on :3000 for live data)';
+        bp.classList.toggle('live', isLive);
+      }
+    }
 
     function toggleTheme() {
       const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
@@ -839,20 +1827,33 @@
     }
 
     function togglePrivacy() {
-      const masked = document.body.classList.toggle('privacy-masked');
+      balancesMasked = !balancesMasked;
       const btn = document.getElementById('global-privacy-btn');
-      btn.classList.toggle('active', masked);
-      btn.setAttribute('aria-pressed', String(masked));
-      document.getElementById('privacy-label').textContent = masked ? 'Show balances' : 'Hide balances';
+      btn.classList.toggle('active', balancesMasked);
+      btn.setAttribute('aria-pressed', String(balancesMasked));
+      document.getElementById('privacy-label').textContent = balancesMasked ? 'Show balances' : 'Hide balances';
+      const eye = document.getElementById('privacy-eye-icon');
+      if (eye) {
+        eye.innerHTML = balancesMasked
+          ? '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>'
+          : '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/>';
+      }
+      applyPrivacyMask();
     }
 
     function openTab(id, label, btn) {
       document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
       document.querySelectorAll('.sidebar .nav-item').forEach(b => b.classList.remove('active'));
       document.getElementById('tab-' + id).classList.add('active');
-      btn.classList.add('active');
+      if (btn) btn.classList.add('active');
       document.getElementById('crumb-label').textContent = label;
+      const ws = document.getElementById('main-workspace');
+      if (ws) ws.classList.toggle('copilot-mode', id === 'copilot');
       if (id === 'rules') loadRules();
+      if (id === 'copilot') {
+        const inp = document.getElementById('chat-input');
+        if (inp) setTimeout(() => inp.focus(), 40);
+      }
     }
 
     let chatHistory = [];
@@ -863,14 +1864,17 @@
     const updateAiPill = () => {
       const cfg = getLocalAiConfig();
       const pill = document.getElementById('llm-pill');
+      const chip = document.getElementById('gem-provider-chip');
       if (cfg.enabled && cfg.url) {
         pill.textContent = 'AI: Local';
         pill.title = 'Connected to ' + (cfg.model || 'Ollama') + ' on ' + cfg.url;
         pill.classList.add('live');
+        if (chip) chip.textContent = (cfg.model || 'Ollama') + ' · Zero-PII';
       } else {
         pill.textContent = 'Connect AI';
         pill.title = 'Connect Your AI (Zero API Keys) — Local Ollama, MCP Server, or Copy Zero-PII Prompt';
         pill.classList.remove('live');
+        if (chip) chip.textContent = 'Local · Zero-PII';
       }
     };
 
@@ -886,7 +1890,10 @@
     }
     function switchModalTab(name) {
       document.querySelectorAll('.modal-tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.modal-tabs .chip').forEach(b => b.classList.remove('active'));
       document.getElementById('mtab-' + name).classList.add('active');
+      const tabBtn = document.getElementById('mtab-btn-' + name);
+      if (tabBtn) tabBtn.classList.add('active');
       if (name === 'dossier') loadDossierPreview();
     }
     async function detectLocalModels() {
@@ -911,9 +1918,15 @@
       document.getElementById('local-llm-status').textContent = enabled ? 'Local AI enabled (zero keys sent anywhere).' : 'Switched to Deterministic mode.';
     }
     async function loadDossierPreview() {
-      const fy = document.getElementById('fy-select').value;
-      const sal = Math.max(0, Number(document.getElementById('in-salary').value || 0)) * 100;
-      const d = await fetch('/api/v1/ca/copilot/dossier?financial_year=' + encodeURIComponent(fy) + '&salary_gross_paise=' + sal).then(r => r.json());
+      const body = cockpitBody();
+      const qs = 'financial_year=' + encodeURIComponent(body.financial_year)
+        + '&salary_gross_paise=' + body.salary_gross_paise
+        + '&deduction_80c_other_paise=' + body.deduction_80c_other_paise
+        + '&deduction_80d_self_paise=' + body.deduction_80d_self_paise
+        + '&deduction_80ccd1b_nps_paise=' + body.deduction_80ccd1b_nps_paise
+        + '&form_16_tds_paise=' + body.form_16_tds_paise;
+      const d = await fetch('/api/v1/ca/copilot/dossier?' + qs).then(r => r.json());
+      if (d.data_source) syncBridgeBadge(d.data_source);
       latestDossierText = d.dossier || '';
       document.getElementById('dossier-preview').textContent = latestDossierText;
     }
@@ -930,194 +1943,476 @@
       btn.textContent = 'Copied!';
       setTimeout(() => btn.textContent = orig, 1400);
     }
+
+    /* Gemini-Style Copilot Composer & Popover Helpers */
+    function onComposerInput(el) {
+      if (!el) return;
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 160) + 'px';
+      const sendBtn = document.getElementById('copilot-send-btn');
+      if (sendBtn) sendBtn.classList.toggle('is-ready', el.value.trim().length > 0);
+    }
+    function handleComposerKeydown(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendChat();
+      }
+    }
+    function togglePlusMenu(e) {
+      e.stopPropagation();
+      const menu = document.getElementById('gem-plus-menu');
+      const btn = document.getElementById('gem-plus-btn');
+      const open = menu.classList.toggle('open');
+      btn.setAttribute('aria-expanded', String(open));
+    }
+    function closePlusMenu() {
+      const menu = document.getElementById('gem-plus-menu');
+      const btn = document.getElementById('gem-plus-btn');
+      const detail = document.getElementById('gem-guard-detail');
+      if (menu) menu.classList.remove('open');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
+      if (detail) detail.classList.remove('open');
+    }
+    function toggleGuardDetail(e) {
+      e.stopPropagation();
+      const detail = document.getElementById('gem-guard-detail');
+      if (detail) detail.classList.toggle('open');
+    }
+    function jumpToUploadFromCopilot() {
+      closePlusMenu();
+      const ingestNav = document.querySelector('.sidebar .nav-item[data-tab="ingest"]');
+      openTab('ingest', 'Document Verifier', ingestNav);
+    }
+    function toggleAllQuestions() {
+      const extra = document.getElementById('copilot-starter-extra');
+      const btn = document.getElementById('starter-toggle-btn');
+      const lbl = document.getElementById('starter-toggle-label');
+      const chev = document.getElementById('starter-toggle-chevron');
+      const open = extra.classList.toggle('is-open');
+      extra.setAttribute('aria-hidden', String(!open));
+      btn.setAttribute('aria-expanded', String(open));
+      lbl.textContent = open ? 'Less questions' : 'More questions';
+      if (chev) chev.style.transform = open ? 'rotate(180deg)' : 'rotate(0deg)';
+    }
+    document.addEventListener('click', (e) => {
+      const wrap = document.querySelector('.gem-plus-wrap');
+      if (wrap && !wrap.contains(e.target)) closePlusMenu();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        closePlusMenu();
+        closeConnectAiModal();
+        closeItrPrefillModal();
+      }
+    });
+
+    function syncCopilotEmptyState() {
+      const shell = document.getElementById('copilot-shell');
+      const log = document.getElementById('chat-log');
+      const hasMessages = log && log.children.length > 0;
+      if (shell) shell.classList.toggle('is-empty', !hasMessages);
+      const clearMenuBtn = document.getElementById('gem-menu-clear-btn');
+      if (clearMenuBtn) clearMenuBtn.disabled = !hasMessages;
+    }
+
     function clearChat() {
       chatHistory = [];
-      document.getElementById('chat-log').innerHTML = '<div class="msg ca">Chat cleared. Ask any question about taxes, savings, loans, or net worth.</div>';
+      const log = document.getElementById('chat-log');
+      if (log) log.innerHTML = '';
+      syncCopilotEmptyState();
+      const inp = document.getElementById('chat-input');
+      if (inp) {
+        inp.value = '';
+        onComposerInput(inp);
+        inp.focus();
+      }
+    }
+
+    async function copyAssistantReply(btn) {
+      const raw = btn.dataset.copyText || '';
+      try { await navigator.clipboard.writeText(raw); } catch {}
+      const orig = btn.innerHTML;
+      btn.innerHTML = '<span>Copied</span>';
+      setTimeout(() => { btn.innerHTML = orig; }, 1400);
+    }
+
+    function togglePromptDrawer(btn) {
+      const drawer = btn.closest('.gem-ai-body')?.querySelector('.gem-prompt-drawer');
+      if (!drawer) return;
+      const open = drawer.classList.toggle('open');
+      btn.classList.toggle('is-active', open);
+      btn.setAttribute('aria-expanded', String(open));
     }
 
     async function loadHealth() {
-      const h = await fetch('/health').then(r => r.json());
-      const bp = document.getElementById('bridge-pill');
-      bp.textContent = h.cfo_bridge_status === 'live_cfo' ? 'Live CFO' : 'Demo CFO';
-      bp.title = h.cfo_bridge_status === 'live_cfo' ? 'Connected to Vignesh CFO (:3000)' : 'Using demo fallback telemetry (start npm start on :3000 for live data)';
-      bp.classList.toggle('live', h.cfo_bridge_status === 'live_cfo');
+      try {
+        const h = await fetch('/health').then(r => r.json());
+        syncBridgeBadge(h.cfo_bridge_status);
+      } catch {}
       updateAiPill();
     }
 
+    function showApiError(msg) {
+      const box = document.getElementById('global-api-error');
+      const txt = document.getElementById('global-api-error-text');
+      if (txt) txt.textContent = msg || 'An unexpected API error occurred.';
+      if (box) box.classList.add('is-visible');
+    }
+    function hideApiError() {
+      const box = document.getElementById('global-api-error');
+      if (box) box.classList.remove('is-visible');
+    }
+    async function caFetchJson(url, init) {
+      const resp = await fetch(url, init);
+      let data = null;
+      try {
+        data = await resp.json();
+      } catch {
+        data = null;
+      }
+      if (!resp.ok) {
+        const detail = (data && (data.detail || data.error)) || `Request failed (HTTP ${resp.status})`;
+        throw new Error(typeof detail === 'string' ? detail : JSON.stringify(detail));
+      }
+      return data;
+    }
+
+    function loadSampleInputs() {
+      document.getElementById('in-salary').value = '1800000';
+      document.getElementById('in-80c').value = '150000';
+      document.getElementById('in-80d').value = '25000';
+      document.getElementById('in-nps').value = '0';
+      const tdsEl = document.getElementById('in-tds');
+      if (tdsEl) tdsEl.value = '110000';
+      const st = document.getElementById('sync-status');
+      if (st) st.textContent = 'Sample ₹18,00,000 salaried profile loaded (80C ₹1.5L, 80D ₹25k, TDS ₹1.1L).';
+      loadCockpit();
+    }
+
     function cockpitBody() {
+      const tdsPaise = Math.max(0, Number(document.getElementById('in-tds')?.value || 0)) * 100;
       return {
         financial_year: document.getElementById('fy-select').value,
         salary_gross_paise: Math.max(0, Number(document.getElementById('in-salary').value || 0)) * 100,
         deduction_80c_other_paise: Math.max(0, Number(document.getElementById('in-80c').value || 0)) * 100,
         deduction_80d_self_paise: Math.max(0, Number(document.getElementById('in-80d').value || 0)) * 100,
         deduction_80ccd1b_nps_paise: Math.max(0, Number(document.getElementById('in-nps').value || 0)) * 100,
+        form_16_tds_paise: tdsPaise,
+        form_26as_tds_paise: tdsPaise,
       };
     }
 
     async function loadCockpit() {
+      hideApiError();
       const body = cockpitBody();
       const fy = body.financial_year;
-      const [ts, al, adv, rs, sp] = await Promise.all([
-        fetch('/api/v1/internal/ca/tax-summary', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)}).then(r => r.json()),
-        fetch('/api/v1/ca/proactive-alerts?financial_year=' + encodeURIComponent(fy)).then(r => r.json()),
-        fetch('/api/v1/ca/advance-tax-schedule?financial_year=' + encodeURIComponent(fy)).then(r => r.json()),
-        fetch('/api/v1/internal/ca/tax-rules/status?financial_year=' + encodeURIComponent(fy)).then(r => r.json()),
-        fetch('/api/v1/ca/savings-plan?financial_year=' + encodeURIComponent(fy) + '&salary_gross_paise=' + body.salary_gross_paise + '&deduction_80c_other_paise=' + body.deduction_80c_other_paise + '&deduction_80d_self_paise=' + body.deduction_80d_self_paise).then(r => r.json()),
-      ]);
-      latestDossierText = sp.scrubbed_prompt_dossier || '';
-      document.getElementById('savings-meta').innerHTML = `Total potential: <b>${moneySpan(sp.total_potential_annual_savings_paise)}/yr</b> · Savings rate: <b>${escapeHtml(sp.savings_rate_pct)}%</b> · Emergency runway: <b>${escapeHtml(sp.emergency_runway_months)} mo</b>`;
-      document.getElementById('savings-plan-box').innerHTML = `<div class="part7">${(sp.recommendations || []).map(r => `
-        <div>
-          <span class="badge ${escapeHtml(r.priority)}">${escapeHtml(r.pillar)}</span>
-          <b style="margin-top:6px;">${escapeHtml(r.title)}</b>
-          <div class="kpi-sub">${escapeHtml(r.summary)}</div>
-          <div style="margin-top:6px;font-weight:700;color:var(--income);">${moneySpan(r.annual_savings_paise)}/yr</div>
-        </div>`).join('')}</div>`;
+      const qs = 'financial_year=' + encodeURIComponent(fy)
+        + '&salary_gross_paise=' + body.salary_gross_paise
+        + '&deduction_80c_other_paise=' + body.deduction_80c_other_paise
+        + '&deduction_80d_self_paise=' + body.deduction_80d_self_paise
+        + '&deduction_80ccd1b_nps_paise=' + body.deduction_80ccd1b_nps_paise
+        + '&form_16_tds_paise=' + body.form_16_tds_paise;
+      try {
+        const [ts, al, adv, rs, sp] = await Promise.all([
+          caFetchJson('/api/v1/internal/ca/tax-summary', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)}),
+          caFetchJson('/api/v1/ca/proactive-alerts?' + qs),
+          caFetchJson('/api/v1/ca/advance-tax-schedule?' + qs),
+          caFetchJson('/api/v1/internal/ca/tax-rules/status?financial_year=' + encodeURIComponent(fy)),
+          caFetchJson('/api/v1/ca/savings-plan?' + qs),
+        ]);
+        if (ts.data_source) syncBridgeBadge(ts.data_source);
+        latestDossierText = sp.scrubbed_prompt_dossier || '';
+        document.getElementById('savings-meta').innerHTML = `Total potential: <b>${moneySpan(sp.total_potential_annual_savings_paise)}/yr</b> · Savings rate: <b class="mono-num">${escapeHtml(sp.savings_rate_pct)}%</b> · Emergency runway: <b class="mono-num">${escapeHtml(sp.emergency_runway_months)} mo</b>`;
+        document.getElementById('savings-plan-box').innerHTML = `<div class="part7">${(sp.recommendations || []).map(r => `
+          <div>
+            <span class="badge ${escapeHtml(r.priority)}">${escapeHtml(humanizeEnum(r.pillar))}</span>
+            <b style="margin-top:6px;">${formatProseWithPrivacyAndTokens(r.title)}</b>
+            <div class="kpi-sub">${formatProseWithPrivacyAndTokens(r.summary)}</div>
+            <div style="margin-top:6px;font-weight:600;color:var(--income);">${moneySpan(r.annual_savings_paise)}/yr</div>
+          </div>`).join('')}</div>`;
 
-      const tdsOk = ts.tds_reconciliation.status === 'RECONCILED';
-      document.getElementById('kpi-row').innerHTML = `
-        <div class="card"><div class="kpi-label">Recommended Regime</div><div class="kpi-value">${escapeHtml(ts.recommended_regime)}</div><div class="kpi-sub">Saves ${moneySpan(ts.tax_savings_paise)}</div></div>
-        <div class="card"><div class="kpi-label">Net Tax Payable</div><div class="kpi-value">${moneySpan(ts.net_tax_payable_paise)}</div><div class="kpi-sub">After ${moneySpan(ts.tds_reconciliation.verified_tds_credit_paise)} TDS</div></div>
-        <div class="card"><div class="kpi-label">Old Regime Break-Even</div><div class="kpi-value">${moneySpan(ts.breakeven_deductions_paise)}</div><div class="kpi-sub">Extra deductions needed</div></div>
-        <div class="card"><div class="kpi-label">TDS Reconciliation</div><div class="kpi-value" style="font-size:20px;color:${tdsOk ? 'var(--income)' : 'var(--warning)'};">${tdsOk ? 'Reconciled' : 'Mismatch'}</div><div class="kpi-sub">${escapeHtml(ts.tax_year_label)}</div></div>
-      `;
+        const tdsOk = ts.tds_reconciliation.status === 'RECONCILED';
+        const oldStd = (ts.deductions_breakdown_old_paise && ts.deductions_breakdown_old_paise.standard_deduction) || 0;
+        const currentNonStd = Math.max(0, (ts.old_regime.total_deductions_paise || 0) - oldStd);
+        const extraNeeded = Math.max(0, (ts.breakeven_deductions_paise || 0) - currentNonStd);
 
-      const maxTax = Math.max(ts.new_regime.total_tax_paise, ts.old_regime.total_tax_paise, 1);
-      document.getElementById('regime-bars').innerHTML = `
-        <div class="bar-row"><div class="bar-head"><span>New Regime</span><b>${moneySpan(ts.new_regime.total_tax_paise)}</b></div><div class="bar-track"><div class="bar-fill ${ts.recommended_regime==='NEW'?'':'alt'}" style="width:${(ts.new_regime.total_tax_paise/maxTax)*100}%"></div></div></div>
-        <div class="bar-row"><div class="bar-head"><span>Old Regime</span><b>${moneySpan(ts.old_regime.total_tax_paise)}</b></div><div class="bar-track"><div class="bar-fill ${ts.recommended_regime==='OLD'?'':'alt'}" style="width:${(ts.old_regime.total_tax_paise/maxTax)*100}%"></div></div></div>
-        <div class="kpi-sub" style="margin-top:8px;">Source: ${escapeHtml(ts.source_citation)}</div>
-      `;
+        document.getElementById('kpi-row').innerHTML = `
+          <div class="card"><div class="kpi-label">Recommended Regime</div><div class="kpi-value">${escapeHtml(ts.recommended_regime)}</div><div class="kpi-sub">Saves ${moneySpan(ts.tax_savings_paise)}</div></div>
+          <div class="card"><div class="kpi-label">Net Tax Payable</div><div class="kpi-value">${moneySpan(ts.net_tax_payable_paise)}</div><div class="kpi-sub">After ${moneySpan(ts.tds_reconciliation.verified_tds_credit_paise)} TDS</div></div>
+          <div class="card"><div class="kpi-label">Extra Deductions Needed</div><div class="kpi-value">${moneySpan(extraNeeded)}</div><div class="kpi-sub">Above current · Total non-std: ${moneySpan(ts.breakeven_deductions_paise)}</div></div>
+          <div class="card"><div class="kpi-label">TDS Reconciliation</div><div class="kpi-value" style="font-size:20px;color:${tdsOk ? 'var(--income)' : 'var(--warning)'};">${tdsOk ? 'Reconciled' : 'Mismatch'}</div><div class="kpi-sub">${escapeHtml(ts.tax_year_label)}</div></div>
+        `;
 
-      document.getElementById('heads-table').innerHTML = `<table><thead><tr><th>Income Head</th><th>Amount</th></tr></thead><tbody>
-        ${Object.entries(ts.income_heads_paise).map(([k,v]) => `<tr><td>${escapeHtml(k.replace('_',' ').toUpperCase())}</td><td><b>${moneySpan(v)}</b></td></tr>`).join('')}
-      </tbody></table>`;
+        const maxTax = Math.max(ts.new_regime.total_tax_paise, ts.old_regime.total_tax_paise, 1);
+        document.getElementById('regime-bars').innerHTML = `
+          <div class="bar-row"><div class="bar-head"><span>New Regime</span><b>${moneySpan(ts.new_regime.total_tax_paise)}</b></div><div class="bar-track"><div class="bar-fill ${ts.recommended_regime==='NEW'?'':'alt'}" style="width:${(ts.new_regime.total_tax_paise/maxTax)*100}%"></div></div></div>
+          <div class="bar-row"><div class="bar-head"><span>Old Regime</span><b>${moneySpan(ts.old_regime.total_tax_paise)}</b></div><div class="bar-track"><div class="bar-fill ${ts.recommended_regime==='OLD'?'':'alt'}" style="width:${(ts.old_regime.total_tax_paise/maxTax)*100}%"></div></div></div>
+          <div class="kpi-sub" style="margin-top:8px;">Source: ${escapeHtml(ts.source_citation)}</div>
+        `;
 
-      document.getElementById('alerts-box').innerHTML = (al.alerts || []).map(a => `
-        <div class="alert-item">
-          <div class="row-actions" style="justify-content:space-between;"><b>${escapeHtml(a.title)}</b><span class="badge ${escapeHtml(a.severity)}">${escapeHtml(a.severity)}</span></div>
-          <div class="kpi-sub">${escapeHtml(a.summary)}</div>
-        </div>`).join('') || '<div class="kpi-sub">No active alerts.</div>';
+        document.getElementById('heads-table').innerHTML = `<table><thead><tr><th>Income Head</th><th>Amount</th></tr></thead><tbody>
+          ${Object.entries(ts.income_heads_paise).map(([k,v]) => `<tr><td>${escapeHtml(humanizeEnum(k))}</td><td><b>${moneySpan(v)}</b></td></tr>`).join('')}
+        </tbody></table>`;
 
-      document.getElementById('advance-tax-box').innerHTML = adv.advance_tax_applicable
-        ? `<table><thead><tr><th>Quarter</th><th>Due</th><th>%</th><th>Shortfall</th></tr></thead><tbody>
-            ${adv.schedule.map(q => `<tr><td>${escapeHtml(q.installment)}</td><td>${escapeHtml(q.due_date)}</td><td>${escapeHtml(q.cumulative_pct)}%</td><td>${moneySpan(q.shortfall_paise)}</td></tr>`).join('')}
-          </tbody></table><div class="kpi-sub" style="margin-top:8px;">Sec 234B est.: ${moneySpan(adv.interest_234b_estimate_paise)}/mo</div>`
-        : '<div class="kpi-sub">Advance tax not applicable (net tax after TDS &lt; ₹10,000).</div>';
+        document.getElementById('alerts-box').innerHTML = (al.alerts || []).map(a => `
+          <div class="alert-item">
+            <div class="row-actions" style="justify-content:space-between;"><b>${formatProseWithPrivacyAndTokens(a.title)}</b><span class="badge ${escapeHtml(a.severity)}">${escapeHtml(humanizeEnum(a.severity))}</span></div>
+            <div class="kpi-sub">${formatProseWithPrivacyAndTokens(a.summary)}</div>
+          </div>`).join('') || '<div class="kpi-sub">No active alerts.</div>';
 
-      document.getElementById('crosswalk-box').innerHTML = `<table><thead><tr><th>1961 Act</th><th>Income-Tax Act 2025</th><th>Category</th><th>Summary</th></tr></thead><tbody>
-        ${Object.values(rs.section_crosswalk).map(c => `<tr><td><b>${escapeHtml(c.act_1961)}</b></td><td style="color:var(--signal-orange);font-weight:600;">${escapeHtml(c.act_2025_ref)}</td><td><span class="badge INFO">${escapeHtml(c.category)}</span></td><td>${escapeHtml(c.summary)}</td></tr>`).join('')}
-      </tbody></table>`;
+        const advExemptNote = adv.advance_tax_exemption_note
+          ? `<div class="kpi-sub">${escapeHtml(adv.advance_tax_exemption_note)}</div>`
+          : '<div class="kpi-sub">Advance tax not applicable (net tax after TDS &le; ₹10,000).</div>';
+        document.getElementById('advance-tax-box').innerHTML = adv.advance_tax_applicable
+          ? `<table><thead><tr><th>Quarter</th><th>Due</th><th>%</th><th>Shortfall</th></tr></thead><tbody>
+              ${adv.schedule.map(q => `<tr><td>${escapeHtml(q.installment)}</td><td>${escapeHtml(q.due_date)}</td><td>${escapeHtml(q.cumulative_pct)}%</td><td>${moneySpan(q.shortfall_paise)}</td></tr>`).join('')}
+            </tbody></table><div class="kpi-sub" style="margin-top:8px;"><span class="mono-tag">Sec 234B</span> (4-mo est.): ${moneySpan(adv.interest_234b_estimate_paise)} · <span class="mono-tag">Sec 234C</span> est.: ${moneySpan(adv.interest_234c_estimate_paise || 0)}</div>`
+          : advExemptNote;
+
+        document.getElementById('crosswalk-box').innerHTML = `<table><thead><tr><th>1961 Act</th><th>Income-Tax Act 2025</th><th>Category</th><th>Summary</th></tr></thead><tbody>
+          ${Object.values(rs.section_crosswalk).map(c => `<tr><td><code class="mono-tag">${escapeHtml(c.act_1961)}</code></td><td><code class="mono-tag" style="color:var(--signal-orange);">${escapeHtml(c.act_2025_ref)}</code></td><td><span class="badge INFO">${escapeHtml(humanizeEnum(c.category))}</span></td><td>${escapeHtml(c.summary)}</td></tr>`).join('')}
+        </tbody></table>`;
+        applyPrivacyMask();
+      } catch (err) {
+        showApiError('Failed to load CA Cockpit: ' + (err?.message || 'API error'));
+      }
     }
 
     async function syncToCfo() {
-      const body = {...cockpitBody(), sync_to_cfo: true};
-      const res = await fetch('/api/v1/internal/ca/tax-summary', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)}).then(r => r.json());
-      document.getElementById('sync-status').textContent = res.cfo_sync && res.cfo_sync.error
-        ? 'CFO server (:3000) offline — computed provision ' + fmt(res.accrued_tax_provision_paise)
-        : 'Synced tax provision ' + fmt(res.accrued_tax_provision_paise) + ' to Vignesh Net Worth.';
+      hideApiError();
+      try {
+        const body = {...cockpitBody(), sync_to_cfo: true};
+        const res = await caFetchJson('/api/v1/internal/ca/tax-summary', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+        if (res.data_source) syncBridgeBadge(res.data_source);
+        document.getElementById('sync-status').innerHTML = res.cfo_sync && res.cfo_sync.error
+          ? 'CFO server (:3000) offline — computed provision ' + moneySpan(res.accrued_tax_provision_paise)
+          : 'Synced tax provision ' + moneySpan(res.accrued_tax_provision_paise) + ' to Vignesh Net Worth.';
+        applyPrivacyMask();
+      } catch (err) {
+        showApiError('Tax provision sync failed: ' + (err?.message || 'API error'));
+      }
     }
 
-    async function exportItrPrefill() {
-      const fy = document.getElementById('fy-select').value;
-      const data = await fetch('/api/v1/ca/itr-prefill?financial_year=' + encodeURIComponent(fy)).then(r => r.json());
-      const el = document.getElementById('itr-preview');
-      el.style.display = 'block';
-      el.textContent = JSON.stringify(data, null, 2);
+    async function openItrPrefillModal() {
+      hideApiError();
+      const modal = document.getElementById('itr-prefill-modal');
+      const pre = document.getElementById('itr-modal-pre');
+      if (pre) pre.textContent = 'Generating ITR Pre-fill draft…';
+      if (modal) modal.classList.add('open');
+      try {
+        const body = cockpitBody();
+        const url = '/api/v1/ca/itr-prefill?financial_year=' + encodeURIComponent(body.financial_year)
+          + '&salary_gross_paise=' + body.salary_gross_paise
+          + '&deduction_80c_other_paise=' + body.deduction_80c_other_paise
+          + '&deduction_80d_self_paise=' + body.deduction_80d_self_paise
+          + '&deduction_80ccd1b_nps_paise=' + body.deduction_80ccd1b_nps_paise
+          + '&form_16_tds_paise=' + body.form_16_tds_paise;
+        const data = await caFetchJson(url);
+        latestItrJsonText = JSON.stringify(data, null, 2);
+        if (pre) pre.textContent = latestItrJsonText;
+      } catch (err) {
+        if (pre) pre.textContent = 'Error: ' + (err?.message || 'Unable to load ITR Pre-fill JSON');
+        showApiError('Unable to load ITR Pre-fill JSON: ' + (err?.message || 'API error'));
+      }
     }
 
-    function askPreset(q) { document.getElementById('chat-input').value = q; sendChat(); }
+    function closeItrPrefillModal() {
+      const modal = document.getElementById('itr-prefill-modal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    function downloadItrPrefillJson() {
+      if (!latestItrJsonText) return;
+      const fySlug = (document.getElementById('fy-select')?.value || 'FY_2026_27').replace(/\s+/g, '_');
+      const blob = new Blob([latestItrJsonText], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'finpilot-itr-prefill-' + fySlug + '.json';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function askPreset(q) {
+      const inp = document.getElementById('chat-input');
+      inp.value = q;
+      onComposerInput(inp);
+      sendChat();
+    }
+
+    const AI_SPARK_SVG = `<svg width="14" height="14" viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M6.2 27.6 L6.2 9.4 L8.0 7.4 L23.8 4.8 L22.0 9.6 L11.4 11.4 L11.4 25.8 L9.6 27.6 Z" fill="currentColor"/><path d="M13.2 15.6 L21.4 14.2 L19.8 18.6 L13.2 19.7 Z" fill="currentColor" opacity="0.58"/><path d="M25.8 3.1 L28.4 5.1 L25.6 7.7 L23.5 5.6 Z" fill="currentColor"/></svg>`;
 
     async function sendChat() {
       const input = document.getElementById('chat-input');
       const q = input.value.trim();
       if (!q) return;
       input.value = '';
+      onComposerInput(input);
+      closePlusMenu();
+
       const log = document.getElementById('chat-log');
-      log.innerHTML += `<div class="msg user">${escapeHtml(q)}</div>`;
-      const body = cockpitBody();
-      const cfg = getLocalAiConfig();
-      const reqPayload = {
-        question: q,
-        financial_year: body.financial_year,
-        salary_gross_paise: body.salary_gross_paise,
-        deduction_80c_other_paise: body.deduction_80c_other_paise,
-        deduction_80d_self_paise: body.deduction_80d_self_paise,
-        history: chatHistory.slice(-6),
-        ...(cfg.enabled && cfg.url ? {local_llm_url: cfg.url, local_llm_model: cfg.model} : {}),
-      };
-      const resp = await fetch('/api/v1/ca/copilot/ask', {
-        method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify(reqPayload),
-      });
-      const data = await resp.json();
-      if (!resp.ok) {
-        log.innerHTML += `<div class="msg ca"><span class="badge HIGH">BLOCKED</span> ${escapeHtml(data.detail)}</div>`;
-        return;
-      }
-      chatHistory.push({role: 'user', content: q});
-      chatHistory.push({role: 'assistant', content: data.answer});
-      const safeAnswer = escapeHtml(data.answer).replace(/\*\*(.*?)\*\*/g, '<b>$1</b>');
-      let extra = `<div class="kpi-sub" style="margin-top:8px;">Source: ${escapeHtml(data.data_source)} · Provider: ${escapeHtml(data.provider_used)} · PII scrubbed: <b>${escapeHtml(data.pii_redactions)}</b></div>`;
-      for (const w of (data.widgets || [])) {
-        if (w.type === 'metric_grid') {
-          extra += `<div class="part7">${w.items.map(i => `<div><b>${escapeHtml(i.label)}</b><span class="money">${escapeHtml(i.value)}</span></div>`).join('')}</div>`;
-        } else if (w.type === 'comparison_bars') {
-          const mx = Math.max(...w.bars.map(b => b.value_paise), 1);
-          extra += w.bars.map(b => `<div class="bar-row"><div class="bar-head"><span>${escapeHtml(b.label)}</span><b class="money">${escapeHtml(b.display)}</b></div><div class="bar-track"><div class="bar-fill" style="width:${(b.value_paise/mx)*100}%"></div></div></div>`).join('');
-        } else if (w.type === 'savings_plan') {
-          extra += `<div class="part7">${w.items.map(i => `<div><span class="badge ${escapeHtml(i.priority)}">${escapeHtml(i.pillar)}</span><b style="margin-top:4px;">${escapeHtml(i.title)}</b><span class="money">${escapeHtml(i.annual_savings)}/yr</span></div>`).join('')}</div>`;
+      const userEl = document.createElement('div');
+      userEl.className = 'gem-turn-user';
+      userEl.textContent = q;
+      log.appendChild(userEl);
+      syncCopilotEmptyState();
+
+      const sendBtn = document.getElementById('copilot-send-btn');
+      if (sendBtn) sendBtn.disabled = true;
+
+      try {
+        const body = cockpitBody();
+        const cfg = getLocalAiConfig();
+        const reqPayload = {
+          question: q,
+          financial_year: body.financial_year,
+          salary_gross_paise: body.salary_gross_paise,
+          deduction_80c_other_paise: body.deduction_80c_other_paise,
+          deduction_80d_self_paise: body.deduction_80d_self_paise,
+          history: chatHistory.slice(-6),
+          ...(cfg.enabled && cfg.url ? {local_llm_url: cfg.url, local_llm_model: cfg.model} : {}),
+        };
+        const resp = await fetch('/api/v1/ca/copilot/ask', {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify(reqPayload),
+        });
+        const data = await resp.json();
+        const aiWrap = document.createElement('div');
+        aiWrap.className = 'gem-turn-ai';
+
+        if (!resp.ok) {
+          aiWrap.innerHTML = `
+            <div class="gem-ai-avatar">${AI_SPARK_SVG}</div>
+            <div class="gem-ai-body">
+              <div class="gem-ai-meta"><span class="badge HIGH">Blocked</span><span>Secret &amp; Credential Guard</span></div>
+              <div class="gem-ai-prose">${escapeHtml(data.detail || 'Request blocked')}</div>
+            </div>`;
+          log.appendChild(aiWrap);
+          aiWrap.scrollIntoView({ behavior: 'smooth', block: 'end' });
+          return;
         }
+
+        if (data.data_source) syncBridgeBadge(data.data_source);
+        chatHistory.push({role: 'user', content: q});
+        chatHistory.push({role: 'assistant', content: data.answer});
+
+        const safeAnswer = formatProseWithPrivacyAndTokens(data.answer);
+        const srcLabel = data.data_source === 'live_cfo' ? 'Live CFO' : 'Demo CFO';
+        const provLabel = String(data.provider_used || 'deterministic').replace(/^./, c => c.toUpperCase());
+
+        let widgetsHtml = '';
+        for (const w of (data.widgets || [])) {
+          if (w.type === 'metric_grid' && Array.isArray(w.items) && w.items.length > 0) {
+            widgetsHtml += `<div class="gem-tonal-grid">${w.items.map(i => `<div class="gem-tonal-tile"><div class="gem-tonal-tile-lbl">${escapeHtml(i.label)}</div><div class="gem-tonal-tile-val">${moneyTextSpan(i.value)}</div></div>`).join('')}</div>`;
+          } else if (w.type === 'comparison_bars' && Array.isArray(w.bars) && w.bars.length > 0) {
+            const mx = Math.max(...w.bars.map(b => b.value_paise), 1);
+            const minVal = Math.min(...w.bars.map(b => b.value_paise));
+            widgetsHtml += `<div class="gem-tonal-bars">${w.bars.map((b, idx) => {
+              const isOptimal = typeof b.is_optimal === 'boolean' ? b.is_optimal : (b.value_paise === minVal && idx === w.bars.findIndex(x => x.value_paise === minVal));
+              return `<div class="bar-row"><div class="bar-head"><span>${escapeHtml(b.label)}</span><b>${moneyTextSpan(b.display)}</b></div><div class="bar-track"><div class="bar-fill ${isOptimal ? '' : 'alt'}" style="width:${(b.value_paise/mx)*100}%"></div></div></div>`;
+            }).join('')}</div>`;
+          } else if (w.type === 'savings_plan' && Array.isArray(w.items) && w.items.length > 0) {
+            widgetsHtml += `<div class="part7">${w.items.map(i => `<div><span class="badge ${escapeHtml(i.priority)}">${escapeHtml(humanizeEnum(i.pillar))}</span><b style="margin-top:6px;">${formatProseWithPrivacyAndTokens(i.title)}</b><div style="margin-top:4px;font-weight:600;color:var(--income);">${moneyTextSpan(i.annual_savings)}/yr</div></div>`).join('')}</div>`;
+          }
+        }
+        if (data.cfo_7part_card && typeof data.cfo_7part_card === 'object' && Object.keys(data.cfo_7part_card).length > 0) {
+          widgetsHtml += `<div class="part7">${Object.entries(data.cfo_7part_card).map(([k,v]) => `<div><b>${escapeHtml(k.replace('_',' '))}</b>${formatProseWithPrivacyAndTokens(v)}</div>`).join('')}</div>`;
+        }
+
+        const promptDrawerHtml = data.scrubbed_prompt_sent
+          ? `<div class="gem-prompt-drawer"><pre>${escapeHtml(data.scrubbed_prompt_sent)}</pre></div>`
+          : '';
+        const promptBtnHtml = data.scrubbed_prompt_sent
+          ? `<button type="button" class="gem-icon-btn" onclick="togglePromptDrawer(this)" aria-expanded="false" title="Inspect Zero-PII prompt sent to AI"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Inspect prompt</span></button>`
+          : '';
+
+        aiWrap.innerHTML = `
+          <div class="gem-ai-avatar">${AI_SPARK_SVG}</div>
+          <div class="gem-ai-body">
+            <div class="gem-ai-meta">
+              <span>${escapeHtml(srcLabel)}</span>
+              <span>·</span>
+              <span>${escapeHtml(provLabel)}</span>
+              <span>·</span>
+              <span>${escapeHtml(data.pii_redactions)} PII scrubbed</span>
+            </div>
+            <div class="gem-ai-prose">${safeAnswer}</div>
+            ${widgetsHtml}
+            <div class="gem-action-bar">
+              <button type="button" class="gem-icon-btn" onclick="copyAssistantReply(this)" data-copy-text="${escapeHtml(data.answer)}" title="Copy response">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <span>Copy</span>
+              </button>
+              ${promptBtnHtml}
+              <button type="button" class="gem-icon-btn" onclick="clearChat()" title="Start a new chat">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+                <span>New chat</span>
+              </button>
+            </div>
+            ${promptDrawerHtml}
+          </div>
+        `;
+        log.appendChild(aiWrap);
+        applyPrivacyMask();
+        aiWrap.scrollIntoView({ behavior: 'smooth', block: 'end' });
+      } finally {
+        if (sendBtn) sendBtn.disabled = false;
       }
-      if (data.cfo_7part_card) {
-        extra += `<div class="part7">${Object.entries(data.cfo_7part_card).map(([k,v]) => `<div><b>${escapeHtml(k.replace('_',' '))}</b>${escapeHtml(v)}</div>`).join('')}</div>`;
-      }
-      if (data.scrubbed_prompt_sent) {
-        extra += `<details class="prompt-inspector"><summary>Inspect exact Zero-PII prompt sent to AI</summary><pre>${escapeHtml(data.scrubbed_prompt_sent)}</pre></details>`;
-      }
-      log.innerHTML += `<div class="msg ca">${safeAnswer}${extra}</div>`;
-      log.scrollTop = log.scrollHeight;
     }
 
     async function runPropertySim() {
-      const payload = {
-        scenario_type: 'REAL_ESTATE_SALE',
-        financial_year: document.getElementById('fy-select').value,
-        property_type: document.getElementById('sim-prop-type').value,
-        purchase_date: document.getElementById('sim-buy-date').value,
-        sale_date: document.getElementById('sim-sell-date').value,
-        cost_basis_paise: Number(document.getElementById('sim-cost').value) * 100,
-        sale_proceeds_paise: Number(document.getElementById('sim-proceeds').value) * 100,
-        sec_54_reinvestment_paise: Number(document.getElementById('sim-54').value) * 100,
-        sec_54ec_bond_paise: Number(document.getElementById('sim-54ec').value) * 100,
-      };
-      const d = await fetch('/api/v1/internal/ca/simulate-impact', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)}).then(r => r.json());
-      document.getElementById('sim-prop-out').innerHTML = `<div class="part7">
-        <div><b>Method</b>${escapeHtml(d.recommended_method)}</div>
-        <div><b>Optimal Tax</b>${moneySpan(d.optimal_tax_paise)}</div>
-        <div><b>12.5% No Index</b>${moneySpan(d.tax_without_indexation_paise)}</div>
-        <div><b>20% Indexed</b>${d.tax_with_indexation_paise != null ? moneySpan(d.tax_with_indexation_paise) : 'N/A'}</div>
-        <div><b>Sec 54EC Applied</b>${moneySpan(d.sec_54ec_exemption_paise)}</div>
-        <div><b>Sec 194-IA TDS</b>${moneySpan(d.tds_194ia_paise)}</div>
-      </div><div class="kpi-sub" style="margin-top:8px;">${escapeHtml(d.notes)}</div>`;
+      hideApiError();
+      try {
+        const payload = {
+          scenario_type: 'REAL_ESTATE_SALE',
+          financial_year: document.getElementById('fy-select').value,
+          property_type: document.getElementById('sim-prop-type').value,
+          purchase_date: document.getElementById('sim-buy-date').value,
+          sale_date: document.getElementById('sim-sell-date').value,
+          cost_basis_paise: Number(document.getElementById('sim-cost').value) * 100,
+          sale_proceeds_paise: Number(document.getElementById('sim-proceeds').value) * 100,
+          sec_54_reinvestment_paise: Number(document.getElementById('sim-54').value) * 100,
+          sec_54ec_bond_paise: Number(document.getElementById('sim-54ec').value) * 100,
+        };
+        const d = await caFetchJson('/api/v1/internal/ca/simulate-impact', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)});
+        document.getElementById('sim-prop-out').innerHTML = `<div class="part7">
+          <div><b>Method</b>${escapeHtml(humanizeEnum(d.recommended_method))}</div>
+          <div><b>Optimal Tax</b>${moneySpan(d.optimal_tax_paise)}</div>
+          <div><b>12.5% No Index</b>${moneySpan(d.tax_without_indexation_paise)}</div>
+          <div><b>20% Indexed</b>${d.tax_with_indexation_paise != null ? moneySpan(d.tax_with_indexation_paise) : 'N/A'}</div>
+          <div><b>Sec 54EC Applied</b>${moneySpan(d.sec_54ec_exemption_paise)}</div>
+          <div><b>Sec 194-IA TDS</b>${moneySpan(d.tds_194ia_paise)}</div>
+        </div><div class="kpi-sub" style="margin-top:8px;">${formatProseWithPrivacyAndTokens(d.notes)}</div>`;
+        applyPrivacyMask();
+      } catch (err) {
+        showApiError('Property simulation failed: ' + (err?.message || 'API error'));
+      }
     }
 
     async function runEquitySim() {
-      const d = await fetch('/api/v1/internal/ca/simulate-impact', {
-        method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({
-          scenario_type:'EQUITY_TRADE',
-          financial_year: document.getElementById('fy-select').value,
-          stcg_111a_paise: Number(document.getElementById('sim-stcg').value) * 100,
-          ltcg_112a_paise: Number(document.getElementById('sim-ltcg').value) * 100,
-        })
-      }).then(r => r.json());
-      document.getElementById('sim-eq-out').innerHTML = `<div class="part7">
-        <div><b>STCG 111A Tax</b>${moneySpan(d.stcg_111a_tax_paise)}</div>
-        <div><b>LTCG 112A Exempt</b>${moneySpan(d.ltcg_112a_exemption_used_paise)}</div>
-        <div><b>LTCG 112A Tax</b>${moneySpan(d.ltcg_112a_tax_paise)}</div>
-        <div><b>Total Special Tax</b>${moneySpan(d.total_special_rate_tax_paise)}</div>
-      </div>`;
+      hideApiError();
+      try {
+        const d = await caFetchJson('/api/v1/internal/ca/simulate-impact', {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({
+            scenario_type:'EQUITY_TRADE',
+            financial_year: document.getElementById('fy-select').value,
+            stcg_111a_paise: Number(document.getElementById('sim-stcg').value) * 100,
+            ltcg_112a_paise: Number(document.getElementById('sim-ltcg').value) * 100,
+          })
+        });
+        document.getElementById('sim-eq-out').innerHTML = `<div class="part7">
+          <div><b>STCG 111A Tax</b>${moneySpan(d.stcg_111a_tax_paise)}</div>
+          <div><b>LTCG 112A Exempt</b>${moneySpan(d.ltcg_112a_exemption_used_paise)}</div>
+          <div><b>LTCG 112A Tax</b>${moneySpan(d.ltcg_112a_tax_paise)}</div>
+          <div><b>Total Special Tax</b>${moneySpan(d.total_special_rate_tax_paise)}</div>
+        </div>`;
+        applyPrivacyMask();
+      } catch (err) {
+        showApiError('Equity simulation failed: ' + (err?.message || 'API error'));
+      }
     }
 
     function tamperForm16() {
@@ -1131,89 +2426,114 @@
     }
 
     async function verifyForm16() {
+      hideApiError();
       try {
         const payload = JSON.parse(document.getElementById('form16-json').value);
-        const d = await fetch('/api/v1/ca/ingestion/verify-tax-doc', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({doc_type:'FORM_16', payload})}).then(r => r.json());
+        const d = await caFetchJson('/api/v1/ca/ingestion/verify-tax-doc', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({doc_type:'FORM_16', payload})});
         document.getElementById('verify-out').innerHTML = `
-          <div style="margin-bottom:8px;">Overall: <span class="badge ${escapeHtml(d.overall_status)}">${escapeHtml(d.overall_status.toUpperCase())}</span> · Accept ${d.accepted_count} · Review ${d.review_count} · Abstain ${d.abstained_count}</div>
+          <div style="margin-bottom:8px;">Overall: <span class="badge ${escapeHtml(d.overall_status)}">${escapeHtml(humanizeEnum(d.overall_status))}</span> · Accept ${d.accepted_count} · Review ${d.review_count} · Abstain ${d.abstained_count}</div>
           <table><thead><tr><th>Field</th><th>Status</th><th>Reason</th></tr></thead><tbody>
-          ${d.decisions.map(x => `<tr><td>${escapeHtml(x.field)}</td><td><span class="badge ${escapeHtml(x.status)}">${escapeHtml(x.status)}</span></td><td>${escapeHtml(x.reasons.join('; '))}</td></tr>`).join('')}
+          ${d.decisions.map(x => `<tr><td><code class="mono-tag">${escapeHtml(x.field)}</code></td><td><span class="badge ${escapeHtml(x.status)}">${escapeHtml(humanizeEnum(x.status))}</span></td><td>${escapeHtml(x.reasons.join('; '))}</td></tr>`).join('')}
           </tbody></table>`;
       } catch (e) {
-        document.getElementById('verify-out').innerHTML = `<span class="badge HIGH">Invalid JSON</span> ${escapeHtml(e.message)}`;
+        document.getElementById('verify-out').innerHTML = `<span class="badge HIGH">Error</span> ${escapeHtml(e.message)}`;
+        showApiError('Form 16 verification error: ' + (e?.message || 'Invalid input'));
       }
     }
 
     function renderParsedStatement(d) {
       document.getElementById('csv-out').innerHTML = `
-        <div class="kpi-sub" style="margin-bottom:8px;">Format: <b>${escapeHtml(d.source_format)}</b> · Parsed: <b>${d.transactions.length}</b> · Duplicates: <b>${d.duplicate_count}</b> · Balance OK: <b>${escapeHtml(d.balance_invariant_ok)}</b></div>
+        <div class="kpi-sub" style="margin-bottom:8px;">Format: <b>${escapeHtml(d.source_format)}</b> · Parsed: <b>${d.transactions.length}</b> · Potential Duplicates: <b>${d.duplicate_count}</b> · Balance OK: <b>${escapeHtml(d.balance_invariant_ok)}</b></div>
         <table><thead><tr><th>Date</th><th>Channel</th><th>Type</th><th>Amount</th><th>Dup</th></tr></thead><tbody>
-        ${d.transactions.map(t => `<tr><td>${escapeHtml(t.transaction_date)}</td><td>${escapeHtml(t.channel)}</td><td>${escapeHtml(t.tx_type)}</td><td>${moneySpan(t.amount_paise)}</td><td>${t.potential_duplicate?'⚠️':'—'}</td></tr>`).join('')}
+        ${d.transactions.map(t => `<tr><td>${escapeHtml(t.transaction_date)}</td><td>${escapeHtml(t.channel)}</td><td>${escapeHtml(t.tx_type)}</td><td>${moneySpan(t.amount_paise)}</td><td>${t.potential_duplicate?'⚠️ Duplicate':'Distinct'}</td></tr>`).join('')}
         </tbody></table>`;
+      applyPrivacyMask();
     }
 
     async function parseCsv() {
-      const d = await fetch('/api/v1/ca/ingestion/parse-statement', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({csv_content: document.getElementById('csv-input').value, account_id:'acc_hdfc'})}).then(r => r.json());
-      renderParsedStatement(d);
+      hideApiError();
+      try {
+        const d = await caFetchJson('/api/v1/ca/ingestion/parse-statement', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({csv_content: document.getElementById('csv-input').value, account_id:'acc_hdfc'})});
+        renderParsedStatement(d);
+      } catch (err) {
+        document.getElementById('csv-out').innerHTML = `<span class="badge HIGH">Error</span> ${escapeHtml(err.message)}`;
+        showApiError('CSV parsing failed: ' + (err?.message || 'API error'));
+      }
     }
 
     async function uploadPdf(input) {
+      hideApiError();
       const file = input.files && input.files[0];
       if (!file) return;
-      const buf = await file.arrayBuffer();
-      const b64 = btoa(String.fromCharCode(...new Uint8Array(buf)));
-      const resp = await fetch('/api/v1/ca/ingestion/parse-pdf', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({pdf_base64: b64, account_id:'acc_pdf'})});
-      const d = await resp.json();
-      if (!resp.ok) {
-        document.getElementById('csv-out').innerHTML = `<span class="badge HIGH">ERROR</span> ${escapeHtml(d.detail)}`;
-        return;
+      try {
+        const buf = await file.arrayBuffer();
+        const b64 = btoa(String.fromCharCode(...new Uint8Array(buf)));
+        const d = await caFetchJson('/api/v1/ca/ingestion/parse-pdf', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({pdf_base64: b64, account_id:'acc_pdf'})});
+        renderParsedStatement(d);
+      } catch (err) {
+        document.getElementById('csv-out').innerHTML = `<span class="badge HIGH">Error</span> ${escapeHtml(err.message)}`;
+        showApiError('PDF upload error: ' + (err?.message || 'API error'));
       }
-      renderParsedStatement(d);
     }
 
     async function proposeRule() {
-      const d = await fetch('/api/v1/ca/rules/propose', {
-        method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({
-          rule_id: document.getElementById('rp-id').value,
-          rule_type: 'LTCG_EXEMPTION',
-          description: 'Proposed rule update from UI',
-          financial_year: document.getElementById('rp-fy').value,
-          assessment_year: document.getElementById('rp-ay').value,
-          effective_date: '2026-04-01',
-          value: Number(document.getElementById('rp-val').value),
-          unit: 'PAISE',
-          source_url: document.getElementById('rp-url').value,
-          source_document: document.getElementById('rp-doc').value,
-          source_publication_date: '2026-03-28',
-          raw_content: document.getElementById('rp-doc').value + ' :: ' + Date.now(),
-          authority_level: 'GAZETTE'
-        })
-      }).then(r => r.json());
-      document.getElementById('rp-out').innerHTML = `
-        <div style="margin-bottom:8px;">Proposal <b>${escapeHtml(d.proposal_id)}</b>: <span class="badge ${d.validation.passed?'accept':'HIGH'}">${d.validation.passed?'PASSED':'BLOCKED'}</span></div>
-        ${d.validation.checks.map(c => `<div class="kpi-sub">${c.passed?'✅':'❌'} <b>${escapeHtml(c.check_name)}:</b> ${escapeHtml(c.message)}</div>`).join('')}`;
-      loadRules();
+      hideApiError();
+      try {
+        const d = await caFetchJson('/api/v1/ca/rules/propose', {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({
+            rule_id: document.getElementById('rp-id').value,
+            rule_type: 'LTCG_EXEMPTION',
+            description: 'Proposed rule update from UI',
+            financial_year: document.getElementById('rp-fy').value,
+            assessment_year: document.getElementById('rp-ay').value,
+            effective_date: '2026-04-01',
+            value: Number(document.getElementById('rp-val').value),
+            unit: 'PAISE',
+            source_url: document.getElementById('rp-url').value,
+            source_document: document.getElementById('rp-doc').value,
+            source_publication_date: '2026-03-28',
+            raw_content: document.getElementById('rp-doc').value + ' :: ' + Date.now(),
+            authority_level: 'GAZETTE'
+          })
+        });
+        document.getElementById('rp-out').innerHTML = `
+          <div style="margin-bottom:8px;">Proposal <code class="mono-tag">${escapeHtml(d.proposal_id)}</code>: <span class="badge ${d.validation.passed?'accept':'HIGH'}">${d.validation.passed?'Passed':'Blocked'}</span></div>
+          ${d.validation.checks.map(c => `<div class="kpi-sub">${c.passed?'✅':'❌'} <b>${escapeHtml(c.check_name)}:</b> ${escapeHtml(c.message)}</div>`).join('')}`;
+        loadRules();
+      } catch (err) {
+        showApiError('Rule proposal validation failed: ' + (err?.message || 'API error'));
+      }
     }
 
     async function approveProposal(pid) {
-      await fetch('/api/v1/ca/rules/' + encodeURIComponent(pid) + '/approve', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({approved_by:'UI-Reviewer'})});
-      loadRules();
+      hideApiError();
+      try {
+        await caFetchJson('/api/v1/ca/rules/' + encodeURIComponent(pid) + '/approve', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({approved_by:'UI-Reviewer'})});
+        loadRules();
+      } catch (err) {
+        showApiError('Rule approval failed: ' + (err?.message || 'API error'));
+      }
     }
 
     async function loadRules() {
-      const [props, audit] = await Promise.all([
-        fetch('/api/v1/ca/rules/proposals').then(r => r.json()),
-        fetch('/api/v1/ca/rules/audit-log').then(r => r.json()),
-      ]);
-      document.getElementById('proposals-out').innerHTML = props.proposals.slice(0, 6).map(p => `
-        <div class="alert-item row-actions" style="justify-content:space-between;">
-          <div><b>${escapeHtml(p.proposal_id)}</b> · ${escapeHtml(p.payload.rule_id)}<div class="kpi-sub">${escapeHtml(p.status)} · ${escapeHtml(p.payload.source_url)}</div></div>
-          ${p.status === 'PENDING_APPROVAL' ? `<button class="btn" onclick="approveProposal('${escapeHtml(p.proposal_id)}')">Approve</button>` : ''}
-        </div>`).join('');
-      document.getElementById('audit-out').innerHTML = `<table><thead><tr><th>Change ID</th><th>Action</th><th>Rule</th><th>New Value</th><th>Source</th><th>Checksum</th></tr></thead><tbody>
-        ${audit.audit_log.map(a => `<tr><td>${escapeHtml(a.change_id)}</td><td><span class="badge ${escapeHtml(a.action)}">${escapeHtml(a.action)}</span></td><td>${escapeHtml(a.rule_id)}</td><td>${escapeHtml(a.new_value)}</td><td>${escapeHtml(a.source_authority)}</td><td><code>${escapeHtml(a.checksum)}</code></td></tr>`).join('')}
-      </tbody></table>`;
+      hideApiError();
+      try {
+        const [props, audit] = await Promise.all([
+          caFetchJson('/api/v1/ca/rules/proposals'),
+          caFetchJson('/api/v1/ca/rules/audit-log'),
+        ]);
+        document.getElementById('proposals-out').innerHTML = props.proposals.slice(0, 6).map(p => `
+          <div class="alert-item row-actions" style="justify-content:space-between;">
+            <div><code class="mono-tag">${escapeHtml(p.proposal_id)}</code> · <b>${escapeHtml(p.payload.rule_id)}</b><div class="kpi-sub">${escapeHtml(humanizeEnum(p.status))} · ${escapeHtml(p.payload.source_url)}</div></div>
+            ${p.status === 'PENDING_APPROVAL' ? `<button class="btn" onclick="approveProposal('${escapeHtml(p.proposal_id)}')">Approve</button>` : ''}
+          </div>`).join('');
+        document.getElementById('audit-out').innerHTML = `<table><thead><tr><th>Change ID</th><th>Action</th><th>Rule</th><th>New Value</th><th>Source</th><th>Checksum</th></tr></thead><tbody>
+          ${audit.audit_log.map(a => `<tr><td><code class="mono-tag">${escapeHtml(a.change_id)}</code></td><td><span class="badge ${escapeHtml(a.action)}">${escapeHtml(humanizeEnum(a.action))}</span></td><td>${escapeHtml(a.rule_id)}</td><td>${escapeHtml(a.new_value)}</td><td>${escapeHtml(a.source_authority)}</td><td><code class="mono-tag">${escapeHtml(a.checksum)}</code></td></tr>`).join('')}
+        </tbody></table>`;
+      } catch (err) {
+        showApiError('Failed to load rules & audit trail: ' + (err?.message || 'API error'));
+      }
     }
 
     loadHealth();

@@ -8634,6 +8634,545 @@
         transform: none !important;
       }
     }
+
+    /* ========================================================================
+       PERSONAL CA & TAX ENGINE SECTION (Strictly Scoped — Dual Theme)
+       ======================================================================== */
+    body.tax-ca-isolated .main-workspace-inner > :not(.tax-ca-section) {
+      display: none !important;
+    }
+    body.tax-ca-isolated .tax-ca-section {
+      margin-top: 4px;
+    }
+    .tax-ca-section {
+      margin-bottom: 24px;
+    }
+    .tax-ca-section .ca-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px 16px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .tax-ca-section .ca-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .tax-ca-section .ca-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: #ECECE7;
+      color: #52565C;
+      letter-spacing: 0.01em;
+    }
+    .tax-ca-section .ca-status-pill.is-live {
+      background: rgba(16, 185, 129, 0.12);
+      color: #047857;
+    }
+    .tax-ca-section .ca-status-pill.is-offline {
+      background: rgba(245, 158, 11, 0.14);
+      color: #B45309;
+    }
+    .tax-ca-section .ca-status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+    .tax-ca-section .ca-controls-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tax-ca-section .ca-fy-select {
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-bright);
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+    }
+    .tax-ca-section .ca-refresh-icon-btn {
+      width: 34px;
+      height: 34px;
+      padding: 0;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+    .tax-ca-section .ca-refresh-icon-btn:hover {
+      border-color: var(--text-dim);
+      color: var(--text-bright);
+    }
+    .tax-ca-section .ca-cta-btn {
+      height: 34px;
+      padding: 0 13px;
+      border-radius: 8px;
+      border: none;
+      background: #FF4F17;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 600;
+      font-family: inherit;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: opacity 0.15s ease, transform 0.12s ease;
+    }
+    .tax-ca-section .ca-cta-btn:hover { opacity: 0.92; }
+    .tax-ca-section .ca-cta-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .tax-ca-section .ca-cockpit-link {
+      height: 34px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 0 14px;
+      border-radius: 8px;
+      border: 1px solid #111113;
+      background: #111113;
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    .tax-ca-section .ca-cockpit-link:hover {
+      background: #27272A;
+      border-color: #27272A;
+      color: #FFFFFF;
+    }
+    .tax-ca-section .ca-panel-footer-link {
+      margin-top: auto;
+      padding-top: 10px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+    .tax-ca-section .ca-panel-footer-link a {
+      color: var(--text-bright);
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: color 0.15s ease;
+    }
+    .tax-ca-section .ca-panel-footer-link a:hover {
+      color: #FF4F17;
+      text-decoration: underline;
+    }
+    .tax-ca-section .ca-cockpit-offline-hint {
+      display: none;
+      font-size: 11px;
+      font-weight: 600;
+      color: #B45309;
+      white-space: nowrap;
+    }
+    .tax-ca-section .ca-cockpit-offline-hint.is-visible { display: inline-flex; align-items: center; }
+    .tax-ca-section .ca-offline-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      background: rgba(245, 158, 11, 0.08);
+      margin-bottom: 16px;
+      font-size: 12px;
+      color: var(--text-bright);
+    }
+    .tax-ca-section .ca-offline-banner.is-visible { display: flex; }
+    .tax-ca-section .ca-offline-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(17, 17, 19, 0.08);
+    }
+    .tax-ca-section .ca-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .tax-ca-section .ca-kpi-card {
+      padding: 16px 18px;
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+      background: #FFFFFF;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .tax-ca-section .ca-kpi-card.is-focal {
+      background: #111113;
+      border-color: #111113;
+      color: #FFFFFF;
+    }
+    .tax-ca-section .ca-kpi-card.is-focal .ca-kpi-label { color: rgba(255, 255, 255, 0.66); }
+    .tax-ca-section .ca-kpi-card.is-focal .ca-kpi-val { color: #FFFFFF; }
+    .tax-ca-section .ca-kpi-card.is-focal .ca-kpi-sub { color: rgba(255, 255, 255, 0.62); }
+    .tax-ca-section .ca-kpi-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+    }
+    .tax-ca-section .ca-kpi-val {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-bright);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tax-ca-section .ca-kpi-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+    .tax-ca-section .ca-workspace-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+    .tax-ca-section .ca-panel {
+      padding: 18px;
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+      background: #FFFFFF;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .tax-ca-section .ca-panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .tax-ca-section .ca-panel-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-bright);
+      letter-spacing: -0.01em;
+    }
+    .tax-ca-section .ca-panel-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+    .tax-ca-section .ca-form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .tax-ca-section .ca-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .tax-ca-section .ca-field label {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+    .tax-ca-section .ca-field input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-subtle, #F8F8F5);
+      color: var(--text-bright);
+      font-size: 13px;
+      font-family: inherit;
+      font-variant-numeric: tabular-nums;
+      box-sizing: border-box;
+    }
+    .tax-ca-section .ca-form-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .tax-ca-section .ca-check-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+    .tax-ca-section .ca-compare-result {
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-subtle, #F8F8F5);
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 14px;
+      font-size: 12px;
+    }
+    .tax-ca-section .ca-compare-metric-label {
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+      font-weight: 600;
+    }
+    .tax-ca-section .ca-compare-metric-val {
+      font-size: 14.5px;
+      font-weight: 700;
+      color: var(--text-bright);
+      font-variant-numeric: tabular-nums;
+      margin-top: 2px;
+    }
+    .tax-ca-section .ca-compare-winner {
+      grid-column: 1 / -1;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .tax-ca-section .ca-seg-tabs {
+      display: inline-flex;
+      background: #ECECE7;
+      padding: 3px;
+      border-radius: 9px;
+      gap: 2px;
+    }
+    .tax-ca-section button.ca-seg-tab {
+      border: none;
+      background: transparent;
+      color: #4B4F56 !important;
+      font-size: 11.5px;
+      font-weight: 600;
+      font-family: inherit;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .tax-ca-section button.ca-seg-tab.is-active {
+      background: #111113 !important;
+      color: #FFFFFF !important;
+    }
+    .tax-ca-section .ca-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 250px;
+      overflow-y: auto;
+    }
+    .tax-ca-section .ca-item-row {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-subtle, #F8F8F5);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .tax-ca-section .ca-item-body {
+      min-width: 0;
+      flex: 1;
+    }
+    .tax-ca-section .ca-item-head {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 3px;
+    }
+    .tax-ca-section .ca-pillar-tag {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: rgba(17, 17, 19, 0.08);
+      color: var(--text-bright);
+    }
+    .tax-ca-section .ca-item-title {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-bright);
+    }
+    .tax-ca-section .ca-item-desc {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.4;
+    }
+    .tax-ca-section .ca-item-amt {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-bright);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .tax-ca-section .ca-copilot-form {
+      display: flex;
+      gap: 8px;
+    }
+    .tax-ca-section .ca-copilot-input {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-subtle, #F8F8F5);
+      color: var(--text-bright);
+      font-size: 12.5px;
+      font-family: inherit;
+    }
+    .tax-ca-section .ca-copilot-reply {
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-subtle, #F8F8F5);
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--text-bright);
+      max-height: 185px;
+      overflow-y: auto;
+    }
+    /* Dark Mode Overrides (Warm Obsidian + Copper-Ember) */
+    [data-theme="dark"] .tax-ca-section .ca-status-pill {
+      background: rgba(255, 232, 210, 0.08);
+      color: rgba(245, 242, 238, 0.72);
+    }
+    [data-theme="dark"] .tax-ca-section .ca-status-pill.is-live {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6EE7B7;
+    }
+    [data-theme="dark"] .tax-ca-section .ca-status-pill.is-offline {
+      background: rgba(245, 158, 11, 0.16);
+      color: #FCD34D;
+    }
+    [data-theme="dark"] .tax-ca-section .ca-kpi-card,
+    [data-theme="dark"] .tax-ca-section .ca-panel {
+      background: linear-gradient(180deg, rgba(32, 26, 22, 0.96) 0%, rgba(18, 15, 13, 0.98) 100%);
+      border-color: rgba(255, 232, 210, 0.09);
+    }
+    [data-theme="dark"] .tax-ca-section .ca-kpi-card.is-focal {
+      background: linear-gradient(145deg, rgba(44, 30, 22, 0.98) 0%, rgba(20, 15, 12, 0.98) 100%);
+      border-color: rgba(255, 138, 76, 0.34);
+    }
+    [data-theme="dark"] .tax-ca-section .ca-cta-btn {
+      background: #FF8E4D;
+      color: #111111;
+    }
+    [data-theme="dark"] .tax-ca-section .ca-refresh-icon-btn {
+      background: rgba(15, 12, 10, 0.78);
+      border-color: rgba(255, 232, 210, 0.12);
+      color: rgba(245, 242, 238, 0.75);
+    }
+    [data-theme="dark"] .tax-ca-section .ca-refresh-icon-btn:hover {
+      border-color: rgba(255, 142, 77, 0.45);
+      color: #FAF7F4;
+    }
+    [data-theme="dark"] .tax-ca-section .ca-fy-select,
+    [data-theme="dark"] .tax-ca-section .ca-field input,
+    [data-theme="dark"] .tax-ca-section .ca-copilot-input,
+    [data-theme="dark"] .tax-ca-section .ca-compare-result,
+    [data-theme="dark"] .tax-ca-section .ca-item-row,
+    [data-theme="dark"] .tax-ca-section .ca-copilot-reply {
+      background: rgba(15, 12, 10, 0.78);
+      border-color: rgba(255, 232, 210, 0.09);
+      color: #F5F2EE;
+    }
+    [data-theme="dark"] .tax-ca-section .ca-cockpit-link {
+      background: #FAF7F4;
+      border-color: #FAF7F4;
+      color: #111111;
+    }
+    [data-theme="dark"] .tax-ca-section .ca-cockpit-link:hover {
+      background: #EAE4DD;
+      border-color: #EAE4DD;
+      color: #111111;
+    }
+    [data-theme="dark"] .tax-ca-section .ca-panel-footer-link a {
+      color: #FAF7F4;
+    }
+    [data-theme="dark"] .tax-ca-section .ca-panel-footer-link a:hover {
+      color: #FF8E4D;
+    }
+    [data-theme="dark"] .tax-ca-section .ca-cockpit-offline-hint {
+      color: #FCD34D;
+    }
+    [data-theme="dark"] .tax-ca-section .ca-seg-tabs {
+      background: rgba(255, 232, 210, 0.07);
+    }
+    [data-theme="dark"] .tax-ca-section button.ca-seg-tab {
+      color: rgba(245, 242, 238, 0.72) !important;
+    }
+    [data-theme="dark"] .tax-ca-section button.ca-seg-tab.is-active {
+      background: #FF8A4C !important;
+      color: #111111 !important;
+    }
+    [data-theme="dark"] .tax-ca-section .ca-pillar-tag {
+      background: rgba(255, 138, 76, 0.16);
+      color: #FDBA8C;
+    }
+    [data-theme="dark"] .tax-ca-section .ca-offline-code {
+      background: rgba(255, 232, 210, 0.1);
+    }
+    @media (max-width: 1024px) {
+      .tax-ca-section .ca-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 860px) {
+      .tax-ca-section .ca-workspace-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .tax-ca-section .ca-kpi-grid,
+      .tax-ca-section .ca-form-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body class="portal-locked">
@@ -9780,6 +10319,16 @@
           </svg>
           <span>Net Worth</span>
         </a>
+
+        <a class="nav-item" id="nav-tax-ca" title="Tax &amp; Personal CA" onclick="scrollToDashboardSection('.tax-ca-section', this, 'Tax & Personal CA')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="9" y1="13" x2="15" y2="13"></line>
+            <line x1="9" y1="17" x2="13" y2="17"></line>
+          </svg>
+          <span>Tax &amp; CA</span>
+        </a>
       </div>
 
       <div class="nav-group nav-group-system">
@@ -10460,6 +11009,143 @@
       <div class="sub-derived-note">
         <span>Zero double-counting • Transfers &amp; asset purchases are net-worth neutral • Read-only balance sheet synthesis</span>
         <span>External tax provision only (statutory tax logic owned by Nidhish CA Engine)</span>
+      </div>
+    </section>
+
+    <!-- 5b. Personal CA & Tax Engine (Nidhish36 Domain Bridge) -->
+    <section class="tax-ca-section glass-card" id="tax-ca-section">
+      <div class="ca-header-row">
+        <div class="ca-title-wrap">
+          <div class="card-title"><span>Tax &amp; Personal CA</span></div>
+          <span class="ca-status-pill" id="ca-status-badge">
+            <span class="ca-status-dot"></span>
+            <span id="ca-status-text">Checking CA Engine…</span>
+          </span>
+        </div>
+        <div class="ca-controls-row">
+          <select class="ca-fy-select" id="ca-fy-select" onchange="loadTaxCaData(true)" aria-label="Financial Year">
+            <option value="FY 2025-26">FY 2025-26 (AY 2026-27)</option>
+            <option value="FY 2026-27" selected>FY 2026-27 (Tax Year 2026-27)</option>
+            <option value="FY 2024-25">FY 2024-25 (AY 2025-26)</option>
+          </select>
+          <button type="button" class="ca-refresh-icon-btn" id="ca-refresh-btn" onclick="loadTaxCaData(true)" aria-label="Refresh tax summary" title="Refresh tax summary">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+            </svg>
+          </button>
+          <button type="button" class="ca-cta-btn" id="ca-sync-provision-btn" onclick="syncCaTaxProvisionToNetWorth()">Sync Tax Provision</button>
+          <a class="ca-cockpit-link" id="ca-cockpit-link" href="http://127.0.0.1:8000" target="_blank" rel="noopener" title="Opens Gains Simulator, AI Copilot &amp; detailed tax breakdown" onclick="return onOpenFullCaClick(event)">Open Full CA ↗</a>
+          <span class="ca-cockpit-offline-hint" id="ca-cockpit-offline-hint">(:8000 offline)</span>
+        </div>
+      </div>
+
+      <div class="ca-offline-banner" id="ca-offline-banner" role="status">
+        <div>
+          <strong>Personal CA Engine is offline.</strong> Start Nidhish's FastAPI service with
+          <code class="ca-offline-code">python -m nidhish.run_server</code> to enable live statutory tax, 6-Pillar savings, and Zero-PII Copilot.
+        </div>
+        <button type="button" class="btn-subtle" style="padding: 5px 10px; font-size: 11.5px;" onclick="loadTaxCaData(true)">Retry Connection</button>
+      </div>
+
+      <div class="ca-kpi-grid">
+        <div class="ca-kpi-card">
+          <div class="ca-kpi-label">Recommended Regime</div>
+          <div class="ca-kpi-val" id="ca-kpi-regime">—</div>
+          <div class="ca-kpi-sub" id="ca-kpi-regime-sub">Awaiting statutory computation</div>
+        </div>
+        <div class="ca-kpi-card is-focal">
+          <div class="ca-kpi-label">Estimated Tax Liability</div>
+          <div class="ca-kpi-val" id="ca-kpi-liability">₹ ••••••</div>
+          <div class="ca-kpi-sub" id="ca-kpi-liability-sub">Optimal regime incl. 4% cess</div>
+        </div>
+        <div class="ca-kpi-card">
+          <div class="ca-kpi-label">Regime Savings</div>
+          <div class="ca-kpi-val" id="ca-kpi-savings">₹ ••••••</div>
+          <div class="ca-kpi-sub" id="ca-kpi-savings-sub">Old vs. New regime delta</div>
+        </div>
+        <div class="ca-kpi-card">
+          <div class="ca-kpi-label">Accrued Tax Provision</div>
+          <div class="ca-kpi-val" id="ca-kpi-provision">₹ ••••••</div>
+          <div class="ca-kpi-sub" id="ca-kpi-provision-sub">Net tax after TDS · Syncable to Net Worth</div>
+        </div>
+      </div>
+
+      <div class="ca-workspace-grid">
+        <div class="ca-panel">
+          <div class="ca-panel-head">
+            <div>
+              <div class="ca-panel-title">Old vs. New Regime Comparator</div>
+              <div class="ca-panel-sub">Deterministic integer-paise slabs, Sec 87A rebate &amp; 4% cess</div>
+            </div>
+          </div>
+          <div class="ca-form-grid">
+            <div class="ca-field">
+              <label for="ca-gross-income">Gross Annual Income (₹)</label>
+              <input type="text" id="ca-gross-income" inputmode="numeric" placeholder="e.g. 1800000" data-default-rupees="1800000" oninput="onCaInputUserEdit(this)" />
+            </div>
+            <div class="ca-field">
+              <label for="ca-old-deductions">Old Regime Deductions (₹)</label>
+              <input type="text" id="ca-old-deductions" inputmode="numeric" placeholder="80C + 80D + HRA" data-default-rupees="175000" oninput="onCaInputUserEdit(this)" />
+            </div>
+          </div>
+          <div class="ca-form-footer">
+            <label class="ca-check-label">
+              <input type="checkbox" id="ca-is-salaried" checked />
+              <span>Salaried (includes Standard Deduction)</span>
+            </label>
+            <button type="button" class="ca-cta-btn" id="ca-compare-btn" onclick="runCaRegimeComparison()">Compare Regimes</button>
+          </div>
+          <div class="ca-compare-result" id="ca-compare-result">
+            <div>
+              <div class="ca-compare-metric-label">New Regime Tax</div>
+              <div class="ca-compare-metric-val" id="ca-cmp-new">—</div>
+            </div>
+            <div>
+              <div class="ca-compare-metric-label">Old Regime Tax</div>
+              <div class="ca-compare-metric-val" id="ca-cmp-old">—</div>
+            </div>
+            <div class="ca-compare-winner" id="ca-cmp-winner">
+              <span>Run comparison to evaluate statutory regimes for the selected FY.</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="ca-panel">
+          <div class="ca-panel-head">
+            <div class="ca-panel-title">CA Intelligence &amp; Savings</div>
+            <div class="ca-seg-tabs" role="tablist">
+              <button type="button" class="ca-seg-tab is-active" data-ca-tab="savings" onclick="switchCaRightTab('savings')">6-Pillar Plan</button>
+              <button type="button" class="ca-seg-tab" data-ca-tab="alerts" onclick="switchCaRightTab('alerts')">Alerts</button>
+              <button type="button" class="ca-seg-tab" data-ca-tab="copilot" onclick="switchCaRightTab('copilot')">Ask CA</button>
+            </div>
+          </div>
+
+          <div id="ca-tab-savings" class="ca-list">
+            <div class="ca-item-desc">Loading ranked savings opportunities…</div>
+          </div>
+          <div id="ca-tab-alerts" class="ca-list" style="display: none;">
+            <div class="ca-item-desc">Loading proactive CA alerts…</div>
+          </div>
+          <div id="ca-tab-copilot" style="display: none; flex-direction: column; gap: 10px;">
+            <form class="ca-copilot-form" onsubmit="event.preventDefault(); askCaCopilot();">
+              <input type="text" class="ca-copilot-input" id="ca-copilot-question" placeholder="Ask about Old vs New regime, Sec 54EC, LTCG harvesting…" />
+              <button type="submit" class="ca-cta-btn" id="ca-copilot-ask-btn">Ask</button>
+            </form>
+            <div class="ca-copilot-reply" id="ca-copilot-reply">
+              Zero-PII deterministic CA Copilot ready. Never enter UPI PINs, OTPs, CVVs, or passwords.
+            </div>
+          </div>
+          <div class="ca-panel-footer-link">
+            <span>Need Capital Gains simulation or AI Q&amp;A?</span>
+            <a id="ca-footer-full-link" href="http://127.0.0.1:8000" target="_blank" rel="noopener" title="Opens Gains Simulator, AI Copilot &amp; detailed tax breakdown" onclick="return onOpenFullCaClick(event)">Open Full CA ↗</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-derived-note">
+        <span>Powered by Nidhish Personal CA Engine (read-only CFO telemetry bridge • integer paise)</span>
+        <span>Informational &amp; educational tax guidance only — does not constitute certified CA or legal advice</span>
       </div>
     </section>
 
@@ -12989,6 +13675,7 @@
       renderLoans();
       renderUnifiedNetWorth();
       renderRecentTransactions();
+      loadTaxCaData();
     } catch (err) {
       showToast('Error loading dashboard: ' + err.message, true);
     }
@@ -13377,8 +14064,8 @@
     }
     const title = showCardBalances ? 'Hide balances across FinPilot' : 'Show balances across FinPilot';
     const iconAndLabel = showCardBalances
-      ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg><span>Hide balances</span>`
-      : `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg><span>Show balances</span>`;
+      ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg><span>Hide balances</span>`
+      : `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg><span>Show balances</span>`;
     document.querySelectorAll('[data-privacy-toggle="true"]').forEach(btn => {
       btn.classList.toggle('active', showCardBalances);
       btn.setAttribute('aria-pressed', showCardBalances ? 'true' : 'false');
@@ -13404,6 +14091,7 @@
     renderProperties();
     renderLoans();
     renderUnifiedNetWorth();
+    renderTaxCaSection();
     renderRecentTransactions();
     if (activePrepaySimLoanId) {
       const prepayEl = document.getElementById('loan-prepay-modal');
@@ -20284,6 +20972,13 @@
 
   function scrollToDashboardSection(selector, navEl, label) {
     setActiveNavItem(navEl, label);
+    if (selector === '.tax-ca-section') {
+      document.body.classList.add('tax-ca-isolated');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      loadTaxCaData(true);
+      return;
+    }
+    document.body.classList.remove('tax-ca-isolated');
     if (selector === 'top') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
@@ -20297,6 +20992,7 @@
   function initStickyBreadcrumbScrollSpy() {
     const sections = [
       { sel: '.transactions-card', navId: 'nav-transactions', label: 'Transactions' },
+      { sel: '.tax-ca-section', navId: 'nav-tax-ca', label: 'Tax & Personal CA' },
       { sel: '.net-worth-section', navId: 'nav-net-worth', label: 'Unified Net Worth' },
       { sel: '.loans-section', navId: 'nav-loans', label: 'Loans & Debt' },
       { sel: '.property-section', navId: 'nav-property', label: 'Real Estate & Plots' },
@@ -20309,6 +21005,7 @@
     ];
     let ticking = false;
     window.addEventListener('scroll', () => {
+      if (document.body.classList.contains('tax-ca-isolated')) return;
       if (ticking) return;
       ticking = true;
       window.requestAnimationFrame(() => {
@@ -21371,6 +22068,435 @@
       const portal = document.getElementById('auth-portal');
       if (portal) portal.classList.remove('is-hidden', 'is-exiting');
       playKeynoteEntrance();
+    }
+  }
+
+  // ========================================================================
+  // PERSONAL CA & TAX ENGINE BRIDGE UI (Nidhish36 Integration)
+  // ========================================================================
+  let caBridgeOnline = false;
+  let caBridgeChecked = false;
+  let caTaxSummaryData = null;
+  let caCompareResultData = null;
+  let caSavingsPlanData = null;
+  let caAlertsData = [];
+  let caActiveRightTab = 'savings';
+  let caCopilotLastReply = null;
+  let caFetchInFlight = null;
+
+  const CA_ENUM_LABELS = {
+    OPTIMIZE_TAX: 'Tax Saving',
+    CAPITAL_GAINS: 'Capital Gains',
+    HOUSE_PROPERTY: 'House Property',
+    BUSINESS_PROFESSION: 'Business / Profession',
+    LAND_PLOT: 'Land / Plot',
+    REDUCE_DEBT: 'Reduce Debt',
+    SAVE: 'Save',
+    INVEST: 'Invest',
+    PROTECT: 'Protect',
+    REACH_GOALS: 'Reach Goals',
+    HIGH: 'High',
+    MEDIUM: 'Medium',
+    INFO: 'Info',
+    WARNING: 'Warning'
+  };
+  function caHumanizeLabel(raw) {
+    const key = String(raw || '').trim().toUpperCase();
+    return CA_ENUM_LABELS[key] || String(raw || '').replace(/_/g, ' ');
+  }
+
+  async function caFetchWithTimeout(url, init = {}, timeoutMs = 6000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      return await fetch(url, { ...init, signal: controller.signal });
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function onOpenFullCaClick(ev) {
+    if (caBridgeChecked && !caBridgeOnline) {
+      if (ev) ev.preventDefault();
+      const banner = document.getElementById('ca-offline-banner');
+      if (banner) {
+        banner.classList.add('is-visible');
+        banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+      showToast('Personal CA (:8000) is offline. Run: python -m nidhish.run_server', true);
+      return false;
+    }
+    return true;
+  }
+
+  function caEscapeHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function caFormatMoney(paise) {
+    if (paise === null || paise === undefined || !Number.isFinite(Number(paise))) return '—';
+    if (!showCardBalances) return '₹ ••••••';
+    const rupees = Math.round(Number(paise)) / 100;
+    return '₹ ' + rupees.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  function onCaInputUserEdit(inputEl) {
+    if (!inputEl) return;
+    delete inputEl.dataset.hiddenMoney;
+    inputEl.dataset.userEdited = 'true';
+  }
+
+  function syncCaMoneyInputsForPrivacy() {
+    const ids = ['ca-gross-income', 'ca-old-deductions'];
+    ids.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el || el.dataset.userEdited === 'true') return;
+      const defVal = el.dataset.defaultRupees || '';
+      if (!showCardBalances) {
+        el.value = '';
+        el.placeholder = 'Hidden (type to override)';
+        el.dataset.hiddenMoney = 'true';
+      } else {
+        el.value = defVal;
+        el.placeholder = id === 'ca-gross-income' ? 'e.g. 1800000' : '80C + 80D + HRA';
+        delete el.dataset.hiddenMoney;
+      }
+    });
+  }
+
+  function getCaSelectedFy() {
+    const sel = document.getElementById('ca-fy-select');
+    return sel ? sel.value : 'FY 2026-27';
+  }
+
+  function parseCaRupeeInputToPaise(inputId) {
+    const el = document.getElementById(inputId);
+    if (!el) return 0;
+    const raw = (el.value || '').replace(/,/g, '').trim();
+    const effectiveStr = raw !== '' ? raw : (el.dataset.defaultRupees || '0');
+    const num = Number(effectiveStr);
+    if (!Number.isFinite(num) || num < 0) return null;
+    return Math.round(num * 100);
+  }
+
+  function switchCaRightTab(tab) {
+    caActiveRightTab = tab;
+    document.querySelectorAll('.tax-ca-section .ca-seg-tab').forEach(btn => {
+      btn.classList.toggle('is-active', btn.dataset.caTab === tab);
+    });
+    const sEl = document.getElementById('ca-tab-savings');
+    const aEl = document.getElementById('ca-tab-alerts');
+    const cEl = document.getElementById('ca-tab-copilot');
+    if (sEl) sEl.style.display = tab === 'savings' ? 'flex' : 'none';
+    if (aEl) aEl.style.display = tab === 'alerts' ? 'flex' : 'none';
+    if (cEl) cEl.style.display = tab === 'copilot' ? 'flex' : 'none';
+  }
+
+  function renderTaxCaSection() {
+    syncCaMoneyInputsForPrivacy();
+
+    const badge = document.getElementById('ca-status-badge');
+    const statusText = document.getElementById('ca-status-text');
+    const offlineBanner = document.getElementById('ca-offline-banner');
+    const offlineHint = document.getElementById('ca-cockpit-offline-hint');
+    const syncBtn = document.getElementById('ca-sync-provision-btn');
+
+    if (badge && statusText) {
+      badge.classList.toggle('is-live', caBridgeOnline);
+      badge.classList.toggle('is-offline', caBridgeChecked && !caBridgeOnline);
+      statusText.textContent = caBridgeOnline
+        ? (caTaxSummaryData?.data_source === 'live_cfo' ? 'Live CA + CFO Bridge' : 'Live CA Engine')
+        : (caBridgeChecked ? 'CA Engine Offline' : 'Checking CA Engine…');
+    }
+    if (offlineBanner) offlineBanner.classList.toggle('is-visible', caBridgeChecked && !caBridgeOnline);
+    if (offlineHint) offlineHint.classList.toggle('is-visible', caBridgeChecked && !caBridgeOnline);
+    if (syncBtn) syncBtn.disabled = !caBridgeOnline;
+
+    const regEl = document.getElementById('ca-kpi-regime');
+    const regSub = document.getElementById('ca-kpi-regime-sub');
+    const liabEl = document.getElementById('ca-kpi-liability');
+    const liabSub = document.getElementById('ca-kpi-liability-sub');
+    const savEl = document.getElementById('ca-kpi-savings');
+    const savSub = document.getElementById('ca-kpi-savings-sub');
+    const provEl = document.getElementById('ca-kpi-provision');
+    const provSub = document.getElementById('ca-kpi-provision-sub');
+
+    if (caTaxSummaryData) {
+      const rec = String(caTaxSummaryData.recommended_regime || 'NEW').toUpperCase();
+      const chosenTax = rec === 'OLD'
+        ? (caTaxSummaryData.old_regime?.total_tax_paise ?? caTaxSummaryData.recommended_tax_paise)
+        : (caTaxSummaryData.new_regime?.total_tax_paise ?? caTaxSummaryData.recommended_tax_paise);
+      if (regEl) regEl.textContent = rec + ' REGIME';
+      if (regSub) regSub.textContent = (caTaxSummaryData.financial_year || getCaSelectedFy()) + ' • Statutory optimal';
+      if (liabEl) liabEl.textContent = caFormatMoney(chosenTax);
+      if (liabSub) liabSub.textContent = 'Includes surcharge & 4% H&E cess';
+      if (savEl) savEl.textContent = caFormatMoney(caTaxSummaryData.tax_savings_paise ?? 0);
+      if (savSub) savSub.textContent = 'Saved vs. alternate regime';
+      const tdsCred = caTaxSummaryData.tds_reconciliation?.verified_tds_credit_paise || 0;
+      if (provEl) provEl.textContent = caFormatMoney(caTaxSummaryData.accrued_tax_provision_paise ?? 0);
+      if (provSub) {
+        if (tdsCred > 0) {
+          provSub.textContent = showCardBalances
+            ? ('After ' + caFormatMoney(tdsCred) + ' TDS · Syncable to Net Worth')
+            : 'After TDS · Syncable to Net Worth';
+        } else {
+          provSub.textContent = 'Net tax after TDS · Syncable to Net Worth';
+        }
+      }
+    } else {
+      if (regEl) regEl.textContent = '—';
+      if (regSub) regSub.textContent = caBridgeChecked ? 'Start Personal CA Engine (:8000) to compute' : 'Awaiting statutory computation';
+      if (liabEl) liabEl.textContent = showCardBalances ? '—' : '₹ ••••••';
+      if (savEl) savEl.textContent = showCardBalances ? '—' : '₹ ••••••';
+      if (provEl) provEl.textContent = showCardBalances ? '—' : '₹ ••••••';
+    }
+
+    // Comparator card
+    const cmpNew = document.getElementById('ca-cmp-new');
+    const cmpOld = document.getElementById('ca-cmp-old');
+    const cmpWin = document.getElementById('ca-cmp-winner');
+    if (caCompareResultData) {
+      if (cmpNew) cmpNew.textContent = caFormatMoney(caCompareResultData.new_regime?.total_tax_paise);
+      if (cmpOld) cmpOld.textContent = caFormatMoney(caCompareResultData.old_regime?.total_tax_paise);
+      if (cmpWin) {
+        const rec = caEscapeHtml(caCompareResultData.recommended_regime || 'NEW');
+        const cite = caEscapeHtml(caCompareResultData.source_citation || caCompareResultData.financial_year || '');
+        const saveTxt = caFormatMoney(caCompareResultData.tax_savings_paise ?? 0);
+        cmpWin.innerHTML = '<span><strong>Recommended: ' + rec + '</strong> · Saves ' + caEscapeHtml(saveTxt) + '</span><span>' + cite + '</span>';
+      }
+    } else {
+      if (cmpNew) cmpNew.textContent = showCardBalances ? '—' : '₹ ••••••';
+      if (cmpOld) cmpOld.textContent = showCardBalances ? '—' : '₹ ••••••';
+    }
+
+    // 6-Pillar Savings Plan list
+    const caMaskText = (txt) => showCardBalances ? String(txt ?? '') : String(txt ?? '').replace(/₹\s?[\d,]+(?:\.\d+)?/g, '₹ ••••••');
+    const savingsEl = document.getElementById('ca-tab-savings');
+    if (savingsEl) {
+      const recs = Array.isArray(caSavingsPlanData?.recommendations)
+        ? caSavingsPlanData.recommendations
+        : (Array.isArray(caSavingsPlanData?.actions) ? caSavingsPlanData.actions : []);
+      if (!caBridgeOnline) {
+        savingsEl.innerHTML = '<div class="ca-item-desc">Start the Personal CA Engine to load your 6-Pillar savings plan.</div>';
+      } else if (recs.length === 0) {
+        savingsEl.innerHTML = '<div class="ca-item-desc">No additional savings optimizations detected for the current profile.</div>';
+      } else {
+        savingsEl.innerHTML = recs.slice(0, 6).map(act => {
+          const pillar = caEscapeHtml(caHumanizeLabel(act.pillar || 'OPTIMIZE_TAX'));
+          const title = caEscapeHtml(caMaskText(act.title || act.action || 'Recommendation'));
+          const desc = caEscapeHtml(caMaskText(act.summary || act.rationale || act.description || ''));
+          const savPaise = act.annual_savings_paise ?? act.estimated_annual_savings_paise;
+          const amt = savPaise != null ? caFormatMoney(savPaise) + '/yr' : '';
+          return '<div class="ca-item-row">'
+            + '<div class="ca-item-body">'
+            + '<div class="ca-item-head"><span class="ca-pillar-tag">' + pillar + '</span><span class="ca-item-title">' + title + '</span></div>'
+            + '<div class="ca-item-desc">' + desc + '</div>'
+            + '</div>'
+            + (amt ? '<div class="ca-item-amt">' + caEscapeHtml(amt) + '</div>' : '')
+            + '</div>';
+        }).join('');
+      }
+    }
+
+    // Proactive Alerts list
+    const alertsEl = document.getElementById('ca-tab-alerts');
+    if (alertsEl) {
+      if (!caBridgeOnline) {
+        alertsEl.innerHTML = '<div class="ca-item-desc">Start the Personal CA Engine to evaluate proactive tax &amp; liquidity alerts.</div>';
+      } else if (!Array.isArray(caAlertsData) || caAlertsData.length === 0) {
+        alertsEl.innerHTML = '<div class="ca-item-desc">No active proactive CA alerts right now.</div>';
+      } else {
+        alertsEl.innerHTML = caAlertsData.slice(0, 6).map(al => {
+          const sev = caEscapeHtml(caHumanizeLabel(al.severity || al.category || 'INFO'));
+          const title = caEscapeHtml(caMaskText(al.title || 'CA Alert'));
+          const desc = caEscapeHtml(caMaskText(al.summary || al.message || al.action || ''));
+          const impact = al.estimated_impact_paise != null ? caFormatMoney(al.estimated_impact_paise) : '';
+          return '<div class="ca-item-row">'
+            + '<div class="ca-item-body">'
+            + '<div class="ca-item-head"><span class="ca-pillar-tag">' + sev + '</span><span class="ca-item-title">' + title + '</span></div>'
+            + '<div class="ca-item-desc">' + desc + '</div>'
+            + '</div>'
+            + (impact ? '<div class="ca-item-amt">' + caEscapeHtml(impact) + '</div>' : '')
+            + '</div>';
+        }).join('');
+      }
+    }
+
+    // Copilot reply
+    const replyEl = document.getElementById('ca-copilot-reply');
+    if (replyEl && caCopilotLastReply) {
+      const cat = String(caCopilotLastReply.question_category || caCopilotLastReply.headline || 'Personal CA Copilot').replace(/_/g, ' ');
+      const provider = caCopilotLastReply.provider_used ? ' · ' + caCopilotLastReply.provider_used : '';
+      const body = caMaskText(caCopilotLastReply.answer || caCopilotLastReply.summary || caCopilotLastReply.recommendation || '');
+      replyEl.innerHTML = '<strong>' + caEscapeHtml(cat + provider) + '</strong><div style="margin-top:4px;">' + caEscapeHtml(body) + '</div>';
+    }
+  }
+
+  async function loadTaxCaData(force = false) {
+    if (!hasEnteredWorkspace && !force) return;
+    if (caFetchInFlight && !force) return caFetchInFlight;
+    const fy = encodeURIComponent(getCaSelectedFy());
+    const grossPaise = parseCaRupeeInputToPaise('ca-gross-income') ?? 0;
+    const dedPaise = parseCaRupeeInputToPaise('ca-old-deductions') ?? 0;
+    const salaryQs = grossPaise > 0 ? '&salary_gross_paise=' + grossPaise : '';
+    const dedQs = dedPaise > 0 ? '&deduction_80c_other_paise=' + Math.min(dedPaise, 15000000) : '';
+    const run = (async () => {
+      try {
+        const [summaryOut, planOut, alertsOut] = await Promise.allSettled([
+          caFetchWithTimeout('/api/v1/internal/ca/tax-summary?financial_year=' + fy + salaryQs),
+          caFetchWithTimeout('/api/v1/ca/savings-plan?financial_year=' + fy + salaryQs + dedQs),
+          caFetchWithTimeout('/api/v1/ca/proactive-alerts?financial_year=' + fy + salaryQs)
+        ]);
+
+        if (summaryOut.status === 'fulfilled') {
+          const parsedSummary = await safeParseJsonResponse(summaryOut.value);
+          if (parsedSummary.ok && parsedSummary.data && !parsedSummary.data.code) {
+            caBridgeOnline = true;
+            caTaxSummaryData = parsedSummary.data;
+            caCompareResultData = {
+              financial_year: parsedSummary.data.financial_year,
+              source_citation: parsedSummary.data.source_citation || parsedSummary.data.financial_year,
+              recommended_regime: parsedSummary.data.recommended_regime,
+              tax_savings_paise: parsedSummary.data.tax_savings_paise,
+              new_regime: parsedSummary.data.new_regime,
+              old_regime: parsedSummary.data.old_regime
+            };
+          } else {
+            caBridgeOnline = false;
+            caTaxSummaryData = null;
+          }
+        } else {
+          caBridgeOnline = false;
+          caTaxSummaryData = null;
+        }
+
+        if (planOut.status === 'fulfilled') {
+          const parsedPlan = await safeParseJsonResponse(planOut.value);
+          caSavingsPlanData = parsedPlan.ok && !parsedPlan.data?.code ? parsedPlan.data : null;
+        } else {
+          caSavingsPlanData = null;
+        }
+
+        if (alertsOut.status === 'fulfilled') {
+          const parsedAlerts = await safeParseJsonResponse(alertsOut.value);
+          caAlertsData = parsedAlerts.ok && Array.isArray(parsedAlerts.data?.alerts) ? parsedAlerts.data.alerts : [];
+        } else {
+          caAlertsData = [];
+        }
+      } catch (e) {
+        caBridgeOnline = false;
+        caTaxSummaryData = null;
+        caSavingsPlanData = null;
+        caAlertsData = [];
+      } finally {
+        caBridgeChecked = true;
+        caFetchInFlight = null;
+        renderTaxCaSection();
+      }
+    })();
+    caFetchInFlight = run;
+    return run;
+  }
+
+  async function runCaRegimeComparison() {
+    const grossPaise = parseCaRupeeInputToPaise('ca-gross-income');
+    const dedPaise = parseCaRupeeInputToPaise('ca-old-deductions');
+    if (grossPaise === null || dedPaise === null) {
+      showToast('Enter valid non-negative rupee amounts for comparison.', true);
+      return;
+    }
+    const isSalaried = Boolean(document.getElementById('ca-is-salaried')?.checked);
+    const btn = document.getElementById('ca-compare-btn');
+    if (btn) btn.disabled = true;
+    try {
+      const res = await fetch('/api/v1/ca/compare-regimes', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          gross_income_paise: grossPaise,
+          old_regime_deductions_paise: dedPaise,
+          is_salaried: isSalaried,
+          financial_year: getCaSelectedFy()
+        })
+      });
+      const parsed = await safeParseJsonResponse(res);
+      if (!parsed.ok) {
+        showToast(parsed.data?.error || parsed.data?.detail || parsed.error || 'Comparison failed', true);
+        return;
+      }
+      caBridgeOnline = true;
+      caCompareResultData = parsed.data;
+      renderTaxCaSection();
+      loadTaxCaData(true);
+    } catch (err) {
+      showToast('Unable to reach Personal CA Engine.', true);
+    } finally {
+      if (btn) btn.disabled = false;
+    }
+  }
+
+  async function syncCaTaxProvisionToNetWorth() {
+    const fy = encodeURIComponent(getCaSelectedFy());
+    const btn = document.getElementById('ca-sync-provision-btn');
+    if (btn) btn.disabled = true;
+    try {
+      const res = await fetch('/api/v1/internal/ca/tax-summary?financial_year=' + fy + '&sync_to_cfo=true');
+      const parsed = await safeParseJsonResponse(res);
+      if (!parsed.ok) {
+        showToast(parsed.data?.error || parsed.error || 'Tax provision sync failed', true);
+        return;
+      }
+      caTaxSummaryData = parsed.data;
+      renderTaxCaSection();
+      const nwRes = await fetch('/api/net-worth');
+      const parsedNw = await safeParseJsonResponse(nwRes);
+      if (parsedNw.ok && parsedNw.data) {
+        unifiedNetWorthReport = parsedNw.data;
+        renderUnifiedNetWorth();
+      }
+      showToast('Synced accrued tax provision to Unified Net Worth.');
+    } catch (err) {
+      showToast('Failed to sync tax provision.', true);
+    } finally {
+      if (btn) btn.disabled = !caBridgeOnline;
+    }
+  }
+
+  async function askCaCopilot() {
+    const input = document.getElementById('ca-copilot-question');
+    const q = (input?.value || '').trim();
+    if (!q) return;
+    const btn = document.getElementById('ca-copilot-ask-btn');
+    const replyEl = document.getElementById('ca-copilot-reply');
+    if (btn) btn.disabled = true;
+    if (replyEl) replyEl.textContent = 'Analyzing with Zero-PII Personal CA Copilot…';
+    try {
+      const res = await fetch('/api/v1/ca/copilot/ask', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          question: q,
+          financial_year: getCaSelectedFy()
+        })
+      });
+      const parsed = await safeParseJsonResponse(res);
+      if (!parsed.ok) {
+        const msg = parsed.data?.detail || parsed.data?.error || parsed.error || 'Request rejected';
+        if (replyEl) replyEl.textContent = msg;
+        return;
+      }
+      caBridgeOnline = true;
+      caCopilotLastReply = parsed.data;
+      renderTaxCaSection();
+    } catch (err) {
+      if (replyEl) replyEl.textContent = 'Personal CA Engine is unreachable.';
+    } finally {
+      if (btn) btn.disabled = false;
     }
   }
 

@@ -4,7 +4,7 @@ from dataclasses import asdict, dataclass
 from datetime import date
 from typing import Any, Optional
 
-from nidhish.tax_engine.rules import DEFAULT_CAPITAL_GAINS_RULES, get_cii, get_rules, rupees
+from nidhish.tax_engine.rules import DEFAULT_CAPITAL_GAINS_RULES, format_inr, get_cii_info, get_rules, rupees
 
 INDEXATION_CUTOFF_DATE = "2024-07-23"
 
@@ -158,8 +158,13 @@ def compute_property_sale_tax(
         buy_fy = date_to_short_fy(purchase_date)
         sale_fy = date_to_short_fy(sale_date)
         try:
-            buy_cii = get_cii(buy_fy)
-            sale_cii = get_cii(sale_fy)
+            buy_cii, buy_prov = get_cii_info(buy_fy)
+            sale_cii, sale_prov = get_cii_info(sale_fy)
+            prov_note = (
+                f" [Provisional/unnotified CII={sale_cii} used for {sale_fy}; verify once CBDT notifies.]"
+                if (buy_prov or sale_prov)
+                else ""
+            )
             base_cost = int(sale.get("basePurchasePricePaise", 0)) + int(sale.get("stampDutyAndRegistrationPaise", 0))
             if base_cost <= 0:
                 base_cost = cost_basis
@@ -167,7 +172,7 @@ def compute_property_sale_tax(
             indexed_imp = 0
             for imp in sale.get("improvements", []):
                 imp_fy = date_to_short_fy(str(imp["expenseDate"]))
-                imp_cii = get_cii(imp_fy)
+                imp_cii, _ = get_cii_info(imp_fy)
                 indexed_imp += round(int(imp["amountPaise"]) * sale_cii / imp_cii)
             indexed_cost = indexed_base + indexed_imp
             indexed_gain = max(0, net_proceeds - indexed_cost)
@@ -176,9 +181,9 @@ def compute_property_sale_tax(
             if tax_with_index < tax_no_index:
                 recommended = "20%_WITH_INDEXATION"
                 optimal_tax = tax_with_index
-                note = f"Pre-July 23, 2024 grandfathering: 20% with CII indexation ({buy_cii}->{sale_cii}) saves ₹{(tax_no_index - tax_with_index) // 100:,}."
+                note = f"Pre-July 23, 2024 grandfathering: 20% with CII indexation ({buy_cii}->{sale_cii}) saves {format_inr(tax_no_index - tax_with_index)}.{prov_note}"
             else:
-                note = f"Pre-July 23, 2024 grandfathering: 12.5% without indexation is lower (saves ₹{(tax_with_index - tax_no_index) // 100:,})."
+                note = f"Pre-July 23, 2024 grandfathering: 12.5% without indexation is lower (saves {format_inr(tax_with_index - tax_no_index)}).{prov_note}"
         except ValueError:
             pass
 

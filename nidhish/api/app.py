@@ -26,6 +26,7 @@ from nidhish.api.schemas import (
 )
 from nidhish.copilot import PersonalCACopilot, ProactiveAlertEngine, SavingsOptimizer, is_loopback_url, probe_local_llm
 from nidhish.ingestion import StatementParser, TaxDocumentVerifier
+from nidhish.ingestion.statement_parser import PdfParserUnavailableError
 from nidhish.integrations import VigneshCFOClient
 from nidhish.rule_updater import ProposedRuleChange, RuleType, SourceAuthorityLevel, VersionedRuleStore
 from nidhish.security import ProhibitedCredentialError
@@ -70,19 +71,52 @@ def create_app(
 
     def _compute_tax_bundle(
         financial_year: str = "FY 2026-27",
-        salary_gross_paise: int = rupees(18_00_000),
-        ded_80c: int = rupees(1_50_000),
-        ded_80d: int = rupees(25_000),
+        salary_gross_paise: Optional[int] = None,
+        ded_80c: Optional[int] = None,
+        ded_80d: Optional[int] = None,
         extra: Optional[FiveHeadIncomeInput] = None,
+        use_sample: bool = False,
+        tds_paise: Optional[int] = None,
+        ded_nps: Optional[int] = None,
+        advance_tax_paid: Optional[int] = None,
     ):
         bundle = cfo.fetch_intelligence_bundle(allow_demo_fallback=True)
-        inp = extra or FiveHeadIncomeInput(
-            salary_gross_paise=salary_gross_paise,
-            deduction_80c_other_paise=ded_80c,
-            deduction_80d_self_paise=ded_80d,
-            form_16_tds_paise=rupees(1_10_000),
-            form_26as_tds_paise=rupees(1_10_000),
-        )
+        # Never silently inject fake ₹18L salary / ₹1.1L TDS when Live CFO is connected.
+        # Sample defaults are used ONLY when explicitly requested (`use_sample=True`)
+        # or in offline `demo_fallback` mode when no explicit values were provided.
+        if extra is not None:
+            inp = extra
+            input_mode = "explicit_input"
+        elif use_sample or (
+            bundle.source == "demo_fallback"
+            and salary_gross_paise is None
+            and ded_80c is None
+            and ded_80d is None
+            and tds_paise is None
+        ):
+            sample_tds = rupees(1_10_000) if tds_paise is None else tds_paise
+            inp = FiveHeadIncomeInput(
+                salary_gross_paise=rupees(18_00_000) if salary_gross_paise is None else salary_gross_paise,
+                deduction_80c_other_paise=rupees(1_50_000) if ded_80c is None else ded_80c,
+                deduction_80d_self_paise=rupees(25_000) if ded_80d is None else ded_80d,
+                deduction_80ccd1b_nps_paise=ded_nps or 0,
+                form_16_tds_paise=sample_tds,
+                form_26as_tds_paise=sample_tds,
+                advance_tax_paid_paise=advance_tax_paid or 0,
+            )
+            input_mode = "demo_sample"
+        else:
+            inp = FiveHeadIncomeInput(
+                salary_gross_paise=salary_gross_paise or 0,
+                deduction_80c_other_paise=ded_80c or 0,
+                deduction_80d_self_paise=ded_80d or 0,
+                deduction_80ccd1b_nps_paise=ded_nps or 0,
+                form_16_tds_paise=tds_paise or 0,
+                form_26as_tds_paise=tds_paise or 0,
+                advance_tax_paid_paise=advance_tax_paid or 0,
+            )
+            input_mode = "live_cfo_inputs"
+
         rep = compute_full_statutory_tax(
             inp,
             deposits_telemetry=bundle.deposits_telemetry,
@@ -92,7 +126,7 @@ def create_app(
             financial_year=financial_year,
             portfolio_overview=bundle.portfolio_overview,
         )
-        return bundle, rep
+        return bundle, rep, input_mode
 
     # --- UI & Health ---
     @app.get("/")
@@ -119,11 +153,20 @@ def create_app(
     @app.get("/api/v1/internal/ca/tax-summary")
     def internal_tax_summary(
         financial_year: str = Query(default="FY 2026-27"),
-        salary_gross_paise: int = Query(default=rupees(18_00_000), ge=0),
+        salary_gross_paise: Optional[int] = Query(default=None, ge=0),
+        form_16_tds_paise: Optional[int] = Query(default=None, ge=0),
+        advance_tax_paid_paise: Optional[int] = Query(default=None, ge=0),
         sync_to_cfo: bool = Query(default=False),
+        use_sample: bool = Query(default=False),
     ) -> dict[str, Any]:
         try:
-            bundle, rep = _compute_tax_bundle(financial_year=financial_year, salary_gross_paise=salary_gross_paise)
+            bundle, rep, input_mode = _compute_tax_bundle(
+                financial_year=financial_year,
+                salary_gross_paise=salary_gross_paise,
+                use_sample=use_sample,
+                tds_paise=form_16_tds_paise,
+                advance_tax_paid=advance_tax_paid_paise,
+            )
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
         cfo_sync_result: Optional[dict[str, Any]] = None
@@ -134,6 +177,7 @@ def create_app(
                 cfo_sync_result = {"synced": False, "error": str(exc)}
         return {
             "data_source": bundle.source,
+            "input_mode": input_mode,
             "cfo_sync": cfo_sync_result,
             **rep.to_dict(),
         }
@@ -155,6 +199,7 @@ def create_app(
             hra_exemption_paise=req.hra_exemption_paise,
             is_salaried=req.is_salaried,
             is_senior_citizen=req.is_senior_citizen,
+            is_super_senior_citizen=req.is_super_senior_citizen,
             parents_senior_citizen=req.parents_senior_citizen,
             form_16_tds_paise=req.form_16_tds_paise,
             form_26as_tds_paise=req.form_26as_tds_paise,
@@ -163,7 +208,7 @@ def create_app(
             self_assessment_tax_paid_paise=req.self_assessment_tax_paid_paise,
         )
         try:
-            bundle, rep = _compute_tax_bundle(financial_year=req.financial_year, extra=inp)
+            bundle, rep, input_mode = _compute_tax_bundle(financial_year=req.financial_year, extra=inp)
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
         sync_res = None
@@ -172,19 +217,32 @@ def create_app(
                 sync_res = cfo.sync_tax_provision(rep.accrued_tax_provision_paise)
             except Exception as exc:
                 sync_res = {"synced": False, "error": str(exc)}
-        return {"data_source": bundle.source, "cfo_sync": sync_res, **rep.to_dict()}
+        return {"data_source": bundle.source, "input_mode": input_mode, "cfo_sync": sync_res, **rep.to_dict()}
 
     @app.post("/api/v1/internal/ca/simulate-impact")
     def simulate_impact(req: SimulateImpactRequest) -> dict[str, Any]:
         if req.scenario_type == "REAL_ESTATE_SALE":
-            p_dt = req.purchase_date or "2022-01-15"
-            s_dt = req.sale_date or "2026-09-10"
-            days = max(0, (date.fromisoformat(s_dt) - date.fromisoformat(p_dt)).days)
+            missing = [
+                name
+                for name, val in (("purchase_date", req.purchase_date), ("sale_date", req.sale_date), ("property_type", req.property_type))
+                if not val
+            ]
+            if missing:
+                raise HTTPException(
+                    status_code=400,
+                    detail=f"Real estate simulation requires {', '.join(missing)} (never defaulted to invented values).",
+                )
+            p_dt = str(req.purchase_date)
+            s_dt = str(req.sale_date)
+            try:
+                days = max(0, (date.fromisoformat(s_dt) - date.fromisoformat(p_dt)).days)
+            except ValueError as exc:
+                raise HTTPException(status_code=400, detail="purchase_date and sale_date must be ISO YYYY-MM-DD.") from exc
             res = compute_property_sale_tax(
                 sale={
                     "propertyId": "api_sim",
                     "propertyName": "Simulated Property",
-                    "propertyType": req.property_type or "LAND_PLOT",
+                    "propertyType": str(req.property_type),
                     "purchaseDate": p_dt,
                     "saleDate": s_dt,
                     "holdingDays": days,
@@ -255,60 +313,113 @@ def create_app(
         return TdsReconciler().reconcile(**req.model_dump()).to_dict()
 
     @app.get("/api/v1/ca/advance-tax-schedule")
-    def api_advance_tax(financial_year: str = Query(default="FY 2026-27")) -> dict[str, Any]:
-        try:
-            bundle, rep = _compute_tax_bundle(financial_year=financial_year)
-        except ValueError as exc:
-            raise HTTPException(status_code=400, detail=str(exc)) from exc
-        return {
-            "data_source": bundle.source,
-            "financial_year": rep.financial_year,
-            "advance_tax_applicable": rep.advance_tax_applicable,
-            "net_tax_payable_paise": rep.net_tax_payable_paise,
-            "interest_234b_estimate_paise": rep.interest_234b_estimate_paise,
-            "schedule": [i.to_dict() for i in rep.advance_tax_schedule],
-        }
-
-    @app.get("/api/v1/ca/proactive-alerts")
-    def api_proactive_alerts(financial_year: str = Query(default="FY 2026-27")) -> dict[str, Any]:
-        try:
-            bundle, rep = _compute_tax_bundle(financial_year=financial_year)
-        except ValueError as exc:
-            raise HTTPException(status_code=400, detail=str(exc)) from exc
-        alerts = alert_engine.evaluate(bundle, rep)
-        return {"data_source": bundle.source, "alerts": [a.to_dict() for a in alerts]}
-
-    @app.get("/api/v1/ca/savings-plan")
-    def api_savings_plan(
+    def api_advance_tax(
         financial_year: str = Query(default="FY 2026-27"),
-        salary_gross_paise: int = Query(default=rupees(18_00_000), ge=0),
-        deduction_80c_other_paise: int = Query(default=rupees(1_50_000), ge=0),
-        deduction_80d_self_paise: int = Query(default=rupees(25_000), ge=0),
+        salary_gross_paise: Optional[int] = Query(default=None, ge=0),
+        deduction_80c_other_paise: Optional[int] = Query(default=None, ge=0),
+        deduction_80d_self_paise: Optional[int] = Query(default=None, ge=0),
+        deduction_80ccd1b_nps_paise: Optional[int] = Query(default=None, ge=0),
+        form_16_tds_paise: Optional[int] = Query(default=None, ge=0),
+        advance_tax_paid_paise: Optional[int] = Query(default=None, ge=0),
     ) -> dict[str, Any]:
         try:
-            bundle, rep = _compute_tax_bundle(
+            bundle, rep, input_mode = _compute_tax_bundle(
                 financial_year=financial_year,
                 salary_gross_paise=salary_gross_paise,
                 ded_80c=deduction_80c_other_paise,
                 ded_80d=deduction_80d_self_paise,
+                ded_nps=deduction_80ccd1b_nps_paise,
+                tds_paise=form_16_tds_paise,
+                advance_tax_paid=advance_tax_paid_paise,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        return {
+            "data_source": bundle.source,
+            "input_mode": input_mode,
+            "financial_year": rep.financial_year,
+            "advance_tax_applicable": rep.advance_tax_applicable,
+            "advance_tax_exemption_note": rep.advance_tax_exemption_note,
+            "net_tax_payable_paise": rep.net_tax_payable_paise,
+            "interest_234b_estimate_paise": rep.interest_234b_estimate_paise,
+            "interest_234c_estimate_paise": rep.interest_234c_estimate_paise,
+            "schedule": [i.to_dict() for i in rep.advance_tax_schedule],
+        }
+
+    @app.get("/api/v1/ca/proactive-alerts")
+    def api_proactive_alerts(
+        financial_year: str = Query(default="FY 2026-27"),
+        salary_gross_paise: Optional[int] = Query(default=None, ge=0),
+        deduction_80c_other_paise: Optional[int] = Query(default=None, ge=0),
+        deduction_80d_self_paise: Optional[int] = Query(default=None, ge=0),
+        deduction_80ccd1b_nps_paise: Optional[int] = Query(default=None, ge=0),
+        form_16_tds_paise: Optional[int] = Query(default=None, ge=0),
+        advance_tax_paid_paise: Optional[int] = Query(default=None, ge=0),
+    ) -> dict[str, Any]:
+        try:
+            bundle, rep, input_mode = _compute_tax_bundle(
+                financial_year=financial_year,
+                salary_gross_paise=salary_gross_paise,
+                ded_80c=deduction_80c_other_paise,
+                ded_80d=deduction_80d_self_paise,
+                ded_nps=deduction_80ccd1b_nps_paise,
+                tds_paise=form_16_tds_paise,
+                advance_tax_paid=advance_tax_paid_paise,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+        alerts = alert_engine.evaluate(bundle, rep)
+        return {"data_source": bundle.source, "input_mode": input_mode, "alerts": [a.to_dict() for a in alerts]}
+
+    @app.get("/api/v1/ca/savings-plan")
+    def api_savings_plan(
+        financial_year: str = Query(default="FY 2026-27"),
+        salary_gross_paise: Optional[int] = Query(default=None, ge=0),
+        deduction_80c_other_paise: Optional[int] = Query(default=None, ge=0),
+        deduction_80d_self_paise: Optional[int] = Query(default=None, ge=0),
+        deduction_80ccd1b_nps_paise: Optional[int] = Query(default=None, ge=0),
+        form_16_tds_paise: Optional[int] = Query(default=None, ge=0),
+        advance_tax_paid_paise: Optional[int] = Query(default=None, ge=0),
+    ) -> dict[str, Any]:
+        try:
+            bundle, rep, input_mode = _compute_tax_bundle(
+                financial_year=financial_year,
+                salary_gross_paise=salary_gross_paise,
+                ded_80c=deduction_80c_other_paise,
+                ded_80d=deduction_80d_self_paise,
+                ded_nps=deduction_80ccd1b_nps_paise,
+                tds_paise=form_16_tds_paise,
+                advance_tax_paid=advance_tax_paid_paise,
             )
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
         plan = savings_optimizer.build_plan(bundle, rep)
-        return {"data_source": bundle.source, **plan.to_dict()}
+        return {"data_source": bundle.source, "input_mode": input_mode, **plan.to_dict()}
 
     @app.get("/api/v1/ca/copilot/dossier")
     def api_copilot_dossier(
         financial_year: str = Query(default="FY 2026-27"),
-        salary_gross_paise: int = Query(default=rupees(18_00_000), ge=0),
+        salary_gross_paise: Optional[int] = Query(default=None, ge=0),
+        deduction_80c_other_paise: Optional[int] = Query(default=None, ge=0),
+        deduction_80d_self_paise: Optional[int] = Query(default=None, ge=0),
+        deduction_80ccd1b_nps_paise: Optional[int] = Query(default=None, ge=0),
+        form_16_tds_paise: Optional[int] = Query(default=None, ge=0),
     ) -> dict[str, Any]:
         try:
-            bundle, rep = _compute_tax_bundle(financial_year=financial_year, salary_gross_paise=salary_gross_paise)
+            bundle, rep, input_mode = _compute_tax_bundle(
+                financial_year=financial_year,
+                salary_gross_paise=salary_gross_paise,
+                ded_80c=deduction_80c_other_paise,
+                ded_80d=deduction_80d_self_paise,
+                ded_nps=deduction_80ccd1b_nps_paise,
+                tds_paise=form_16_tds_paise,
+            )
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
         plan = savings_optimizer.build_plan(bundle, rep)
         return {
             "data_source": bundle.source,
+            "input_mode": input_mode,
             "dossier": plan.scrubbed_prompt_dossier,
             "total_potential_annual_savings_paise": plan.total_potential_annual_savings_paise,
             "pii_redactions": plan.pii_redactions,
@@ -324,9 +435,23 @@ def create_app(
         return probe_local_llm(base_url=base_url)
 
     @app.get("/api/v1/ca/itr-prefill")
-    def api_itr_prefill(financial_year: str = Query(default="FY 2026-27")) -> dict[str, Any]:
+    def api_itr_prefill(
+        financial_year: str = Query(default="FY 2026-27"),
+        salary_gross_paise: Optional[int] = Query(default=None, ge=0),
+        deduction_80c_other_paise: Optional[int] = Query(default=None, ge=0),
+        deduction_80d_self_paise: Optional[int] = Query(default=None, ge=0),
+        deduction_80ccd1b_nps_paise: Optional[int] = Query(default=None, ge=0),
+        form_16_tds_paise: Optional[int] = Query(default=None, ge=0),
+    ) -> dict[str, Any]:
         try:
-            _, rep = _compute_tax_bundle(financial_year=financial_year)
+            _, rep, _ = _compute_tax_bundle(
+                financial_year=financial_year,
+                salary_gross_paise=salary_gross_paise,
+                ded_80c=deduction_80c_other_paise,
+                ded_80d=deduction_80d_self_paise,
+                ded_nps=deduction_80ccd1b_nps_paise,
+                tds_paise=form_16_tds_paise,
+            )
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
         return rep.to_itr_prefill_json()
@@ -400,7 +525,10 @@ def create_app(
             raise HTTPException(status_code=400, detail=f"Invalid base64 PDF payload: {exc}") from exc
         if not pdf_bytes.startswith(b"%PDF"):
             raise HTTPException(status_code=400, detail="Payload is not a valid PDF document.")
-        return stmt_parser.parse_pdf_bytes(pdf_bytes, account_id=req.account_id).to_dict()
+        try:
+            return stmt_parser.parse_pdf_bytes(pdf_bytes, account_id=req.account_id).to_dict()
+        except PdfParserUnavailableError as exc:
+            raise HTTPException(status_code=501, detail=str(exc)) from exc
 
     @app.post("/api/v1/ca/ingestion/verify-tax-doc")
     def api_verify_tax_doc(req: VerifyTaxDocRequest) -> dict[str, Any]:
@@ -408,17 +536,30 @@ def create_app(
         doc["doc_type"] = req.doc_type
         return doc_verifier.verify_form_16(doc).to_dict()
 
+    def _build_copilot_income_input(req: CopilotAskRequest) -> Optional[FiveHeadIncomeInput]:
+        if (
+            req.salary_gross_paise is None
+            and req.deduction_80c_other_paise is None
+            and req.deduction_80d_self_paise is None
+            and req.form_16_tds_paise == 0
+            and req.form_26as_tds_paise == 0
+        ):
+            return None
+        return FiveHeadIncomeInput(
+            salary_gross_paise=req.salary_gross_paise or 0,
+            deduction_80c_other_paise=req.deduction_80c_other_paise or 0,
+            deduction_80d_self_paise=req.deduction_80d_self_paise or 0,
+            form_16_tds_paise=req.form_16_tds_paise,
+            form_26as_tds_paise=req.form_26as_tds_paise,
+        )
+
     # --- Zero-PII AI Copilot APIs ---
     @app.post("/api/v1/ca/copilot/ask")
     def api_copilot_ask(req: CopilotAskRequest) -> dict[str, Any]:
         try:
             res = copilot.ask(
                 question=req.question,
-                income_input=FiveHeadIncomeInput(
-                    salary_gross_paise=req.salary_gross_paise,
-                    deduction_80c_other_paise=req.deduction_80c_other_paise,
-                    deduction_80d_self_paise=req.deduction_80d_self_paise,
-                ),
+                income_input=_build_copilot_income_input(req),
                 financial_year=req.financial_year,
                 extra_names=tuple(req.extra_names),
                 history=req.history,
@@ -434,11 +575,7 @@ def create_app(
         try:
             res = copilot.ask(
                 question=req.question,
-                income_input=FiveHeadIncomeInput(
-                    salary_gross_paise=req.salary_gross_paise,
-                    deduction_80c_other_paise=req.deduction_80c_other_paise,
-                    deduction_80d_self_paise=req.deduction_80d_self_paise,
-                ),
+                income_input=_build_copilot_income_input(req),
                 financial_year=req.financial_year,
                 extra_names=tuple(req.extra_names),
                 history=req.history,

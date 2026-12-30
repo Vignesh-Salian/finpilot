@@ -9,24 +9,8 @@ from nidhish.integrations.cfo_client import (
     extract_cash_flow_totals,
 )
 from nidhish.security.pii_scrubber import PIIScrubber
-from nidhish.tax_engine.rules import rupees
+from nidhish.tax_engine.rules import format_inr as _fmt_inr, rupees
 from nidhish.tax_engine.statutory_engine import StatutoryTaxReport
-
-
-def _fmt_inr(paise: int) -> str:
-    sign = "-" if paise < 0 else ""
-    s = str(abs(paise) // 100)
-    if len(s) > 3:
-        last3 = s[-3:]
-        rest = s[:-3]
-        groups: list[str] = []
-        while len(rest) > 2:
-            groups.insert(0, rest[-2:])
-            rest = rest[:-2]
-        if rest:
-            groups.insert(0, rest)
-        s = ",".join(groups) + "," + last3
-    return f"{sign}₹{s}"
 
 
 @dataclass(frozen=True)
@@ -390,8 +374,11 @@ class SavingsOptimizer:
                     )
                 )
 
-        if tax_report.advance_tax_applicable and tax_report.interest_234b_estimate_paise > 0:
-            annual_int_risk = tax_report.interest_234b_estimate_paise * 12
+        int_234b = tax_report.interest_234b_estimate_paise
+        int_234c = tax_report.interest_234c_estimate_paise
+        if tax_report.advance_tax_applicable and (int_234b + int_234c) > 0:
+            # One-time FY exposure (Sec 234B 4-month estimate + Sec 234C quarterly deferment) — NOT a monthly figure.
+            total_int_risk = int_234b + int_234c
             recs.append(
                 SavingsRecommendation(
                     rec_id="tax_advance_tax_penalty",
@@ -399,17 +386,18 @@ class SavingsOptimizer:
                     priority="HIGH",
                     title="Avoid Sec 234B/234C Advance Tax Penalty Interest",
                     summary=(
-                        f"Net tax payable ({_fmt_inr(tax_report.net_tax_payable_paise)}) exceeds ₹10,000. "
-                        f"Paying on schedule saves ~{_fmt_inr(tax_report.interest_234b_estimate_paise)}/mo."
+                        f"Net tax after TDS ({_fmt_inr(tax_report.net_tax_payable_paise)}) exceeds ₹10,000. "
+                        f"Paying advance tax on schedule avoids ~{_fmt_inr(int_234b)} Sec 234B + "
+                        f"{_fmt_inr(int_234c)} Sec 234C interest."
                     ),
-                    annual_savings_paise=annual_int_risk,
+                    annual_savings_paise=total_int_risk,
                     action_steps=("Pay quarterly advance tax by Jun 15 / Sep 15 / Dec 15 / Mar 15.",),
                     cfo_7part_card={
                         "what": f"Schedule advance tax installments for {_fmt_inr(tax_report.net_tax_payable_paise)}.",
-                        "why": "Avoids statutory 1%/month penalty interest on unpaid assessed tax.",
+                        "why": "Avoids statutory 1%/month interest on unpaid assessed tax (after TDS/TCS).",
                         "data": f"Verified TDS credit {_fmt_inr(tax_report.tds_reconciliation.verified_tds_credit_paise)}.",
-                        "assumptions": "Assumes full-year delay if left unpaid.",
-                        "estimated_impact": f"Avoids ~{_fmt_inr(tax_report.interest_234b_estimate_paise)}/mo penalty.",
+                        "assumptions": "Sec 234B: 4 months (Apr–Jul filing); Sec 234C: quarterly deferment; Rule 119A ₹100 rounding.",
+                        "estimated_impact": f"Avoids ~{_fmt_inr(total_int_risk)} one-time interest this FY.",
                         "risks": "Overpayment awaits refund after ITR processing.",
                         "tax_rules": "Sections 208, 234B & 234C.",
                     },

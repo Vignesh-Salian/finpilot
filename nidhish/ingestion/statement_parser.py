@@ -3,10 +3,15 @@ from __future__ import annotations
 import csv
 from dataclasses import asdict, dataclass
 from datetime import datetime
+from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 import hashlib
 import io
 import re
 from typing import Optional
+
+
+class PdfParserUnavailableError(RuntimeError):
+    """Raised when neither optional pdfplumber nor pypdf is installed."""
 
 _AMOUNT_CLEAN_RE = re.compile(r"[^\d.-]")
 _DATE_FORMATS = ("%Y-%m-%d", "%d-%m-%Y", "%d/%m/%Y", "%d-%b-%Y", "%d %b %Y")
@@ -59,11 +64,16 @@ def _to_iso_date(raw: str) -> str:
     raise ValueError(f"Unrecognized date format: {raw!r}")
 
 
-def _to_paise(raw: str) -> int:
+def _to_paise(raw: str, *, allow_negative: bool = False) -> int:
     cleaned = _AMOUNT_CLEAN_RE.sub("", (raw or "").strip())
-    if not cleaned or cleaned in ("-", "."):
+    if not cleaned or cleaned in ("-", ".", "-."):
         return 0
-    return abs(round(float(cleaned) * 100))
+    try:
+        dec = Decimal(cleaned) * Decimal(100)
+        paise = int(dec.quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+    except InvalidOperation:
+        return 0
+    return paise if allow_negative else abs(paise)
 
 
 def _detect_channel(narration: str) -> str:
@@ -114,12 +124,17 @@ class StatementParser:
                 amount_p, tx_type = credit_p, "CREDIT"
             elif amount_str:
                 amount_p = _to_paise(amount_str)
-                tx_type = "CREDIT" if ("CR" in type_str or "CRED" in type_str or not amount_str.strip().startswith("-")) else "DEBIT"
+                if "DR" in type_str or "DEB" in type_str or "WITHDRAW" in type_str:
+                    tx_type = "DEBIT"
+                elif "CR" in type_str or "CRED" in type_str or "DEPOSIT" in type_str:
+                    tx_type = "CREDIT"
+                else:
+                    tx_type = "DEBIT" if amount_str.strip().startswith("-") else "CREDIT"
             else:
                 continue
 
             bal_str = norm.get("balance") or norm.get("closing balance") or ""
-            bal_p = _to_paise(bal_str) if bal_str else None
+            bal_p = _to_paise(bal_str, allow_negative=True) if bal_str else None
             fp = compute_dedup_fingerprint(account_id, iso_date, amount_p, narration)
             is_dup = fp in seen
             seen[fp] = seen.get(fp, 0) + 1
@@ -154,19 +169,33 @@ class StatementParser:
         """Parse bank statement PDF strictly in-memory without writing to disk."""
         extracted_text = ""
         warnings: list[str] = []
+        has_pdfplumber = False
+        has_pypdf = False
         try:
             import pdfplumber
-
+            has_pdfplumber = True
             with pdfplumber.open(io.BytesIO(content)) as pdf:
                 extracted_text = "\n".join((page.extract_text() or "") for page in pdf.pages)
-        except Exception:
+        except ModuleNotFoundError:
+            pass
+        except Exception as exc:
+            warnings.append(f"pdfplumber extraction error: {exc}")
+
+        if not has_pdfplumber:
             try:
                 from pypdf import PdfReader
-
+                has_pypdf = True
                 reader = PdfReader(io.BytesIO(content))
                 extracted_text = "\n".join((p.extract_text() or "") for p in reader.pages)
+            except ModuleNotFoundError:
+                pass
             except Exception as exc:
-                warnings.append(f"PDF extraction failed: {exc}")
+                warnings.append(f"pypdf extraction error: {exc}")
+
+        if not has_pdfplumber and not has_pypdf:
+            raise PdfParserUnavailableError(
+                "Optional PDF parser (pypdf or pdfplumber) is not installed. Install via: pip install pypdf pdfplumber"
+            )
 
         txs: list[ParsedTransaction] = []
         seen: set[str] = set()
