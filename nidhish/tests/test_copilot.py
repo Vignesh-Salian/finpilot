@@ -68,6 +68,45 @@ class TestCopilot(unittest.TestCase):
                 local_llm_url="https://evil.example.com/v1",
             )
 
+    def test_casual_and_unmatched_inputs_do_not_dump_ltcg_cards(self):
+        cases = [
+            ("hi", "GENERAL_CHAT"),
+            ("i am feeling sleepy now", "GENERAL_CHAT"),
+            ("let me sleep", "GENERAL_CHAT"),
+            ("thanks", "GENERAL_CHAT"),
+            ("random unrelated text", "OUT_OF_SCOPE"),
+        ]
+        for prompt, expected_cat in cases:
+            res = self.copilot.ask(prompt, bundle=self.bundle)
+            self.assertEqual(res.question_category, expected_cat, msg=f"prompt={prompt!r}")
+            self.assertEqual(res.provider_used, "deterministic")
+            self.assertIsNone(res.cfo_7part_card, msg=f"Unexpected 7-part card for {prompt!r}")
+            self.assertEqual(res.widgets, [], msg=f"Unexpected widgets for {prompt!r}")
+            self.assertEqual(res.citations, [], msg=f"Unexpected citations for {prompt!r}")
+            low = res.answer.lower()
+            self.assertNotIn("112a", low, msg=f"Leaked Sec 112A fallback for {prompt!r}")
+            self.assertNotIn("ltcg", low, msg=f"Leaked LTCG fallback for {prompt!r}")
+            self.assertNotIn("harvest", low, msg=f"Leaked harvest fallback for {prompt!r}")
+            self.assertIn("connect ai", low)
+
+    def test_all_11_deterministic_financial_prompts_still_route_cleanly(self):
+        expected = [
+            ("What is my true post-tax net worth today?", "BALANCE_SHEET_AND_NET_WORTH"),
+            ("Which tax regime is better for me, old or new?", "STATUTORY_TAX_AND_REGIME"),
+            ("Where can I save money this year?", "SAVINGS_OPTIMIZER_6_PILLARS"),
+            ("If I bought at 30L and sell my plot for 80L with 54EC bonds, how much tax?", "REAL_ESTATE_CAPITAL_GAINS"),
+            ("Should I prepay my high-interest loan or keep my FD?", "PREPAY_VS_INVEST_AND_DEBT"),
+            ("What are my biggest spending leaks and subscriptions?", "CASH_FLOW_AND_LEAKS"),
+            ("How much advance tax do I owe this quarter to avoid 234B interest?", "STATUTORY_TAX_AND_REGIME"),
+            ("Do I have any TDS mismatch between Form 16, 26AS, and AIS?", "STATUTORY_TAX_AND_REGIME"),
+            ("How much tax-free LTCG under 112A can I harvest before March 31?", "STATUTORY_TAX_AND_REGIME"),
+            ("Is my emergency fund runway healthy or do I hold idle cash?", "SAVINGS_OPTIMIZER_6_PILLARS"),
+            ("What is the single highest-impact financial move I should make next?", "NEXT_BEST_ACTION"),
+        ]
+        for prompt, expected_cat in expected:
+            res = self.copilot.ask(prompt, bundle=self.bundle)
+            self.assertEqual(res.question_category, expected_cat, msg=f"prompt={prompt!r}")
+
 
 if __name__ == "__main__":
     unittest.main()

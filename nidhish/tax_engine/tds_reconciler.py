@@ -3,6 +3,8 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 from typing import Any
 
+from nidhish.tax_engine.rules import format_inr
+
 
 @dataclass(frozen=True)
 class TdsMismatch:
@@ -65,8 +67,8 @@ class TdsReconciler:
                     diff_paise=diff,
                     severity="HIGH" if abs(diff) >= 500_000 else "WARNING",
                     message=(
-                        f"Combined Form 16/16A/194-IA TDS (₹{claimed_forms // 100:,}) differs from "
-                        f"Form 26AS (₹{form_26as_tds_paise // 100:,}) by ₹{abs(diff) // 100:,}."
+                        f"Combined Form 16/16A/194-IA TDS ({format_inr(claimed_forms)}) differs from "
+                        f"Form 26AS ({format_inr(form_26as_tds_paise)}) by {format_inr(abs(diff))}."
                     ),
                 )
             )
@@ -82,8 +84,8 @@ class TdsReconciler:
                         diff_paise=diff_ais,
                         severity="WARNING",
                         message=(
-                            f"AIS TDS (₹{ais_reported_tds_paise // 100:,}) differs from "
-                            f"Form 26AS (₹{form_26as_tds_paise // 100:,}) by ₹{abs(diff_ais) // 100:,}."
+                            f"AIS TDS ({format_inr(ais_reported_tds_paise)}) differs from "
+                            f"Form 26AS ({format_inr(form_26as_tds_paise)}) by {format_inr(abs(diff_ais))}."
                         ),
                     )
                 )

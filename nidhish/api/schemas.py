@@ -13,23 +13,24 @@ class CompareRegimesRequest(BaseModel):
 
 
 class TaxSummaryRequest(BaseModel):
-    salary_gross_paise: int = Field(default=180_000_000, ge=0)
+    salary_gross_paise: int = Field(default=0, ge=0)
     business_professional_gross_paise: int = Field(default=0, ge=0)
     use_presumptive_44ada: bool = True
     savings_interest_paise: int = Field(default=0, ge=0)
     dividend_income_paise: int = Field(default=0, ge=0)
     other_income_paise: int = Field(default=0, ge=0)
-    deduction_80c_other_paise: int = Field(default=15_000_000, ge=0)
-    deduction_80d_self_paise: int = Field(default=2_500_000, ge=0)
+    deduction_80c_other_paise: int = Field(default=0, ge=0)
+    deduction_80d_self_paise: int = Field(default=0, ge=0)
     deduction_80d_parents_paise: int = Field(default=0, ge=0)
     deduction_80ccd1b_nps_paise: int = Field(default=0, ge=0)
     deduction_80g_paise: int = Field(default=0, ge=0)
     hra_exemption_paise: int = Field(default=0, ge=0)
     is_salaried: bool = True
     is_senior_citizen: bool = False
+    is_super_senior_citizen: bool = False
     parents_senior_citizen: bool = False
-    form_16_tds_paise: int = Field(default=11_000_000, ge=0)
-    form_26as_tds_paise: int = Field(default=11_000_000, ge=0)
+    form_16_tds_paise: int = Field(default=0, ge=0)
+    form_26as_tds_paise: int = Field(default=0, ge=0)
     ais_reported_tds_paise: int = Field(default=0, ge=0)
     advance_tax_paid_paise: int = Field(default=0, ge=0)
     self_assessment_tax_paid_paise: int = Field(default=0, ge=0)
@@ -40,10 +41,10 @@ class TaxSummaryRequest(BaseModel):
 class SimulateImpactRequest(BaseModel):
     scenario_type: str = Field(pattern="^(REAL_ESTATE_SALE|EQUITY_TRADE)$")
     financial_year: str = "FY 2026-27"
-    # Real estate fields
-    property_type: Optional[str] = "LAND_PLOT"
-    purchase_date: Optional[str] = "2022-01-15"
-    sale_date: Optional[str] = "2026-09-10"
+    # Real estate fields (required for REAL_ESTATE_SALE — never defaulted to invented dates/types)
+    property_type: Optional[str] = None
+    purchase_date: Optional[str] = None
+    sale_date: Optional[str] = None
     cost_basis_paise: int = Field(default=0, ge=0)
     sale_proceeds_paise: int = Field(default=0, ge=0)
     sale_expenses_paise: int = Field(default=0, ge=0)
@@ -111,9 +112,11 @@ class VerifyTaxDocRequest(BaseModel):
 class CopilotAskRequest(BaseModel):
     question: str = Field(min_length=1)
     financial_year: str = "FY 2026-27"
-    salary_gross_paise: int = Field(default=180_000_000, ge=0)
-    deduction_80c_other_paise: int = Field(default=15_000_000, ge=0)
-    deduction_80d_self_paise: int = Field(default=2_500_000, ge=0)
+    salary_gross_paise: Optional[int] = Field(default=None, ge=0)
+    deduction_80c_other_paise: Optional[int] = Field(default=None, ge=0)
+    deduction_80d_self_paise: Optional[int] = Field(default=None, ge=0)
+    form_16_tds_paise: int = Field(default=0, ge=0)
+    form_26as_tds_paise: int = Field(default=0, ge=0)
     extra_names: list[str] = Field(default_factory=list)
     history: list[dict[str, str]] = Field(default_factory=list)
     local_llm_url: Optional[str] = None

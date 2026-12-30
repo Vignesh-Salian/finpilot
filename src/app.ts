@@ -19,6 +19,7 @@ import { InMemoryLoanRepository } from './repositories/loan.repository';
 import { LoanService } from './services/loan.service';
 import { InMemoryNetWorthRepository } from './repositories/net-worth.repository';
 import { NetWorthService } from './services/net-worth.service';
+import { createCaBridgeRouter, CaBridgeOptions } from './services/ca-bridge.service';
 import { CompositeBankLogoResolver } from './services/bank-logo-resolver';
 import { loadEnv, getLogoDevPublishableToken, getLogoDevSecretKey } from './config/env';
 import {
@@ -47,7 +48,7 @@ import {
   TransactionType
 } from './domain/types';
 
-export function createApp() {
+export function createApp(options: { caBridge?: CaBridgeOptions } = {}) {
   loadEnv();
   const app = express();
   app.use(express.json());
@@ -1455,6 +1456,11 @@ export function createApp() {
       res.status(500).json({ error: 'Internal server error' });
     }
   });
+
+  // Personal CA & Tax Engine Bridge (Nidhish domain — Python FastAPI on FINPILOT_CA_BASE_URL)
+  const caBridgeRouter = createCaBridgeRouter(options.caBridge);
+  app.use('/api/v1/ca', caBridgeRouter);
+  app.use('/api/v1/internal/ca', caBridgeRouter);
 
   // Health check
   app.get('/api/health', (req: Request, res: Response) => {

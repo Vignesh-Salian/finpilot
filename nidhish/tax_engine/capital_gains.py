@@ -3,7 +3,7 @@ from __future__ import annotations
 from dataclasses import asdict, dataclass
 from typing import Any, Optional
 
-from nidhish.tax_engine.rules import DEFAULT_CAPITAL_GAINS_RULES, get_rules, rupees
+from nidhish.tax_engine.rules import DEFAULT_CAPITAL_GAINS_RULES, format_inr, get_rules, rupees
 
 EQUITY_ASSET_CLASSES = frozenset({"EQUITY_STOCK", "MUTUAL_FUND", "ETF"})
 GRANDFATHERING_CUTOFF = "2018-01-31"
@@ -262,7 +262,7 @@ def compute_capital_gains_from_telemetry(
                             action="HARVEST_TAX_FREE_LTCG",
                             estimated_gain_or_loss_paise=harvest,
                             estimated_tax_saving_paise=saved,
-                            note=f"Book up to ₹{harvest // 100:,} LTCG tax-free under remaining ₹1.25L Sec 112A limit.",
+                            note=f"Book up to {format_inr(harvest)} LTCG tax-free under remaining ₹1.25L Sec 112A limit.",
                         )
                     )
             if unrealized < 0 and (net_stcg_111a > 0 or taxable_ltcg_112a > 0):
@@ -280,7 +280,7 @@ def compute_capital_gains_from_telemetry(
                         action="HARVEST_LOSS",
                         estimated_gain_or_loss_paise=unrealized,
                         estimated_tax_saving_paise=saved,
-                        note=f"Realize ₹{abs(unrealized) // 100:,} loss to offset capital gains this FY.",
+                        note=f"Realize {format_inr(abs(unrealized))} loss to offset capital gains this FY.",
                     )
                 )
 

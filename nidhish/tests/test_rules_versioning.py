@@ -39,7 +39,7 @@ class TestRulesVersioning(unittest.TestCase):
     def test_cii_table_and_surcharge_caps(self):
         self.assertEqual(get_cii("2001-02"), 100)
         self.assertEqual(get_cii("2024-25"), 363)
-        self.assertEqual(get_cii("FY 2026-27"), 391)
+        self.assertEqual(get_cii("FY 2026-27"), 384)
         rules = get_rules("FY 2026-27")
         self.assertEqual(rules.new_regime.surcharge_slabs[-1].rate_percent, 25.0)
         self.assertEqual(rules.old_regime.surcharge_slabs[-1].rate_percent, 37.0)

@@ -7,6 +7,24 @@ def rupees(amount: int) -> int:
     return amount * 100
 
 
+def format_inr(paise: int) -> str:
+    """Format integer paise into Indian-grouped whole rupees (e.g., ₹1,25,000) using half-to-even rounding."""
+    sign = "-" if paise < 0 else ""
+    whole = round(abs(paise) / 100)
+    s = str(whole)
+    if len(s) > 3:
+        last3 = s[-3:]
+        rest = s[:-3]
+        groups: list[str] = []
+        while len(rest) > 2:
+            groups.insert(0, rest[-2:])
+            rest = rest[:-2]
+        if rest:
+            groups.insert(0, rest)
+        s = ",".join(groups) + "," + last3
+    return f"{sign}₹{s}"
+
+
 @dataclass(frozen=True)
 class TaxSlab:
     lower_limit_paise: int
@@ -174,15 +192,15 @@ SECTION_CROSSWALK: dict[str, dict[str, str]] = {
     },
     "194A": {
         "act_1961": "Section 194A",
-        "act_2025_ref": "Section 393(1) (TDS on Interest Other Than Securities)",
+        "act_2025_ref": "Section 393(1) table entry (TDS on interest)",
         "category": "TDS",
-        "summary": "10% TDS by banks when annual FD/RD interest crosses the statutory threshold.",
+        "summary": "10% TDS by banks when annual FD/RD interest crosses the statutory threshold. Maps to a specific interest sub-clause/table entry under consolidated Section 393 (not identical to property TDS).",
     },
     "194-IA": {
         "act_1961": "Section 194-IA",
-        "act_2025_ref": "Section 393(1) (TDS on Transfer of Immovable Property)",
+        "act_2025_ref": "Section 393(1) table entry (TDS on immovable property)",
         "category": "TDS",
-        "summary": "1% TDS deducted by buyer when property consideration is ₹50L or more.",
+        "summary": "1% TDS deducted by buyer when property consideration is ₹50L or more. Maps to a distinct property-transfer table entry under consolidated Section 393.",
     },
     "44ADA": {
         "act_1961": "Section 44ADA",
@@ -226,8 +244,11 @@ CII_TABLE: dict[str, int] = {
     "2023-24": 348,
     "2024-25": 363,
     "2025-26": 376,
-    "2026-27": 391,  # Provisional FY 2026-27 index for projection; override via rule updater once notified
+    "2026-27": 384,  # Officially notified — CBDT Notification No. 85/2026, S.O. 3889(E), dated 15 July 2026, u/s 72(8)(a) of the Income-tax Act, 2025
 }
+
+# Financial years whose CII values are provisional projections (currently none — FY 2026-27 notified at 384)
+PROVISIONAL_CII_YEARS: frozenset[str] = frozenset()
 
 
 NEW_REGIME_SURCHARGE_SLABS: tuple[SurchargeSlab, ...] = (
@@ -440,7 +461,46 @@ def get_section_crosswalk(section_1961: str) -> dict[str, str]:
 
 def get_cii(fy_short: str) -> int:
     """Return CBDT Cost Inflation Index for a short FY string like '2024-25'."""
+    val, _ = get_cii_info(fy_short)
+    return val
+
+
+def get_cii_info(fy_short: str) -> tuple[int, bool]:
+    """Return (cii_value, is_provisional) so callers can warn on unnotified CII years."""
     normalized = fy_short.strip().replace("FY ", "")
     if normalized not in CII_TABLE:
         raise ValueError(f"CII unavailable for financial year: {fy_short}")
-    return CII_TABLE[normalized]
+    return CII_TABLE[normalized], (normalized in PROVISIONAL_CII_YEARS)
+
+
+def get_old_regime_rule_for_age(
+    fy_rules: FinancialYearRules,
+    is_senior_citizen: bool = False,
+    is_super_senior_citizen: bool = False,
+) -> RegimeRule:
+    """Return Old Regime slabs adjusted for resident age brackets (<60: ₹2.5L, 60–79: ₹3L, 80+: ₹5L)."""
+    base = fy_rules.old_regime
+    if is_super_senior_citizen:
+        slabs = (
+            TaxSlab(rupees(0), rupees(5_00_000), 0.0),
+            TaxSlab(rupees(5_00_000), rupees(10_00_000), 20.0),
+            TaxSlab(rupees(10_00_000), None, 30.0),
+        )
+    elif is_senior_citizen:
+        slabs = (
+            TaxSlab(rupees(0), rupees(3_00_000), 0.0),
+            TaxSlab(rupees(3_00_000), rupees(5_00_000), 5.0),
+            TaxSlab(rupees(5_00_000), rupees(10_00_000), 20.0),
+            TaxSlab(rupees(10_00_000), None, 30.0),
+        )
+    else:
+        return base
+    return RegimeRule(
+        regime_name=base.regime_name,
+        standard_deduction_paise=base.standard_deduction_paise,
+        rebate_87a_income_limit_paise=base.rebate_87a_income_limit_paise,
+        rebate_87a_max_paise=base.rebate_87a_max_paise,
+        cess_percent=base.cess_percent,
+        slabs=slabs,
+        surcharge_slabs=base.surcharge_slabs,
+    )

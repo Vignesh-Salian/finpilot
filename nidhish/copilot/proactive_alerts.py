@@ -4,7 +4,7 @@ from dataclasses import asdict, dataclass
 from typing import Any
 
 from nidhish.integrations.cfo_client import CFOIntelligenceBundle
-from nidhish.tax_engine.rules import rupees
+from nidhish.tax_engine.rules import format_inr, rupees
 from nidhish.tax_engine.statutory_engine import StatutoryTaxReport
 
 
@@ -53,17 +53,17 @@ class ProactiveAlertEngine:
                         severity="HIGH",
                         title=f"Prepay {top_loan.get('name', 'High-APR Loan')} ({loan_rate:.2f}%) vs {post_tax_fd:.2f}% post-tax FD",
                         summary=(
-                            f"Redirecting ₹{deploy_amt // 100:,} from {top_dep.get('name', 'FD')} to clear "
-                            f"{top_loan.get('name', 'debt')} saves ~₹{annual_gain // 100:,}/year in guaranteed net interest."
+                            f"Redirecting {format_inr(deploy_amt)} from {top_dep.get('name', 'FD')} to clear "
+                            f"{top_loan.get('name', 'debt')} saves ~{format_inr(annual_gain)}/year in guaranteed net interest."
                         ),
                         estimated_impact_paise=annual_gain,
                         tax_section_ref="Section 194A / Other Sources Interest Tax",
                         cfo_7part_card={
-                            "what": f"Redirect ₹{deploy_amt // 100:,} from maturing FD to prepay {top_loan.get('name')}.",
+                            "what": f"Redirect {format_inr(deploy_amt)} from maturing FD to prepay {top_loan.get('name')}.",
                             "why": f"Loan costs {loan_rate:.2f}% while FD yields ~{post_tax_fd:.2f}% after tax.",
-                            "data": f"Loan bal ₹{top_loan['currentOutstandingPrincipalPaise'] // 100:,}, FD ₹{top_dep['principalPaise'] // 100:,}.",
+                            "data": f"Loan bal {format_inr(top_loan['currentOutstandingPrincipalPaise'])}, FD {format_inr(top_dep['principalPaise'])}.",
                             "assumptions": "Assumes 30% marginal tax bracket on FD interest and no prepayment penalty.",
-                            "estimated_impact": f"~₹{annual_gain // 100:,}/year guaranteed interest spread saved.",
+                            "estimated_impact": f"~{format_inr(annual_gain)}/year guaranteed interest spread saved.",
                             "risks": "Lower liquid cash buffer if emergency fund drops below 6 months.",
                             "tax_rules": "FD interest taxed at slab rate; Sec 194A 10% TDS applies above threshold.",
                         },
@@ -79,19 +79,19 @@ class ProactiveAlertEngine:
                     alert_id="alert_ltcg_112a_harvest",
                     pillar="OPTIMIZE_TAX",
                     severity="MEDIUM",
-                    title=f"₹{rem_112a // 100:,} Tax-Free LTCG Quota Remaining (Sec 112A)",
+                    title=f"{format_inr(rem_112a)} Tax-Free LTCG Quota Remaining (Sec 112A)",
                     summary=(
-                        f"You can harvest up to ₹{rem_112a // 100:,} in long-term equity gains tax-free before March 31, "
-                        f"saving up to ₹{max_tax_saved // 100:,} in future 12.5% LTCG tax."
+                        f"You can harvest up to {format_inr(rem_112a)} in long-term equity gains tax-free before March 31, "
+                        f"saving up to {format_inr(max_tax_saved)} in future 12.5% LTCG tax."
                     ),
                     estimated_impact_paise=max_tax_saved,
                     tax_section_ref="Section 112A (Act 2025: Sec 198)",
                     cfo_7part_card={
-                        "what": f"Consider selling & rebuying eligible LTCG equity lots up to ₹{rem_112a // 100:,}.",
+                        "what": f"Consider selling & rebuying eligible LTCG equity lots up to {format_inr(rem_112a)}.",
                         "why": "Sec 112A ₹1.25L annual exemption resets every year (use-it-or-lose-it).",
-                        "data": f"Used ₹{tax_report.capital_gains.ltcg_112a_exemption_used_paise // 100:,} of ₹1,25,000 limit.",
+                        "data": f"Used {format_inr(tax_report.capital_gains.ltcg_112a_exemption_used_paise)} of ₹1,25,000 limit.",
                         "assumptions": "Excludes nominal STT/brokerage charges and intraday price slippage.",
-                        "estimated_impact": f"Up to ₹{max_tax_saved // 100:,} in deferred LTCG tax permanently eliminated.",
+                        "estimated_impact": f"Up to {format_inr(max_tax_saved)} in deferred LTCG tax permanently eliminated.",
                         "risks": "Minor market movement risk between sell and rebuy.",
                         "tax_rules": "Section 112A — 12.5% LTCG above ₹1,25,000 per FY.",
                     },
@@ -99,25 +99,29 @@ class ProactiveAlertEngine:
             )
 
         # 3. Advance Tax Shortfall Check
-        if tax_report.advance_tax_applicable and tax_report.net_tax_payable_paise >= rupees(10_000):
+        if tax_report.advance_tax_applicable and tax_report.net_tax_payable_paise > rupees(10_000):
             alerts.append(
                 ProactiveAlert(
                     alert_id="alert_advance_tax",
                     pillar="OPTIMIZE_TAX",
                     severity="HIGH",
-                    title=f"Advance Tax Due: ₹{tax_report.net_tax_payable_paise // 100:,} (Avoid Sec 234B/234C Interest)",
+                    title=f"Advance Tax Due: {format_inr(tax_report.net_tax_payable_paise)} (Avoid Sec 234B/234C Interest)",
                     summary=(
-                        f"Projected tax liability after TDS exceeds ₹10,000. Estimated Sec 234B exposure is "
-                        f"₹{tax_report.interest_234b_estimate_paise // 100:,}/month if unpaid."
+                        f"Projected tax liability after TDS exceeds ₹10,000. Estimated interest if unpaid: "
+                        f"{format_inr(tax_report.interest_234b_estimate_paise)} Sec 234B + "
+                        f"{format_inr(tax_report.interest_234c_estimate_paise)} Sec 234C."
                     ),
-                    estimated_impact_paise=tax_report.interest_234b_estimate_paise,
+                    estimated_impact_paise=tax_report.interest_234b_estimate_paise + tax_report.interest_234c_estimate_paise,
                     tax_section_ref="Sections 208, 234B & 234C",
                     cfo_7part_card={
-                        "what": f"Schedule quarterly advance tax payment covering ₹{tax_report.net_tax_payable_paise // 100:,}.",
+                        "what": f"Schedule quarterly advance tax payment covering {format_inr(tax_report.net_tax_payable_paise)}.",
                         "why": "Unpaid assessed tax above ₹10,000 attracts 1%/month statutory interest.",
-                        "data": f"Recommended regime: {tax_report.recommended_regime}; verified TDS ₹{tax_report.tds_reconciliation.verified_tds_credit_paise // 100:,}.",
+                        "data": f"Recommended regime: {tax_report.recommended_regime}; verified TDS {format_inr(tax_report.tds_reconciliation.verified_tds_credit_paise)}.",
                         "assumptions": "Based on current-FY realized trades and accrued interest.",
-                        "estimated_impact": f"Avoids ~₹{tax_report.interest_234b_estimate_paise // 100:,}/month penalty interest.",
+                        "estimated_impact": (
+                            f"Avoids ~{format_inr(tax_report.interest_234b_estimate_paise + tax_report.interest_234c_estimate_paise)} "
+                            f"one-time Sec 234B/234C interest this FY."
+                        ),
                         "risks": "Overpayment results in refund wait; revise estimates each quarter.",
                         "tax_rules": "Quarterly schedule: 15% Jun, 45% Sep, 75% Dec, 100% Mar.",
                     },
@@ -134,16 +138,16 @@ class ProactiveAlertEngine:
                         alert_id="alert_80c_gap",
                         pillar="OPTIMIZE_TAX",
                         severity="INFO",
-                        title=f"₹{gap_80c // 100:,} Unclaimed Section 80C Headroom",
-                        summary=f"Maximizing Sec 80C under the Old Regime can save up to ₹{saved // 100:,} (at 30% slab).",
+                        title=f"{format_inr(gap_80c)} Unclaimed Section 80C Headroom",
+                        summary=f"Maximizing Sec 80C under the Old Regime can save up to {format_inr(saved)} (at 30% slab).",
                         estimated_impact_paise=saved,
                         tax_section_ref="Section 80C (Act 2025: Sec 123)",
                         cfo_7part_card={
-                            "what": f"Invest/claim remaining ₹{gap_80c // 100:,} in PPF, ELSS, or EPF.",
+                            "what": f"Invest/claim remaining {format_inr(gap_80c)} in PPF, ELSS, or EPF.",
                             "why": "Old Regime is optimal for you; every eligible rupee lowers taxable income.",
-                            "data": f"Currently claimed ₹{tax_report.deductions_breakdown_old_paise.get('sec_80c', 0) // 100:,}.",
+                            "data": f"Currently claimed {format_inr(tax_report.deductions_breakdown_old_paise.get('sec_80c', 0))}.",
                             "assumptions": "Illustrated at 30% slab; actual savings match your marginal slab.",
-                            "estimated_impact": f"Up to ₹{saved // 100:,} additional tax reduction.",
+                            "estimated_impact": f"Up to {format_inr(saved)} additional tax reduction.",
                             "risks": "Lock-in periods (3 yrs ELSS, 15 yrs PPF).",
                             "tax_rules": "Section 80C cap ₹1,50,000 under Old Regime only.",
                         },

@@ -1,6 +1,10 @@
 import asyncio
 import unittest
 
+import pytest
+
+pytest.importorskip("mcp", reason="Optional `mcp` package not installed")
+
 from nidhish.mcp_server import create_mcp_server
 
 
