@@ -1,0 +1,36 @@
+{
+  "financial_year": "FY 2025-26",
+  "assessment_year": "AY 2026-27",
+  "tax_year_label": "PY 2025-26 / AY 2026-27",
+  "act_reference": "Income-Tax Act, 1961",
+  "rule_version": "v1.0",
+  "effective_from": "2025-04-01",
+  "effective_to": "2026-03-31",
+  "source_citation": "Finance Act, 2025 — Income Tax Department of India",
+  "source_domain": "indiabudget.gov.in",
+  "new_regime": {
+    "standard_deduction_paise": 7500000,
+    "rebate_87a_income_limit_paise": 120000000,
+    "rebate_87a_max_paise": 6000000,
+    "cess_percent": 4.0,
+    "slabs": [
+      {"min_paise": 0, "max_paise": 40000000, "rate_pct": 0.0},
+      {"min_paise": 40000000, "max_paise": 80000000, "rate_pct": 5.0},
+      {"min_paise": 80000000, "max_paise": 120000000, "rate_pct": 10.0},
+      {"min_paise": 120000000, "max_paise": 160000000, "rate_pct": 15.0},
+      {"min_paise": 160000000, "max_paise": 200000000, "rate_pct": 20.0},
+      {"min_paise": 200000000, "max_paise": 240000000, "rate_pct": 25.0},
+      {"min_paise": 240000000, "max_paise": null, "rate_pct": 30.0}
+    ]
+  },
+  "capital_gains": {
+    "stcg_111a_rate_percent": 20.0,
+    "ltcg_112a_rate_percent": 12.5,
+    "ltcg_112a_exemption_paise": 12500000
+  },
+  "tds": {
+    "sec_194a_regular_paise": 5000000,
+    "sec_194a_senior_paise": 10000000,
+    "sec_194a_rate_percent": 10.0
+  }
+}
