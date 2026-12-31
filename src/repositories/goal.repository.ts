@@ -1,4 +1,4 @@
-import { Goal, GoalAssetLink, GoalPriority, GoalType } from '../domain/types';
+import { Goal, GoalAssetLink, GoalLifecycleState, GoalPriority, GoalType } from '../domain/types';
 import { NotFoundError, ValidationError } from '../domain/errors';
 
 export interface CreateGoalRepoData {
@@ -9,6 +9,7 @@ export interface CreateGoalRepoData {
   plannedMonthlyContributionPaise: number;
   targetDate: string;
   priority: GoalPriority;
+  lifecycleState?: GoalLifecycleState;
   linkedAssets: GoalAssetLink[];
   notes?: string;
 }
@@ -21,6 +22,7 @@ export interface UpdateGoalRepoData {
   plannedMonthlyContributionPaise?: number;
   targetDate?: string;
   priority?: GoalPriority;
+  lifecycleState?: GoalLifecycleState;
   linkedAssets?: GoalAssetLink[];
   notes?: string | null;
 }
@@ -78,6 +80,7 @@ export class InMemoryGoalRepository implements IGoalRepository {
       plannedMonthlyContributionPaise: data.plannedMonthlyContributionPaise,
       targetDate: data.targetDate,
       priority: data.priority,
+      lifecycleState: data.lifecycleState || 'ACTIVE',
       linkedAssets: cloneLinks(data.linkedAssets || []),
       notes: data.notes && data.notes.trim() ? data.notes.trim() : undefined,
       createdAt: now,
@@ -140,6 +143,9 @@ export class InMemoryGoalRepository implements IGoalRepository {
     }
     if (updates.priority !== undefined) {
       next.priority = updates.priority;
+    }
+    if (updates.lifecycleState !== undefined) {
+      next.lifecycleState = updates.lifecycleState;
     }
     if (updates.linkedAssets !== undefined) {
       next.linkedAssets = cloneLinks(updates.linkedAssets);

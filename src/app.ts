@@ -41,6 +41,7 @@ import {
   AccountType,
   DepositStatus,
   DepositType,
+  GoalLifecycleState,
   GoalPriority,
   GoalStatus,
   GoalType,
@@ -1474,7 +1475,7 @@ export function createApp(options: { caBridge?: CaBridgeOptions } = {}) {
     }
   });
 
-  // 18. Financial Goals & Financial Health Metrics API (Milestone 10 / Steps 11–12)
+  // 18. Financial Goals & Financial Health Metrics API (Milestone 10 / Steps 11–12 + Dream vs Plan Feasibility)
   app.get('/api/goals', (req: Request, res: Response) => {
     try {
       const status = typeof req.query.status === 'string' && req.query.status.trim() !== ''
@@ -1486,10 +1487,25 @@ export function createApp(options: { caBridge?: CaBridgeOptions } = {}) {
       const priority = typeof req.query.priority === 'string' && req.query.priority.trim() !== ''
         ? (req.query.priority.trim().toUpperCase() as GoalPriority)
         : undefined;
+      const lifecycleState = typeof req.query.lifecycleState === 'string' && req.query.lifecycleState.trim() !== ''
+        ? (req.query.lifecycleState.trim().toUpperCase() as GoalLifecycleState)
+        : undefined;
+      const month = typeof req.query.month === 'string' && req.query.month.trim() !== ''
+        ? req.query.month.trim()
+        : undefined;
       const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
         ? req.query.asOfDate.trim()
         : undefined;
-      res.json(goalHealthService.getGoalsOverview({ status, goalType, priority, asOfDate }));
+      res.json(
+        goalHealthService.getGoalsOverview({
+          status,
+          goalType,
+          priority,
+          lifecycleState,
+          month,
+          asOfDate
+        })
+      );
     } catch (err: any) {
       if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
       res.status(500).json({ error: 'Internal server error' });
@@ -1516,7 +1532,10 @@ export function createApp(options: { caBridge?: CaBridgeOptions } = {}) {
       const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
         ? req.query.asOfDate.trim()
         : undefined;
-      res.json(goalHealthService.getGoalReadModel(req.params.id as string, asOfDate));
+      const month = typeof req.query.month === 'string' && req.query.month.trim() !== ''
+        ? req.query.month.trim()
+        : undefined;
+      res.json(goalHealthService.getGoalReadModel(req.params.id as string, asOfDate, month));
     } catch (err: any) {
       if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
       if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
@@ -1530,7 +1549,10 @@ export function createApp(options: { caBridge?: CaBridgeOptions } = {}) {
       const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
         ? req.query.asOfDate.trim()
         : undefined;
-      res.status(201).json(goalHealthService.getGoalReadModel(created.id, asOfDate));
+      const month = typeof req.query.month === 'string' && req.query.month.trim() !== ''
+        ? req.query.month.trim()
+        : undefined;
+      res.status(201).json(goalHealthService.getGoalReadModel(created.id, asOfDate, month));
     } catch (err: any) {
       if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
       if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
@@ -1544,7 +1566,28 @@ export function createApp(options: { caBridge?: CaBridgeOptions } = {}) {
       const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
         ? req.query.asOfDate.trim()
         : undefined;
-      res.json(goalHealthService.getGoalReadModel(updated.id, asOfDate));
+      const month = typeof req.query.month === 'string' && req.query.month.trim() !== ''
+        ? req.query.month.trim()
+        : undefined;
+      res.json(goalHealthService.getGoalReadModel(updated.id, asOfDate, month));
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.post('/api/goals/:id/adjust-plan', (req: Request, res: Response) => {
+    try {
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+      const month = typeof req.query.month === 'string' && req.query.month.trim() !== ''
+        ? req.query.month.trim()
+        : undefined;
+      res.json(
+        goalHealthService.adjustGoalPlan(req.params.id as string, req.body, { asOfDate, month })
+      );
     } catch (err: any) {
       if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
       if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
@@ -1558,7 +1601,12 @@ export function createApp(options: { caBridge?: CaBridgeOptions } = {}) {
       const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
         ? req.query.asOfDate.trim()
         : undefined;
-      res.json(goalHealthService.recordContribution(req.params.id as string, amountPaise, asOfDate));
+      const month = typeof req.query.month === 'string' && req.query.month.trim() !== ''
+        ? req.query.month.trim()
+        : undefined;
+      res.json(
+        goalHealthService.recordContribution(req.params.id as string, amountPaise, asOfDate, month)
+      );
     } catch (err: any) {
       if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
       if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });

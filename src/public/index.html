@@ -9238,6 +9238,7 @@
       display: flex;
       flex-direction: column;
       gap: 20px;
+      margin-bottom: 24px;
       scroll-margin-top: 72px;
     }
     .goals-health-section .gh-header-row {
@@ -9572,6 +9573,14 @@
       font-variant-numeric: tabular-nums;
       word-break: break-word;
     }
+    .goals-health-section .gh-gm-sub {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
     .goals-health-section .gh-links-row {
       display: flex;
       flex-wrap: wrap;
@@ -9875,6 +9884,359 @@
     }
     [data-theme="dark"] .goals-health-section .gh-action-btn.is-danger {
       color: #fca5a5;
+    }
+
+    /* Dream vs. Plan: Feasibility Pills, Overdue Banner, Starter Ladder, Wishlist & Adjust Plan Modal */
+    .goals-health-section .gh-status-pill.is-overdue {
+      background: rgba(217, 119, 6, 0.14);
+      color: #b45309;
+    }
+    .goals-health-section .gh-status-pill.is-paused {
+      background: #ECECE7;
+      color: #5C6069;
+    }
+    .goals-health-section .gh-status-pill.is-wishlist {
+      background: rgba(99, 102, 241, 0.10);
+      color: #4338ca;
+    }
+    .goals-health-section .gh-feasibility-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      white-space: nowrap;
+    }
+    .goals-health-section .gh-feasibility-pill.is-feasible {
+      background: rgba(22, 163, 74, 0.10);
+      color: #15803d;
+      border: 1px solid rgba(22, 163, 74, 0.20);
+    }
+    .goals-health-section .gh-feasibility-pill.is-stretch {
+      background: rgba(217, 119, 6, 0.11);
+      color: #b45309;
+      border: 1px solid rgba(217, 119, 6, 0.22);
+    }
+    .goals-health-section .gh-feasibility-pill.is-beyond {
+      background: rgba(180, 83, 9, 0.09);
+      color: #92400e;
+      border: 1px solid rgba(180, 83, 9, 0.22);
+    }
+    .goals-health-section .gh-feasibility-pill.is-no-income {
+      background: #F1F1EC;
+      color: #5C6069;
+      border: 1px solid rgba(17, 17, 19, 0.10);
+    }
+    .goals-health-section .gh-overdue-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 11px;
+      border-radius: 9px;
+      background: rgba(217, 119, 6, 0.08);
+      border: 1px solid rgba(217, 119, 6, 0.20);
+      color: #92400e;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .goals-health-section .gh-starter-ladder {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 13px 16px;
+      border-radius: 13px;
+      background: #FAF9F5;
+      border: 1px solid rgba(17, 17, 19, 0.10);
+      color: var(--text-bright);
+    }
+    .goals-health-section .gh-ladder-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-bright);
+      margin-bottom: 4px;
+    }
+    .goals-health-section .gh-ladder-steps {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .goals-health-section .gh-ladder-step {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: #ECECE7;
+      color: #27272a;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .goals-health-section .gh-ladder-dismiss {
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      font-size: 16px;
+      line-height: 1;
+      padding: 2px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .goals-health-section .gh-ladder-dismiss:hover {
+      background: rgba(17, 17, 19, 0.06);
+      color: var(--text-bright);
+    }
+    .goals-health-section .gh-wishlist-block {
+      margin-top: 6px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .goals-health-section .gh-wishlist-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .goals-health-section .gh-wishlist-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-bright);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .goals-health-section .gh-wishlist-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+    .goals-health-section .gh-wishlist-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .goals-health-section .gh-wishlist-card {
+      background: #FAF9F6;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    .goals-health-section .gh-action-btn.is-adjust {
+      background: rgba(255, 79, 23, 0.09);
+      border-color: rgba(255, 79, 23, 0.28);
+      color: #c2410c;
+    }
+    .goals-health-section .gh-action-btn.is-adjust:hover {
+      background: rgba(255, 79, 23, 0.16);
+    }
+    .gh-modal-feasibility-hint {
+      margin: -4px 0 12px 0;
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 12px;
+      line-height: 1.4;
+      background: #F4F4F1;
+      border: 1px solid rgba(17, 17, 19, 0.09);
+      color: #3f434a;
+      font-variant-numeric: tabular-nums;
+    }
+    .gh-modal-feasibility-hint.is-feasible {
+      background: rgba(22, 163, 74, 0.09);
+      border-color: rgba(22, 163, 74, 0.22);
+      color: #166534;
+    }
+    .gh-modal-feasibility-hint.is-advisory {
+      background: rgba(217, 119, 6, 0.09);
+      border-color: rgba(217, 119, 6, 0.22);
+      color: #92400e;
+    }
+    .gh-adjust-summary {
+      padding: 12px 14px;
+      border-radius: 11px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 14px;
+      font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
+    }
+    .gh-adjust-gap-line {
+      font-weight: 700;
+      color: var(--text-bright);
+    }
+    .gh-adjust-actions-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .gh-adjust-option {
+      padding: 12px 14px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .gh-adjust-option-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .gh-adjust-option-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-bright);
+    }
+    .gh-adjust-option-desc {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.4;
+      font-variant-numeric: tabular-nums;
+    }
+    .gh-adjust-date-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .gh-adjust-date-row input[type="date"] {
+      width: auto;
+      flex: 1 1 150px;
+      padding: 6px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--input-border);
+      background: var(--input-bg);
+      color: var(--text-bright);
+      font-size: 12.5px;
+    }
+    .gh-adjust-apply-btn {
+      border: 1px solid var(--border);
+      background: #111113;
+      color: #FFFFFF;
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .gh-adjust-apply-btn:hover { opacity: 0.9; }
+    .gh-adjust-apply-btn.is-secondary {
+      background: transparent;
+      color: var(--text-bright);
+    }
+    .gh-adjust-apply-btn.is-secondary:hover {
+      background: var(--row-hover-bg);
+    }
+
+    [data-theme="dark"] .goals-health-section .gh-status-pill.is-overdue {
+      background: rgba(251, 191, 36, 0.16);
+      color: #fcd34d;
+    }
+    [data-theme="dark"] .goals-health-section .gh-status-pill.is-paused {
+      background: rgba(255, 228, 204, 0.08);
+      color: #b5aba2;
+    }
+    [data-theme="dark"] .goals-health-section .gh-status-pill.is-wishlist {
+      background: rgba(165, 180, 252, 0.14);
+      color: #c7d2fe;
+    }
+    [data-theme="dark"] .goals-health-section .gh-feasibility-pill.is-feasible {
+      background: rgba(34, 197, 94, 0.14);
+      color: #4ade80;
+      border-color: rgba(34, 197, 94, 0.28);
+    }
+    [data-theme="dark"] .goals-health-section .gh-feasibility-pill.is-stretch {
+      background: rgba(251, 191, 36, 0.14);
+      color: #fcd34d;
+      border-color: rgba(251, 191, 36, 0.28);
+    }
+    [data-theme="dark"] .goals-health-section .gh-feasibility-pill.is-beyond {
+      background: rgba(245, 158, 11, 0.13);
+      color: #fdba74;
+      border-color: rgba(245, 158, 11, 0.26);
+    }
+    [data-theme="dark"] .goals-health-section .gh-feasibility-pill.is-no-income {
+      background: rgba(255, 228, 204, 0.08);
+      color: #b5aba2;
+      border-color: rgba(255, 228, 204, 0.14);
+    }
+    [data-theme="dark"] .goals-health-section .gh-overdue-banner {
+      background: rgba(251, 191, 36, 0.10);
+      border-color: rgba(251, 191, 36, 0.24);
+      color: #fcd34d;
+    }
+    [data-theme="dark"] .goals-health-section .gh-starter-ladder {
+      background: rgba(26, 20, 17, 0.88);
+      border-color: rgba(255, 228, 204, 0.12);
+    }
+    [data-theme="dark"] .goals-health-section .gh-ladder-step {
+      background: rgba(255, 228, 204, 0.09);
+      color: #efe7df;
+    }
+    [data-theme="dark"] .goals-health-section .gh-wishlist-card {
+      background: rgba(22, 17, 15, 0.86);
+      border-color: rgba(255, 228, 204, 0.10);
+    }
+    [data-theme="dark"] .goals-health-section .gh-action-btn.is-adjust {
+      background: rgba(242, 130, 56, 0.16);
+      border-color: rgba(246, 148, 84, 0.36);
+      color: #ff9c5e;
+    }
+    [data-theme="dark"] .gh-modal-feasibility-hint {
+      background: rgba(24, 19, 16, 0.92);
+      border-color: rgba(255, 228, 204, 0.12);
+      color: #d6cbc1;
+    }
+    [data-theme="dark"] .gh-modal-feasibility-hint.is-feasible {
+      background: rgba(34, 197, 94, 0.12);
+      border-color: rgba(34, 197, 94, 0.26);
+      color: #86efac;
+    }
+    [data-theme="dark"] .gh-modal-feasibility-hint.is-advisory {
+      background: rgba(245, 158, 11, 0.12);
+      border-color: rgba(245, 158, 11, 0.26);
+      color: #fdba74;
+    }
+    [data-theme="dark"] .gh-adjust-summary {
+      background: rgba(20, 16, 14, 0.88);
+      border-color: rgba(255, 228, 204, 0.12);
+    }
+    [data-theme="dark"] .gh-adjust-option {
+      background: rgba(28, 22, 19, 0.88);
+      border-color: rgba(255, 228, 204, 0.12);
+    }
+    [data-theme="dark"] .gh-adjust-apply-btn {
+      background: linear-gradient(180deg, #ff9452 0%, #f07834 100%);
+      border-color: rgba(255, 168, 110, 0.60);
+      color: #111111;
+    }
+    [data-theme="dark"] .gh-adjust-apply-btn.is-secondary {
+      background: rgba(28, 22, 19, 0.90);
+      border-color: rgba(255, 228, 204, 0.16);
+      color: #f5f2ee;
+    }
+    @media (max-width: 860px) {
+      .goals-health-section .gh-wishlist-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 1180px) {
       .goals-health-section .gh-health-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -11768,17 +12130,23 @@
       </div>
       <div class="gh-goals-summary-strip" id="gh-goals-summary-strip"></div>
 
+      <div id="gh-starter-ladder-slot"></div>
+
       <div class="gh-filter-row">
         <div class="gh-filter-pills" id="gh-filter-pills" role="tablist" aria-label="Filter financial goals">
-          <button type="button" class="gh-filter-pill active" data-gh-filter="ALL" onclick="setGoalFilter('ALL')">All (0)</button>
+          <button type="button" class="gh-filter-pill active" data-gh-filter="ALL" onclick="setGoalFilter('ALL')">Active (0)</button>
           <button type="button" class="gh-filter-pill" data-gh-filter="ESSENTIAL" onclick="setGoalFilter('ESSENTIAL')">Essential (0)</button>
           <button type="button" class="gh-filter-pill" data-gh-filter="ON_TRACK" onclick="setGoalFilter('ON_TRACK')">On Track (0)</button>
           <button type="button" class="gh-filter-pill" data-gh-filter="OFF_TRACK" onclick="setGoalFilter('OFF_TRACK')">Off Track (0)</button>
+          <button type="button" class="gh-filter-pill" data-gh-filter="OVERDUE" onclick="setGoalFilter('OVERDUE')">Overdue (0)</button>
+          <button type="button" class="gh-filter-pill" data-gh-filter="PAUSED" onclick="setGoalFilter('PAUSED')">Paused (0)</button>
           <button type="button" class="gh-filter-pill" data-gh-filter="ACHIEVED" onclick="setGoalFilter('ACHIEVED')">Achieved (0)</button>
         </div>
       </div>
 
       <div id="gh-goals-list-container"></div>
+
+      <div id="gh-wishlist-container"></div>
 
       <div class="sub-derived-note">
         <span>Goals never double-allocate an asset past 100% • Read-only health ratios never mutate ledger balances</span>
@@ -13323,10 +13691,10 @@
         <label for="goal-name">Goal Name</label>
         <input type="text" id="goal-name" placeholder="e.g. Emergency Fund 6 Months" required>
       </div>
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;">
         <div class="form-group">
           <label for="goal-type">Goal Type</label>
-          <select id="goal-type" required>
+          <select id="goal-type" onchange="updateGoalModalFeasibilityHint()" required>
             <option value="EMERGENCY_FUND">Emergency Fund</option>
             <option value="HOUSE_DOWNPAYMENT">House Down Payment</option>
             <option value="VEHICLE">Vehicle Purchase</option>
@@ -13344,21 +13712,30 @@
             <option value="DISCRETIONARY">Discretionary</option>
           </select>
         </div>
+        <div class="form-group">
+          <label for="goal-lifecycle-state">Track</label>
+          <select id="goal-lifecycle-state" onchange="updateGoalModalFeasibilityHint()" required>
+            <option value="ACTIVE" selected>Active Plan</option>
+            <option value="WISHLIST">Wishlist / Someday</option>
+            <option value="PAUSED">Paused</option>
+          </select>
+        </div>
       </div>
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
         <div class="form-group">
           <label for="goal-target-amount">Target Corpus (₹)</label>
-          <input type="number" id="goal-target-amount" step="0.01" min="0.01" placeholder="600000">
+          <input type="number" id="goal-target-amount" step="0.01" min="0.01" placeholder="600000" oninput="updateGoalModalFeasibilityHint()">
         </div>
         <div class="form-group">
           <label for="goal-target-date">Target Date</label>
-          <input type="date" id="goal-target-date" required>
+          <input type="date" id="goal-target-date" oninput="updateGoalModalFeasibilityHint()" required>
         </div>
       </div>
+      <div class="gh-modal-feasibility-hint" id="goal-modal-feasibility-hint" style="display: none;"></div>
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
         <div class="form-group">
           <label for="goal-manual-allocated">Virtual Allocated (₹)</label>
-          <input type="number" id="goal-manual-allocated" step="0.01" min="0" placeholder="0.00">
+          <input type="number" id="goal-manual-allocated" step="0.01" min="0" placeholder="0.00" oninput="updateGoalModalFeasibilityHint()">
           <div class="form-field-hint">Optional earmarked amount separate from linked assets.</div>
         </div>
         <div class="form-group">
@@ -13405,6 +13782,17 @@
   </div>
 </div>
 
+<!-- Modal 24: Adjust Goal Plan (Dream vs. Plan 1-Click Actions) -->
+<div class="modal-overlay" id="goal-adjust-modal" onclick="if(event.target === this) closeModals()">
+  <div class="modal-box" style="max-width: 520px;">
+    <div class="modal-header">
+      <div class="modal-title" id="goal-adjust-title">Adjust Plan</div>
+      <button class="modal-close" onclick="closeModals()">&times;</button>
+    </div>
+    <div id="goal-adjust-body"></div>
+  </div>
+</div>
+
 <!-- Toast for alerts -->
 <div id="toast-msg"></div>
 
@@ -13414,8 +13802,13 @@
 <script>
   let accounts = [];
   let goalsList = [];
+  let goalsSurplusSnapshot = null;
   let goalsSummary = {
     totalCount: 0,
+    activeCount: 0,
+    wishlistCount: 0,
+    pausedCount: 0,
+    overdueCount: 0,
     achievedCount: 0,
     onTrackCount: 0,
     inProgressCount: 0,
@@ -13424,14 +13817,22 @@
     totalTargetPaise: 0,
     totalAllocatedPaise: 0,
     totalRemainingPaise: 0,
+    activeTargetPaise: 0,
+    activeAllocatedPaise: 0,
+    activeRemainingGapPaise: 0,
     overallProgressBps: 0,
     totalMonthlyRequiredPaise: 0,
-    totalPlannedMonthlyPaise: 0
+    activeRequiredMonthlySipPaise: 0,
+    totalPlannedMonthlyPaise: 0,
+    wishlistTargetPaise: 0,
+    wishlistAllocatedPaise: 0
   };
   let goalFilter = 'ALL';
   let financialHealthReport = null;
   let editingGoalId = null;
   let contributingGoalId = null;
+  let adjustingGoalId = null;
+  let starterLadderDismissed = false;
   let currentGoalLinkableAssets = [];
   let categories = [];
   let transactions = [];
@@ -13838,6 +14239,7 @@
     activeScheduleLoanId = null;
     editingGoalId = null;
     contributingGoalId = null;
+    adjustingGoalId = null;
   }
 
   function openConfirmModal(title, msg, warning, onConfirm) {
@@ -14414,7 +14816,7 @@
         fetch('/api/properties'),
         fetch('/api/loans'),
         fetch('/api/net-worth'),
-        fetch('/api/goals'),
+        fetch(`/api/goals?month=${encodeURIComponent(currentMonth)}`),
         fetch(`/api/health-metrics?month=${encodeURIComponent(currentMonth)}`),
         logoConfig.logoDevToken ? Promise.resolve(null) : fetch('/api/config/logos').catch(() => null)
       ]);
@@ -14521,11 +14923,14 @@
           const goalsPayload = await goalsRes.json();
           goalsList = Array.isArray(goalsPayload?.goals) ? goalsPayload.goals : [];
           goalsSummary = goalsPayload?.summary || goalsSummary;
+          goalsSurplusSnapshot = goalsPayload?.surplus || null;
         } else {
           goalsList = [];
+          goalsSurplusSnapshot = null;
         }
       } catch (e) {
         goalsList = [];
+        goalsSurplusSnapshot = null;
       }
       try {
         if (healthRes && healthRes.ok) {
@@ -21897,10 +22302,37 @@
       ACHIEVED: { cls: 'is-achieved', label: 'Achieved' },
       ON_TRACK: { cls: 'is-on-track', label: 'On Track' },
       IN_PROGRESS: { cls: 'is-in-progress', label: 'In Progress' },
-      OFF_TRACK: { cls: 'is-off-track', label: 'Off Track' }
+      OFF_TRACK: { cls: 'is-off-track', label: 'Off Track' },
+      OVERDUE: { cls: 'is-overdue', label: 'Overdue' },
+      PAUSED: { cls: 'is-paused', label: 'Paused' },
+      WISHLIST: { cls: 'is-wishlist', label: 'Wishlist' }
     };
     const meta = map[status] || { cls: 'is-no-data', label: String(status || '—') };
     return `<span class="gh-status-pill ${meta.cls}">${escapeHtml(meta.label)}</span>`;
+  }
+
+  function formatGhFeasibilityBadge(feasibility) {
+    if (!feasibility || feasibility.status === 'NOT_APPLICABLE') return '';
+    if (feasibility.status === 'NO_INCOME_DATA') {
+      return `<span class="gh-feasibility-pill is-no-income" title="${escapeHtml(feasibility.advisoryMessage || '')}">Add income to check feasibility</span>`;
+    }
+    if (feasibility.status === 'FEASIBLE') {
+      const pct = feasibility.surplusShareBps !== null ? ` · ${(feasibility.surplusShareBps / 100).toFixed(0)}% surplus` : '';
+      return `<span class="gh-feasibility-pill is-feasible" title="${escapeHtml(feasibility.advisoryMessage || '')}">Feasible${escapeHtml(pct)}</span>`;
+    }
+    if (feasibility.status === 'STRETCH') {
+      const pct = feasibility.surplusShareBps !== null ? ` · ${(feasibility.surplusShareBps / 100).toFixed(0)}% surplus` : '';
+      return `<span class="gh-feasibility-pill is-stretch" title="${escapeHtml(feasibility.advisoryMessage || '')}">Stretch${escapeHtml(pct)}</span>`;
+    }
+    if (feasibility.status === 'BEYOND_CURRENT_INCOME') {
+      return `<span class="gh-feasibility-pill is-beyond" title="${escapeHtml(feasibility.advisoryMessage || '')}">Beyond Current Income</span>`;
+    }
+    return '';
+  }
+
+  function dismissStarterLadder() {
+    starterLadderDismissed = true;
+    renderGoalsAndHealth();
   }
 
   function formatGhBpsPct(bps) {
@@ -22033,52 +22465,112 @@
       `;
     }
 
-    // 2. Render Goals Portfolio Summary Strip
+    // 2. Render Goals Portfolio Summary Strip (Active Plans — WISHLIST & PAUSED excluded from SIP & Gap pressure)
     const gs = goalsSummary || {
-      totalCount: 0, achievedCount: 0, onTrackCount: 0, inProgressCount: 0,
-      offTrackCount: 0, essentialCount: 0, totalTargetPaise: 0,
-      totalAllocatedPaise: 0, totalRemainingPaise: 0, overallProgressBps: 0,
-      totalMonthlyRequiredPaise: 0, totalPlannedMonthlyPaise: 0
+      totalCount: 0, activeCount: 0, wishlistCount: 0, pausedCount: 0, overdueCount: 0,
+      achievedCount: 0, onTrackCount: 0, inProgressCount: 0, offTrackCount: 0,
+      essentialCount: 0, totalTargetPaise: 0, totalAllocatedPaise: 0, totalRemainingPaise: 0,
+      activeTargetPaise: 0, activeAllocatedPaise: 0, activeRemainingGapPaise: 0,
+      overallProgressBps: 0, totalMonthlyRequiredPaise: 0, activeRequiredMonthlySipPaise: 0,
+      totalPlannedMonthlyPaise: 0, wishlistTargetPaise: 0, wishlistAllocatedPaise: 0
     };
+    const activeTarget = gs.activeTargetPaise !== undefined ? gs.activeTargetPaise : gs.totalTargetPaise;
+    const activeAllocated = gs.activeAllocatedPaise !== undefined ? gs.activeAllocatedPaise : gs.totalAllocatedPaise;
+    const activeGap = gs.activeRemainingGapPaise !== undefined ? gs.activeRemainingGapPaise : gs.totalRemainingPaise;
+    const activeSip = gs.activeRequiredMonthlySipPaise !== undefined ? gs.activeRequiredMonthlySipPaise : gs.totalMonthlyRequiredPaise;
+    const excludedParts = [];
+    if ((gs.wishlistCount || 0) > 0) excludedParts.push(`${gs.wishlistCount} wishlist`);
+    if ((gs.pausedCount || 0) > 0) excludedParts.push(`${gs.pausedCount} paused`);
+    const excludedNote = excludedParts.length > 0 ? `${excludedParts.join(' · ')} excluded` : `${gs.essentialCount || 0} essential goal${(gs.essentialCount || 0) === 1 ? '' : 's'}`;
+
     if (countNote) {
-      countNote.textContent = `${gs.totalCount} goal${gs.totalCount === 1 ? '' : 's'} · ${gs.achievedCount} achieved · ${gs.offTrackCount} off track`;
+      const parts = [
+        `${gs.activeCount || 0} active`,
+        `${gs.achievedCount || 0} achieved`
+      ];
+      if ((gs.overdueCount || 0) > 0) parts.push(`${gs.overdueCount} overdue`);
+      if ((gs.wishlistCount || 0) > 0) parts.push(`${gs.wishlistCount} wishlist`);
+      if ((gs.pausedCount || 0) > 0) parts.push(`${gs.pausedCount} paused`);
+      countNote.textContent = parts.join(' · ');
     }
     summaryStrip.innerHTML = `
       <div class="gh-kpi-tile">
-        <div class="gh-kpi-lbl">Total Goal Target</div>
-        <div class="gh-kpi-num">${maskGhMoney(gs.totalTargetPaise)}</div>
-        <div class="gh-kpi-note">${gs.totalCount} active milestone${gs.totalCount === 1 ? '' : 's'}</div>
+        <div class="gh-kpi-lbl">Active Goal Target</div>
+        <div class="gh-kpi-num">${maskGhMoney(activeTarget)}</div>
+        <div class="gh-kpi-note">${gs.activeCount || 0} active plan${(gs.activeCount || 0) === 1 ? '' : 's'}</div>
       </div>
       <div class="gh-kpi-tile">
         <div class="gh-kpi-lbl">Allocated Corpus</div>
-        <div class="gh-kpi-num">${maskGhMoney(gs.totalAllocatedPaise)}</div>
+        <div class="gh-kpi-num">${maskGhMoney(activeAllocated)}</div>
         <div class="gh-kpi-note">${formatGhBpsPct(gs.overallProgressBps)} funded overall</div>
       </div>
       <div class="gh-kpi-tile">
         <div class="gh-kpi-lbl">Remaining Gap</div>
-        <div class="gh-kpi-num">${maskGhMoney(gs.totalRemainingPaise)}</div>
-        <div class="gh-kpi-note">${gs.essentialCount} essential goal${gs.essentialCount === 1 ? '' : 's'}</div>
+        <div class="gh-kpi-num">${maskGhMoney(activeGap)}</div>
+        <div class="gh-kpi-note">${escapeHtml(excludedNote)}</div>
       </div>
       <div class="gh-kpi-tile">
         <div class="gh-kpi-lbl">Required Monthly SIP</div>
-        <div class="gh-kpi-num">${maskGhMoney(gs.totalMonthlyRequiredPaise)}</div>
-        <div class="gh-kpi-note">${showCardBalances ? `Planned: ${formatPaise(gs.totalPlannedMonthlyPaise)}/mo` : 'Dynamic monthly target'}</div>
+        <div class="gh-kpi-num">${maskGhMoney(activeSip)}</div>
+        <div class="gh-kpi-note">${
+          (gs.overdueCount || 0) > 0
+            ? `${gs.overdueCount} overdue excluded · re-plan timeline`
+            : (showCardBalances ? `Planned: ${formatPaise(gs.totalPlannedMonthlyPaise)}/mo` : 'Active monthly SIP target')
+        }</div>
       </div>
     `;
 
-    // 3. Update Filter Pill Live Counts
+    // 2b. Gentle Dismissible Starter Ladder Advisory (when runway < 3 mo or low liquidity/income)
+    const ladderSlot = document.getElementById('gh-starter-ladder-slot');
+    if (ladderSlot) {
+      const rwMonths = hr && hr.emergencyFundRunway ? hr.emergencyFundRunway.months : null;
+      const liqPool = hr && hr.emergencyFundRunway ? hr.emergencyFundRunway.emergencyLiquidPoolPaise : 0;
+      const monthlyInc = goalsSurplusSnapshot ? goalsSurplusSnapshot.monthlyIncomePaise : (hr && hr.savingsRate ? hr.savingsRate.monthlyIncomePaise : 0);
+      const hasDiscretionaryOrDream = goalsList.some(g => g.priority === 'DISCRETIONARY' || g.goalType === 'VEHICLE' || g.goalType === 'TRAVEL' || g.lifecycleState === 'WISHLIST');
+      const needsFoundation = (rwMonths !== null && rwMonths < 3) || (monthlyInc === 0 && liqPool < 2_500_000) || (rwMonths === null && liqPool < 2_500_000);
+      if (!starterLadderDismissed && needsFoundation && (hasDiscretionaryOrDream || goalsList.length === 0)) {
+        ladderSlot.innerHTML = `
+          <div class="gh-starter-ladder" id="gh-starter-ladder" role="note">
+            <div style="min-width: 0;">
+              <div class="gh-ladder-title">Starter Ladder — Build your safety floor first (advisory)</div>
+              <div class="gh-ladder-steps">
+                <span class="gh-ladder-step">1. ₹10k–₹25k starter buffer</span>
+                <span aria-hidden="true">→</span>
+                <span class="gh-ladder-step">2. 3–6 mo Emergency Fund</span>
+                <span aria-hidden="true">→</span>
+                <span class="gh-ladder-step">3. Big dream goals</span>
+                <span>You can park big dreams in Wishlist anytime without losing them.</span>
+              </div>
+            </div>
+            <button type="button" class="gh-ladder-dismiss" onclick="dismissStarterLadder()" aria-label="Dismiss starter ladder advisory" title="Dismiss">&times;</button>
+          </div>
+        `;
+      } else {
+        ladderSlot.innerHTML = '';
+      }
+    }
+
+    // 3. Separate Active/Paused Plans vs. Calm Wishlist / Someday Subsection
+    const nonWishlistGoals = goalsList.filter(g => (g.lifecycleState || 'ACTIVE') !== 'WISHLIST');
+    const activeOnlyGoals = goalsList.filter(g => (g.lifecycleState || 'ACTIVE') === 'ACTIVE');
+    const wishlistGoals = goalsList.filter(g => (g.lifecycleState || 'ACTIVE') === 'WISHLIST');
+
     const filterCounts = {
-      ALL: goalsList.length,
-      ESSENTIAL: goalsList.filter(g => g.priority === 'ESSENTIAL').length,
-      ON_TRACK: goalsList.filter(g => g.status === 'ON_TRACK').length,
-      OFF_TRACK: goalsList.filter(g => g.status === 'OFF_TRACK').length,
-      ACHIEVED: goalsList.filter(g => g.status === 'ACHIEVED').length
+      ALL: activeOnlyGoals.length,
+      ESSENTIAL: activeOnlyGoals.filter(g => g.priority === 'ESSENTIAL').length,
+      ON_TRACK: activeOnlyGoals.filter(g => (g.displayStatus || g.status) === 'ON_TRACK').length,
+      OFF_TRACK: activeOnlyGoals.filter(g => (g.displayStatus || g.status) === 'OFF_TRACK').length,
+      OVERDUE: activeOnlyGoals.filter(g => g.isOverdue || (g.displayStatus || g.status) === 'OVERDUE').length,
+      PAUSED: nonWishlistGoals.filter(g => (g.lifecycleState || 'ACTIVE') === 'PAUSED').length,
+      ACHIEVED: activeOnlyGoals.filter(g => (g.displayStatus || g.status) === 'ACHIEVED').length
     };
     const filterLabels = {
-      ALL: 'All',
+      ALL: 'Active',
       ESSENTIAL: 'Essential',
       ON_TRACK: 'On Track',
       OFF_TRACK: 'Off Track',
+      OVERDUE: 'Overdue',
+      PAUSED: 'Paused',
       ACHIEVED: 'Achieved'
     };
     if (pillsWrap) {
@@ -22091,95 +22583,409 @@
       });
     }
 
-    // 4. Filter & Render Goal Cards
-    const filtered = goalsList.filter(g => {
+    // 4. Filter & Render Active / Paused Goal Cards
+    const filtered = nonWishlistGoals.filter(g => {
+      const lc = g.lifecycleState || 'ACTIVE';
+      const ds = g.displayStatus || g.status;
+      if (goalFilter === 'PAUSED') return lc === 'PAUSED';
+      if (lc !== 'ACTIVE') return false;
       if (goalFilter === 'ESSENTIAL') return g.priority === 'ESSENTIAL';
-      if (goalFilter === 'ON_TRACK') return g.status === 'ON_TRACK';
-      if (goalFilter === 'OFF_TRACK') return g.status === 'OFF_TRACK';
-      if (goalFilter === 'ACHIEVED') return g.status === 'ACHIEVED';
+      if (goalFilter === 'ON_TRACK') return ds === 'ON_TRACK';
+      if (goalFilter === 'OFF_TRACK') return ds === 'OFF_TRACK';
+      if (goalFilter === 'OVERDUE') return Boolean(g.isOverdue || ds === 'OVERDUE');
+      if (goalFilter === 'ACHIEVED') return ds === 'ACHIEVED';
       return true;
     });
 
     if (filtered.length === 0) {
       const emptyMap = {
-        ALL: 'No financial goals added yet. Click "+ Add Goal" to track your Emergency Fund, House Down Payment, Retirement, or custom milestones.',
-        ESSENTIAL: 'No Essential-priority goals yet. Tag critical goals like Emergency Fund or Education as Essential.',
-        ON_TRACK: 'No goals are currently marked On Track. Set a Planned Monthly SIP that meets or exceeds the Required Monthly SIP.',
-        OFF_TRACK: 'No Off Track goals — every active milestone is on schedule or achieved.',
+        ALL: wishlistGoals.length > 0
+          ? 'No active plans right now — move a goal from Wishlist / Someday below or click "+ Add Goal" to start an active milestone.'
+          : 'No financial goals added yet. Click "+ Add Goal" to track your Emergency Fund, House Down Payment, Retirement, or custom milestones.',
+        ESSENTIAL: 'No Essential-priority active goals yet. Tag critical goals like Emergency Fund or Education as Essential.',
+        ON_TRACK: 'No active goals are currently On Track. Set a Planned Monthly SIP that meets or exceeds the Required Monthly SIP.',
+        OFF_TRACK: 'No Off Track goals right now.',
+        OVERDUE: 'No overdue goals — every active deadline is still ahead.',
+        PAUSED: 'No paused goals. Pause any active plan during tight months without losing progress or linked assets.',
         ACHIEVED: 'No achieved goals yet. Allocate linked assets or add virtual top-ups as you build your corpus.'
       };
       listWrap.innerHTML = `<div class="gh-empty-box">${escapeHtml(emptyMap[goalFilter] || emptyMap.ALL)}</div>`;
+    } else {
+      const cardsHtml = filtered.map(g => {
+        const ds = g.displayStatus || g.status;
+        const lc = g.lifecycleState || 'ACTIVE';
+        const pctNum = Math.min(100, Math.max(0, g.progressBps / 100));
+        const fillCls = ds === 'ACHIEVED' ? 'is-achieved' : (ds === 'OFF_TRACK' || ds === 'OVERDUE' ? 'is-off-track' : '');
+        const prioCls = g.priority === 'IMPORTANT' ? 'is-important' : (g.priority === 'DISCRETIONARY' ? 'is-discretionary' : '');
+        const typeLabel = GOAL_TYPE_LABELS[g.goalType] || g.goalType;
+        const feas = g.feasibility || null;
+        const feasBadgeHtml = lc === 'ACTIVE' ? formatGhFeasibilityBadge(feas) : '';
+
+        const linksHtml = (g.resolvedLinks && g.resolvedLinks.length > 0)
+          ? `<div class="gh-links-row">${g.resolvedLinks.map(l => {
+              const pctTxt = `${(l.allocationBps / 100).toFixed(0)}%`;
+              const valTxt = showCardBalances ? ` · ${formatPaise(l.allocatedValuePaise)}` : '';
+              return `<span class="gh-link-chip" title="${escapeHtml(l.kind)}">${escapeHtml(l.label)} (${pctTxt}${escapeHtml(valTxt)})</span>`;
+            }).join('')}</div>`
+          : '';
+
+        const overdueBannerHtml = g.isOverdue
+          ? `<div class="gh-overdue-banner">
+               <span>${escapeHtml(g.overduePrompt || 'Target date passed — re-plan timeline')}</span>
+             </div>`
+          : '';
+
+        const requiredSipText = lc === 'PAUSED'
+          ? 'Paused'
+          : (g.isOverdue || g.requiredMonthlySipPaise === null
+              ? 'Re-plan timeline'
+              : maskGhMoney(g.requiredMonthlySipPaise));
+
+        const horizonPrimary = ds === 'ACHIEVED'
+          ? 'Milestone met'
+          : (lc === 'PAUSED'
+              ? 'Frozen'
+              : (g.isOverdue ? 'Passed' : `${g.remainingMonths} mo`));
+        const horizonSub = ds === 'ACHIEVED' ? '' : g.targetDate;
+
+        const showAdjustPlan = lc === 'ACTIVE' && (
+          ds === 'OFF_TRACK' ||
+          ds === 'OVERDUE' ||
+          Boolean(feas && (feas.status === 'BEYOND_CURRENT_INCOME' || feas.status === 'STRETCH'))
+        );
+
+        return `
+          <article class="gh-goal-card">
+            <div class="gh-goal-head">
+              <div style="min-width: 0;">
+                <div class="gh-goal-title">${escapeHtml(g.name)}</div>
+                <div class="gh-goal-badges">
+                  <span class="gh-type-chip">${escapeHtml(typeLabel)}</span>
+                  <span class="gh-priority-chip ${prioCls}">${escapeHtml(g.priority)}</span>
+                  ${feasBadgeHtml}
+                </div>
+              </div>
+              ${formatGhStatusBadge(ds)}
+            </div>
+
+            ${overdueBannerHtml}
+
+            <div class="gh-progress-wrap">
+              <div class="gh-progress-row">
+                <span class="gh-progress-money">${maskGhMoney(g.currentAllocatedPaise)} / ${maskGhMoney(g.targetAmountPaise)}</span>
+                <span class="gh-progress-pct">${(g.progressBps / 100).toFixed(1)}%</span>
+              </div>
+              <div class="gh-progress-track">
+                <div class="gh-progress-fill ${fillCls}" style="width: ${pctNum.toFixed(1)}%;"></div>
+              </div>
+            </div>
+
+            <div class="gh-goal-metrics">
+              <div>
+                <div class="gh-gm-lbl">Required / Mo</div>
+                <div class="gh-gm-val">${escapeHtml(requiredSipText)}</div>
+              </div>
+              <div>
+                <div class="gh-gm-lbl">Planned SIP</div>
+                <div class="gh-gm-val">${lc === 'PAUSED' ? 'Paused' : maskGhMoney(g.plannedMonthlyContributionPaise)}</div>
+              </div>
+              <div>
+                <div class="gh-gm-lbl">Horizon</div>
+                <div class="gh-gm-val">${escapeHtml(horizonPrimary)}</div>
+                ${horizonSub ? `<div class="gh-gm-sub">${escapeHtml(horizonSub)}</div>` : ''}
+              </div>
+            </div>
+
+            ${linksHtml}
+
+            <div class="gh-goal-actions">
+              ${showAdjustPlan ? `<button type="button" class="gh-action-btn is-adjust" onclick="openGoalAdjustModal('${g.id}')">Adjust Plan</button>` : ''}
+              ${lc === 'PAUSED' ? `<button type="button" class="gh-action-btn is-primary" onclick="executeGoalAdjustAction('${g.id}', 'RESUME')">Resume</button>` : ''}
+              ${lc === 'ACTIVE' && ds !== 'ACHIEVED' ? `<button type="button" class="gh-action-btn is-primary" onclick="openGoalContributeModal('${g.id}')">+ Top Up</button>` : ''}
+              <button type="button" class="gh-action-btn" onclick="openGoalModal('${g.id}')">Edit</button>
+              <button type="button" class="gh-action-btn is-danger" onclick="confirmDeleteGoal('${g.id}')">Delete</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      listWrap.innerHTML = `<div class="gh-goals-grid">${cardsHtml}</div>`;
+    }
+
+    // 5. Render Calm Wishlist / Someday Subsection (Zero red warnings, excluded from active SIP pressure)
+    const wishlistWrap = document.getElementById('gh-wishlist-container');
+    if (wishlistWrap) {
+      if (wishlistGoals.length === 0) {
+        wishlistWrap.innerHTML = '';
+      } else {
+        const wCards = wishlistGoals.map(g => {
+          const typeLabel = GOAL_TYPE_LABELS[g.goalType] || g.goalType;
+          const pctNum = Math.min(100, Math.max(0, g.progressBps / 100));
+          return `
+            <article class="gh-wishlist-card">
+              <div class="gh-goal-head">
+                <div style="min-width: 0;">
+                  <div class="gh-goal-title">${escapeHtml(g.name)}</div>
+                  <div class="gh-goal-badges">
+                    <span class="gh-type-chip">${escapeHtml(typeLabel)}</span>
+                    <span class="gh-status-pill is-wishlist">Someday</span>
+                  </div>
+                </div>
+                <span style="font-size: 12px; font-weight: 700; color: var(--text-muted); font-variant-numeric: tabular-nums;">${(g.progressBps / 100).toFixed(1)}%</span>
+              </div>
+              <div class="gh-progress-wrap">
+                <div class="gh-progress-row">
+                  <span class="gh-progress-money">${maskGhMoney(g.currentAllocatedPaise)} / ${maskGhMoney(g.targetAmountPaise)}</span>
+                  <span style="font-size: 11px; color: var(--text-dim);">Target: ${escapeHtml(g.targetDate)}</span>
+                </div>
+                <div class="gh-progress-track">
+                  <div class="gh-progress-fill" style="width: ${pctNum.toFixed(1)}%;"></div>
+                </div>
+              </div>
+              <div class="gh-goal-actions">
+                <button type="button" class="gh-action-btn is-primary" onclick="executeGoalAdjustAction('${g.id}', 'RESUME')">Move to Active</button>
+                <button type="button" class="gh-action-btn" onclick="openGoalModal('${g.id}')">Edit</button>
+                <button type="button" class="gh-action-btn is-danger" onclick="confirmDeleteGoal('${g.id}')">Delete</button>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        wishlistWrap.innerHTML = `
+          <div class="gh-wishlist-block" id="gh-wishlist-section">
+            <div class="gh-wishlist-head">
+              <div class="gh-wishlist-title">
+                <span>Wishlist / Someday</span>
+                <span class="gh-status-pill is-wishlist">${wishlistGoals.length} dream${wishlistGoals.length === 1 ? '' : 's'}</span>
+              </div>
+              <span class="gh-wishlist-sub">Saved calmly without inflating active monthly SIP or gap totals</span>
+            </div>
+            <div class="gh-wishlist-grid">${wCards}</div>
+          </div>
+        `;
+      }
+    }
+
+    // Keep Adjust Plan modal synced if user toggles Show/Hide balances while open
+    if (adjustingGoalId) {
+      const adjEl = document.getElementById('goal-adjust-modal');
+      if (adjEl && adjEl.style.display === 'flex') {
+        openGoalAdjustModal(adjustingGoalId);
+      }
+    }
+  }
+
+  function updateGoalModalFeasibilityHint() {
+    const hintEl = document.getElementById('goal-modal-feasibility-hint');
+    if (!hintEl) return;
+
+    const track = document.getElementById('goal-lifecycle-state')?.value || 'ACTIVE';
+    if (track === 'WISHLIST') {
+      hintEl.className = 'gh-modal-feasibility-hint';
+      hintEl.textContent = 'Wishlist / Someday track — saved calmly with zero warning pills and excluded from your active monthly SIP total.';
+      hintEl.style.display = 'block';
+      return;
+    }
+    if (track === 'PAUSED') {
+      hintEl.className = 'gh-modal-feasibility-hint';
+      hintEl.textContent = 'Paused track — preserves progress and linked assets without active monthly SIP pressure.';
+      hintEl.style.display = 'block';
       return;
     }
 
-    const cardsHtml = filtered.map(g => {
-      const pctNum = Math.min(100, Math.max(0, g.progressBps / 100));
-      const fillCls = g.status === 'ACHIEVED' ? 'is-achieved' : (g.status === 'OFF_TRACK' ? 'is-off-track' : '');
-      const prioCls = g.priority === 'IMPORTANT' ? 'is-important' : (g.priority === 'DISCRETIONARY' ? 'is-discretionary' : '');
-      const typeLabel = GOAL_TYPE_LABELS[g.goalType] || g.goalType;
+    const rawTarget = document.getElementById('goal-target-amount')?.value.trim() || '';
+    const targetDate = document.getElementById('goal-target-date')?.value || '';
+    const existing = editingGoalId ? goalsList.find(g => g.id === editingGoalId) : null;
+    const targetPaise = rawTarget !== ''
+      ? Math.round(parseFloat(rawTarget) * 100)
+      : (existing ? existing.targetAmountPaise : NaN);
 
-      const linksHtml = (g.resolvedLinks && g.resolvedLinks.length > 0)
-        ? `<div class="gh-links-row">${g.resolvedLinks.map(l => {
-            const pctTxt = `${(l.allocationBps / 100).toFixed(0)}%`;
-            const valTxt = showCardBalances ? ` · ${formatPaise(l.allocatedValuePaise)}` : '';
-            return `<span class="gh-link-chip" title="${escapeHtml(l.kind)}">${escapeHtml(l.label)} (${pctTxt}${escapeHtml(valTxt)})</span>`;
-          }).join('')}</div>`
-        : '';
+    if (!Number.isFinite(targetPaise) || targetPaise <= 0 || !targetDate) {
+      hintEl.style.display = 'none';
+      return;
+    }
 
-      const horizonText = g.status === 'ACHIEVED'
-        ? 'Milestone met'
-        : (g.isPastDue ? `Past due (${g.targetDate})` : `${g.remainingMonths} mo · ${g.targetDate}`);
+    const rawManual = document.getElementById('goal-manual-allocated')?.value.trim() || '';
+    const manualPaise = rawManual !== ''
+      ? Math.max(0, Math.round(parseFloat(rawManual) * 100))
+      : (existing ? existing.manualAllocatedPaise : 0);
+    const linkedPaise = existing ? (existing.linkedAllocatedPaise || 0) : 0;
+    const remainingPaise = Math.max(0, targetPaise - (manualPaise + linkedPaise));
 
-      return `
-        <article class="gh-goal-card">
-          <div class="gh-goal-head">
-            <div style="min-width: 0;">
-              <div class="gh-goal-title">${escapeHtml(g.name)}</div>
-              <div class="gh-goal-badges">
-                <span class="gh-type-chip">${escapeHtml(typeLabel)}</span>
-                <span class="gh-priority-chip ${prioCls}">${escapeHtml(g.priority)}</span>
-              </div>
-            </div>
-            ${formatGhStatusBadge(g.status)}
+    const todayIso = getLocalTodayISO();
+    if (remainingPaise === 0) {
+      hintEl.className = 'gh-modal-feasibility-hint is-feasible';
+      hintEl.textContent = 'Already 100% funded — this goal will save as Achieved.';
+      hintEl.style.display = 'block';
+      return;
+    }
+    if (targetDate < todayIso) {
+      hintEl.className = 'gh-modal-feasibility-hint is-advisory';
+      hintEl.textContent = 'Target date is in the past — will save as Overdue so you can re-plan the timeline or park in Wishlist.';
+      hintEl.style.display = 'block';
+      return;
+    }
+
+    const [ay, am, ad] = todayIso.split('-').map(Number);
+    const [ty, tm, td] = targetDate.split('-').map(Number);
+    const months = Math.max(1, Math.round((ty - ay) * 12 + (tm - am) + (td - ad) / 30.4375));
+    const reqSipPaise = Math.ceil(remainingPaise / months);
+
+    const surplusSnap = goalsSurplusSnapshot;
+    const incomePaise = surplusSnap ? surplusSnap.monthlyIncomePaise : 0;
+    const freeSurplusPaise = surplusSnap ? surplusSnap.monthlySurplusPaise : 0;
+
+    if (incomePaise <= 0) {
+      hintEl.className = 'gh-modal-feasibility-hint';
+      hintEl.textContent = `Linear target: ${maskGhMoney(reqSipPaise)}/mo over ${months} mo · Add monthly income to check feasibility (or save as Wishlist anytime).`;
+      hintEl.style.display = 'block';
+      return;
+    }
+
+    if (freeSurplusPaise <= 0 || reqSipPaise > freeSurplusPaise) {
+      const gapPaise = Math.max(0, reqSipPaise - Math.max(0, freeSurplusPaise));
+      hintEl.className = 'gh-modal-feasibility-hint is-advisory';
+      hintEl.textContent = `Beyond Current Income — needs ${maskGhMoney(reqSipPaise)}/mo (+${maskGhMoney(gapPaise)}/mo above free surplus). You can still save it, extend the date, or switch Track to Wishlist / Someday.`;
+      hintEl.style.display = 'block';
+      return;
+    }
+
+    const pct = Math.round((reqSipPaise * 100) / freeSurplusPaise);
+    if (pct > 60) {
+      hintEl.className = 'gh-modal-feasibility-hint is-advisory';
+      hintEl.textContent = `Stretch — needs ${maskGhMoney(reqSipPaise)}/mo (${pct}% of current monthly free surplus over ${months} mo).`;
+    } else {
+      hintEl.className = 'gh-modal-feasibility-hint is-feasible';
+      hintEl.textContent = `Feasible — needs ${maskGhMoney(reqSipPaise)}/mo (${pct}% of current monthly free surplus over ${months} mo).`;
+    }
+    hintEl.style.display = 'block';
+  }
+
+  function openGoalAdjustModal(goalId) {
+    const g = goalsList.find(item => item.id === goalId);
+    if (!g) return;
+    adjustingGoalId = goalId;
+    const feas = g.feasibility || {};
+    const titleEl = document.getElementById('goal-adjust-title');
+    const bodyEl = document.getElementById('goal-adjust-body');
+    if (titleEl) titleEl.textContent = `Adjust Plan — ${g.name}`;
+
+    const reqSip = g.requiredMonthlySipPaise;
+    const gapPaise = feas.monthlySurplusGapPaise || 0;
+    const freeSurplus = feas.monthlySurplusPaise || 0;
+
+    let gapLineText = '';
+    if (g.isOverdue) {
+      gapLineText = `Target date (${g.targetDate}) passed with ${maskGhMoney(g.remainingAmountPaise)} remaining — pick a realistic next step below.`;
+    } else if (feas.status === 'NO_INCOME_DATA') {
+      gapLineText = `Needs ${maskGhMoney(reqSip || 0)}/mo · Add monthly income transactions to measure your exact surplus gap.`;
+    } else if (gapPaise > 0) {
+      gapLineText = `Needs +${maskGhMoney(gapPaise)}/mo more surplus to hit ${g.targetDate}`;
+    } else if (feas.cumulativeSurplusExceeded) {
+      gapLineText = `Fits individually (${maskGhMoney(reqSip || 0)}/mo), but combined active goals exceed your ${maskGhMoney(freeSurplus)}/mo free surplus.`;
+    } else {
+      gapLineText = `Requires ${maskGhMoney(reqSip || 0)}/mo vs ${maskGhMoney(freeSurplus)}/mo free surplus.`;
+    }
+
+    const suggestedDate = feas.projectedDateAtCurrentSurplus || feas.projectedDateAtPlannedSip || (() => {
+      const d = new Date();
+      d.setFullYear(d.getFullYear() + 2);
+      return d.toISOString().slice(0, 10);
+    })();
+    const suggestedBasis = feas.projectedDateAtCurrentSurplus
+      ? `Linear estimate at current free surplus (${feas.projectedMonthsAtCurrentSurplus} mo)`
+      : (feas.projectedDateAtPlannedSip
+          ? `Linear estimate at planned SIP (${feas.projectedMonthsAtPlannedSip} mo)`
+          : 'Pick a realistic future target date');
+
+    const phaseOne = feas.phaseOneOption;
+    const phaseOneHtml = phaseOne && phaseOne.enabled
+      ? `
+        <div class="gh-adjust-option">
+          <div class="gh-adjust-option-top">
+            <div class="gh-adjust-option-title">Switch to Phase 1 (20% Down Payment)</div>
+            <button type="button" class="gh-adjust-apply-btn" onclick="executeGoalAdjustAction('${g.id}', 'SWITCH_TO_PHASE_ONE')">Set ${maskGhMoney(phaseOne.phaseOneTargetPaise)}</button>
           </div>
-
-          <div class="gh-progress-wrap">
-            <div class="gh-progress-row">
-              <span class="gh-progress-money">${maskGhMoney(g.currentAllocatedPaise)} / ${maskGhMoney(g.targetAmountPaise)}</span>
-              <span class="gh-progress-pct">${(g.progressBps / 100).toFixed(1)}%</span>
-            </div>
-            <div class="gh-progress-track">
-              <div class="gh-progress-fill ${fillCls}" style="width: ${pctNum.toFixed(1)}%;"></div>
-            </div>
+          <div class="gh-adjust-option-desc">
+            Updates target from ${maskGhMoney(g.targetAmountPaise)} to ${maskGhMoney(phaseOne.phaseOneTargetPaise)} (20% down payment). ${escapeHtml(phaseOne.dtiNote)}
           </div>
+        </div>
+      `
+      : '';
 
-          <div class="gh-goal-metrics">
-            <div>
-              <div class="gh-gm-lbl">Required / Mo</div>
-              <div class="gh-gm-val">${maskGhMoney(g.monthlyContributionRequiredPaise)}</div>
-            </div>
-            <div>
-              <div class="gh-gm-lbl">Planned SIP</div>
-              <div class="gh-gm-val">${maskGhMoney(g.plannedMonthlyContributionPaise)}</div>
-            </div>
-            <div>
-              <div class="gh-gm-lbl">Horizon</div>
-              <div class="gh-gm-val">${escapeHtml(horizonText)}</div>
-            </div>
+    bodyEl.innerHTML = `
+      <div class="gh-adjust-summary">
+        <div class="gh-adjust-gap-line">${escapeHtml(gapLineText)}</div>
+        <div style="color: var(--text-muted); font-size: 11.5px;">
+          Remaining: ${maskGhMoney(g.remainingAmountPaise)} · Monthly free surplus: ${feas.monthlyIncomePaise > 0 ? maskGhMoney(freeSurplus) : 'No income recorded'}
+        </div>
+      </div>
+      <div class="gh-adjust-actions-list">
+        <div class="gh-adjust-option">
+          <div class="gh-adjust-option-title">Extend Target Date</div>
+          <div class="gh-adjust-option-desc">${escapeHtml(suggestedBasis)}</div>
+          <div class="gh-adjust-date-row">
+            <input type="date" id="gh-adjust-extend-date" value="${escapeHtml(suggestedDate)}" aria-label="New target date">
+            <button type="button" class="gh-adjust-apply-btn" onclick="applyGoalExtendDate('${g.id}')">Extend to Date</button>
           </div>
-
-          ${linksHtml}
-
-          <div class="gh-goal-actions">
-            ${g.status !== 'ACHIEVED' ? `<button type="button" class="gh-action-btn is-primary" onclick="openGoalContributeModal('${g.id}')">+ Top Up</button>` : ''}
-            <button type="button" class="gh-action-btn" onclick="openGoalModal('${g.id}')">Edit</button>
-            <button type="button" class="gh-action-btn is-danger" onclick="confirmDeleteGoal('${g.id}')">Delete</button>
+        </div>
+        ${phaseOneHtml}
+        <div class="gh-adjust-option">
+          <div class="gh-adjust-option-top">
+            <div class="gh-adjust-option-title">Move to Wishlist / Someday</div>
+            <button type="button" class="gh-adjust-apply-btn is-secondary" onclick="executeGoalAdjustAction('${g.id}', 'MOVE_TO_WISHLIST')">Move to Wishlist</button>
           </div>
-        </article>
-      `;
-    }).join('');
+          <div class="gh-adjust-option-desc">Parks this dream cleanly without deleting progress or linked assets, and removes it from active monthly SIP pressure.</div>
+        </div>
+        <div class="gh-adjust-option">
+          <div class="gh-adjust-option-top">
+            <div class="gh-adjust-option-title">Pause Goal</div>
+            <button type="button" class="gh-adjust-apply-btn is-secondary" onclick="executeGoalAdjustAction('${g.id}', 'PAUSE')">Pause Plan</button>
+          </div>
+          <div class="gh-adjust-option-desc">Freezes reminders and SIP pressure during tight months — resume anytime in 1 click.</div>
+        </div>
+      </div>
+    `;
 
-    listWrap.innerHTML = `<div class="gh-goals-grid">${cardsHtml}</div>`;
+    document.getElementById('goal-adjust-modal').style.display = 'flex';
+  }
+
+  async function applyGoalExtendDate(goalId) {
+    const dateEl = document.getElementById('gh-adjust-extend-date');
+    const targetDate = dateEl ? dateEl.value.trim() : '';
+    await executeGoalAdjustAction(goalId, 'EXTEND_TARGET_DATE', targetDate || undefined);
+  }
+
+  async function executeGoalAdjustAction(goalId, action, targetDate) {
+    try {
+      const body = { action };
+      if (targetDate) body.targetDate = targetDate;
+      const res = await fetch(
+        `/api/goals/${encodeURIComponent(goalId)}/adjust-plan?month=${encodeURIComponent(currentMonth)}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        }
+      );
+      const parsed = await safeParseJsonResponse(res);
+      if (!parsed.ok) {
+        showToast(parsed.error || 'Could not update goal plan', true);
+        return;
+      }
+      closeModals();
+      const labels = {
+        MOVE_TO_WISHLIST: 'Goal moved to Wishlist / Someday.',
+        PAUSE: 'Goal paused safely.',
+        RESUME: 'Goal moved back to Active Plan.',
+        EXTEND_TARGET_DATE: 'Target date extended.',
+        SWITCH_TO_PHASE_ONE: 'Updated to Phase 1 (20% Down Payment) target.'
+      };
+      showToast(labels[action] || 'Goal plan updated.');
+      await loadDashboardData();
+    } catch (err) {
+      showToast(err.message, true);
+    }
   }
 
   async function openGoalModal(goalId = null) {
@@ -22204,6 +23010,8 @@
     document.getElementById('goal-name').value = existing ? existing.name : '';
     document.getElementById('goal-type').value = existing ? existing.goalType : 'EMERGENCY_FUND';
     document.getElementById('goal-priority').value = existing ? existing.priority : 'ESSENTIAL';
+    const lcEl = document.getElementById('goal-lifecycle-state');
+    if (lcEl) lcEl.value = existing ? (existing.lifecycleState || 'ACTIVE') : 'ACTIVE';
 
     const defaultFuture = new Date();
     defaultFuture.setFullYear(defaultFuture.getFullYear() + 1);
@@ -22234,6 +23042,7 @@
 
     const listEl = document.getElementById('goal-linkable-assets-list');
     listEl.innerHTML = `<div style="font-size: 12px; color: var(--text-muted); padding: 6px;">Loading linkable accounts, FDs &amp; holdings…</div>`;
+    updateGoalModalFeasibilityHint();
     document.getElementById('goal-modal').style.display = 'flex';
 
     try {
@@ -22315,6 +23124,7 @@
       name: document.getElementById('goal-name').value.trim(),
       goalType: document.getElementById('goal-type').value,
       priority: document.getElementById('goal-priority').value,
+      lifecycleState: document.getElementById('goal-lifecycle-state')?.value || 'ACTIVE',
       targetDate: document.getElementById('goal-target-date').value,
       notes: document.getElementById('goal-notes').value.trim()
     };
