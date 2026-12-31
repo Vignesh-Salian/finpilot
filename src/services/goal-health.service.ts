@@ -2,17 +2,24 @@ import {
   AccountType,
   FinancialHealthReport,
   Goal,
+  GoalAdjustPlanAction,
   GoalAssetLink,
+  GoalFeasibilityAssessment,
+  GoalFeasibilityStatus,
+  GoalLifecycleState,
   GoalLinkedAssetKind,
+  GoalPhaseOneOption,
   GoalPriority,
   GoalReadModel,
   GoalResolvedLink,
   GoalsOverviewResponse,
   GoalsSummary,
   GoalStatus,
+  GoalSurplusSnapshot,
   GoalType,
   HealthMetricStatus,
-  LinkableGoalAsset
+  LinkableGoalAsset,
+  TransactionType
 } from '../domain/types';
 import { NotFoundError, ValidationError } from '../domain/errors';
 import { IAccountRepository } from '../repositories/account.repository';
@@ -24,6 +31,7 @@ import { DepositService } from './deposit.service';
 import { InvestmentService } from './investment.service';
 import { LoanService } from './loan.service';
 import { NetWorthService } from './net-worth.service';
+import { computeReducingBalanceEmiPaise } from './loan-calculator';
 import { daysInMonth, parseISODate } from './subscription-recurrence';
 
 export const VALID_GOAL_TYPES: readonly GoalType[] = [
@@ -42,11 +50,28 @@ export const VALID_GOAL_PRIORITIES: readonly GoalPriority[] = [
   'DISCRETIONARY'
 ] as const;
 
+export const VALID_GOAL_LIFECYCLE_STATES: readonly GoalLifecycleState[] = [
+  'ACTIVE',
+  'WISHLIST',
+  'PAUSED'
+] as const;
+
 export const VALID_GOAL_STATUSES: readonly GoalStatus[] = [
   'IN_PROGRESS',
   'ON_TRACK',
   'OFF_TRACK',
-  'ACHIEVED'
+  'ACHIEVED',
+  'WISHLIST',
+  'PAUSED',
+  'OVERDUE'
+] as const;
+
+export const VALID_GOAL_ADJUST_ACTIONS: readonly GoalAdjustPlanAction[] = [
+  'MOVE_TO_WISHLIST',
+  'PAUSE',
+  'RESUME',
+  'EXTEND_TARGET_DATE',
+  'SWITCH_TO_PHASE_ONE'
 ] as const;
 
 export const VALID_GOAL_ASSET_KINDS: readonly GoalLinkedAssetKind[] = [
@@ -63,6 +88,7 @@ export interface CreateGoalDTO {
   plannedMonthlyContributionPaise?: number;
   targetDate: string;
   priority?: GoalPriority;
+  lifecycleState?: GoalLifecycleState;
   linkedAssets?: GoalAssetLink[];
   notes?: string;
 }
@@ -75,14 +101,22 @@ export interface UpdateGoalDTO {
   plannedMonthlyContributionPaise?: number;
   targetDate?: string;
   priority?: GoalPriority;
+  lifecycleState?: GoalLifecycleState;
   linkedAssets?: GoalAssetLink[];
   notes?: string | null;
+}
+
+export interface AdjustGoalPlanDTO {
+  action: GoalAdjustPlanAction;
+  targetDate?: string;
 }
 
 export interface GoalsQueryFilter {
   status?: GoalStatus;
   goalType?: GoalType;
   priority?: GoalPriority;
+  lifecycleState?: GoalLifecycleState;
+  month?: string;
   asOfDate?: string;
 }
 
@@ -93,6 +127,75 @@ export interface FinancialHealthQuery {
 }
 
 const MONTH_REGEX = /^(\d{4})-(\d{2})$/;
+
+const LEDGER_EMI_CATEGORY_PATTERN = /\b(emi|loan|mortgage)\b/i;
+const LEDGER_EMI_DESC_PATTERN =
+  /\b(emi|loan\s+(?:re)?payment|home\s+loan|car\s+loan|vehicle\s+loan|personal\s+loan|education\s+loan|mortgage)\b/i;
+
+const PHASE_ONE_BENCHMARKS: Partial<Record<GoalType, { rateBps: number; tenureMonths: number; label: string }>> = {
+  VEHICLE: { rateBps: 950, tenureMonths: 60, label: 'Vehicle 20% Down Payment (Phase 1)' },
+  HOUSE_DOWNPAYMENT: { rateBps: 850, tenureMonths: 240, label: 'Home 20% Down Payment (Phase 1)' }
+};
+
+export function isLedgerEmiExpense(categoryName: string, parentCategoryName: string, description: string): boolean {
+  if (LEDGER_EMI_CATEGORY_PATTERN.test(categoryName || '')) return true;
+  if (LEDGER_EMI_CATEGORY_PATTERN.test(parentCategoryName || '')) return true;
+  if (LEDGER_EMI_DESC_PATTERN.test(description || '')) return true;
+  return false;
+}
+
+export function computePhaseOneOption(
+  goalType: GoalType,
+  targetAmountPaise: number,
+  currentAllocatedPaise: number,
+  activeMonthlyEmiPaise: number,
+  monthlyIncomePaise: number
+): GoalPhaseOneOption | null {
+  const bench = PHASE_ONE_BENCHMARKS[goalType];
+  if (!bench || targetAmountPaise <= 0) return null;
+
+  const downPaymentBps = 2000; // 20%
+  const phaseOneTargetPaise = Math.max(1, Math.round((targetAmountPaise * downPaymentBps) / 10000));
+  const remainingForPhaseOnePaise = Math.max(0, phaseOneTargetPaise - currentAllocatedPaise);
+  const estimatedFinancedPrincipalPaise = Math.max(0, targetAmountPaise - phaseOneTargetPaise);
+  const estimatedMonthlyEmiPaise = computeReducingBalanceEmiPaise(
+    estimatedFinancedPrincipalPaise,
+    bench.rateBps,
+    bench.tenureMonths
+  );
+
+  let projectedDtiWithLoanBps: number | null = null;
+  let withinHealthyDti: boolean | null = null;
+  let dtiNote: string;
+
+  if (monthlyIncomePaise > 0) {
+    projectedDtiWithLoanBps = Math.round(
+      ((activeMonthlyEmiPaise + estimatedMonthlyEmiPaise) * 10000) / monthlyIncomePaise
+    );
+    withinHealthyDti = projectedDtiWithLoanBps <= 3500;
+    const dtiPct = (projectedDtiWithLoanBps / 100).toFixed(1);
+    dtiNote = withinHealthyDti
+      ? `Estimated loan EMI keeps combined DTI at ${dtiPct}% (within ≤ 35% healthy headroom).`
+      : `Estimated loan EMI pushes combined DTI to ${dtiPct}% (above 35% guideline — consider extending horizon or saving a larger down payment).`;
+  } else {
+    dtiNote = 'Add monthly income to check whether financing the remaining 80% stays within ≤ 35% DTI headroom.';
+  }
+
+  return {
+    enabled: true,
+    label: bench.label,
+    downPaymentBps,
+    phaseOneTargetPaise,
+    remainingForPhaseOnePaise,
+    estimatedFinancedPrincipalPaise,
+    benchmarkInterestRateBps: bench.rateBps,
+    benchmarkTenureMonths: bench.tenureMonths,
+    estimatedMonthlyEmiPaise,
+    projectedDtiWithLoanBps,
+    withinHealthyDti,
+    dtiNote
+  };
+}
 
 const ESSENTIAL_CATEGORY_PATTERN =
   /\b(rent|housing|mortgage|grocer(?:y|ies)|utilit(?:y|ies)|electric(?:ity)?|water|gas|internet|broadband|mobile|phone|health(?:care)?|medic(?:al|ine)|insur(?:ance)?|transport(?:ation)?|commut(?:e|ing)|fuel|school|tuition|education|essential|bills?|childcare)\b/i;
@@ -200,10 +303,13 @@ const PRIORITY_SORT_RANK: Record<GoalPriority, number> = {
 };
 
 const STATUS_SORT_RANK: Record<GoalStatus, number> = {
-  OFF_TRACK: 0,
-  IN_PROGRESS: 1,
-  ON_TRACK: 2,
-  ACHIEVED: 3
+  OVERDUE: 0,
+  OFF_TRACK: 1,
+  IN_PROGRESS: 2,
+  ON_TRACK: 3,
+  PAUSED: 4,
+  WISHLIST: 5,
+  ACHIEVED: 6
 };
 
 /**
@@ -268,6 +374,13 @@ export class GoalHealthService {
       );
     }
 
+    const lifecycleState: GoalLifecycleState = dto.lifecycleState || 'ACTIVE';
+    if (!VALID_GOAL_LIFECYCLE_STATES.includes(lifecycleState)) {
+      throw new ValidationError(
+        `Invalid lifecycleState '${lifecycleState}'. Must be one of: ${VALID_GOAL_LIFECYCLE_STATES.join(', ')}.`
+      );
+    }
+
     const normalizedLinks = this.validateAndNormalizeLinks(dto.linkedAssets || [], undefined);
 
     return this.goalRepo.create({
@@ -278,6 +391,7 @@ export class GoalHealthService {
       plannedMonthlyContributionPaise,
       targetDate: dto.targetDate,
       priority,
+      lifecycleState,
       linkedAssets: normalizedLinks,
       notes: dto.notes
     });
@@ -327,6 +441,14 @@ export class GoalHealthService {
         `Invalid priority '${dto.priority}'. Must be one of: ${VALID_GOAL_PRIORITIES.join(', ')}.`
       );
     }
+    if (
+      dto.lifecycleState !== undefined &&
+      !VALID_GOAL_LIFECYCLE_STATES.includes(dto.lifecycleState)
+    ) {
+      throw new ValidationError(
+        `Invalid lifecycleState '${dto.lifecycleState}'. Must be one of: ${VALID_GOAL_LIFECYCLE_STATES.join(', ')}.`
+      );
+    }
 
     let normalizedLinks: GoalAssetLink[] | undefined;
     if (dto.linkedAssets !== undefined) {
@@ -341,12 +463,90 @@ export class GoalHealthService {
       plannedMonthlyContributionPaise: dto.plannedMonthlyContributionPaise,
       targetDate: dto.targetDate,
       priority: dto.priority,
+      lifecycleState: dto.lifecycleState,
       linkedAssets: normalizedLinks,
       notes: dto.notes
     });
   }
 
-  recordContribution(id: string, amountPaise: number, asOfDate?: string): GoalReadModel {
+  adjustGoalPlan(
+    id: string,
+    dto: AdjustGoalPlanDTO,
+    options?: { month?: string; asOfDate?: string }
+  ): GoalReadModel {
+    const existing = this.goalRepo.findById(id);
+    if (!existing) {
+      throw new NotFoundError(`Goal not found: ${id}`);
+    }
+    if (!dto || typeof dto !== 'object' || !VALID_GOAL_ADJUST_ACTIONS.includes(dto.action)) {
+      throw new ValidationError(
+        `Invalid adjust plan action '${dto?.action}'. Must be one of: ${VALID_GOAL_ADJUST_ACTIONS.join(', ')}.`
+      );
+    }
+
+    const refDate = options?.asOfDate || getTodayISODate();
+    parseISODate(refDate, 'asOfDate');
+    const month = this.resolveValidMonth(options?.month, refDate);
+
+    if (dto.action === 'MOVE_TO_WISHLIST') {
+      this.goalRepo.update(id, { lifecycleState: 'WISHLIST' });
+      return this.getGoalReadModel(id, refDate, month);
+    }
+
+    if (dto.action === 'PAUSE') {
+      this.goalRepo.update(id, { lifecycleState: 'PAUSED' });
+      return this.getGoalReadModel(id, refDate, month);
+    }
+
+    if (dto.action === 'RESUME') {
+      this.goalRepo.update(id, { lifecycleState: 'ACTIVE' });
+      return this.getGoalReadModel(id, refDate, month);
+    }
+
+    if (dto.action === 'EXTEND_TARGET_DATE') {
+      let nextDate = dto.targetDate ? dto.targetDate.trim() : '';
+      if (nextDate) {
+        parseISODate(nextDate, 'targetDate');
+        if (nextDate <= refDate) {
+          throw new ValidationError('Extended targetDate must be after the reference date.');
+        }
+      } else {
+        const currentModel = this.getGoalReadModel(id, refDate, month);
+        const suggested =
+          currentModel.feasibility.projectedDateAtCurrentSurplus ||
+          currentModel.feasibility.projectedDateAtPlannedSip;
+        if (!suggested) {
+          throw new ValidationError(
+            'Cannot auto-extend target date without positive monthly surplus or planned SIP. Provide an explicit targetDate (YYYY-MM-DD).'
+          );
+        }
+        nextDate = suggested;
+      }
+      this.goalRepo.update(id, { targetDate: nextDate, lifecycleState: 'ACTIVE' });
+      return this.getGoalReadModel(id, refDate, month);
+    }
+
+    // SWITCH_TO_PHASE_ONE
+    if (existing.goalType !== 'VEHICLE' && existing.goalType !== 'HOUSE_DOWNPAYMENT') {
+      throw new ValidationError(
+        `Phase 1 (20% down payment) is only supported for VEHICLE and HOUSE_DOWNPAYMENT goals, not ${existing.goalType}.`
+      );
+    }
+    const phaseOneTargetPaise = Math.max(1, Math.round(existing.targetAmountPaise * 0.2));
+    const phaseTag = 'Phase 1 (20% Down Payment)';
+    const nextNotes = existing.notes
+      ? (existing.notes.includes('Phase 1') ? existing.notes : `${existing.notes} · ${phaseTag}`)
+      : phaseTag;
+
+    this.goalRepo.update(id, {
+      targetAmountPaise: phaseOneTargetPaise,
+      lifecycleState: 'ACTIVE',
+      notes: nextNotes
+    });
+    return this.getGoalReadModel(id, refDate, month);
+  }
+
+  recordContribution(id: string, amountPaise: number, asOfDate?: string, month?: string): GoalReadModel {
     const existing = this.goalRepo.findById(id);
     if (!existing) {
       throw new NotFoundError(`Goal not found: ${id}`);
@@ -357,7 +557,7 @@ export class GoalHealthService {
     this.goalRepo.update(id, {
       manualAllocatedPaise: existing.manualAllocatedPaise + amountPaise
     });
-    return this.getGoalReadModel(id, asOfDate);
+    return this.getGoalReadModel(id, asOfDate, month);
   }
 
   deleteGoal(id: string): boolean {
@@ -368,21 +568,27 @@ export class GoalHealthService {
     return this.goalRepo.delete(id);
   }
 
-  getGoalReadModel(id: string, asOfDate?: string): GoalReadModel {
+  getGoalReadModel(id: string, asOfDate?: string, month?: string): GoalReadModel {
     const refDate = asOfDate || getTodayISODate();
     parseISODate(refDate, 'asOfDate');
+    const resolvedMonth = this.resolveValidMonth(month, refDate);
     const goal = this.goalRepo.findById(id);
     if (!goal) {
       throw new NotFoundError(`Goal not found: ${id}`);
     }
 
-    const assetValuationMap = this.buildAssetValuationMap(refDate);
-    return this.projectGoalReadModel(goal, refDate, assetValuationMap);
+    const overview = this.getGoalsOverview({ asOfDate: refDate, month: resolvedMonth });
+    const found = overview.goals.find(g => g.id === id);
+    if (!found) {
+      throw new NotFoundError(`Goal not found: ${id}`);
+    }
+    return found;
   }
 
   getGoalsOverview(filter?: GoalsQueryFilter): GoalsOverviewResponse {
     const refDate = filter?.asOfDate || getTodayISODate();
     parseISODate(refDate, 'asOfDate');
+    const month = this.resolveValidMonth(filter?.month, refDate);
 
     if (filter?.status && !VALID_GOAL_STATUSES.includes(filter.status)) {
       throw new ValidationError(
@@ -399,68 +605,132 @@ export class GoalHealthService {
         `Invalid priority filter '${filter.priority}'. Must be one of: ${VALID_GOAL_PRIORITIES.join(', ')}.`
       );
     }
+    if (filter?.lifecycleState && !VALID_GOAL_LIFECYCLE_STATES.includes(filter.lifecycleState)) {
+      throw new ValidationError(
+        `Invalid lifecycleState filter '${filter.lifecycleState}'. Must be one of: ${VALID_GOAL_LIFECYCLE_STATES.join(', ')}.`
+      );
+    }
 
     const assetValuationMap = this.buildAssetValuationMap(refDate);
-    const allProjected = this.goalRepo
-      .findAll()
-      .map(g => this.projectGoalReadModel(g, refDate, assetValuationMap))
+    const baseSurplus = this.computeMonthlySurplusSnapshot(month, refDate);
+
+    // First pass: base goal projections (before cumulative active SIP feasibility comparison)
+    const rawGoals = this.goalRepo.findAll();
+    const baseProjections = rawGoals.map(g =>
+      this.computeBaseGoalProjection(g, refDate, assetValuationMap)
+    );
+
+    const cumulativeActiveRequiredSipPaise = baseProjections.reduce((sum, p) => {
+      if (
+        p.lifecycleState === 'ACTIVE' &&
+        p.remainingAmountPaise > 0 &&
+        !p.isOverdue &&
+        p.requiredMonthlySipPaise !== null
+      ) {
+        return sum + p.requiredMonthlySipPaise;
+      }
+      return sum;
+    }, 0);
+
+    const surplus: GoalSurplusSnapshot = {
+      ...baseSurplus,
+      cumulativeActiveRequiredSipPaise
+    };
+
+    const allProjected: GoalReadModel[] = baseProjections
+      .map(p => this.attachFeasibility(p, refDate, surplus))
       .sort(
         (a, b) =>
-          STATUS_SORT_RANK[a.status] - STATUS_SORT_RANK[b.status] ||
+          STATUS_SORT_RANK[a.displayStatus] - STATUS_SORT_RANK[b.displayStatus] ||
           PRIORITY_SORT_RANK[a.priority] - PRIORITY_SORT_RANK[b.priority] ||
           a.targetDate.localeCompare(b.targetDate) ||
           a.name.localeCompare(b.name)
       );
 
-    // Summary reflects the full portfolio of goals (matching Deposits/Properties summary pattern)
+    // Summary excludes WISHLIST & PAUSED from active remaining gap & required monthly SIP pressure
+    let activeCount = 0;
+    let wishlistCount = 0;
+    let pausedCount = 0;
+    let overdueCount = 0;
     let achievedCount = 0;
     let onTrackCount = 0;
     let inProgressCount = 0;
     let offTrackCount = 0;
     let essentialCount = 0;
-    let totalTargetPaise = 0;
-    let totalAllocatedPaise = 0;
-    let totalRemainingPaise = 0;
-    let totalMonthlyRequiredPaise = 0;
+    let activeTargetPaise = 0;
+    let activeAllocatedPaise = 0;
+    let activeRemainingGapPaise = 0;
+    let activeRequiredMonthlySipPaise = 0;
+    let totalMonthlyRequiredLegacyPaise = 0;
     let totalPlannedMonthlyPaise = 0;
+    let wishlistTargetPaise = 0;
+    let wishlistAllocatedPaise = 0;
 
     for (const g of allProjected) {
+      if (g.lifecycleState === 'WISHLIST') {
+        wishlistCount++;
+        wishlistTargetPaise += g.targetAmountPaise;
+        wishlistAllocatedPaise += Math.min(g.targetAmountPaise, g.currentAllocatedPaise);
+        continue;
+      }
+      if (g.lifecycleState === 'PAUSED') {
+        pausedCount++;
+        continue;
+      }
+
+      activeCount++;
+      if (g.isOverdue) overdueCount++;
       if (g.status === 'ACHIEVED') achievedCount++;
       else if (g.status === 'ON_TRACK') onTrackCount++;
       else if (g.status === 'OFF_TRACK') offTrackCount++;
       else inProgressCount++;
 
       if (g.priority === 'ESSENTIAL') essentialCount++;
-      totalTargetPaise += g.targetAmountPaise;
-      totalAllocatedPaise += Math.min(g.targetAmountPaise, g.currentAllocatedPaise);
-      totalRemainingPaise += g.remainingAmountPaise;
-      totalMonthlyRequiredPaise += g.monthlyContributionRequiredPaise;
+      activeTargetPaise += g.targetAmountPaise;
+      activeAllocatedPaise += Math.min(g.targetAmountPaise, g.currentAllocatedPaise);
+      activeRemainingGapPaise += g.remainingAmountPaise;
+      totalMonthlyRequiredLegacyPaise += g.monthlyContributionRequiredPaise;
+      if (!g.isOverdue && g.requiredMonthlySipPaise !== null) {
+        activeRequiredMonthlySipPaise += g.requiredMonthlySipPaise;
+      }
       totalPlannedMonthlyPaise += g.status === 'ACHIEVED' ? 0 : g.plannedMonthlyContributionPaise;
     }
 
     const overallProgressBps =
-      totalTargetPaise > 0
-        ? Math.min(10000, Math.round((totalAllocatedPaise * 10000) / totalTargetPaise))
+      activeTargetPaise > 0
+        ? Math.min(10000, Math.round((activeAllocatedPaise * 10000) / activeTargetPaise))
         : 0;
 
     const summary: GoalsSummary = {
       totalCount: allProjected.length,
+      activeCount,
+      wishlistCount,
+      pausedCount,
+      overdueCount,
       achievedCount,
       onTrackCount,
       inProgressCount,
       offTrackCount,
       essentialCount,
-      totalTargetPaise,
-      totalAllocatedPaise,
-      totalRemainingPaise,
+      totalTargetPaise: activeTargetPaise,
+      totalAllocatedPaise: activeAllocatedPaise,
+      totalRemainingPaise: activeRemainingGapPaise,
+      activeTargetPaise,
+      activeAllocatedPaise,
+      activeRemainingGapPaise,
       overallProgressBps,
-      totalMonthlyRequiredPaise,
-      totalPlannedMonthlyPaise
+      totalMonthlyRequiredPaise: totalMonthlyRequiredLegacyPaise,
+      activeRequiredMonthlySipPaise,
+      totalPlannedMonthlyPaise,
+      wishlistTargetPaise,
+      wishlistAllocatedPaise
     };
 
     let filtered = allProjected;
     if (filter?.status) {
-      filtered = filtered.filter(g => g.status === filter.status);
+      filtered = filtered.filter(
+        g => g.displayStatus === filter.status || g.status === filter.status
+      );
     }
     if (filter?.goalType) {
       filtered = filtered.filter(g => g.goalType === filter.goalType);
@@ -468,9 +738,14 @@ export class GoalHealthService {
     if (filter?.priority) {
       filtered = filtered.filter(g => g.priority === filter.priority);
     }
+    if (filter?.lifecycleState) {
+      filtered = filtered.filter(g => g.lifecycleState === filter.lifecycleState);
+    }
 
     return {
       asOfDate: refDate,
+      month,
+      surplus,
       summary,
       goals: filtered
     };
@@ -765,7 +1040,7 @@ export class GoalHealthService {
         offTrackCount: goalsOverview.summary.offTrackCount,
         inProgressCount: goalsOverview.summary.inProgressCount,
         overallProgressBps: goalsOverview.summary.overallProgressBps,
-        totalMonthlyRequiredPaise: goalsOverview.summary.totalMonthlyRequiredPaise
+        totalMonthlyRequiredPaise: goalsOverview.summary.activeRequiredMonthlySipPaise
       }
     };
   }
@@ -908,11 +1183,89 @@ export class GoalHealthService {
     return map;
   }
 
-  private projectGoalReadModel(
+  private resolveValidMonth(rawMonth: string | undefined, refDate: string): string {
+    const month = rawMonth ? rawMonth.trim() : refDate.slice(0, 7);
+    const mMatch = MONTH_REGEX.exec(month);
+    if (!mMatch) {
+      throw new ValidationError(`Invalid month '${month}': expected YYYY-MM format.`);
+    }
+    const monthNum = Number(mMatch[2]);
+    if (monthNum < 1 || monthNum > 12) {
+      throw new ValidationError(`Invalid month '${month}': month must be between 01 and 12.`);
+    }
+    return month;
+  }
+
+  /**
+   * Computes monthly free cash surplus in integer paise without double-counting loan EMIs
+   * that the user may have already recorded as EXPENSE transactions in the ledger.
+   */
+  private computeMonthlySurplusSnapshot(
+    month: string,
+    refDate: string
+  ): Omit<GoalSurplusSnapshot, 'cumulativeActiveRequiredSipPaise'> {
+    const yearNum = Number(month.slice(0, 4));
+    const monthNum = Number(month.slice(5, 7));
+    const monthStart = `${month}-01`;
+    const monthEnd = `${month}-${String(daysInMonth(yearNum, monthNum)).padStart(2, '0')}`;
+
+    const cashFlow = this.ledgerService.getCashFlowSummary(monthStart, monthEnd);
+    const loanOverview = this.loanService.getLoansOverview({ asOfDate: refDate });
+    const activeMonthlyEmiPaise = loanOverview.summary.totalMonthlyEmiPaise;
+
+    // Detect any EXPENSE transactions in the month that already represent loan EMI payments
+    let ledgerRecordedEmiExpensesPaise = 0;
+    if (activeMonthlyEmiPaise > 0) {
+      const categories = this.ledgerService.getCategories();
+      const catById = new Map(categories.map(c => [c.id, c]));
+      const monthTxs = this.ledgerService
+        .getTransactions()
+        .filter(
+          t =>
+            t.type === TransactionType.EXPENSE &&
+            t.date >= monthStart &&
+            t.date <= monthEnd
+        );
+
+      for (const tx of monthTxs) {
+        const cat = tx.categoryId ? catById.get(tx.categoryId) : undefined;
+        const parentCat = cat?.parentId ? catById.get(cat.parentId) : undefined;
+        if (
+          isLedgerEmiExpense(
+            cat?.name || '',
+            parentCat?.name || '',
+            tx.description || ''
+          )
+        ) {
+          ledgerRecordedEmiExpensesPaise += tx.amountPaise;
+        }
+      }
+    }
+
+    const deductedIncrementalEmiPaise = Math.max(
+      0,
+      activeMonthlyEmiPaise - ledgerRecordedEmiExpensesPaise
+    );
+    const monthlySurplusPaise =
+      cashFlow.grossIncomePaise - cashFlow.totalExpensesPaise - deductedIncrementalEmiPaise;
+
+    return {
+      month,
+      monthlyIncomePaise: cashFlow.grossIncomePaise,
+      monthlyExpensesPaise: cashFlow.totalExpensesPaise,
+      activeMonthlyEmiPaise,
+      ledgerRecordedEmiExpensesPaise,
+      deductedIncrementalEmiPaise,
+      monthlySurplusPaise
+    };
+  }
+
+  private computeBaseGoalProjection(
     goal: Goal,
     refDate: string,
     assetValuationMap: Map<string, { label: string; valuePaise: number }>
-  ): GoalReadModel {
+  ): Omit<GoalReadModel, 'feasibility'> {
+    const lifecycleState: GoalLifecycleState = goal.lifecycleState || 'ACTIVE';
     const resolvedLinks: GoalResolvedLink[] = [];
     let linkedAllocatedPaise = 0;
 
@@ -953,28 +1306,56 @@ export class GoalHealthService {
         : 0;
     const remainingMonths = calculateRemainingMonths(refDate, goal.targetDate);
     const isPastDue = goal.targetDate < refDate && remainingAmountPaise > 0;
-    const monthlyContributionRequiredPaise = calculateRequiredMonthlyContributionPaise(
-      goal.targetAmountPaise,
-      currentAllocatedPaise,
-      remainingMonths
-    );
-    const monthlyGapPaise = Math.max(
-      0,
-      monthlyContributionRequiredPaise - goal.plannedMonthlyContributionPaise
-    );
+    const isOverdue = lifecycleState === 'ACTIVE' && isPastDue;
+    const overduePrompt = isOverdue ? 'Target date passed — re-plan timeline' : null;
+
+    // Legacy non-null field kept backward-compatible for existing tests; active UI uses requiredMonthlySipPaise
+    const monthlyContributionRequiredPaise =
+      lifecycleState !== 'ACTIVE'
+        ? 0
+        : calculateRequiredMonthlyContributionPaise(
+            goal.targetAmountPaise,
+            currentAllocatedPaise,
+            remainingMonths
+          );
+
+    const requiredMonthlySipPaise: number | null =
+      lifecycleState !== 'ACTIVE' || remainingAmountPaise === 0
+        ? 0
+        : isOverdue
+          ? null
+          : monthlyContributionRequiredPaise;
+
+    const monthlyGapPaise =
+      requiredMonthlySipPaise === null || requiredMonthlySipPaise === 0
+        ? 0
+        : Math.max(0, requiredMonthlySipPaise - goal.plannedMonthlyContributionPaise);
 
     let status: GoalStatus;
-    if (remainingAmountPaise === 0) {
+    let displayStatus: GoalStatus;
+
+    if (lifecycleState === 'WISHLIST') {
+      status = 'WISHLIST';
+      displayStatus = 'WISHLIST';
+    } else if (lifecycleState === 'PAUSED') {
+      status = 'PAUSED';
+      displayStatus = 'PAUSED';
+    } else if (remainingAmountPaise === 0) {
       status = 'ACHIEVED';
+      displayStatus = 'ACHIEVED';
     } else if (isPastDue) {
+      // Keep legacy status='OFF_TRACK' for backward compatibility, displayStatus='OVERDUE' for UI & Adjust Plan
       status = 'OFF_TRACK';
+      displayStatus = 'OVERDUE';
     } else if (goal.plannedMonthlyContributionPaise > 0) {
       status =
         goal.plannedMonthlyContributionPaise >= monthlyContributionRequiredPaise
           ? 'ON_TRACK'
           : 'OFF_TRACK';
+      displayStatus = status;
     } else {
       status = 'IN_PROGRESS';
+      displayStatus = 'IN_PROGRESS';
     }
 
     let projectedCompletionDate: string | null = null;
@@ -989,18 +1370,145 @@ export class GoalHealthService {
 
     return {
       ...goal,
+      lifecycleState,
       linkedAllocatedPaise,
       currentAllocatedPaise,
       remainingAmountPaise,
       progressBps,
       remainingMonths,
       isPastDue,
+      isOverdue,
+      overduePrompt,
       monthlyContributionRequiredPaise,
+      requiredMonthlySipPaise,
       monthlyGapPaise,
       projectedCompletionDate,
       status,
+      displayStatus,
       linkedAccountOrAssetIds: goal.linkedAssets.map(l => l.assetId),
       resolvedLinks
+    };
+  }
+
+  private attachFeasibility(
+    base: Omit<GoalReadModel, 'feasibility'>,
+    refDate: string,
+    surplus: GoalSurplusSnapshot
+  ): GoalReadModel {
+    const positiveSurplus = Math.max(0, surplus.monthlySurplusPaise);
+    const projectedMonthsAtCurrentSurplus =
+      base.remainingAmountPaise > 0 && positiveSurplus > 0
+        ? Math.ceil(base.remainingAmountPaise / positiveSurplus)
+        : null;
+    const projectedDateAtCurrentSurplus =
+      projectedMonthsAtCurrentSurplus !== null && projectedMonthsAtCurrentSurplus <= 1200
+        ? addMonthsToISODate(refDate, projectedMonthsAtCurrentSurplus)
+        : null;
+
+    const projectedMonthsAtPlannedSip =
+      base.remainingAmountPaise > 0 && base.plannedMonthlyContributionPaise > 0
+        ? Math.ceil(base.remainingAmountPaise / base.plannedMonthlyContributionPaise)
+        : null;
+    const projectedDateAtPlannedSip =
+      projectedMonthsAtPlannedSip !== null && projectedMonthsAtPlannedSip <= 1200
+        ? addMonthsToISODate(refDate, projectedMonthsAtPlannedSip)
+        : null;
+
+    const projectedAmountAtTargetDatePaise =
+      base.currentAllocatedPaise + base.plannedMonthlyContributionPaise * base.remainingMonths;
+
+    const phaseOneOption = computePhaseOneOption(
+      base.goalType,
+      base.targetAmountPaise,
+      base.currentAllocatedPaise,
+      surplus.activeMonthlyEmiPaise,
+      surplus.monthlyIncomePaise
+    );
+
+    const required = base.requiredMonthlySipPaise;
+    const surplusShareBps =
+      required !== null && required > 0 && positiveSurplus > 0
+        ? Math.round((required * 10000) / positiveSurplus)
+        : null;
+    const monthlySurplusGapPaise =
+      required !== null && required > 0 ? Math.max(0, required - positiveSurplus) : 0;
+    const cumulativeSurplusExceeded =
+      surplus.monthlyIncomePaise > 0 &&
+      surplus.cumulativeActiveRequiredSipPaise > positiveSurplus;
+
+    let status: GoalFeasibilityStatus;
+    let label: string;
+    let advisoryMessage: string;
+
+    if (base.lifecycleState === 'WISHLIST') {
+      status = 'NOT_APPLICABLE';
+      label = 'Wishlist / Someday';
+      advisoryMessage = 'Saved as a someday dream — excluded from active monthly SIP pressure.';
+    } else if (base.lifecycleState === 'PAUSED') {
+      status = 'NOT_APPLICABLE';
+      label = 'Paused';
+      advisoryMessage = 'Goal is paused — progress and linked assets stay safely preserved.';
+    } else if (base.remainingAmountPaise === 0) {
+      status = 'NOT_APPLICABLE';
+      label = 'Achieved';
+      advisoryMessage = 'Target corpus fully funded.';
+    } else if (base.isOverdue) {
+      status = 'NOT_APPLICABLE';
+      label = 'Overdue — Re-plan timeline';
+      advisoryMessage = 'Target date passed — use Adjust Plan to set a realistic timeline or park in Wishlist.';
+    } else if (surplus.monthlyIncomePaise <= 0) {
+      status = 'NO_INCOME_DATA';
+      label = 'Add income to check feasibility';
+      advisoryMessage = 'Record monthly income transactions to compare this goal against your real free surplus.';
+    } else if (
+      surplus.monthlySurplusPaise <= 0 ||
+      (required !== null && required > surplus.monthlySurplusPaise)
+    ) {
+      status = 'BEYOND_CURRENT_INCOME';
+      label = 'Beyond Current Income';
+      advisoryMessage =
+        surplus.monthlySurplusPaise <= 0
+          ? 'Current monthly surplus is ₹0 or negative after living expenses and active EMIs — adjust timeline or park in Wishlist.'
+          : 'Required monthly SIP exceeds your current free monthly surplus — extend timeline, switch to Phase 1, or park in Wishlist.';
+    } else if ((surplusShareBps !== null && surplusShareBps > 6000) || cumulativeSurplusExceeded) {
+      status = 'STRETCH';
+      label = 'Stretch';
+      advisoryMessage = cumulativeSurplusExceeded
+        ? 'Individually within surplus, but combined active goals exceed monthly free surplus.'
+        : 'Requires over 60% of your monthly free surplus — tight room for surprises.';
+    } else {
+      status = 'FEASIBLE';
+      label = 'Feasible';
+      advisoryMessage = 'Fits comfortably within your current monthly free surplus.';
+    }
+
+    const feasibility: GoalFeasibilityAssessment = {
+      status,
+      label,
+      advisoryMessage,
+      month: surplus.month,
+      monthlyIncomePaise: surplus.monthlyIncomePaise,
+      monthlyExpensesPaise: surplus.monthlyExpensesPaise,
+      activeMonthlyEmiPaise: surplus.activeMonthlyEmiPaise,
+      ledgerRecordedEmiExpensesPaise: surplus.ledgerRecordedEmiExpensesPaise,
+      deductedIncrementalEmiPaise: surplus.deductedIncrementalEmiPaise,
+      monthlySurplusPaise: surplus.monthlySurplusPaise,
+      requiredMonthlySipPaise: required,
+      surplusShareBps,
+      cumulativeActiveSipPaise: surplus.cumulativeActiveRequiredSipPaise,
+      cumulativeSurplusExceeded,
+      monthlySurplusGapPaise,
+      projectedMonthsAtCurrentSurplus,
+      projectedDateAtCurrentSurplus,
+      projectedMonthsAtPlannedSip,
+      projectedDateAtPlannedSip,
+      projectedAmountAtTargetDatePaise,
+      phaseOneOption
+    };
+
+    return {
+      ...base,
+      feasibility
     };
   }
 }

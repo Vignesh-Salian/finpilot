@@ -924,7 +924,30 @@ export type GoalType =
 
 export type GoalPriority = 'ESSENTIAL' | 'IMPORTANT' | 'DISCRETIONARY';
 
-export type GoalStatus = 'IN_PROGRESS' | 'ON_TRACK' | 'OFF_TRACK' | 'ACHIEVED';
+export type GoalLifecycleState = 'ACTIVE' | 'WISHLIST' | 'PAUSED';
+
+export type GoalStatus =
+  | 'IN_PROGRESS'
+  | 'ON_TRACK'
+  | 'OFF_TRACK'
+  | 'ACHIEVED'
+  | 'WISHLIST'
+  | 'PAUSED'
+  | 'OVERDUE';
+
+export type GoalFeasibilityStatus =
+  | 'NO_INCOME_DATA'
+  | 'FEASIBLE'
+  | 'STRETCH'
+  | 'BEYOND_CURRENT_INCOME'
+  | 'NOT_APPLICABLE';
+
+export type GoalAdjustPlanAction =
+  | 'MOVE_TO_WISHLIST'
+  | 'PAUSE'
+  | 'RESUME'
+  | 'EXTEND_TARGET_DATE'
+  | 'SWITCH_TO_PHASE_ONE';
 
 export type GoalLinkedAssetKind = 'ACCOUNT' | 'DEPOSIT' | 'INVESTMENT';
 
@@ -943,6 +966,7 @@ export interface Goal {
   plannedMonthlyContributionPaise: number; // non-negative integer planned SIP in paise
   targetDate: string; // ISO YYYY-MM-DD
   priority: GoalPriority;
+  lifecycleState: GoalLifecycleState;
   linkedAssets: GoalAssetLink[];
   notes?: string;
   createdAt: string;
@@ -959,6 +983,56 @@ export interface GoalResolvedLink {
   isAvailable: boolean;
 }
 
+export interface GoalSurplusSnapshot {
+  month: string; // YYYY-MM
+  monthlyIncomePaise: number;
+  monthlyExpensesPaise: number;
+  activeMonthlyEmiPaise: number;
+  ledgerRecordedEmiExpensesPaise: number;
+  deductedIncrementalEmiPaise: number;
+  monthlySurplusPaise: number;
+  cumulativeActiveRequiredSipPaise: number;
+}
+
+export interface GoalPhaseOneOption {
+  enabled: boolean;
+  label: string;
+  downPaymentBps: number; // 2000 = 20%
+  phaseOneTargetPaise: number;
+  remainingForPhaseOnePaise: number;
+  estimatedFinancedPrincipalPaise: number;
+  benchmarkInterestRateBps: number;
+  benchmarkTenureMonths: number;
+  estimatedMonthlyEmiPaise: number;
+  projectedDtiWithLoanBps: number | null;
+  withinHealthyDti: boolean | null; // <= 3500 bps (35%)
+  dtiNote: string;
+}
+
+export interface GoalFeasibilityAssessment {
+  status: GoalFeasibilityStatus;
+  label: string;
+  advisoryMessage: string;
+  month: string;
+  monthlyIncomePaise: number;
+  monthlyExpensesPaise: number;
+  activeMonthlyEmiPaise: number;
+  ledgerRecordedEmiExpensesPaise: number;
+  deductedIncrementalEmiPaise: number;
+  monthlySurplusPaise: number;
+  requiredMonthlySipPaise: number | null;
+  surplusShareBps: number | null; // requiredMonthlySip / monthlySurplus * 10000 when surplus > 0
+  cumulativeActiveSipPaise: number;
+  cumulativeSurplusExceeded: boolean;
+  monthlySurplusGapPaise: number; // max(0, required - max(0, monthlySurplusPaise))
+  projectedMonthsAtCurrentSurplus: number | null;
+  projectedDateAtCurrentSurplus: string | null;
+  projectedMonthsAtPlannedSip: number | null;
+  projectedDateAtPlannedSip: string | null;
+  projectedAmountAtTargetDatePaise: number; // linear: allocated + plannedMonthly * remainingMonths
+  phaseOneOption: GoalPhaseOneOption | null;
+}
+
 export interface GoalReadModel extends Goal {
   linkedAllocatedPaise: number;
   currentAllocatedPaise: number;
@@ -966,16 +1040,25 @@ export interface GoalReadModel extends Goal {
   progressBps: number; // integer basis points (e.g., 5000 = 50.00%, capped at 10000 only in UI bar)
   remainingMonths: number;
   isPastDue: boolean;
-  monthlyContributionRequiredPaise: number;
+  isOverdue: boolean;
+  overduePrompt: string | null;
+  monthlyContributionRequiredPaise: number; // legacy non-null field kept for backward compatibility
+  requiredMonthlySipPaise: number | null; // null when OVERDUE; 0 when ACHIEVED/WISHLIST/PAUSED
   monthlyGapPaise: number;
   projectedCompletionDate: string | null;
-  status: GoalStatus;
+  status: GoalStatus; // backward-compatible status ('OFF_TRACK' for overdue active; 'WISHLIST'/'PAUSED' for lifecycle)
+  displayStatus: GoalStatus; // UI-canonical status including 'OVERDUE', 'WISHLIST', 'PAUSED'
+  feasibility: GoalFeasibilityAssessment;
   linkedAccountOrAssetIds: string[];
   resolvedLinks: GoalResolvedLink[];
 }
 
 export interface GoalsSummary {
   totalCount: number;
+  activeCount: number;
+  wishlistCount: number;
+  pausedCount: number;
+  overdueCount: number;
   achievedCount: number;
   onTrackCount: number;
   inProgressCount: number;
@@ -984,13 +1067,21 @@ export interface GoalsSummary {
   totalTargetPaise: number;
   totalAllocatedPaise: number;
   totalRemainingPaise: number;
+  activeTargetPaise: number;
+  activeAllocatedPaise: number;
+  activeRemainingGapPaise: number;
   overallProgressBps: number;
   totalMonthlyRequiredPaise: number;
+  activeRequiredMonthlySipPaise: number;
   totalPlannedMonthlyPaise: number;
+  wishlistTargetPaise: number;
+  wishlistAllocatedPaise: number;
 }
 
 export interface GoalsOverviewResponse {
   asOfDate: string;
+  month: string;
+  surplus: GoalSurplusSnapshot;
   summary: GoalsSummary;
   goals: GoalReadModel[];
 }
