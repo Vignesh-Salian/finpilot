@@ -911,5 +911,182 @@ export interface UnifiedNetWorthReport extends NetWorthSummary {
   snapshots: NetWorthSnapshot[];
 }
 
+// ===== Financial Goals & Financial Health Metrics (Milestone 10 / Steps 11–12) =====
+
+export type GoalType =
+  | 'EMERGENCY_FUND'
+  | 'HOUSE_DOWNPAYMENT'
+  | 'VEHICLE'
+  | 'EDUCATION'
+  | 'RETIREMENT'
+  | 'TRAVEL'
+  | 'CUSTOM';
+
+export type GoalPriority = 'ESSENTIAL' | 'IMPORTANT' | 'DISCRETIONARY';
+
+export type GoalStatus = 'IN_PROGRESS' | 'ON_TRACK' | 'OFF_TRACK' | 'ACHIEVED';
+
+export type GoalLinkedAssetKind = 'ACCOUNT' | 'DEPOSIT' | 'INVESTMENT';
+
+export interface GoalAssetLink {
+  kind: GoalLinkedAssetKind;
+  assetId: string;
+  allocationBps?: number; // integer basis points 1..10000 (default 10000 = 100%)
+}
+
+export interface Goal {
+  id: string;
+  name: string;
+  goalType: GoalType;
+  targetAmountPaise: number; // positive integer in paise
+  manualAllocatedPaise: number; // non-negative integer virtual allocation in paise
+  plannedMonthlyContributionPaise: number; // non-negative integer planned SIP in paise
+  targetDate: string; // ISO YYYY-MM-DD
+  priority: GoalPriority;
+  linkedAssets: GoalAssetLink[];
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface GoalResolvedLink {
+  kind: GoalLinkedAssetKind;
+  assetId: string;
+  label: string;
+  allocationBps: number;
+  assetValuePaise: number;
+  allocatedValuePaise: number;
+  isAvailable: boolean;
+}
+
+export interface GoalReadModel extends Goal {
+  linkedAllocatedPaise: number;
+  currentAllocatedPaise: number;
+  remainingAmountPaise: number;
+  progressBps: number; // integer basis points (e.g., 5000 = 50.00%, capped at 10000 only in UI bar)
+  remainingMonths: number;
+  isPastDue: boolean;
+  monthlyContributionRequiredPaise: number;
+  monthlyGapPaise: number;
+  projectedCompletionDate: string | null;
+  status: GoalStatus;
+  linkedAccountOrAssetIds: string[];
+  resolvedLinks: GoalResolvedLink[];
+}
+
+export interface GoalsSummary {
+  totalCount: number;
+  achievedCount: number;
+  onTrackCount: number;
+  inProgressCount: number;
+  offTrackCount: number;
+  essentialCount: number;
+  totalTargetPaise: number;
+  totalAllocatedPaise: number;
+  totalRemainingPaise: number;
+  overallProgressBps: number;
+  totalMonthlyRequiredPaise: number;
+  totalPlannedMonthlyPaise: number;
+}
+
+export interface GoalsOverviewResponse {
+  asOfDate: string;
+  summary: GoalsSummary;
+  goals: GoalReadModel[];
+}
+
+export interface LinkableGoalAsset {
+  kind: GoalLinkedAssetKind;
+  assetId: string;
+  label: string;
+  sublabel: string;
+  currentValuePaise: number;
+  alreadyAllocatedBps: number;
+  availableAllocationBps: number;
+}
+
+export type HealthMetricStatus = 'STRONG' | 'HEALTHY' | 'CAUTION' | 'CRITICAL' | 'INFORMATIVE' | 'NO_DATA';
+
+export interface FinancialHealthReport {
+  asOfDate: string;
+  month: string; // YYYY-MM
+  compositeScore: null;
+  compositeScoreStatus: 'TBD';
+  compositeScoreNote: string;
+  emergencyFundRunway: {
+    months: number | null; // rounded to 2 decimals, null if essential monthly expenses === 0
+    liquidBankAndCashPaise: number;
+    liquidMutualFundsPaise: number;
+    activeFixedDepositsPaise: number;
+    emergencyLiquidPoolPaise: number;
+    monthlyEssentialCategoriesPaise: number;
+    monthlyEssentialExpensesPaise: number;
+    usedTotalExpensesFallback: boolean;
+    usedCustomOverride: boolean;
+    benchmarkLabel: string;
+    status: HealthMetricStatus;
+  };
+  savingsRate: {
+    rateBps: number | null; // null if monthlyIncomePaise === 0
+    monthlyIncomePaise: number;
+    monthlyExpensesPaise: number;
+    monthlySavingsPaise: number;
+    monthlyTransfersExcludedPaise: number;
+    benchmarkLabel: string;
+    status: HealthMetricStatus;
+  };
+  debtToIncome: {
+    ratioBps: number | null; // null if monthlyIncomePaise === 0 && monthlyDebtEmisPaise === 0
+    monthlyDebtEmisPaise: number;
+    monthlyGrossIncomePaise: number;
+    activeLoansCount: number;
+    benchmarkLabel: string;
+    status: HealthMetricStatus;
+  };
+  liquidRatio: {
+    ratioBps: number | null; // null if netWorthPaise <= 0
+    liquidAssetsPaise: number; // Bank & Cash + Liquid MFs + Active FDs
+    bankAndCashOnlyPaise: number;
+    netWorthPaise: number;
+    benchmarkLabel: string;
+    status: HealthMetricStatus;
+  };
+  investmentAllocation: {
+    investedToNetWorthBps: number | null; // (Equities + MFs/ETFs + Bonds/SGB + Gold + Real Estate) / Net Worth
+    investedToTotalAssetsBps: number;
+    investedAssetsPaise: number;
+    totalAssetsPaise: number;
+    netWorthPaise: number;
+    breakdown: {
+      equitiesPaise: number;
+      mutualFundsEtfsPaise: number;
+      bondsSgbPaise: number;
+      goldPaise: number;
+      realEstatePaise: number;
+      depositsPaise: number;
+      liquidCashPaise: number;
+      equitiesShareBps: number;
+      mutualFundsEtfsShareBps: number;
+      bondsSgbShareBps: number;
+      goldShareBps: number;
+      realEstateShareBps: number;
+      depositsShareBps: number;
+      liquidCashShareBps: number;
+    };
+    benchmarkLabel: string;
+    status: HealthMetricStatus;
+  };
+  goalsSnapshot: {
+    totalGoals: number;
+    achievedCount: number;
+    onTrackCount: number;
+    offTrackCount: number;
+    inProgressCount: number;
+    overallProgressBps: number;
+    totalMonthlyRequiredPaise: number;
+  };
+}
+
+
 
 
