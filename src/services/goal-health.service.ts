@@ -620,21 +620,39 @@ export class GoalHealthService {
       this.computeBaseGoalProjection(g, refDate, assetValuationMap)
     );
 
-    const cumulativeActiveRequiredSipPaise = baseProjections.reduce((sum, p) => {
+    let essentialActiveSipPaise = 0;
+    let importantActiveSipPaise = 0;
+    let discretionaryActiveSipPaise = 0;
+
+    for (const p of baseProjections) {
       if (
         p.lifecycleState === 'ACTIVE' &&
         p.remainingAmountPaise > 0 &&
         !p.isOverdue &&
         p.requiredMonthlySipPaise !== null
       ) {
-        return sum + p.requiredMonthlySipPaise;
+        if (p.priority === 'ESSENTIAL') {
+          essentialActiveSipPaise += p.requiredMonthlySipPaise;
+        } else if (p.priority === 'IMPORTANT') {
+          importantActiveSipPaise += p.requiredMonthlySipPaise;
+        } else {
+          discretionaryActiveSipPaise += p.requiredMonthlySipPaise;
+        }
       }
-      return sum;
-    }, 0);
+    }
+
+    const cumulativeSipByPriorityPaise = {
+      ESSENTIAL: essentialActiveSipPaise,
+      IMPORTANT: essentialActiveSipPaise + importantActiveSipPaise,
+      DISCRETIONARY:
+        essentialActiveSipPaise + importantActiveSipPaise + discretionaryActiveSipPaise
+    };
+    const cumulativeActiveRequiredSipPaise = cumulativeSipByPriorityPaise.DISCRETIONARY;
 
     const surplus: GoalSurplusSnapshot = {
       ...baseSurplus,
-      cumulativeActiveRequiredSipPaise
+      cumulativeActiveRequiredSipPaise,
+      cumulativeSipByPriorityPaise
     };
 
     const allProjected: GoalReadModel[] = baseProjections
@@ -1005,7 +1023,7 @@ export class GoalHealthService {
         liquidAssetsPaise: emergencyLiquidPoolPaise,
         bankAndCashOnlyPaise: liquidBankAndCashPaise,
         netWorthPaise: netWorth.netWorthPaise,
-        benchmarkLabel: '10% to 20% of Net Worth',
+        benchmarkLabel: '10% to 25% of Net Worth',
         status: evaluateLiquidRatioStatus(liquidRatioBps, netWorth.netWorthPaise)
       },
       investmentAllocation: {
@@ -1030,7 +1048,7 @@ export class GoalHealthService {
           depositsShareBps: shareOfAssets(depositsPaise),
           liquidCashShareBps: shareOfAssets(liquidBankAndCashPaise)
         },
-        benchmarkLabel: 'Age & risk-profile based',
+        benchmarkLabel: 'Share of gross assets (age & risk based)',
         status: netWorth.totalAssetsPaise > 0 ? 'INFORMATIVE' : 'NO_DATA'
       },
       goalsSnapshot: {
@@ -1203,7 +1221,7 @@ export class GoalHealthService {
   private computeMonthlySurplusSnapshot(
     month: string,
     refDate: string
-  ): Omit<GoalSurplusSnapshot, 'cumulativeActiveRequiredSipPaise'> {
+  ): Omit<GoalSurplusSnapshot, 'cumulativeActiveRequiredSipPaise' | 'cumulativeSipByPriorityPaise'> {
     const yearNum = Number(month.slice(0, 4));
     const monthNum = Number(month.slice(5, 7));
     const monthStart = `${month}-01`;
@@ -1432,7 +1450,10 @@ export class GoalHealthService {
         : null;
     const monthlySurplusGapPaise =
       required !== null && required > 0 ? Math.max(0, required - positiveSurplus) : 0;
+    const tierCumulativeSipPaise = surplus.cumulativeSipByPriorityPaise[base.priority];
     const cumulativeSurplusExceeded =
+      surplus.monthlyIncomePaise > 0 && tierCumulativeSipPaise > positiveSurplus;
+    const allActiveSurplusExceeded =
       surplus.monthlyIncomePaise > 0 &&
       surplus.cumulativeActiveRequiredSipPaise > positiveSurplus;
 
@@ -1473,13 +1494,24 @@ export class GoalHealthService {
     } else if ((surplusShareBps !== null && surplusShareBps > 6000) || cumulativeSurplusExceeded) {
       status = 'STRETCH';
       label = 'Stretch';
-      advisoryMessage = cumulativeSurplusExceeded
-        ? 'Individually within surplus, but combined active goals exceed monthly free surplus.'
-        : 'Requires over 60% of your monthly free surplus — tight room for surprises.';
+      if (surplusShareBps !== null && surplusShareBps > 6000) {
+        advisoryMessage = cumulativeSurplusExceeded
+          ? `Requires over 60% of monthly free surplus and combined active goals up to ${base.priority} priority exceed monthly free surplus.`
+          : 'Requires over 60% of your monthly free surplus — tight room for surprises.';
+      } else {
+        advisoryMessage =
+          base.priority === 'ESSENTIAL'
+            ? 'Fits individually, but combined active Essential goals exceed your monthly free surplus.'
+            : base.priority === 'IMPORTANT'
+              ? 'Fits individually, but combined active Essential & Important goals exceed your monthly free surplus.'
+              : 'Fits individually, but combined active goals exceed your monthly free surplus.';
+      }
     } else {
       status = 'FEASIBLE';
       label = 'Feasible';
-      advisoryMessage = 'Fits comfortably within your current monthly free surplus.';
+      advisoryMessage = allActiveSurplusExceeded
+        ? 'Fits comfortably within your priority-tier surplus; lower-priority active goals currently exceed total monthly surplus.'
+        : 'Fits comfortably within your current monthly free surplus.';
     }
 
     const feasibility: GoalFeasibilityAssessment = {
@@ -1496,7 +1528,9 @@ export class GoalHealthService {
       requiredMonthlySipPaise: required,
       surplusShareBps,
       cumulativeActiveSipPaise: surplus.cumulativeActiveRequiredSipPaise,
+      tierCumulativeSipPaise,
       cumulativeSurplusExceeded,
+      allActiveSurplusExceeded,
       monthlySurplusGapPaise,
       projectedMonthsAtCurrentSurplus,
       projectedDateAtCurrentSurplus,

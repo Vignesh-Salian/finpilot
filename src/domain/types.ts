@@ -992,6 +992,11 @@ export interface GoalSurplusSnapshot {
   deductedIncrementalEmiPaise: number;
   monthlySurplusPaise: number;
   cumulativeActiveRequiredSipPaise: number;
+  cumulativeSipByPriorityPaise: {
+    ESSENTIAL: number;
+    IMPORTANT: number;
+    DISCRETIONARY: number;
+  };
 }
 
 export interface GoalPhaseOneOption {
@@ -1022,8 +1027,10 @@ export interface GoalFeasibilityAssessment {
   monthlySurplusPaise: number;
   requiredMonthlySipPaise: number | null;
   surplusShareBps: number | null; // requiredMonthlySip / monthlySurplus * 10000 when surplus > 0
-  cumulativeActiveSipPaise: number;
-  cumulativeSurplusExceeded: boolean;
+  cumulativeActiveSipPaise: number; // total active non-overdue SIP across all priorities
+  tierCumulativeSipPaise: number; // priority-waterfall cumulative SIP up to this goal's priority tier
+  cumulativeSurplusExceeded: boolean; // true when tierCumulativeSipPaise exceeds monthly free surplus
+  allActiveSurplusExceeded: boolean; // informational: true when total active SIP across all tiers exceeds surplus
   monthlySurplusGapPaise: number; // max(0, required - max(0, monthlySurplusPaise))
   projectedMonthsAtCurrentSurplus: number | null;
   projectedDateAtCurrentSurplus: string | null;

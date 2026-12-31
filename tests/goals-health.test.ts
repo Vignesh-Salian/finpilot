@@ -94,6 +94,9 @@ describe('Goals & Financial Health Deterministic Calculators (Milestone 10 / Ste
     assert.equal(evaluateLiquidRatioStatus(300, 10_000_000), 'CRITICAL');
     assert.equal(evaluateLiquidRatioStatus(800, 10_000_000), 'CAUTION');
     assert.equal(evaluateLiquidRatioStatus(1500, 10_000_000), 'HEALTHY');
+    assert.equal(evaluateLiquidRatioStatus(2448, 10_000_000), 'HEALTHY');
+    assert.equal(evaluateLiquidRatioStatus(2500, 10_000_000), 'HEALTHY');
+    assert.equal(evaluateLiquidRatioStatus(2501, 10_000_000), 'STRONG');
     assert.equal(evaluateLiquidRatioStatus(3000, 10_000_000), 'STRONG');
   });
 });
@@ -534,16 +537,28 @@ describe('Financial Goals & Financial Health Metrics REST API (Milestone 10 / St
     assert.equal(h.debtToIncome.ratioBps, 2500);
     assert.equal(h.debtToIncome.status, 'HEALTHY');
 
-    // 4. Liquid Ratio: 3.0L / 5.0L Net Worth = 60.00% (6000 bps, STRONG)
+    // 4. Liquid Ratio: 3.0L / 5.0L Net Worth = 60.00% (6000 bps, STRONG), target aligns with HEALTHY rule (10%-25%)
     assert.equal(h.liquidRatio.liquidAssetsPaise, 30_000_000);
     assert.equal(h.liquidRatio.ratioBps, 6000);
+    assert.equal(h.liquidRatio.benchmarkLabel, '10% to 25% of Net Worth');
     assert.equal(h.liquidRatio.status, 'STRONG');
 
-    // 5. Investment Allocation: (Equity 4.0L + MF 0.8L) = 4.8L / 5.0L Net Worth = 96.00% (9600 bps)
+    // 5. Investment Allocation: Gross Assets basis (4.8L / 7.0L = 6857 bps) aligned with breakdown shares; Net Worth ratio preserved
     assert.equal(h.investmentAllocation.investedAssetsPaise, 48_000_000);
+    assert.equal(h.investmentAllocation.investedToTotalAssetsBps, 6857);
     assert.equal(h.investmentAllocation.investedToNetWorthBps, 9600);
+    assert.equal(h.investmentAllocation.benchmarkLabel, 'Share of gross assets (age & risk based)');
     assert.equal(h.investmentAllocation.breakdown.equitiesPaise, 40_000_000);
     assert.equal(h.investmentAllocation.breakdown.mutualFundsEtfsPaise, 8_000_000);
+    const totalShareBps =
+      h.investmentAllocation.breakdown.equitiesShareBps +
+      h.investmentAllocation.breakdown.mutualFundsEtfsShareBps +
+      h.investmentAllocation.breakdown.bondsSgbShareBps +
+      h.investmentAllocation.breakdown.goldShareBps +
+      h.investmentAllocation.breakdown.realEstateShareBps +
+      h.investmentAllocation.breakdown.depositsShareBps +
+      h.investmentAllocation.breakdown.liquidCashShareBps;
+    assert.ok(Math.abs(totalShareBps - 10000) <= 5, `Expected Gross Assets shares to sum near 10000 bps, got ${totalShareBps}`);
 
     // Custom monthlyEssentialOverridePaise check: 3.0L / 1.0L = 3.0 months (HEALTHY)
     const overrideRes = await request(

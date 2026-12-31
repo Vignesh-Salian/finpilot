@@ -9603,7 +9603,8 @@
       align-items: center;
       justify-content: flex-end;
       gap: 8px;
-      padding-top: 4px;
+      margin-top: auto;
+      padding-top: 10px;
       border-top: 1px solid var(--border);
     }
     .goals-health-section .gh-action-btn {
@@ -22317,11 +22318,15 @@
       return `<span class="gh-feasibility-pill is-no-income" title="${escapeHtml(feasibility.advisoryMessage || '')}">Add income to check feasibility</span>`;
     }
     if (feasibility.status === 'FEASIBLE') {
-      const pct = feasibility.surplusShareBps !== null ? ` · ${(feasibility.surplusShareBps / 100).toFixed(0)}% surplus` : '';
+      const pct = feasibility.surplusShareBps !== null ? ` · ${Math.round(feasibility.surplusShareBps / 100)}% surplus` : '';
       return `<span class="gh-feasibility-pill is-feasible" title="${escapeHtml(feasibility.advisoryMessage || '')}">Feasible${escapeHtml(pct)}</span>`;
     }
     if (feasibility.status === 'STRETCH') {
-      const pct = feasibility.surplusShareBps !== null ? ` · ${(feasibility.surplusShareBps / 100).toFixed(0)}% surplus` : '';
+      const soloStretch = feasibility.surplusShareBps !== null && feasibility.surplusShareBps > 6000;
+      if (!soloStretch && feasibility.cumulativeSurplusExceeded) {
+        return `<span class="gh-feasibility-pill is-stretch" title="${escapeHtml(feasibility.advisoryMessage || '')}">Stretch · Tight across goals</span>`;
+      }
+      const pct = feasibility.surplusShareBps !== null ? ` · ${Math.round(feasibility.surplusShareBps / 100)}% surplus` : '';
       return `<span class="gh-feasibility-pill is-stretch" title="${escapeHtml(feasibility.advisoryMessage || '')}">Stretch${escapeHtml(pct)}</span>`;
     }
     if (feasibility.status === 'BEYOND_CURRENT_INCOME') {
@@ -22337,7 +22342,9 @@
 
   function formatGhBpsPct(bps) {
     if (bps === null || bps === undefined || !Number.isFinite(bps)) return '—';
-    return `${(bps / 100).toFixed(1)}%`;
+    const sign = bps < 0 ? '-' : '';
+    const tenths = Math.round(Math.abs(bps) / 10);
+    return `${sign}${(tenths / 10).toFixed(1)}%`;
   }
 
   function maskGhMoney(paise) {
@@ -22393,18 +22400,22 @@
         ? `Liquid ${formatPaise(lr.liquidAssetsPaise)} vs NW ${formatPaise(lr.netWorthPaise)}`
         : `Liquid reserves as share of Unified Net Worth`;
 
-      const iaVal = ia.investedToNetWorthBps !== null ? formatGhBpsPct(ia.investedToNetWorthBps) : '—';
+      const iaVal = ia.totalAssetsPaise > 0
+        ? formatGhBpsPct(ia.investedToTotalAssetsBps)
+        : '—';
       const b = ia.breakdown;
+      const fmtMixShare = (bps) => (bps < 50 ? '<1%' : `${Math.round(bps / 100)}%`);
       const mixParts = [];
-      if (b.realEstateShareBps > 0) mixParts.push(`Real Estate ${(b.realEstateShareBps / 100).toFixed(0)}%`);
+      if (b.realEstateShareBps > 0) mixParts.push(`Real Estate ${fmtMixShare(b.realEstateShareBps)}`);
       if (b.equitiesShareBps + b.mutualFundsEtfsShareBps > 0) {
-        mixParts.push(`Equity/MF ${((b.equitiesShareBps + b.mutualFundsEtfsShareBps) / 100).toFixed(0)}%`);
+        mixParts.push(`Equity/MF ${fmtMixShare(b.equitiesShareBps + b.mutualFundsEtfsShareBps)}`);
       }
-      if (b.depositsShareBps > 0) mixParts.push(`Deposits ${(b.depositsShareBps / 100).toFixed(0)}%`);
+      if (b.depositsShareBps > 0) mixParts.push(`Deposits ${fmtMixShare(b.depositsShareBps)}`);
       if (b.goldShareBps + b.bondsSgbShareBps > 0) {
-        mixParts.push(`Gold/Bonds ${((b.goldShareBps + b.bondsSgbShareBps) / 100).toFixed(0)}%`);
+        mixParts.push(`Gold/Bonds ${fmtMixShare(b.goldShareBps + b.bondsSgbShareBps)}`);
       }
-      const iaSub = mixParts.length > 0 ? mixParts.join(' · ') : 'Equities, MFs, Bonds, Gold & Property ÷ Net Worth';
+      if (b.liquidCashShareBps > 0) mixParts.push(`Cash ${fmtMixShare(b.liquidCashShareBps)}`);
+      const iaSub = mixParts.length > 0 ? mixParts.join(' · ') : 'Equities, MFs, Bonds, Gold & Property ÷ Gross Assets';
 
       healthGrid.innerHTML = `
         <div class="gh-metric-card">
@@ -22484,14 +22495,19 @@
     const excludedNote = excludedParts.length > 0 ? `${excludedParts.join(' · ')} excluded` : `${gs.essentialCount || 0} essential goal${(gs.essentialCount || 0) === 1 ? '' : 's'}`;
 
     if (countNote) {
-      const parts = [
-        `${gs.activeCount || 0} active`,
-        `${gs.achievedCount || 0} achieved`
-      ];
-      if ((gs.overdueCount || 0) > 0) parts.push(`${gs.overdueCount} overdue`);
-      if ((gs.wishlistCount || 0) > 0) parts.push(`${gs.wishlistCount} wishlist`);
-      if ((gs.pausedCount || 0) > 0) parts.push(`${gs.pausedCount} paused`);
-      countNote.textContent = parts.join(' · ');
+      const total = gs.totalCount || 0;
+      const active = gs.activeCount || 0;
+      const overdue = gs.overdueCount || 0;
+      const achieved = gs.achievedCount || 0;
+      const paused = gs.pausedCount || 0;
+      const wishlist = gs.wishlistCount || 0;
+      const activeDetails = [];
+      if (overdue > 0) activeDetails.push(`${overdue} overdue`);
+      if (achieved > 0) activeDetails.push(`${achieved} achieved`);
+      const activeSegment = activeDetails.length > 0
+        ? `${active} active (${activeDetails.join(', ')})`
+        : `${active} active`;
+      countNote.textContent = `${total} total · ${activeSegment} · ${paused} paused · ${wishlist} wishlist`;
     }
     summaryStrip.innerHTML = `
       <div class="gh-kpi-tile">
@@ -22673,7 +22689,7 @@
             <div class="gh-progress-wrap">
               <div class="gh-progress-row">
                 <span class="gh-progress-money">${maskGhMoney(g.currentAllocatedPaise)} / ${maskGhMoney(g.targetAmountPaise)}</span>
-                <span class="gh-progress-pct">${(g.progressBps / 100).toFixed(1)}%</span>
+                <span class="gh-progress-pct">${formatGhBpsPct(g.progressBps)}</span>
               </div>
               <div class="gh-progress-track">
                 <div class="gh-progress-fill ${fillCls}" style="width: ${pctNum.toFixed(1)}%;"></div>
@@ -22731,7 +22747,7 @@
                     <span class="gh-status-pill is-wishlist">Someday</span>
                   </div>
                 </div>
-                <span style="font-size: 12px; font-weight: 700; color: var(--text-muted); font-variant-numeric: tabular-nums;">${(g.progressBps / 100).toFixed(1)}%</span>
+                <span style="font-size: 12px; font-weight: 700; color: var(--text-muted); font-variant-numeric: tabular-nums;">${formatGhBpsPct(g.progressBps)}</span>
               </div>
               <div class="gh-progress-wrap">
                 <div class="gh-progress-row">
@@ -22882,7 +22898,13 @@
     } else if (gapPaise > 0) {
       gapLineText = `Needs +${maskGhMoney(gapPaise)}/mo more surplus to hit ${g.targetDate}`;
     } else if (feas.cumulativeSurplusExceeded) {
-      gapLineText = `Fits individually (${maskGhMoney(reqSip || 0)}/mo), but combined active goals exceed your ${maskGhMoney(freeSurplus)}/mo free surplus.`;
+      const tierLabel = g.priority === 'ESSENTIAL'
+        ? 'Essential goals'
+        : (g.priority === 'IMPORTANT' ? 'Essential & Important goals' : 'active goals');
+      const tierSip = feas.tierCumulativeSipPaise !== undefined
+        ? feas.tierCumulativeSipPaise
+        : (feas.cumulativeActiveSipPaise || 0);
+      gapLineText = `Fits individually (${maskGhMoney(reqSip || 0)}/mo), but combined ${tierLabel} (${maskGhMoney(tierSip)}/mo) exceed your ${maskGhMoney(freeSurplus)}/mo free surplus.`;
     } else {
       gapLineText = `Requires ${maskGhMoney(reqSip || 0)}/mo vs ${maskGhMoney(freeSurplus)}/mo free surplus.`;
     }
