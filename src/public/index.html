@@ -9230,6 +9230,575 @@
       .tax-ca-section .ca-kpi-grid,
       .tax-ca-section .ca-form-grid { grid-template-columns: 1fr; }
     }
+
+    /* ========================================================================
+       GOALS & FINANCIAL HEALTH METRICS (MILESTONE 10 / STEPS 11–12)
+       ======================================================================== */
+    .goals-health-section {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      scroll-margin-top: 72px;
+    }
+    .goals-health-section .gh-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px 16px;
+    }
+    .goals-health-section .gh-title-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      min-width: 0;
+    }
+    .goals-health-section .gh-tbd-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      background: #ECECE7;
+      color: #5C6069;
+      border: 1px solid rgba(17, 17, 19, 0.08);
+    }
+    .goals-health-section .gh-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .goals-health-section .gh-subhead {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .goals-health-section .gh-health-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .goals-health-section .gh-metric-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+      transition: border-color 0.18s ease, transform 0.18s ease;
+    }
+    .goals-health-section .gh-metric-card:hover {
+      border-color: rgba(17, 17, 19, 0.18);
+    }
+    .goals-health-section .gh-metric-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .goals-health-section .gh-metric-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      line-height: 1.25;
+    }
+    .goals-health-section .gh-status-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .goals-health-section .gh-status-pill.is-strong,
+    .goals-health-section .gh-status-pill.is-achieved,
+    .goals-health-section .gh-status-pill.is-on-track {
+      background: rgba(22, 163, 74, 0.12);
+      color: #15803d;
+    }
+    .goals-health-section .gh-status-pill.is-healthy,
+    .goals-health-section .gh-status-pill.is-in-progress {
+      background: rgba(37, 99, 235, 0.11);
+      color: #1d4ed8;
+    }
+    .goals-health-section .gh-status-pill.is-caution {
+      background: rgba(217, 119, 6, 0.13);
+      color: #b45309;
+    }
+    .goals-health-section .gh-status-pill.is-critical,
+    .goals-health-section .gh-status-pill.is-off-track {
+      background: rgba(220, 38, 38, 0.11);
+      color: #b91c1c;
+    }
+    .goals-health-section .gh-status-pill.is-informative,
+    .goals-health-section .gh-status-pill.is-no-data {
+      background: #ECECE7;
+      color: #5C6069;
+    }
+    .goals-health-section .gh-metric-val {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text-bright);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+    .goals-health-section .gh-metric-bench {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-dim);
+    }
+    .goals-health-section .gh-metric-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      line-height: 1.38;
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+    .goals-health-section .gh-divider {
+      height: 1px;
+      background: var(--border);
+      width: 100%;
+    }
+    .goals-health-section .gh-goals-summary-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .goals-health-section .gh-kpi-tile {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px 15px;
+      min-width: 0;
+    }
+    .goals-health-section .gh-kpi-lbl {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-dim);
+    }
+    .goals-health-section .gh-kpi-num {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-bright);
+      margin-top: 4px;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+    .goals-health-section .gh-kpi-note {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      font-variant-numeric: tabular-nums;
+    }
+    .goals-health-section .gh-filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .goals-health-section .gh-filter-pills {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 999px;
+      background: #ECECE7;
+    }
+    .goals-health-section .gh-filter-pill {
+      border: none;
+      background: transparent;
+      color: #5C6069;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+    .goals-health-section .gh-filter-pill.active {
+      background: #111113;
+      color: #FFFFFF;
+    }
+    .goals-health-section .gh-goals-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .goals-health-section .gh-goal-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      min-width: 0;
+    }
+    .goals-health-section .gh-goal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .goals-health-section .gh-goal-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-bright);
+      letter-spacing: -0.015em;
+    }
+    .goals-health-section .gh-goal-badges {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 5px;
+    }
+    .goals-health-section .gh-type-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 600;
+      background: #F4F4F1;
+      color: #4B5058;
+      border: 1px solid rgba(17, 17, 19, 0.08);
+    }
+    .goals-health-section .gh-priority-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      background: rgba(255, 79, 23, 0.10);
+      color: #D93E0E;
+    }
+    .goals-health-section .gh-priority-chip.is-important {
+      background: rgba(17, 17, 19, 0.07);
+      color: #374151;
+    }
+    .goals-health-section .gh-priority-chip.is-discretionary {
+      background: rgba(107, 114, 128, 0.10);
+      color: #6B7280;
+    }
+    .goals-health-section .gh-progress-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .goals-health-section .gh-progress-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      font-variant-numeric: tabular-nums;
+    }
+    .goals-health-section .gh-progress-money {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-bright);
+    }
+    .goals-health-section .gh-progress-pct {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .goals-health-section .gh-progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #ECECE7;
+      overflow: hidden;
+    }
+    .goals-health-section .gh-progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: #111113;
+      transition: width 0.35s ease;
+    }
+    .goals-health-section .gh-progress-fill.is-achieved {
+      background: #16a34a;
+    }
+    .goals-health-section .gh-progress-fill.is-off-track {
+      background: #FF4F17;
+    }
+    .goals-health-section .gh-goal-metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+    }
+    .goals-health-section .gh-gm-lbl {
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .goals-health-section .gh-gm-val {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-bright);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+      word-break: break-word;
+    }
+    .goals-health-section .gh-links-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .goals-health-section .gh-link-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #F4F4F1;
+      color: #374151;
+      border: 1px solid rgba(17, 17, 19, 0.08);
+    }
+    .goals-health-section .gh-goal-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+    .goals-health-section .gh-action-btn {
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text-bright);
+      padding: 5px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+    .goals-health-section .gh-action-btn:hover {
+      background: #F4F4F1;
+      border-color: rgba(17, 17, 19, 0.22);
+    }
+    .goals-health-section .gh-action-btn.is-primary {
+      background: #111113;
+      color: #FFFFFF;
+      border-color: #111113;
+    }
+    .goals-health-section .gh-action-btn.is-primary:hover {
+      opacity: 0.9;
+    }
+    .goals-health-section .gh-action-btn.is-danger {
+      color: #b91c1c;
+    }
+    .goals-health-section .gh-empty-box {
+      padding: 28px 20px;
+      text-align: center;
+      border-radius: 14px;
+      border: 1px dashed var(--border);
+      background: var(--surface-subtle);
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+    .gh-linkable-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 185px;
+      overflow-y: auto;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-subtle);
+    }
+    .gh-linkable-row {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) 82px;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      font-size: 12px;
+    }
+    .gh-linkable-meta {
+      min-width: 0;
+    }
+    .gh-linkable-name {
+      font-weight: 600;
+      color: var(--text-bright);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .gh-linkable-sub {
+      font-size: 10.5px;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+    }
+    .gh-linkable-pct {
+      width: 100%;
+      padding: 4px 6px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--input-bg);
+      color: var(--text-bright);
+      font-size: 12px;
+      text-align: right;
+    }
+
+    /* Warm Obsidian Dark Mode Parity for Goals & Financial Health */
+    [data-theme="dark"] .goals-health-section .gh-tbd-pill {
+      background: rgba(255, 228, 204, 0.08);
+      color: #b5aba2;
+      border-color: rgba(255, 228, 204, 0.14);
+    }
+    [data-theme="dark"] .goals-health-section .gh-metric-card,
+    [data-theme="dark"] .goals-health-section .gh-goal-card {
+      background: linear-gradient(180deg, rgba(28, 22, 19, 0.88) 0%, rgba(16, 13, 12, 0.95) 100%);
+      border-color: rgba(255, 228, 204, 0.11);
+      box-shadow: inset 0 1px 0 rgba(255, 236, 218, 0.08), 0 10px 26px rgba(0, 0, 0, 0.42);
+    }
+    [data-theme="dark"] .goals-health-section .gh-metric-card:hover {
+      border-color: rgba(246, 148, 84, 0.30);
+    }
+    [data-theme="dark"] .goals-health-section .gh-kpi-tile,
+    [data-theme="dark"] .goals-health-section .gh-goal-metrics,
+    [data-theme="dark"] .goals-health-section .gh-empty-box {
+      background: rgba(20, 16, 14, 0.86);
+      border-color: rgba(255, 228, 204, 0.10);
+    }
+    [data-theme="dark"] .goals-health-section .gh-filter-pills {
+      background: rgba(20, 16, 14, 0.90);
+      border: 1px solid rgba(255, 228, 204, 0.10);
+    }
+    [data-theme="dark"] .goals-health-section .gh-filter-pill {
+      color: #a3988e;
+    }
+    [data-theme="dark"] .goals-health-section .gh-filter-pill.active {
+      background: rgba(242, 130, 56, 0.24);
+      color: #ff9c5e;
+    }
+    [data-theme="dark"] .goals-health-section .gh-type-chip,
+    [data-theme="dark"] .goals-health-section .gh-link-chip {
+      background: rgba(255, 228, 204, 0.07);
+      border-color: rgba(255, 228, 204, 0.12);
+      color: #d6cbc1;
+    }
+    [data-theme="dark"] .goals-health-section .gh-priority-chip {
+      background: rgba(242, 130, 56, 0.18);
+      color: #ff9c5e;
+    }
+    [data-theme="dark"] .goals-health-section .gh-priority-chip.is-important {
+      background: rgba(255, 228, 204, 0.10);
+      color: #e6ddd4;
+    }
+    [data-theme="dark"] .goals-health-section .gh-priority-chip.is-discretionary {
+      background: rgba(255, 228, 204, 0.06);
+      color: #a3988e;
+    }
+    [data-theme="dark"] .goals-health-section .gh-progress-track {
+      background: rgba(255, 228, 204, 0.10);
+    }
+    [data-theme="dark"] .goals-health-section .gh-progress-fill {
+      background: linear-gradient(90deg, #f07834 0%, #ffa062 100%);
+    }
+    [data-theme="dark"] .goals-health-section .gh-progress-fill.is-achieved {
+      background: #4ade80;
+    }
+    [data-theme="dark"] .goals-health-section .gh-progress-fill.is-off-track {
+      background: #f87171;
+    }
+    [data-theme="dark"] .goals-health-section .gh-status-pill.is-strong,
+    [data-theme="dark"] .goals-health-section .gh-status-pill.is-achieved,
+    [data-theme="dark"] .goals-health-section .gh-status-pill.is-on-track {
+      background: rgba(34, 197, 94, 0.16);
+      color: #4ade80;
+    }
+    [data-theme="dark"] .goals-health-section .gh-status-pill.is-healthy,
+    [data-theme="dark"] .goals-health-section .gh-status-pill.is-in-progress {
+      background: rgba(96, 165, 250, 0.16);
+      color: #93c5fd;
+    }
+    [data-theme="dark"] .goals-health-section .gh-status-pill.is-caution {
+      background: rgba(251, 191, 36, 0.16);
+      color: #fcd34d;
+    }
+    [data-theme="dark"] .goals-health-section .gh-status-pill.is-critical,
+    [data-theme="dark"] .goals-health-section .gh-status-pill.is-off-track {
+      background: rgba(248, 113, 113, 0.16);
+      color: #fca5a5;
+    }
+    [data-theme="dark"] .goals-health-section .gh-status-pill.is-informative,
+    [data-theme="dark"] .goals-health-section .gh-status-pill.is-no-data {
+      background: rgba(255, 228, 204, 0.08);
+      color: #b5aba2;
+    }
+    [data-theme="dark"] .goals-health-section .gh-action-btn {
+      background: rgba(28, 22, 19, 0.90);
+      border-color: rgba(255, 228, 204, 0.14);
+      color: #f5f2ee;
+    }
+    [data-theme="dark"] .goals-health-section .gh-action-btn:hover {
+      background: rgba(42, 33, 27, 0.96);
+      border-color: rgba(246, 148, 84, 0.42);
+    }
+    [data-theme="dark"] .goals-health-section .gh-action-btn.is-primary {
+      background: linear-gradient(180deg, #ff9452 0%, #f07834 100%);
+      border-color: rgba(255, 168, 110, 0.60);
+      color: #111111;
+    }
+    [data-theme="dark"] .goals-health-section .gh-action-btn.is-danger {
+      color: #fca5a5;
+    }
+    @media (max-width: 1180px) {
+      .goals-health-section .gh-health-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 860px) {
+      .goals-health-section .gh-goals-grid { grid-template-columns: 1fr; }
+      .goals-health-section .gh-goals-summary-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 720px) {
+      .goals-health-section .gh-health-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .goals-health-section .gh-health-grid,
+      .goals-health-section .gh-goals-summary-strip,
+      .goals-health-section .gh-goal-metrics { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body class="portal-locked">
@@ -10378,6 +10947,15 @@
           <span>Net Worth</span>
         </a>
 
+        <a class="nav-item" id="nav-goals-health" title="Goals &amp; Health" onclick="scrollToDashboardSection('.goals-health-section', this, 'Goals & Health')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <circle cx="12" cy="12" r="6"></circle>
+            <circle cx="12" cy="12" r="2"></circle>
+          </svg>
+          <span>Goals &amp; Health</span>
+        </a>
+
         <a class="nav-item" id="nav-tax-ca" title="Tax &amp; Personal CA" onclick="scrollToDashboardSection('.tax-ca-section', this, 'Tax & Personal CA')">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
@@ -11067,6 +11645,52 @@
       <div class="sub-derived-note">
         <span>Zero double-counting • Transfers &amp; asset purchases are net-worth neutral • Read-only balance sheet synthesis</span>
         <span>External tax provision only (statutory tax logic owned by Nidhish CA Engine)</span>
+      </div>
+    </section>
+
+    <!-- 5a-2. Financial Goals & Financial Health Metrics (Milestone 10 / Steps 11–12) -->
+    <section class="goals-health-section glass-card" id="goals-health-section">
+      <div class="gh-header-row">
+        <div class="gh-title-group">
+          <div class="card-title"><span>Goals &amp; Financial Health</span></div>
+          <span class="gh-tbd-pill" id="gh-composite-tbd-pill" title="Composite 1–100 health score is intentionally TBD until empirical multi-asset weighting models are validated. All 5 underlying ratios are computed deterministically.">
+            Composite Score: TBD
+          </span>
+        </div>
+        <div class="gh-header-actions">
+          <button type="button" class="btn-nw-primary" id="gh-add-goal-btn" onclick="openGoalModal()">+ Add Goal</button>
+        </div>
+      </div>
+
+      <div class="gh-subhead">
+        <span>Deterministic Financial Health Ratios</span>
+        <span id="gh-health-month-label" style="font-weight: 600; letter-spacing: 0.02em; text-transform: none;"></span>
+      </div>
+      <div class="gh-health-grid" id="gh-health-grid"></div>
+
+      <div class="gh-divider"></div>
+
+      <div class="gh-subhead">
+        <span>Milestone &amp; Goal Corpus Register</span>
+        <span id="gh-goals-count-note" style="font-weight: 600; letter-spacing: 0.02em; text-transform: none;">0 goals</span>
+      </div>
+      <div class="gh-goals-summary-strip" id="gh-goals-summary-strip"></div>
+
+      <div class="gh-filter-row">
+        <div class="gh-filter-pills" id="gh-filter-pills" role="tablist" aria-label="Filter financial goals">
+          <button type="button" class="gh-filter-pill active" data-gh-filter="ALL" onclick="setGoalFilter('ALL')">All (0)</button>
+          <button type="button" class="gh-filter-pill" data-gh-filter="ESSENTIAL" onclick="setGoalFilter('ESSENTIAL')">Essential (0)</button>
+          <button type="button" class="gh-filter-pill" data-gh-filter="ON_TRACK" onclick="setGoalFilter('ON_TRACK')">On Track (0)</button>
+          <button type="button" class="gh-filter-pill" data-gh-filter="OFF_TRACK" onclick="setGoalFilter('OFF_TRACK')">Off Track (0)</button>
+          <button type="button" class="gh-filter-pill" data-gh-filter="ACHIEVED" onclick="setGoalFilter('ACHIEVED')">Achieved (0)</button>
+        </div>
+      </div>
+
+      <div id="gh-goals-list-container"></div>
+
+      <div class="sub-derived-note">
+        <span>Goals never double-allocate an asset past 100% • Read-only health ratios never mutate ledger balances</span>
+        <span>Composite 1–100 score intentionally TBD per architecture blueprint</span>
       </div>
     </section>
 
@@ -12594,6 +13218,101 @@
   </div>
 </div>
 
+<!-- Modal 22: Create / Edit Financial Goal -->
+<div class="modal-overlay" id="goal-modal" onclick="if(event.target === this) closeModals()">
+  <div class="modal-box" style="max-width: 540px;">
+    <div class="modal-header">
+      <div class="modal-title" id="goal-modal-title">Add Financial Goal</div>
+      <button class="modal-close" onclick="closeModals()">&times;</button>
+    </div>
+    <form id="goal-form">
+      <div class="form-field-hint" id="goal-privacy-hint" style="display: none; margin-bottom: 10px;"></div>
+      <div class="form-group">
+        <label for="goal-name">Goal Name</label>
+        <input type="text" id="goal-name" placeholder="e.g. Emergency Fund 6 Months" required>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div class="form-group">
+          <label for="goal-type">Goal Type</label>
+          <select id="goal-type" required>
+            <option value="EMERGENCY_FUND">Emergency Fund</option>
+            <option value="HOUSE_DOWNPAYMENT">House Down Payment</option>
+            <option value="VEHICLE">Vehicle Purchase</option>
+            <option value="EDUCATION">Child Higher Education</option>
+            <option value="RETIREMENT">Retirement Corpus</option>
+            <option value="TRAVEL">Travel / Vacation</option>
+            <option value="CUSTOM">Custom Milestone</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="goal-priority">Priority</label>
+          <select id="goal-priority" required>
+            <option value="ESSENTIAL">Essential</option>
+            <option value="IMPORTANT" selected>Important</option>
+            <option value="DISCRETIONARY">Discretionary</option>
+          </select>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div class="form-group">
+          <label for="goal-target-amount">Target Corpus (₹)</label>
+          <input type="number" id="goal-target-amount" step="0.01" min="0.01" placeholder="600000">
+        </div>
+        <div class="form-group">
+          <label for="goal-target-date">Target Date</label>
+          <input type="date" id="goal-target-date" required>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div class="form-group">
+          <label for="goal-manual-allocated">Virtual Allocated (₹)</label>
+          <input type="number" id="goal-manual-allocated" step="0.01" min="0" placeholder="0.00">
+          <div class="form-field-hint">Optional earmarked amount separate from linked assets.</div>
+        </div>
+        <div class="form-group">
+          <label for="goal-planned-sip">Planned Monthly SIP (₹)</label>
+          <input type="number" id="goal-planned-sip" step="0.01" min="0" placeholder="0.00">
+          <div class="form-field-hint">Used to evaluate On Track vs Off Track status.</div>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Linked Assets (Accounts, Active FDs/RDs &amp; Investments)</label>
+        <div class="gh-linkable-list" id="goal-linkable-assets-list"></div>
+        <div class="form-field-hint">Assign up to remaining available % per asset (cross-goal total capped at 100%).</div>
+      </div>
+      <div class="form-group">
+        <label for="goal-notes">Notes (Optional)</label>
+        <input type="text" id="goal-notes" placeholder="e.g. Park in liquid funds &amp; sweep FDs">
+      </div>
+      <div class="modal-btn-row">
+        <button type="button" class="btn-cancel" onclick="closeModals()">Cancel</button>
+        <button type="submit" class="form-submit-btn" id="goal-submit-btn" style="flex: 1; margin-top: 0;">Save Goal</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal 23: Virtual Top-Up Contribution -->
+<div class="modal-overlay" id="goal-contribute-modal" onclick="if(event.target === this) closeModals()">
+  <div class="modal-box" style="max-width: 420px;">
+    <div class="modal-header">
+      <div class="modal-title" id="goal-contribute-title">Top Up Goal Allocation</div>
+      <button class="modal-close" onclick="closeModals()">&times;</button>
+    </div>
+    <form id="goal-contribute-form">
+      <div class="form-group">
+        <label for="goal-contribute-amount">Virtual Allocation Increment (₹)</label>
+        <input type="number" id="goal-contribute-amount" step="0.01" min="0.01" placeholder="25000" required>
+        <div class="form-field-hint">Adds to this goal's virtual corpus without altering your bank balances or ledger transactions.</div>
+      </div>
+      <div class="modal-btn-row">
+        <button type="button" class="btn-cancel" onclick="closeModals()">Cancel</button>
+        <button type="submit" class="form-submit-btn" style="flex: 1; margin-top: 0;">Add Allocation</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <!-- Toast for alerts -->
 <div id="toast-msg"></div>
 
@@ -12602,6 +13321,26 @@
      ======================================================================== -->
 <script>
   let accounts = [];
+  let goalsList = [];
+  let goalsSummary = {
+    totalCount: 0,
+    achievedCount: 0,
+    onTrackCount: 0,
+    inProgressCount: 0,
+    offTrackCount: 0,
+    essentialCount: 0,
+    totalTargetPaise: 0,
+    totalAllocatedPaise: 0,
+    totalRemainingPaise: 0,
+    overallProgressBps: 0,
+    totalMonthlyRequiredPaise: 0,
+    totalPlannedMonthlyPaise: 0
+  };
+  let goalFilter = 'ALL';
+  let financialHealthReport = null;
+  let editingGoalId = null;
+  let contributingGoalId = null;
+  let currentGoalLinkableAssets = [];
   let categories = [];
   let transactions = [];
   let budgets = [];
@@ -13005,6 +13744,8 @@
     activeTxDetailId = null;
     activePrepaySimLoanId = null;
     activeScheduleLoanId = null;
+    editingGoalId = null;
+    contributingGoalId = null;
   }
 
   function openConfirmModal(title, msg, warning, onConfirm) {
@@ -13564,7 +14305,7 @@
     try {
       const { startDate, endDate } = getMonthDateRange(currentMonth);
 
-      const [accRes, catRes, txRes, cfRes, csRes, bgRes, capRes, merRes, bnkRes, subRes, upRes, depRes, invRes, propRes, loanRes, nwRes, logoCfgRes] = await Promise.all([
+      const [accRes, catRes, txRes, cfRes, csRes, bgRes, capRes, merRes, bnkRes, subRes, upRes, depRes, invRes, propRes, loanRes, nwRes, goalsRes, healthRes, logoCfgRes] = await Promise.all([
         fetch('/api/accounts'),
         fetch('/api/categories'),
         fetch('/api/transactions'),
@@ -13581,6 +14322,8 @@
         fetch('/api/properties'),
         fetch('/api/loans'),
         fetch('/api/net-worth'),
+        fetch('/api/goals'),
+        fetch(`/api/health-metrics?month=${encodeURIComponent(currentMonth)}`),
         logoConfig.logoDevToken ? Promise.resolve(null) : fetch('/api/config/logos').catch(() => null)
       ]);
 
@@ -13682,6 +14425,26 @@
         unifiedNetWorthReport = null;
       }
       try {
+        if (goalsRes && goalsRes.ok) {
+          const goalsPayload = await goalsRes.json();
+          goalsList = Array.isArray(goalsPayload?.goals) ? goalsPayload.goals : [];
+          goalsSummary = goalsPayload?.summary || goalsSummary;
+        } else {
+          goalsList = [];
+        }
+      } catch (e) {
+        goalsList = [];
+      }
+      try {
+        if (healthRes && healthRes.ok) {
+          financialHealthReport = await healthRes.json();
+        } else {
+          financialHealthReport = null;
+        }
+      } catch (e) {
+        financialHealthReport = null;
+      }
+      try {
         currentBudgetCapacity = await capRes.json();
       } catch (e) {
         currentBudgetCapacity = null;
@@ -13732,6 +14495,7 @@
       renderProperties();
       renderLoans();
       renderUnifiedNetWorth();
+      renderGoalsAndHealth();
       renderRecentTransactions();
       loadTaxCaData();
     } catch (err) {
@@ -14149,6 +14913,7 @@
     renderProperties();
     renderLoans();
     renderUnifiedNetWorth();
+    renderGoalsAndHealth();
     renderTaxCaSection();
     renderRecentTransactions();
     if (activePrepaySimLoanId) {
@@ -21016,6 +21781,551 @@
     }
   });
 
+  // =========================================================================
+  // FINANCIAL GOALS & FINANCIAL HEALTH METRICS (MILESTONE 10 / STEPS 11–12)
+  // =========================================================================
+  const GOAL_TYPE_LABELS = {
+    EMERGENCY_FUND: 'Emergency Fund',
+    HOUSE_DOWNPAYMENT: 'House Down Payment',
+    VEHICLE: 'Vehicle Purchase',
+    EDUCATION: 'Higher Education',
+    RETIREMENT: 'Retirement Corpus',
+    TRAVEL: 'Travel / Vacation',
+    CUSTOM: 'Custom Milestone'
+  };
+
+  function formatGhStatusBadge(status) {
+    const map = {
+      STRONG: { cls: 'is-strong', label: 'Strong' },
+      HEALTHY: { cls: 'is-healthy', label: 'Healthy' },
+      CAUTION: { cls: 'is-caution', label: 'Caution' },
+      CRITICAL: { cls: 'is-critical', label: 'Critical' },
+      INFORMATIVE: { cls: 'is-informative', label: 'Mix' },
+      NO_DATA: { cls: 'is-no-data', label: 'No Data' },
+      ACHIEVED: { cls: 'is-achieved', label: 'Achieved' },
+      ON_TRACK: { cls: 'is-on-track', label: 'On Track' },
+      IN_PROGRESS: { cls: 'is-in-progress', label: 'In Progress' },
+      OFF_TRACK: { cls: 'is-off-track', label: 'Off Track' }
+    };
+    const meta = map[status] || { cls: 'is-no-data', label: String(status || '—') };
+    return `<span class="gh-status-pill ${meta.cls}">${escapeHtml(meta.label)}</span>`;
+  }
+
+  function formatGhBpsPct(bps) {
+    if (bps === null || bps === undefined || !Number.isFinite(bps)) return '—';
+    return `${(bps / 100).toFixed(1)}%`;
+  }
+
+  function maskGhMoney(paise) {
+    return showCardBalances ? formatPaise(paise) : '₹ ••••••';
+  }
+
+  function setGoalFilter(nextFilter) {
+    goalFilter = nextFilter || 'ALL';
+    renderGoalsAndHealth();
+  }
+
+  function renderGoalsAndHealth() {
+    const healthGrid = document.getElementById('gh-health-grid');
+    const monthLbl = document.getElementById('gh-health-month-label');
+    const countNote = document.getElementById('gh-goals-count-note');
+    const summaryStrip = document.getElementById('gh-goals-summary-strip');
+    const pillsWrap = document.getElementById('gh-filter-pills');
+    const listWrap = document.getElementById('gh-goals-list-container');
+    if (!healthGrid || !summaryStrip || !listWrap) return;
+
+    const hr = financialHealthReport;
+    if (monthLbl) {
+      monthLbl.textContent = hr && hr.month ? `Period: ${hr.month}` : `Period: ${currentMonth}`;
+    }
+
+    // 1. Render 5 Deterministic Financial Health Metric Cards
+    if (!hr) {
+      healthGrid.innerHTML = `<div class="gh-empty-box" style="grid-column: 1 / -1;">Financial health ratios unavailable right now.</div>`;
+    } else {
+      const rw = hr.emergencyFundRunway;
+      const sr = hr.savingsRate;
+      const dti = hr.debtToIncome;
+      const lr = hr.liquidRatio;
+      const ia = hr.investmentAllocation;
+
+      const runwayVal = rw.months !== null ? `${rw.months.toFixed(2)} mo` : '—';
+      const runwaySub = showCardBalances
+        ? `Pool ${formatPaise(rw.emergencyLiquidPoolPaise)} ÷ ${formatPaise(rw.monthlyEssentialExpensesPaise)}/mo${rw.usedTotalExpensesFallback ? ' (all expenses)' : ''}`
+        : `Liquid cash + FDs + liquid MFs ÷ essential spend`;
+
+      const srVal = sr.rateBps !== null ? formatGhBpsPct(sr.rateBps) : '—';
+      const srSub = showCardBalances
+        ? `Saved ${formatPaise(sr.monthlySavingsPaise)} on ${formatPaise(sr.monthlyIncomePaise)} inflow`
+        : `Operating savings ÷ monthly income (transfers excluded)`;
+
+      const dtiVal = dti.ratioBps !== null ? formatGhBpsPct(dti.ratioBps) : (dti.monthlyDebtEmisPaise > 0 ? 'No Income' : '—');
+      const dtiSub = showCardBalances
+        ? `${formatPaise(dti.monthlyDebtEmisPaise)}/mo EMIs (${dti.activeLoansCount} active loan${dti.activeLoansCount === 1 ? '' : 's'})`
+        : `${dti.activeLoansCount} active loan${dti.activeLoansCount === 1 ? '' : 's'} · EMIs ÷ gross income`;
+
+      const lrVal = lr.ratioBps !== null ? formatGhBpsPct(lr.ratioBps) : '—';
+      const lrSub = showCardBalances
+        ? `Liquid ${formatPaise(lr.liquidAssetsPaise)} vs NW ${formatPaise(lr.netWorthPaise)}`
+        : `Liquid reserves as share of Unified Net Worth`;
+
+      const iaVal = ia.investedToNetWorthBps !== null ? formatGhBpsPct(ia.investedToNetWorthBps) : '—';
+      const b = ia.breakdown;
+      const mixParts = [];
+      if (b.realEstateShareBps > 0) mixParts.push(`Real Estate ${(b.realEstateShareBps / 100).toFixed(0)}%`);
+      if (b.equitiesShareBps + b.mutualFundsEtfsShareBps > 0) {
+        mixParts.push(`Equity/MF ${((b.equitiesShareBps + b.mutualFundsEtfsShareBps) / 100).toFixed(0)}%`);
+      }
+      if (b.depositsShareBps > 0) mixParts.push(`Deposits ${(b.depositsShareBps / 100).toFixed(0)}%`);
+      if (b.goldShareBps + b.bondsSgbShareBps > 0) {
+        mixParts.push(`Gold/Bonds ${((b.goldShareBps + b.bondsSgbShareBps) / 100).toFixed(0)}%`);
+      }
+      const iaSub = mixParts.length > 0 ? mixParts.join(' · ') : 'Equities, MFs, Bonds, Gold & Property ÷ Net Worth';
+
+      healthGrid.innerHTML = `
+        <div class="gh-metric-card">
+          <div class="gh-metric-top">
+            <span class="gh-metric-label">Emergency Runway</span>
+            ${formatGhStatusBadge(rw.status)}
+          </div>
+          <div class="gh-metric-val">${escapeHtml(runwayVal)}</div>
+          <div>
+            <div class="gh-metric-bench">Target: ${escapeHtml(rw.benchmarkLabel)}</div>
+            <div class="gh-metric-sub">${escapeHtml(runwaySub)}</div>
+          </div>
+        </div>
+        <div class="gh-metric-card">
+          <div class="gh-metric-top">
+            <span class="gh-metric-label">Savings Rate</span>
+            ${formatGhStatusBadge(sr.status)}
+          </div>
+          <div class="gh-metric-val">${escapeHtml(srVal)}</div>
+          <div>
+            <div class="gh-metric-bench">Target: ${escapeHtml(sr.benchmarkLabel)}</div>
+            <div class="gh-metric-sub">${escapeHtml(srSub)}</div>
+          </div>
+        </div>
+        <div class="gh-metric-card">
+          <div class="gh-metric-top">
+            <span class="gh-metric-label">Debt-to-Income (DTI)</span>
+            ${formatGhStatusBadge(dti.status)}
+          </div>
+          <div class="gh-metric-val">${escapeHtml(dtiVal)}</div>
+          <div>
+            <div class="gh-metric-bench">Target: ${escapeHtml(dti.benchmarkLabel)}</div>
+            <div class="gh-metric-sub">${escapeHtml(dtiSub)}</div>
+          </div>
+        </div>
+        <div class="gh-metric-card">
+          <div class="gh-metric-top">
+            <span class="gh-metric-label">Liquid Ratio</span>
+            ${formatGhStatusBadge(lr.status)}
+          </div>
+          <div class="gh-metric-val">${escapeHtml(lrVal)}</div>
+          <div>
+            <div class="gh-metric-bench">Target: ${escapeHtml(lr.benchmarkLabel)}</div>
+            <div class="gh-metric-sub">${escapeHtml(lrSub)}</div>
+          </div>
+        </div>
+        <div class="gh-metric-card">
+          <div class="gh-metric-top">
+            <span class="gh-metric-label">Investment Allocation</span>
+            ${formatGhStatusBadge(ia.status)}
+          </div>
+          <div class="gh-metric-val">${escapeHtml(iaVal)}</div>
+          <div>
+            <div class="gh-metric-bench">${escapeHtml(ia.benchmarkLabel)}</div>
+            <div class="gh-metric-sub">${escapeHtml(iaSub)}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // 2. Render Goals Portfolio Summary Strip
+    const gs = goalsSummary || {
+      totalCount: 0, achievedCount: 0, onTrackCount: 0, inProgressCount: 0,
+      offTrackCount: 0, essentialCount: 0, totalTargetPaise: 0,
+      totalAllocatedPaise: 0, totalRemainingPaise: 0, overallProgressBps: 0,
+      totalMonthlyRequiredPaise: 0, totalPlannedMonthlyPaise: 0
+    };
+    if (countNote) {
+      countNote.textContent = `${gs.totalCount} goal${gs.totalCount === 1 ? '' : 's'} · ${gs.achievedCount} achieved · ${gs.offTrackCount} off track`;
+    }
+    summaryStrip.innerHTML = `
+      <div class="gh-kpi-tile">
+        <div class="gh-kpi-lbl">Total Goal Target</div>
+        <div class="gh-kpi-num">${maskGhMoney(gs.totalTargetPaise)}</div>
+        <div class="gh-kpi-note">${gs.totalCount} active milestone${gs.totalCount === 1 ? '' : 's'}</div>
+      </div>
+      <div class="gh-kpi-tile">
+        <div class="gh-kpi-lbl">Allocated Corpus</div>
+        <div class="gh-kpi-num">${maskGhMoney(gs.totalAllocatedPaise)}</div>
+        <div class="gh-kpi-note">${formatGhBpsPct(gs.overallProgressBps)} funded overall</div>
+      </div>
+      <div class="gh-kpi-tile">
+        <div class="gh-kpi-lbl">Remaining Gap</div>
+        <div class="gh-kpi-num">${maskGhMoney(gs.totalRemainingPaise)}</div>
+        <div class="gh-kpi-note">${gs.essentialCount} essential goal${gs.essentialCount === 1 ? '' : 's'}</div>
+      </div>
+      <div class="gh-kpi-tile">
+        <div class="gh-kpi-lbl">Required Monthly SIP</div>
+        <div class="gh-kpi-num">${maskGhMoney(gs.totalMonthlyRequiredPaise)}</div>
+        <div class="gh-kpi-note">${showCardBalances ? `Planned: ${formatPaise(gs.totalPlannedMonthlyPaise)}/mo` : 'Dynamic monthly target'}</div>
+      </div>
+    `;
+
+    // 3. Update Filter Pill Live Counts
+    const filterCounts = {
+      ALL: goalsList.length,
+      ESSENTIAL: goalsList.filter(g => g.priority === 'ESSENTIAL').length,
+      ON_TRACK: goalsList.filter(g => g.status === 'ON_TRACK').length,
+      OFF_TRACK: goalsList.filter(g => g.status === 'OFF_TRACK').length,
+      ACHIEVED: goalsList.filter(g => g.status === 'ACHIEVED').length
+    };
+    const filterLabels = {
+      ALL: 'All',
+      ESSENTIAL: 'Essential',
+      ON_TRACK: 'On Track',
+      OFF_TRACK: 'Off Track',
+      ACHIEVED: 'Achieved'
+    };
+    if (pillsWrap) {
+      pillsWrap.querySelectorAll('.gh-filter-pill').forEach(btn => {
+        const key = btn.getAttribute('data-gh-filter');
+        btn.classList.toggle('active', key === goalFilter);
+        if (key && filterLabels[key]) {
+          btn.textContent = `${filterLabels[key]} (${filterCounts[key] || 0})`;
+        }
+      });
+    }
+
+    // 4. Filter & Render Goal Cards
+    const filtered = goalsList.filter(g => {
+      if (goalFilter === 'ESSENTIAL') return g.priority === 'ESSENTIAL';
+      if (goalFilter === 'ON_TRACK') return g.status === 'ON_TRACK';
+      if (goalFilter === 'OFF_TRACK') return g.status === 'OFF_TRACK';
+      if (goalFilter === 'ACHIEVED') return g.status === 'ACHIEVED';
+      return true;
+    });
+
+    if (filtered.length === 0) {
+      const emptyMap = {
+        ALL: 'No financial goals added yet. Click "+ Add Goal" to track your Emergency Fund, House Down Payment, Retirement, or custom milestones.',
+        ESSENTIAL: 'No Essential-priority goals yet. Tag critical goals like Emergency Fund or Education as Essential.',
+        ON_TRACK: 'No goals are currently marked On Track. Set a Planned Monthly SIP that meets or exceeds the Required Monthly SIP.',
+        OFF_TRACK: 'No Off Track goals — every active milestone is on schedule or achieved.',
+        ACHIEVED: 'No achieved goals yet. Allocate linked assets or add virtual top-ups as you build your corpus.'
+      };
+      listWrap.innerHTML = `<div class="gh-empty-box">${escapeHtml(emptyMap[goalFilter] || emptyMap.ALL)}</div>`;
+      return;
+    }
+
+    const cardsHtml = filtered.map(g => {
+      const pctNum = Math.min(100, Math.max(0, g.progressBps / 100));
+      const fillCls = g.status === 'ACHIEVED' ? 'is-achieved' : (g.status === 'OFF_TRACK' ? 'is-off-track' : '');
+      const prioCls = g.priority === 'IMPORTANT' ? 'is-important' : (g.priority === 'DISCRETIONARY' ? 'is-discretionary' : '');
+      const typeLabel = GOAL_TYPE_LABELS[g.goalType] || g.goalType;
+
+      const linksHtml = (g.resolvedLinks && g.resolvedLinks.length > 0)
+        ? `<div class="gh-links-row">${g.resolvedLinks.map(l => {
+            const pctTxt = `${(l.allocationBps / 100).toFixed(0)}%`;
+            const valTxt = showCardBalances ? ` · ${formatPaise(l.allocatedValuePaise)}` : '';
+            return `<span class="gh-link-chip" title="${escapeHtml(l.kind)}">${escapeHtml(l.label)} (${pctTxt}${escapeHtml(valTxt)})</span>`;
+          }).join('')}</div>`
+        : '';
+
+      const horizonText = g.status === 'ACHIEVED'
+        ? 'Milestone met'
+        : (g.isPastDue ? `Past due (${g.targetDate})` : `${g.remainingMonths} mo · ${g.targetDate}`);
+
+      return `
+        <article class="gh-goal-card">
+          <div class="gh-goal-head">
+            <div style="min-width: 0;">
+              <div class="gh-goal-title">${escapeHtml(g.name)}</div>
+              <div class="gh-goal-badges">
+                <span class="gh-type-chip">${escapeHtml(typeLabel)}</span>
+                <span class="gh-priority-chip ${prioCls}">${escapeHtml(g.priority)}</span>
+              </div>
+            </div>
+            ${formatGhStatusBadge(g.status)}
+          </div>
+
+          <div class="gh-progress-wrap">
+            <div class="gh-progress-row">
+              <span class="gh-progress-money">${maskGhMoney(g.currentAllocatedPaise)} / ${maskGhMoney(g.targetAmountPaise)}</span>
+              <span class="gh-progress-pct">${(g.progressBps / 100).toFixed(1)}%</span>
+            </div>
+            <div class="gh-progress-track">
+              <div class="gh-progress-fill ${fillCls}" style="width: ${pctNum.toFixed(1)}%;"></div>
+            </div>
+          </div>
+
+          <div class="gh-goal-metrics">
+            <div>
+              <div class="gh-gm-lbl">Required / Mo</div>
+              <div class="gh-gm-val">${maskGhMoney(g.monthlyContributionRequiredPaise)}</div>
+            </div>
+            <div>
+              <div class="gh-gm-lbl">Planned SIP</div>
+              <div class="gh-gm-val">${maskGhMoney(g.plannedMonthlyContributionPaise)}</div>
+            </div>
+            <div>
+              <div class="gh-gm-lbl">Horizon</div>
+              <div class="gh-gm-val">${escapeHtml(horizonText)}</div>
+            </div>
+          </div>
+
+          ${linksHtml}
+
+          <div class="gh-goal-actions">
+            ${g.status !== 'ACHIEVED' ? `<button type="button" class="gh-action-btn is-primary" onclick="openGoalContributeModal('${g.id}')">+ Top Up</button>` : ''}
+            <button type="button" class="gh-action-btn" onclick="openGoalModal('${g.id}')">Edit</button>
+            <button type="button" class="gh-action-btn is-danger" onclick="confirmDeleteGoal('${g.id}')">Delete</button>
+          </div>
+        </article>
+      `;
+    }).join('');
+
+    listWrap.innerHTML = `<div class="gh-goals-grid">${cardsHtml}</div>`;
+  }
+
+  async function openGoalModal(goalId = null) {
+    editingGoalId = goalId || null;
+    const existing = editingGoalId ? goalsList.find(g => g.id === editingGoalId) : null;
+    const hideSaved = Boolean(existing && !showCardBalances);
+
+    document.getElementById('goal-modal-title').textContent = existing ? 'Edit Financial Goal' : 'Add Financial Goal';
+    document.getElementById('goal-submit-btn').textContent = existing ? 'Update Goal' : 'Save Goal';
+
+    const hintEl = document.getElementById('goal-privacy-hint');
+    if (hintEl) {
+      if (hideSaved) {
+        hintEl.textContent = 'Saved ₹ amounts are hidden while balances are masked. Leave money inputs blank to keep existing values.';
+        hintEl.style.display = 'block';
+      } else {
+        hintEl.style.display = 'none';
+        hintEl.textContent = '';
+      }
+    }
+
+    document.getElementById('goal-name').value = existing ? existing.name : '';
+    document.getElementById('goal-type').value = existing ? existing.goalType : 'EMERGENCY_FUND';
+    document.getElementById('goal-priority').value = existing ? existing.priority : 'ESSENTIAL';
+
+    const defaultFuture = new Date();
+    defaultFuture.setFullYear(defaultFuture.getFullYear() + 1);
+    document.getElementById('goal-target-date').value = existing ? existing.targetDate : defaultFuture.toISOString().slice(0, 10);
+    document.getElementById('goal-notes').value = existing && existing.notes ? existing.notes : '';
+
+    const targetEl = document.getElementById('goal-target-amount');
+    const manualEl = document.getElementById('goal-manual-allocated');
+    const sipEl = document.getElementById('goal-planned-sip');
+
+    if (existing) {
+      targetEl.required = !hideSaved;
+      targetEl.value = hideSaved ? '' : (existing.targetAmountPaise / 100).toFixed(2);
+      targetEl.placeholder = hideSaved ? 'Hidden — leave blank to keep' : '600000';
+      manualEl.value = hideSaved ? '' : (existing.manualAllocatedPaise / 100).toFixed(2);
+      manualEl.placeholder = hideSaved ? 'Hidden — leave blank to keep' : '0.00';
+      sipEl.value = hideSaved ? '' : (existing.plannedMonthlyContributionPaise / 100).toFixed(2);
+      sipEl.placeholder = hideSaved ? 'Hidden — leave blank to keep' : '0.00';
+    } else {
+      targetEl.required = true;
+      targetEl.value = '';
+      targetEl.placeholder = '600000';
+      manualEl.value = '';
+      manualEl.placeholder = '0.00';
+      sipEl.value = '';
+      sipEl.placeholder = '0.00';
+    }
+
+    const listEl = document.getElementById('goal-linkable-assets-list');
+    listEl.innerHTML = `<div style="font-size: 12px; color: var(--text-muted); padding: 6px;">Loading linkable accounts, FDs &amp; holdings…</div>`;
+    document.getElementById('goal-modal').style.display = 'flex';
+
+    try {
+      const qs = editingGoalId ? `?excludeGoalId=${encodeURIComponent(editingGoalId)}` : '';
+      const res = await fetch(`/api/goals/linkable-assets${qs}`);
+      currentGoalLinkableAssets = res.ok ? await res.json() : [];
+    } catch (e) {
+      currentGoalLinkableAssets = [];
+    }
+
+    const existingLinksMap = new Map();
+    if (existing && Array.isArray(existing.linkedAssets)) {
+      existing.linkedAssets.forEach(l => existingLinksMap.set(`${l.kind}:${l.assetId}`, l.allocationBps ?? 10000));
+    }
+
+    if (!currentGoalLinkableAssets.length) {
+      listEl.innerHTML = `<div style="font-size: 12px; color: var(--text-muted); padding: 6px;">No eligible accounts, active deposits, or investment holdings found yet. You can still use Virtual Allocated ₹.</div>`;
+    } else {
+      listEl.innerHTML = currentGoalLinkableAssets.map((item, idx) => {
+        const key = `${item.kind}:${item.assetId}`;
+        const preBps = existingLinksMap.has(key) ? existingLinksMap.get(key) : 0;
+        const checked = preBps > 0;
+        const maxPct = Math.floor(item.availableAllocationBps / 100);
+        const disabled = !checked && maxPct <= 0;
+        const defaultPct = checked ? Math.round(preBps / 100) : Math.min(100, Math.max(1, maxPct));
+        const valText = showCardBalances ? formatPaise(item.currentValuePaise) : '₹ ••••••';
+        return `
+          <label class="gh-linkable-row" style="${disabled ? 'opacity: 0.55;' : ''}">
+            <input type="checkbox" class="gh-link-chk" data-idx="${idx}" ${checked ? 'checked' : ''} ${disabled ? 'disabled' : ''}>
+            <div class="gh-linkable-meta">
+              <div class="gh-linkable-name">${escapeHtml(item.label)}</div>
+              <div class="gh-linkable-sub">${escapeHtml(item.sublabel)} · ${escapeHtml(valText)} · Max ${maxPct}% free</div>
+            </div>
+            <input type="number" class="gh-linkable-pct" data-idx="${idx}" min="1" max="${Math.max(1, maxPct)}" step="1" value="${defaultPct}" ${disabled ? 'disabled' : ''} aria-label="Allocation percent">
+          </label>
+        `;
+      }).join('');
+    }
+  }
+
+  document.getElementById('goal-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const isEdit = Boolean(editingGoalId);
+    const hideSaved = Boolean(isEdit && !showCardBalances);
+
+    const payload = {
+      name: document.getElementById('goal-name').value.trim(),
+      goalType: document.getElementById('goal-type').value,
+      priority: document.getElementById('goal-priority').value,
+      targetDate: document.getElementById('goal-target-date').value,
+      notes: document.getElementById('goal-notes').value.trim()
+    };
+
+    const parseMoneyField = (elId, required, fieldLabel) => {
+      const raw = document.getElementById(elId).value.trim();
+      if (raw === '') {
+        if (required) throw new Error(`${fieldLabel} is required.`);
+        return undefined;
+      }
+      const num = parseFloat(raw);
+      if (!Number.isFinite(num) || num < 0) throw new Error(`Invalid ${fieldLabel}.`);
+      return Math.round(num * 100);
+    };
+
+    try {
+      const targetPaise = parseMoneyField('goal-target-amount', !hideSaved, 'Target Corpus');
+      if (targetPaise !== undefined) {
+        if (targetPaise <= 0) throw new Error('Target Corpus must be greater than ₹0.');
+        payload.targetAmountPaise = targetPaise;
+      }
+      const manualPaise = parseMoneyField('goal-manual-allocated', false, 'Virtual Allocated');
+      if (manualPaise !== undefined) {
+        payload.manualAllocatedPaise = manualPaise;
+      } else if (!isEdit) {
+        payload.manualAllocatedPaise = 0;
+      }
+      const sipPaise = parseMoneyField('goal-planned-sip', false, 'Planned Monthly SIP');
+      if (sipPaise !== undefined) {
+        payload.plannedMonthlyContributionPaise = sipPaise;
+      } else if (!isEdit) {
+        payload.plannedMonthlyContributionPaise = 0;
+      }
+
+      const linkedAssets = [];
+      document.querySelectorAll('#goal-linkable-assets-list .gh-link-chk').forEach(chk => {
+        if (!chk.checked) return;
+        const idx = Number(chk.getAttribute('data-idx'));
+        const item = currentGoalLinkableAssets[idx];
+        const pctInput = document.querySelector(`#goal-linkable-assets-list .gh-linkable-pct[data-idx="${idx}"]`);
+        const pctVal = pctInput ? parseInt(pctInput.value, 10) : 100;
+        if (!Number.isInteger(pctVal) || pctVal < 1 || pctVal > 100) {
+          throw new Error(`Allocation percentage for ${item?.label || 'asset'} must be 1–100%.`);
+        }
+        if (item) {
+          linkedAssets.push({
+            kind: item.kind,
+            assetId: item.assetId,
+            allocationBps: pctVal * 100
+          });
+        }
+      });
+      payload.linkedAssets = linkedAssets;
+
+      const url = isEdit ? `/api/goals/${encodeURIComponent(editingGoalId)}` : '/api/goals';
+      const method = isEdit ? 'PATCH' : 'POST';
+      const res = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const parsed = await safeParseJsonResponse(res);
+      if (!parsed.ok) {
+        showToast(parsed.error || 'Failed to save goal', true);
+        return;
+      }
+      closeModals();
+      showToast(isEdit ? 'Goal updated.' : 'Financial goal created.');
+      await loadDashboardData();
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
+
+  function openGoalContributeModal(goalId) {
+    const goal = goalsList.find(g => g.id === goalId);
+    if (!goal) return;
+    contributingGoalId = goalId;
+    document.getElementById('goal-contribute-title').textContent = `Top Up: ${goal.name}`;
+    document.getElementById('goal-contribute-amount').value = '';
+    document.getElementById('goal-contribute-modal').style.display = 'flex';
+  }
+
+  document.getElementById('goal-contribute-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (!contributingGoalId) return;
+    const val = parseFloat(document.getElementById('goal-contribute-amount').value);
+    if (!Number.isFinite(val) || val <= 0) {
+      showToast('Enter a positive rupee amount.', true);
+      return;
+    }
+    try {
+      const res = await fetch(`/api/goals/${encodeURIComponent(contributingGoalId)}/contribute`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ amountPaise: Math.round(val * 100) })
+      });
+      const parsed = await safeParseJsonResponse(res);
+      if (!parsed.ok) {
+        showToast(parsed.error || 'Failed to add allocation', true);
+        return;
+      }
+      closeModals();
+      showToast('Virtual goal allocation added.');
+      await loadDashboardData();
+    } catch (err) {
+      showToast(err.message, true);
+    }
+  });
+
+  function confirmDeleteGoal(goalId) {
+    const goal = goalsList.find(g => g.id === goalId);
+    if (!goal) return;
+    openConfirmModal(
+      'Delete Financial Goal',
+      `Remove <strong>${escapeHtml(goal.name)}</strong> from your milestone register?`,
+      'Linked accounts, deposits, and investment holdings are NOT deleted or modified.',
+      async () => {
+        try {
+          const res = await fetch(`/api/goals/${encodeURIComponent(goalId)}`, { method: 'DELETE' });
+          const parsed = await safeParseJsonResponse(res);
+          if (!parsed.ok) {
+            showToast(parsed.error || 'Failed to delete goal', true);
+            return;
+          }
+          closeModals();
+          showToast('Financial goal deleted.');
+          await loadDashboardData();
+        } catch (err) {
+          showToast(err.message, true);
+        }
+      }
+    );
+  }
+
   // Sidebar navigation & sticky breadcrumb helpers
   function setActiveNavItem(el, breadcrumbLabel) {
     if (el) {
@@ -21051,6 +22361,7 @@
     const sections = [
       { sel: '.transactions-card', navId: 'nav-transactions', label: 'Transactions' },
       { sel: '.tax-ca-section', navId: 'nav-tax-ca', label: 'Tax & Personal CA' },
+      { sel: '.goals-health-section', navId: 'nav-goals-health', label: 'Goals & Health' },
       { sel: '.net-worth-section', navId: 'nav-net-worth', label: 'Unified Net Worth' },
       { sel: '.loans-section', navId: 'nav-loans', label: 'Loans & Debt' },
       { sel: '.property-section', navId: 'nav-property', label: 'Real Estate & Plots' },

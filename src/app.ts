@@ -19,6 +19,8 @@ import { InMemoryLoanRepository } from './repositories/loan.repository';
 import { LoanService } from './services/loan.service';
 import { InMemoryNetWorthRepository } from './repositories/net-worth.repository';
 import { NetWorthService } from './services/net-worth.service';
+import { InMemoryGoalRepository } from './repositories/goal.repository';
+import { GoalHealthService } from './services/goal-health.service';
 import { createCaBridgeRouter, CaBridgeOptions } from './services/ca-bridge.service';
 import { CompositeBankLogoResolver } from './services/bank-logo-resolver';
 import { loadEnv, getLogoDevPublishableToken, getLogoDevSecretKey } from './config/env';
@@ -39,6 +41,9 @@ import {
   AccountType,
   DepositStatus,
   DepositType,
+  GoalPriority,
+  GoalStatus,
+  GoalType,
   InvestmentAssetClass,
   LoanStatus,
   LoanType,
@@ -112,6 +117,18 @@ export function createApp(options: { caBridge?: CaBridgeOptions } = {}) {
     investmentService,
     propertyService,
     loanService
+  );
+  const goalRepo = new InMemoryGoalRepository();
+  const goalHealthService = new GoalHealthService(
+    goalRepo,
+    accountRepo,
+    depositRepo,
+    investmentRepo,
+    ledgerService,
+    depositService,
+    investmentService,
+    loanService,
+    netWorthService
   );
 
   // Seed standard dev accounts: link HDFC Savings to HDFC Bank, leave Cash Wallet unlinked
@@ -1457,6 +1474,143 @@ export function createApp(options: { caBridge?: CaBridgeOptions } = {}) {
     }
   });
 
+  // 18. Financial Goals & Financial Health Metrics API (Milestone 10 / Steps 11–12)
+  app.get('/api/goals', (req: Request, res: Response) => {
+    try {
+      const status = typeof req.query.status === 'string' && req.query.status.trim() !== ''
+        ? (req.query.status.trim().toUpperCase() as GoalStatus)
+        : undefined;
+      const goalType = typeof req.query.goalType === 'string' && req.query.goalType.trim() !== ''
+        ? (req.query.goalType.trim().toUpperCase() as GoalType)
+        : undefined;
+      const priority = typeof req.query.priority === 'string' && req.query.priority.trim() !== ''
+        ? (req.query.priority.trim().toUpperCase() as GoalPriority)
+        : undefined;
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+      res.json(goalHealthService.getGoalsOverview({ status, goalType, priority, asOfDate }));
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/goals/linkable-assets', (req: Request, res: Response) => {
+    try {
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+      const excludeGoalId = typeof req.query.excludeGoalId === 'string' && req.query.excludeGoalId.trim() !== ''
+        ? req.query.excludeGoalId.trim()
+        : undefined;
+      res.json(goalHealthService.getLinkableAssets(asOfDate, excludeGoalId));
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/goals/:id', (req: Request, res: Response) => {
+    try {
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+      res.json(goalHealthService.getGoalReadModel(req.params.id as string, asOfDate));
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.post('/api/goals', (req: Request, res: Response) => {
+    try {
+      const created = goalHealthService.createGoal(req.body);
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+      res.status(201).json(goalHealthService.getGoalReadModel(created.id, asOfDate));
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.patch('/api/goals/:id', (req: Request, res: Response) => {
+    try {
+      const updated = goalHealthService.updateGoal(req.params.id as string, req.body);
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+      res.json(goalHealthService.getGoalReadModel(updated.id, asOfDate));
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.post('/api/goals/:id/contribute', (req: Request, res: Response) => {
+    try {
+      const amountPaise = req.body?.amountPaise;
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+      res.json(goalHealthService.recordContribution(req.params.id as string, amountPaise, asOfDate));
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.delete('/api/goals/:id', (req: Request, res: Response) => {
+    try {
+      goalHealthService.deleteGoal(req.params.id as string);
+      res.json({ success: true });
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      if (err instanceof NotFoundError) return res.status(404).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/health-metrics', (req: Request, res: Response) => {
+    try {
+      const month = typeof req.query.month === 'string' && req.query.month.trim() !== ''
+        ? req.query.month.trim()
+        : undefined;
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+      let monthlyEssentialOverridePaise: number | undefined;
+      if (
+        typeof req.query.monthlyEssentialOverridePaise === 'string' &&
+        req.query.monthlyEssentialOverridePaise.trim() !== ''
+      ) {
+        const parsed = Number(req.query.monthlyEssentialOverridePaise.trim());
+        if (!Number.isInteger(parsed) || parsed < 0) {
+          throw new ValidationError(
+            'monthlyEssentialOverridePaise query param must be a non-negative integer in paise.'
+          );
+        }
+        monthlyEssentialOverridePaise = parsed;
+      }
+      res.json(
+        goalHealthService.getFinancialHealthReport({
+          month,
+          asOfDate,
+          monthlyEssentialOverridePaise
+        })
+      );
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
   // Personal CA & Tax Engine Bridge (Nidhish domain — Python FastAPI on FINPILOT_CA_BASE_URL)
   const caBridgeRouter = createCaBridgeRouter(options.caBridge);
   app.use('/api/v1/ca', caBridgeRouter);
@@ -1476,6 +1630,7 @@ export function createApp(options: { caBridge?: CaBridgeOptions } = {}) {
     propertyService,
     loanService,
     netWorthService,
+    goalHealthService,
     accountRepo,
     categoryRepo,
     transactionRepo,
@@ -1487,6 +1642,7 @@ export function createApp(options: { caBridge?: CaBridgeOptions } = {}) {
     investmentRepo,
     propertyRepo,
     loanRepo,
-    netWorthRepo
+    netWorthRepo,
+    goalRepo
   };
 }
