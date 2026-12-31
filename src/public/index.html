@@ -5284,60 +5284,49 @@
       color: #ff9c5e;
     }
 
-    /* 4. Dark-Mode Luxury Obsidian / Espresso Metallic Bank Cards with Brushed Copper Sheen */
+    /* 4. Dark-Mode Bank & Wallet Cards — Preserve Authentic Brand Gradients & Artwork with Crisp Rim Depth */
     [data-theme="dark"] .wallet-card:not(.is-cash-wallet) {
-      background:
-        radial-gradient(ellipse 80% 72% at 88% 10%, rgba(232, 118, 52, 0.26) 0%, rgba(146, 62, 22, 0.10) 44%, transparent 70%),
-        linear-gradient(142deg, #271e19 0%, #171210 52%, #0e0b0a 100%) !important;
-      border: 1px solid rgba(255, 224, 196, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       box-shadow:
-        inset 0 1px 0 rgba(255, 232, 210, 0.22),
-        inset 0 -1px 0 rgba(0, 0, 0, 0.64),
-        0 18px 38px rgba(0, 0, 0, 0.62);
-    }
-    [data-theme="dark"] .wallet-card:not(.is-cash-wallet) .wallet-card-artwork {
-      opacity: 0.14;
-      filter: grayscale(0.8) contrast(1.1);
-      mix-blend-mode: soft-light;
+        inset 0 1px 0 rgba(255, 255, 255, 0.26),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.62),
+        0 14px 32px rgba(0, 0, 0, 0.64),
+        0 4px 10px rgba(0, 0, 0, 0.48);
     }
     [data-theme="dark"] .wallet-card.is-cash-wallet {
-      background:
-        radial-gradient(ellipse 85% 58% at 22% 10%, rgba(242, 148, 86, 0.10) 0%, transparent 62%),
-        linear-gradient(148deg, #1d1815 0%, #14110f 55%, #0f0d0c 100%) !important;
-      border: 1px solid rgba(255, 224, 196, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.15);
       box-shadow:
-        inset 0 1px 0 rgba(255, 236, 218, 0.16),
-        inset 0 -2px 4px rgba(0, 0, 0, 0.66),
-        0 16px 36px rgba(0, 0, 0, 0.58);
-    }
-    [data-theme="dark"] .wallet-card.is-cash-wallet .wallet-card-tier {
-      color: rgba(255, 224, 196, 0.50) !important;
+        inset 0 1px 0 rgba(255, 255, 255, 0.18),
+        inset 0 -2px 4px rgba(0, 0, 0, 0.68),
+        0 14px 32px rgba(0, 0, 0, 0.64),
+        0 4px 10px rgba(0, 0, 0, 0.48);
     }
     [data-theme="dark"] .wallet-card.is-selected {
-      border-color: rgba(255, 224, 196, 0.22);
+      border-color: rgba(255, 255, 255, 0.26);
       box-shadow:
-        inset 0 1px 0 rgba(255, 236, 218, 0.22),
+        inset 0 1px 0 rgba(255, 255, 255, 0.30),
         inset 0 -1px 0 rgba(0, 0, 0, 0.64),
-        0 18px 38px rgba(0, 0, 0, 0.64);
+        0 16px 36px rgba(0, 0, 0, 0.68),
+        0 4px 12px rgba(0, 0, 0, 0.50);
     }
     [data-theme="dark"] .wallet-card:hover,
     [data-theme="dark"] .wallet-card:focus-visible {
-      border-color: rgba(246, 148, 84, 0.48);
+      border-color: rgba(255, 255, 255, 0.34);
       box-shadow:
-        inset 0 1px 0 rgba(255, 236, 218, 0.26),
-        0 0 0 1px rgba(246, 140, 66, 0.26),
-        0 22px 46px rgba(0, 0, 0, 0.72);
+        inset 0 1px 0 rgba(255, 255, 255, 0.34),
+        0 0 0 1px rgba(255, 255, 255, 0.14),
+        0 20px 44px rgba(0, 0, 0, 0.74);
     }
     [data-theme="dark"] .wallet-card-pay-btn {
-      background: rgba(255, 228, 204, 0.11);
-      border-color: rgba(255, 224, 196, 0.24);
-      color: #f5f2ee;
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.28);
+      color: #ffffff;
       backdrop-filter: blur(8px);
     }
     [data-theme="dark"] .wallet-card-pay-btn:hover,
     [data-theme="dark"] .wallet-card-pay-btn:focus-visible {
-      background: rgba(242, 130, 56, 0.26);
-      border-color: rgba(246, 148, 84, 0.52);
+      background: rgba(255, 255, 255, 0.24);
+      border-color: rgba(255, 255, 255, 0.46);
       color: #ffffff;
     }
 
@@ -5600,16 +5589,11 @@
       z-index: 900;
       height: 100svh;
       overflow-y: auto;
-      overflow-x: hidden;
+      overflow-x: clip;
       scroll-behavior: smooth;
       display: flex;
       flex-direction: column;
-      /* Daylight Gallery Studio Look: warm alabaster spotlight anchored to hero + calm #F4F4F1 below */
-      background-color: #f4f4f1;
-      background-image:
-        radial-gradient(940px 540px at 50% 360px, #ffffff 0%, #f5f4ef 46%, #e9e7e1 80%, transparent 100%);
-      background-repeat: no-repeat;
-      background-attachment: local;
+      background-color: #e9e9e3;
       color: #111113;
       transition: opacity 0.44s cubic-bezier(0.22, 1, 0.36, 1), transform 0.44s cubic-bezier(0.22, 1, 0.36, 1);
     }
@@ -5622,33 +5606,33 @@
       pointer-events: none;
     }
     [data-theme="dark"] .auth-portal {
-      /* Richer Warm Obsidian + Copper-Ember Keynote Backdrop anchored to hero + calm #070606 below */
-      background-color: #070606;
-      background-image:
-        radial-gradient(920px 500px at 50% 410px, rgba(232, 108, 42, 0.28) 0%, rgba(120, 48, 16, 0.12) 45%, rgba(28, 14, 9, 0.04) 70%, transparent 84%),
-        radial-gradient(1200px 640px at 50% -20px, rgba(62, 32, 18, 0.42) 0%, transparent 66%);
-      background-repeat: no-repeat;
-      background-attachment: local;
+      background-color: #100e0c;
       color: #f5f2ee;
     }
 
-    /* Whisper-Quiet 52px Sticky Translucent Top Bar */
+    /* Whisper-Quiet 52px Sticky Translucent Top Bar (Floats Cleanly Over Full-Height Studio Hero) */
     .auth-portal-nav {
       position: sticky;
       top: 0;
       z-index: 40;
       width: 100%;
+      height: 52px;
+      margin-bottom: -52px;
       flex-shrink: 0;
       background: transparent;
-      transition: background 0.24s ease, backdrop-filter 0.24s ease;
+      border-bottom: 1px solid rgba(17, 17, 19, 0.055);
+      transition: background 0.24s ease, backdrop-filter 0.24s ease, border-color 0.24s ease;
+    }
+    [data-theme="dark"] .auth-portal-nav {
+      border-bottom-color: rgba(255, 255, 255, 0.065);
     }
     .auth-portal.is-scrolled .auth-portal-nav {
-      background: rgba(244, 244, 241, 0.78);
+      background: rgba(241, 240, 236, 0.82);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
     }
     [data-theme="dark"] .auth-portal.is-scrolled .auth-portal-nav {
-      background: rgba(7, 6, 6, 0.76);
+      background: rgba(12, 10, 9, 0.80);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
     }
@@ -5753,33 +5737,122 @@
       color: #ff9c5e;
     }
 
-    /* Centered Monolithic Keynote Stage (Exact Full Initial Viewport Above the Fold) */
+    /* Centered Monolithic Keynote Stage (Full 100svh Studio Hero with Multi-Layer Lighting + Anti-Banding Grain) */
     .auth-portal-stage {
       position: relative;
       z-index: 5;
       flex: 0 0 auto;
-      height: calc(100svh - 52px);
-      min-height: 600px;
+      height: 100svh;
+      min-height: 652px;
       width: 100%;
+      overflow: clip;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: clamp(10px, 2vh, 28px) 24px clamp(10px, 1.8vh, 24px) 24px;
+      padding: calc(52px + clamp(10px, 2vh, 26px)) 24px clamp(12px, 1.8vh, 24px) 24px;
+    }
+
+    /* Multi-Layer Studio Background Shading (High-Contrast Sculpted Paper Light | Dramatic Obsidian Spotlight Dark) */
+    .hero-studio-bg {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background:
+        /* Soft inset outer corner vignette frame */
+        radial-gradient(ellipse 88% 82% at 50% 48%, transparent 52%, rgba(72, 66, 56, 0.16) 100%),
+        /* Stronger top-left key-light diagonal wash */
+        radial-gradient(ellipse 68% 58% at 16% 10%, rgba(255, 255, 255, 0.92) 0%, transparent 64%),
+        /* Delicate warm copper bounce behind bottom-right of card */
+        radial-gradient(circle 300px at 56% 59%, rgba(255, 118, 60, 0.12) 0%, rgba(255, 118, 60, 0.03) 48%, transparent 72%),
+        /* Soft tall diffused contact tint beneath CAPITAL (no narrow horizontal oval) */
+        radial-gradient(ellipse 68% 30% at 50% 56%, rgba(36, 33, 28, 0.06) 0%, transparent 74%),
+        /* Clear bright center softbox (#FCFAF6 -> #F2EFE9) into visibly shaded warm-taupe corners (#DFDBD0 -> #CBC6B9) */
+        radial-gradient(ellipse 76% 70% at 50% 44%, #fcfaf6 0%, #f2efe9 36%, #dfdbd0 72%, #cbc6b9 100%);
+    }
+    [data-theme="dark"] .hero-studio-bg {
+      background:
+        /* Visible diagonal top-left cool titanium light sweep */
+        radial-gradient(ellipse 62% 52% at 14% 8%, rgba(212, 222, 238, 0.18) 0%, rgba(188, 200, 220, 0.06) 36%, transparent 62%),
+        /* Stronger warm copper ambient bounce behind card bottom-right */
+        radial-gradient(circle 380px at 56% 59%, rgba(255, 106, 44, 0.25) 0%, rgba(255, 106, 44, 0.08) 44%, transparent 70%),
+        /* Noticeably lifted warm charcoal spotlight pool (#36312C -> #23201D -> #12100E) into deep obsidian corners (#050506) */
+        radial-gradient(ellipse 74% 68% at 50% 44%, #36312c 0%, #23201d 32%, #12100e 62%, #050506 100%);
+    }
+
+    /* Static Anti-Banding Film/Studio Grain Overlay (Fades Out Smoothly Over Bottom 96px) */
+    .hero-studio-grain {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      background-size: 180px 180px;
+      opacity: 0.032;
+      mix-blend-mode: multiply;
+      -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 calc(100% - 96px), transparent 100%);
+      mask-image: linear-gradient(180deg, #000 0%, #000 calc(100% - 96px), transparent 100%);
+    }
+    [data-theme="dark"] .hero-studio-grain {
+      opacity: 0.038;
+      mix-blend-mode: overlay;
+    }
+    /* Single Eased Bottom ~96px Handoff Veil Into #highlights (Behind CTA Text, Zero Hard Shelf) */
+    .hero-bottom-handoff {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      height: 98px;
+      pointer-events: none;
+      z-index: 1;
+      background: linear-gradient(
+        180deg,
+        rgba(233, 233, 227, 0) 0%,
+        rgba(233, 233, 227, 0.08) 28%,
+        rgba(233, 233, 227, 0.34) 58%,
+        rgba(233, 233, 227, 0.78) 84%,
+        #e9e9e3 97%,
+        #e9e9e3 100%
+      );
+    }
+    [data-theme="dark"] .hero-bottom-handoff {
+      background: linear-gradient(
+        180deg,
+        rgba(16, 14, 12, 0) 0%,
+        rgba(16, 14, 12, 0.12) 28%,
+        rgba(16, 14, 12, 0.44) 58%,
+        rgba(16, 14, 12, 0.82) 84%,
+        #100e0c 97%,
+        #100e0c 100%
+      );
+    }
+
+    /* Edge-Sampled Titanium Micro-Dust Canvas (Sized Tightly Around CAPITAL + Generous Top/Right Bleed, Strictly Behind Card) */
+    .hero-capital-dust {
+      position: absolute;
+      pointer-events: none;
+      z-index: 2;
+      opacity: 1;
+      transition: opacity 0.42s ease;
+    }
+    .auth-portal.is-flipped .hero-capital-dust {
+      opacity: 0.14;
     }
 
     /* Top Centered Eyebrow */
     .keynote-eyebrow {
       position: relative;
       z-index: 12;
-      font-size: clamp(14px, 1.3vw, 17px);
-      font-weight: 600;
-      letter-spacing: 0.015em;
-      color: #52565c;
+      font-size: clamp(14px, 1.15vw, 16.5px);
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      color: #2b2d31;
       text-align: center;
       opacity: 0;
-      transform: translateY(10px);
-      transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+      transform: translateY(8px);
+      transition: opacity 0.65s cubic-bezier(0.16, 1, 0.3, 1), transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .auth-portal.is-ready .keynote-eyebrow {
       opacity: 1;
@@ -5789,10 +5862,10 @@
       opacity: 0.45;
     }
     [data-theme="dark"] .keynote-eyebrow {
-      color: #b7aba0;
+      color: #cac4bd;
     }
 
-    /* Hero Centerpiece: Monumental Metallic-Grain Wordmark + 3D Machined Card */
+    /* Hero Centerpiece: Theme-Aware 3D Brushed Metal CAPITAL Wordmark + Sharp Chamfered Metal Card */
     .keynote-centerpiece {
       position: relative;
       flex: 1;
@@ -5803,7 +5876,7 @@
       min-height: 0;
     }
 
-    /* Monumental Edge-to-Edge Metallic Wordmark Layer (Shifted above center so ALL 7 letters breathe cleanly) */
+    /* Theme-Aware 3D Metallic CAPITAL Wordmark Image Layer (Behind Card) */
     .keynote-wordmark-layer {
       position: absolute;
       inset: 0;
@@ -5812,98 +5885,50 @@
       justify-content: center;
       pointer-events: none;
       user-select: none;
-      overflow: hidden;
       z-index: 1;
       opacity: 0;
-      transform: translateY(calc(clamp(-90px, -10.8vh, -66px) + 16px)) scale(0.985);
+      transform: translateY(calc(clamp(-58px, -6.5vh, -34px) + 10px));
       transition:
-        opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
-        transform 0.9s cubic-bezier(0.16, 1, 0.3, 1),
-        filter 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        opacity 0.72s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.72s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .auth-portal.is-ready .keynote-wordmark-layer {
       opacity: 1;
-      transform: translateY(clamp(-90px, -10.8vh, -66px)) scale(1);
+      transform: translateY(clamp(-58px, -6.5vh, -34px));
     }
     .auth-portal.is-flipped .keynote-wordmark-layer {
-      opacity: 0.22;
-      filter: blur(7px);
-      transform: translateY(clamp(-58px, -6.8vh, -38px)) scale(0.98);
+      opacity: 0.16;
+      transform: translateY(clamp(-42px, -4.8vh, -24px));
     }
-
-    .keynote-wordmark-text {
-      position: relative;
-      font-family: "Plus Jakarta Sans", "Inter", system-ui, sans-serif;
-      font-size: clamp(7.2rem, 20vw, 20rem);
-      font-weight: 800;
-      line-height: 0.88;
-      letter-spacing: -0.04em;
-      white-space: nowrap;
-      padding: 0 0.04em;
-      /* Daylight Gallery: Sculpted deeper pewter-graphite gradient with unmistakable contrast */
-      background: linear-gradient(
-        180deg,
-        #47443e 0%,
-        #6d6961 28%,
-        #8f8b82 56%,
-        #c7c3ba 84%,
-        rgba(233, 231, 225, 0.32) 100%
-      );
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      filter: url(#capitalGrainFilter);
-    }
-    [data-theme="dark"] .keynote-wordmark-text {
-      /* Dark Keynote: Brighter brushed champagne-copper metallic depth */
-      background: linear-gradient(
-        180deg,
-        #e8cbb4 0%,
-        #c8a184 30%,
-        #a88266 56%,
-        #5e4231 82%,
-        #3f2d22 100%
-      );
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-
-    /* Lightweight HTML5 Canvas for Subtle Metallic Micro-Dust Particle Drift */
-    .keynote-dust-canvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
+    .keynote-wordmark-img {
+      width: min(88vw, 1240px);
+      max-height: 36vh;
+      height: auto;
+      object-fit: contain;
       pointer-events: none;
-      z-index: 2;
-      transition: opacity 0.55s ease, filter 0.55s ease;
+      user-select: none;
+      -webkit-user-drag: none;
     }
-    .auth-portal.is-flipped .keynote-dust-canvas {
-      opacity: 0.18;
-      filter: blur(4px);
+    .keynote-wordmark-img--light {
+      display: block;
+      filter:
+        drop-shadow(-8px 14px 12px rgba(17, 17, 19, 0.14))
+        drop-shadow(-2px 4px 4px rgba(17, 17, 19, 0.10));
     }
-
-    /* Ambient rim spotlight directly behind the 3D card */
-    .keynote-card-halo {
-      position: absolute;
-      width: min(560px, 84vw);
-      height: 280px;
-      border-radius: 50%;
-      background: radial-gradient(ellipse at center, rgba(17, 17, 19, 0.08) 0%, transparent 68%);
-      transform: translateY(clamp(78px, 10.8vh, 98px));
-      pointer-events: none;
-      z-index: 3;
-      transition: opacity 0.5s ease, transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    .keynote-wordmark-img--dark {
+      display: none;
+      filter:
+        drop-shadow(0 16px 20px rgba(0, 0, 0, 0.78))
+        drop-shadow(0 4px 6px rgba(0, 0, 0, 0.56));
     }
-    .auth-portal.is-flipped .keynote-card-halo {
-      transform: translateY(0);
+    [data-theme="dark"] .keynote-wordmark-img--light {
+      display: none;
     }
-    [data-theme="dark"] .keynote-card-halo {
-      background: radial-gradient(ellipse at center, rgba(236, 118, 48, 0.30) 0%, rgba(164, 68, 22, 0.12) 46%, transparent 74%);
+    [data-theme="dark"] .keynote-wordmark-img--dark {
+      display: block;
     }
 
-    /* 3D Perspective Stage & Vertical Offset (Card overlaps ONLY bottom ~24–30% of Capital at rest; centers cleanly when flipped) */
+    /* 3D Perspective Stage & Reference Vertical Offset (Card overlaps lower-middle of P-I-T cleanly) */
     .keynote-flip-scene {
       position: relative;
       z-index: 10;
@@ -5912,8 +5937,8 @@
       align-items: center;
       justify-content: center;
       padding: 8px;
-      transform: translateY(clamp(78px, 10.8vh, 98px));
-      transition: transform 0.68s cubic-bezier(0.16, 1, 0.3, 1);
+      transform: translateY(clamp(54px, 7.2vh, 72px));
+      transition: transform 0.62s cubic-bezier(0.16, 1, 0.3, 1);
     }
     .auth-portal.is-flipped .keynote-flip-scene {
       transform: translateY(0);
@@ -5930,11 +5955,11 @@
       50% { transform: translateY(-2px); }
     }
 
-    /* True 3D Machined Metal Slab Rig (~9px Physical Thickness; slimmer 360x222 front card, expands to crisp 408px Auth Vault) */
+    /* True 3D Machined Metal Slab Rig (Sharp 368x226 anodized front card, expands to crisp 408px Auth Vault) */
     .keynote-card-rig {
       position: relative;
-      width: min(360px, 86vw);
-      height: 222px;
+      width: min(368px, 86vw);
+      height: 226px;
       transform-style: preserve-3d;
       -webkit-transform-style: preserve-3d;
       will-change: transform, width, height;
@@ -6099,13 +6124,13 @@
     .keynote-face {
       position: absolute;
       inset: 0;
-      border-radius: 18px;
+      border-radius: 16px;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
       overflow: hidden;
     }
 
-    /* FRONT FACE: Museum-Clean Satin Brushed Charcoal-Titanium / Espresso-Copper Metal Card */
+    /* FRONT FACE: Brushed Anodized Obsidian-Graphite + Sharp 1px Chamfered Specular Gradient Border */
     .keynote-face-front {
       transform: translateZ(4.5px);
       cursor: pointer;
@@ -6114,25 +6139,35 @@
       justify-content: space-between;
       padding: 20px 22px 18px 22px;
       text-align: left;
-      color: #f5f5f4;
+      color: #f5f6f8;
+      border: 1px solid transparent;
       background:
         repeating-linear-gradient(
-          112deg,
+          122deg,
           rgba(255, 255, 255, 0.018) 0px,
           rgba(255, 255, 255, 0.018) 1px,
           transparent 1px,
           transparent 3px
-        ),
-        radial-gradient(ellipse 90% 72% at 86% 10%, rgba(255, 246, 236, 0.16) 0%, transparent 58%),
-        linear-gradient(146deg, #2b2c32 0%, #191a1f 52%, #101114 100%);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      /* Multi-layered soft daylight gallery studio floating shadow */
+        ) padding-box,
+        radial-gradient(ellipse 68% 54% at 14% 8%, rgba(236, 242, 252, 0.13) 0%, transparent 62%) padding-box,
+        radial-gradient(circle 136px at 96% 96%, rgba(255, 122, 69, 0.18) 0%, rgba(255, 122, 69, 0.04) 48%, transparent 72%) padding-box,
+        linear-gradient(142deg, #222226 0%, #151519 42%, #0f0f12 72%, #08080a 100%) padding-box,
+        linear-gradient(
+          132deg,
+          rgba(244, 248, 255, 0.64) 0%,
+          rgba(196, 204, 216, 0.28) 18%,
+          rgba(66, 68, 76, 0.34) 48%,
+          rgba(54, 54, 60, 0.38) 74%,
+          rgba(255, 122, 69, 0.86) 93%,
+          rgba(255, 152, 98, 0.96) 100%
+        ) border-box;
+      /* Tight grounded studio contact shadow + restrained bottom-right copper-ember corner bounce */
       box-shadow:
-        inset 0 1px 0 rgba(255, 255, 255, 0.38),
-        inset 0 -1px 0 rgba(0, 0, 0, 0.68),
-        0 2px 5px rgba(17, 17, 19, 0.10),
-        0 14px 28px rgba(17, 17, 19, 0.18),
-        0 34px 66px rgba(17, 17, 19, 0.24);
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        inset 1px 0 0 rgba(235, 242, 252, 0.14),
+        0 10px 22px -8px rgba(0, 0, 0, 0.48),
+        0 26px 48px -20px rgba(0, 0, 0, 0.32),
+        6px 6px 18px -6px rgba(255, 122, 69, 0.26);
     }
     .keynote-face-front:focus-visible {
       outline: 2px solid var(--signal-orange);
@@ -6141,20 +6176,30 @@
     [data-theme="dark"] .keynote-face-front {
       background:
         repeating-linear-gradient(
-          112deg,
-          rgba(255, 232, 210, 0.02) 0px,
-          rgba(255, 232, 210, 0.02) 1px,
+          122deg,
+          rgba(255, 255, 255, 0.018) 0px,
+          rgba(255, 255, 255, 0.018) 1px,
           transparent 1px,
           transparent 3px
-        ),
-        radial-gradient(ellipse 90% 76% at 86% 10%, rgba(242, 140, 76, 0.32) 0%, rgba(146, 66, 24, 0.12) 44%, transparent 68%),
-        linear-gradient(146deg, #2e231c 0%, #19130f 54%, #0e0a09 100%);
-      border-color: rgba(255, 224, 196, 0.24);
+        ) padding-box,
+        radial-gradient(ellipse 68% 54% at 14% 8%, rgba(236, 242, 252, 0.12) 0%, transparent 62%) padding-box,
+        radial-gradient(circle 144px at 96% 96%, rgba(255, 122, 69, 0.22) 0%, rgba(255, 122, 69, 0.05) 50%, transparent 74%) padding-box,
+        linear-gradient(142deg, #222226 0%, #141418 42%, #0f0f12 72%, #08080a 100%) padding-box,
+        linear-gradient(
+          132deg,
+          rgba(244, 248, 255, 0.68) 0%,
+          rgba(196, 204, 216, 0.30) 18%,
+          rgba(66, 68, 76, 0.34) 48%,
+          rgba(54, 54, 60, 0.38) 74%,
+          rgba(255, 122, 69, 0.92) 93%,
+          rgba(255, 158, 104, 1) 100%
+        ) border-box;
       box-shadow:
-        inset 0 1px 0 rgba(255, 236, 218, 0.34),
-        inset 0 -1px 0 rgba(0, 0, 0, 0.82),
-        0 18px 40px rgba(0, 0, 0, 0.65),
-        0 38px 80px rgba(0, 0, 0, 0.82);
+        inset 0 1px 0 rgba(255, 255, 255, 0.32),
+        inset 1px 0 0 rgba(235, 242, 252, 0.16),
+        0 10px 22px -8px rgba(0, 0, 0, 0.68),
+        0 26px 48px -20px rgba(0, 0, 0, 0.54),
+        6px 6px 22px -4px rgba(255, 122, 69, 0.44);
     }
     .keynote-card-rig.is-flipped .keynote-face-front {
       pointer-events: none;
@@ -6226,14 +6271,14 @@
       font-size: 13.5px;
       font-weight: 700;
       letter-spacing: -0.02em;
-      color: rgba(255, 255, 255, 0.92);
+      color: #f4f6f9;
     }
     .keynote-card-tier {
       font-size: 9.5px;
       font-weight: 700;
       letter-spacing: 0.16em;
       text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.64);
+      color: rgba(226, 230, 236, 0.74);
     }
     .keynote-card-chip-wrap {
       display: inline-flex;
@@ -6246,7 +6291,7 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 14.5px;
       letter-spacing: 0.24em;
-      color: rgba(255, 255, 255, 0.68);
+      color: rgba(224, 228, 234, 0.78);
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
     }
     .keynote-card-holder {
@@ -6254,14 +6299,14 @@
       font-weight: 700;
       letter-spacing: 0.12em;
       text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.74);
+      color: #e8ebf0;
     }
     .keynote-card-curr {
       font-size: 10.5px;
       font-weight: 700;
       letter-spacing: 0.14em;
       text-transform: uppercase;
-      color: rgba(255, 255, 255, 0.74);
+      color: #f2f4f8;
     }
 
     /* BACK FACE: Snug Razor-Sharp Back-of-Card Auth Vault with Metallic Magnetic Top Strip */
@@ -6702,7 +6747,7 @@
       transition: opacity 0.25s ease, transform 0.25s ease;
     }
     .keynote-primary-pill {
-      padding: 10px 28px;
+      padding: 10px 30px;
       border-radius: 999px;
       border: 1px solid #111113;
       background: #111113;
@@ -6712,30 +6757,30 @@
       font-weight: 700;
       letter-spacing: -0.01em;
       cursor: pointer;
-      box-shadow: 0 10px 24px rgba(17, 17, 19, 0.14);
-      transition: background 0.16s ease, border-color 0.16s ease, transform 0.15s ease, box-shadow 0.16s ease;
+      box-shadow: 0 8px 18px -6px rgba(17, 17, 19, 0.30);
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.15s ease, box-shadow 0.16s ease;
     }
     .keynote-primary-pill:hover {
-      background: #ff4f17;
-      border-color: #ff4f17;
+      background: #232327;
+      border-color: #232327;
       transform: translateY(-1px);
-      box-shadow: 0 12px 28px rgba(255, 79, 23, 0.24);
+      box-shadow: 0 10px 22px -6px rgba(17, 17, 19, 0.38);
     }
     .keynote-primary-pill:focus-visible {
       outline: 2px solid var(--signal-orange);
       outline-offset: 3px;
     }
     [data-theme="dark"] .keynote-primary-pill {
-      background: #ff8a45;
-      border-color: #ff9c5e;
+      background: #faf7f4;
+      border-color: #faf7f4;
       color: #111111;
-      box-shadow: 0 8px 26px rgba(255, 138, 69, 0.32);
+      box-shadow: 0 8px 20px -6px rgba(0, 0, 0, 0.56);
     }
     [data-theme="dark"] .keynote-primary-pill:hover {
-      background: #ff9c5e;
-      border-color: #ffb27e;
+      background: #ffffff;
+      border-color: #ffffff;
       color: #111111;
-      box-shadow: 0 10px 32px rgba(255, 156, 94, 0.42);
+      box-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.68);
     }
     .keynote-subline {
       display: inline-flex;
@@ -6902,8 +6947,8 @@
     #auth-portal .keynote-band {
       width: 100%;
       position: relative;
-      scroll-margin-top: 52px;
-      padding: clamp(72px, 9.5vh, 116px) 0;
+      scroll-margin-top: 0;
+      padding: clamp(88px, 11vh, 124px) 0 clamp(72px, 9.5vh, 116px) 0;
       overflow-x: clip;
       box-sizing: border-box;
       transition: background-color 0.25s ease;
@@ -6913,6 +6958,11 @@
       border-top: 1px solid rgba(17, 17, 19, 0.06);
       border-bottom: 1px solid rgba(17, 17, 19, 0.06);
     }
+    #auth-portal #highlights.keynote-band--tonal {
+      border-top: none;
+      border-bottom: none;
+      background: linear-gradient(180deg, #e9e9e3 0%, #e9e9e3 calc(100% - 76px), #f5f5f2 100%);
+    }
     #auth-portal .keynote-band--base {
       background: #f5f5f2;
     }
@@ -6920,6 +6970,11 @@
       background: #100e0c;
       border-top-color: rgba(255, 228, 204, 0.06);
       border-bottom-color: rgba(255, 228, 204, 0.06);
+    }
+    [data-theme="dark"] #auth-portal #highlights.keynote-band--tonal {
+      border-top: none;
+      border-bottom: none;
+      background: linear-gradient(180deg, #100e0c 0%, #100e0c calc(100% - 76px), #080706 100%);
     }
     [data-theme="dark"] #auth-portal .keynote-band--base {
       background:
@@ -7684,20 +7739,21 @@
     }
     #auth-portal .hl-dot {
       position: relative;
-      width: 10px;
-      height: 10px;
+      width: 8px;
+      height: 8px;
       padding: 0;
       border: none;
       border-radius: 999px;
-      background: rgba(17, 17, 19, 0.24);
+      background: rgba(17, 17, 19, 0.26);
       cursor: pointer;
       overflow: hidden;
       transition: width 0.36s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease;
     }
-    #auth-portal .hl-dot:hover { background: rgba(17, 17, 19, 0.44); }
+    #auth-portal .hl-dot:hover { background: rgba(17, 17, 19, 0.46); }
     #auth-portal .hl-dot.is-active {
-      width: 48px;
+      width: 40px;
       background: rgba(17, 17, 19, 0.18);
+      box-shadow: inset 0 0 0 1px rgba(17, 17, 19, 0.16);
     }
     [data-theme="dark"] #auth-portal .hl-dot {
       background: rgba(255, 240, 228, 0.34);
@@ -7706,7 +7762,8 @@
       background: rgba(255, 240, 228, 0.58);
     }
     [data-theme="dark"] #auth-portal .hl-dot.is-active {
-      background: rgba(255, 240, 228, 0.24);
+      background: rgba(255, 240, 228, 0.20);
+      box-shadow: inset 0 0 0 1px rgba(255, 240, 228, 0.18);
     }
     #auth-portal .hl-dot-fill {
       position: absolute;
@@ -7714,7 +7771,7 @@
       top: 0;
       bottom: 0;
       width: 0%;
-      border-radius: 999px;
+      border-radius: 0;
       background: #111113;
       pointer-events: none;
     }
@@ -9362,20 +9419,20 @@
   </header>
 
   <!-- Centered Monolithic Keynote Stage -->
-  <main class="auth-portal-stage">
+  <main class="auth-portal-stage" id="auth-portal-stage">
+    <div class="hero-studio-bg" aria-hidden="true"></div>
+    <div class="hero-studio-grain" aria-hidden="true"></div>
+    <div class="hero-bottom-handoff" aria-hidden="true"></div>
+
     <div class="keynote-eyebrow">FinPilot Private CFO</div>
 
     <div class="keynote-centerpiece" id="keynote-centerpiece">
-      <!-- Monumental Metallic-Grain Wordmark behind the 3D card -->
-      <div class="keynote-wordmark-layer" aria-hidden="true">
-        <div class="keynote-wordmark-text">Capital</div>
+      <!-- Theme-Aware 3D Brushed Metallic CAPITAL Wordmark + Lockstep Edge-Sampled Titanium Micro-Dust (Behind Card) -->
+      <div class="keynote-wordmark-layer" id="keynote-wordmark-layer" aria-hidden="true">
+        <img class="keynote-wordmark-img keynote-wordmark-img--light" id="hero-capital-img-light" src="/assets/capital-light.png" alt="" width="1926" height="373" decoding="async" fetchpriority="high" />
+        <img class="keynote-wordmark-img keynote-wordmark-img--dark" id="hero-capital-img-dark" src="/assets/capital-dark.png" alt="" width="1926" height="373" decoding="async" fetchpriority="high" />
+        <canvas id="hero-capital-dust" class="hero-capital-dust" aria-hidden="true"></canvas>
       </div>
-
-      <!-- Subtle Drifting Metallic Micro-Dust Particle Canvas -->
-      <canvas id="portal-dust-canvas" class="keynote-dust-canvas" aria-hidden="true"></canvas>
-
-      <!-- Warm Copper / Studio Rim Halo behind Card -->
-      <div class="keynote-card-halo" aria-hidden="true"></div>
 
       <!-- True 3D Machined Metal Card & Auth Vault Flip Rig -->
       <div class="keynote-flip-scene">
@@ -9424,23 +9481,24 @@
                   <svg width="42" height="31" viewBox="0 0 42 31" fill="none">
                     <defs>
                       <linearGradient id="keynoteChipGrad" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0%" stop-color="#f3e6d8"/>
-                        <stop offset="48%" stop-color="#b8a594"/>
-                        <stop offset="100%" stop-color="#e5d5c5"/>
+                        <stop offset="0%" stop-color="#f7f4f0"/>
+                        <stop offset="38%" stop-color="#c9bfb4"/>
+                        <stop offset="68%" stop-color="#a89e92"/>
+                        <stop offset="100%" stop-color="#ebe4dc"/>
                       </linearGradient>
                     </defs>
-                    <rect x="1" y="1" width="40" height="29" rx="5.5" fill="url(#keynoteChipGrad)" stroke="rgba(255,255,255,0.45)" stroke-width="1"/>
-                    <line x1="14" y1="1" x2="14" y2="30" stroke="rgba(17,17,19,0.34)" stroke-width="1"/>
-                    <line x1="28" y1="1" x2="28" y2="30" stroke="rgba(17,17,19,0.34)" stroke-width="1"/>
-                    <line x1="1" y1="11" x2="14" y2="11" stroke="rgba(17,17,19,0.34)" stroke-width="1"/>
-                    <line x1="28" y1="11" x2="41" y2="11" stroke="rgba(17,17,19,0.34)" stroke-width="1"/>
-                    <line x1="1" y1="20" x2="14" y2="20" stroke="rgba(17,17,19,0.34)" stroke-width="1"/>
-                    <line x1="28" y1="20" x2="41" y2="20" stroke="rgba(17,17,19,0.34)" stroke-width="1"/>
+                    <rect x="1" y="1" width="40" height="29" rx="5.5" fill="url(#keynoteChipGrad)" stroke="rgba(255,255,255,0.62)" stroke-width="1"/>
+                    <line x1="14" y1="1" x2="14" y2="30" stroke="rgba(17,17,19,0.42)" stroke-width="1"/>
+                    <line x1="28" y1="1" x2="28" y2="30" stroke="rgba(17,17,19,0.42)" stroke-width="1"/>
+                    <line x1="1" y1="11" x2="14" y2="11" stroke="rgba(17,17,19,0.42)" stroke-width="1"/>
+                    <line x1="28" y1="11" x2="41" y2="11" stroke="rgba(17,17,19,0.42)" stroke-width="1"/>
+                    <line x1="1" y1="20" x2="14" y2="20" stroke="rgba(17,17,19,0.42)" stroke-width="1"/>
+                    <line x1="28" y1="20" x2="41" y2="20" stroke="rgba(17,17,19,0.42)" stroke-width="1"/>
                   </svg>
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.48)" stroke-width="1.9" stroke-linecap="round">
-                    <path d="M8.5 16.5a5 5 0 0 1 0-9"></path>
-                    <path d="M12.5 19a9 9 0 0 1 0-14"></path>
-                    <path d="M16.5 21.5a13 13 0 0 1 0-19"></path>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.78)" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                    <path d="M5.5 9.2a4.8 4.8 0 0 1 0 5.6"></path>
+                    <path d="M9.6 6.4a8.6 8.6 0 0 1 0 11.2"></path>
+                    <path d="M13.8 3.6a12.4 12.4 0 0 1 0 16.8"></path>
                   </svg>
                 </span>
               </div>
@@ -9601,10 +9659,10 @@
                       </div>
                     </div>
                     <div class="hl-bs-summary-card">
-                      <span class="hl-bs-summary-kicker">Sample Net Worth</span>
-                      <div class="hl-bs-summary-val">₹1,24,80,000<span style="opacity: 0.52; font-weight: 500;">.00</span></div>
+                      <span class="hl-bs-summary-kicker">Sample Gross Assets</span>
+                      <div class="hl-bs-summary-val">₹1,39,22,000<span style="opacity: 0.52; font-weight: 500;">.00</span></div>
                       <div class="hl-bs-summary-sub">4 asset classes · 0 double-counted transfers</div>
-                      <div class="hl-bs-reconcile">Assets ₹1.39 Cr − Liab &amp; Tax ₹14.42 L = Net Worth</div>
+                      <div class="hl-bs-reconcile">Gross ₹1.39 Cr − Liab &amp; Tax ₹14.42 L = ₹1.25 Cr Net</div>
                     </div>
                   </div>
                 </div>
@@ -10142,8 +10200,8 @@
           </article>
         </div>
 
-        <p class="craft-preview-note kr-reveal">
-          Preview session runs in memory — persistent database storage and live authentication wire in a later stage.
+        <p class="craft-preview-note">
+          Illustrative showcase figures above — sign in through the Auth Vault to access your live FinPilot ledger and persistent workspace.
         </p>
       </div>
     </section>
@@ -21253,12 +21311,12 @@
       if (!rect.width || !rect.height) return;
       const px = (e.clientX - rect.left) / rect.width;
       const py = (e.clientY - rect.top) / rect.height;
-      const rotY = ((px - 0.5) * 14).toFixed(2); // capped at ±7deg
-      const rotX = ((0.5 - py) * 14).toFixed(2); // capped at ±7deg
+      const rotY = ((px - 0.5) * 9).toFixed(2); // subtle compositor-only tilt capped at ±4.5deg
+      const rotX = ((0.5 - py) * 9).toFixed(2); // subtle compositor-only tilt capped at ±4.5deg
       if (floatWrap) floatWrap.classList.remove('is-breathing');
       rig.classList.remove('is-front-settled');
       rig.classList.add('is-tilting');
-      rig.style.transform = `translateZ(8px) rotateX(${rotX}deg) rotateY(${rotY}deg)`;
+      rig.style.transform = `translateZ(6px) rotateX(${rotX}deg) rotateY(${rotY}deg)`;
       // Specular highlight glides opposite the pointer for physical metallic response
       front.style.setProperty('--pg-x', `${((1 - px) * 100).toFixed(1)}%`);
       front.style.setProperty('--pg-y', `${((1 - py) * 100).toFixed(1)}%`);
@@ -21280,7 +21338,52 @@
     });
   }
 
-  // Lightweight Metallic Dust Particle Drift around the Monumental Wordmark
+  // =========================================================================
+  // HYBRID TWO-LAYER METALLIC MICRO-DUST (<canvas class="hero-capital-dust">)
+  // Layer 1: Cached offscreen static milled bevel grit (~3,700 specks, 1 drawImage/frame)
+  // Layer 2: Animated clustered wispy plumes (~1,250 fillRect particles across 8 anchor plumes)
+  // =========================================================================
+  const capitalDustState = {
+    inViewport: true,
+    observersBound: false,
+    pointerBound: false,
+    ptrX: -9999,
+    ptrY: -9999,
+    ptrActive: false,
+    cw: 0,
+    ch: 0,
+    dpr: 1,
+    padLeft: 52,
+    padTop: 132,
+    padRight: 136,
+    padBottom: 52,
+    gritCanvas: null,
+    gritSeeds: [],
+    plumeBuckets: [],
+    grains: [],
+    resizeTimer: null
+  };
+
+  // 8 directional anchor plumes along CAPITAL (with clean breathing room between plumes)
+  const CAPITAL_PLUME_ANCHORS = [
+    // 1. Top-right curve of C
+    { uMin: 0.065, uMax: 0.132, vMin: 0.00, vMax: 0.36, needTop: true,  dirX: 0.72, dirY: 0.68, minT: 44, maxT: 96,  amp: 11, freq: 1.5, phase: 0.4, weight: 1.15 },
+    // 2. Top peak of first A
+    { uMin: 0.238, uMax: 0.292, vMin: 0.00, vMax: 0.26, needTop: true,  dirX: 0.68, dirY: 0.74, minT: 36, maxT: 82,  amp: 9,  freq: 1.6, phase: 1.7, weight: 0.85 },
+    // 3. Top bevel & shoulder of P
+    { uMin: 0.395, uMax: 0.468, vMin: 0.00, vMax: 0.32, needTop: true,  dirX: 0.76, dirY: 0.65, minT: 46, maxT: 98,  amp: 12, freq: 1.4, phase: 2.9, weight: 1.10 },
+    // 4. Upper gap of I / T left serif
+    { uMin: 0.518, uMax: 0.585, vMin: 0.00, vMax: 0.28, needTop: true,  dirX: 0.74, dirY: 0.70, minT: 52, maxT: 108, amp: 13, freq: 1.5, phase: 4.1, weight: 1.20 },
+    // 5. Top-right crown of T
+    { uMin: 0.630, uMax: 0.682, vMin: 0.00, vMax: 0.25, needTop: true,  dirX: 0.78, dirY: 0.66, minT: 48, maxT: 102, amp: 12, freq: 1.4, phase: 5.2, weight: 1.05 },
+    // 6. Top-right slope of second A
+    { uMin: 0.745, uMax: 0.805, vMin: 0.00, vMax: 0.34, needTop: true,  dirX: 0.74, dirY: 0.64, minT: 40, maxT: 88,  amp: 10, freq: 1.6, phase: 0.9, weight: 0.95 },
+    // 7. Sweeping upper-right plume peeling off L top & right vertical
+    { uMin: 0.875, uMax: 0.938, vMin: 0.00, vMax: 0.44, needTop: false, dirX: 0.90, dirY: 0.56, minT: 62, maxT: 115, amp: 14, freq: 1.4, phase: 2.3, weight: 1.45 },
+    // 8. Sweeping lower-right plume peeling off L foot / lower-right edge
+    { uMin: 0.935, uMax: 1.000, vMin: 0.56, vMax: 1.00, needTop: false, dirX: 0.98, dirY: 0.38, minT: 56, maxT: 112, amp: 13, freq: 1.5, phase: 3.7, weight: 1.35 }
+  ];
+
   function stopPortalDustCanvas() {
     if (portalDustRafId !== null) {
       cancelAnimationFrame(portalDustRafId);
@@ -21288,73 +21391,426 @@
     }
   }
 
+  function getActiveCapitalImgEl() {
+    return document.getElementById(isDarkTheme() ? 'hero-capital-img-dark' : 'hero-capital-img-light');
+  }
+
+  function pickDustColorRGB(dark, r) {
+    if (dark) {
+      // Crisp silver-titanium (#F0F2F5, #C4CAD2, #8A9099) + ~14% warm copper-bronze (#E59062, #FF8E4D)
+      if (r < 0.44) return '240,242,245'; // #F0F2F5
+      if (r < 0.72) return '196,202,210'; // #C4CAD2
+      if (r < 0.86) return '138,144,153'; // #8A9099
+      if (r < 0.94) return '229,144,98';  // #E59062
+      return '255,142,77';                // #FF8E4D
+    }
+    // Light Mode: darker brushed graphite / charcoal grains (#23262B, #3E424A, #686D76)
+    if (r < 0.44) return '35,38,43';    // #23262B
+    if (r < 0.80) return '62,66,74';    // #3E424A
+    return '104,109,118';               // #686D76
+  }
+
+  function sampleCapitalEdgeSeeds(imgEl, imgW, imgH, padL, padT) {
+    const ow = 520;
+    const oh = Math.max(64, Math.round(ow * (imgEl.naturalHeight / Math.max(1, imgEl.naturalWidth))));
+    const off = document.createElement('canvas');
+    off.width = ow;
+    off.height = oh;
+    const octx = off.getContext('2d', { willReadFrequently: true });
+    if (!octx) return { grit: [], buckets: [] };
+
+    octx.clearRect(0, 0, ow, oh);
+    octx.drawImage(imgEl, 0, 0, ow, oh);
+    let data;
+    try {
+      data = octx.getImageData(0, 0, ow, oh).data;
+    } catch {
+      return { grit: [], buckets: [] };
+    }
+
+    const alphaAt = (x, y) => {
+      if (x < 0 || y < 0 || x >= ow || y >= oh) return 0;
+      return data[(y * ow + x) * 4 + 3];
+    };
+
+    const sx = imgW / ow;
+    const sy = imgH / oh;
+    const grit = [];
+    const buckets = CAPITAL_PLUME_ANCHORS.map(() => []);
+
+    for (let y = 1; y < oh - 1; y++) {
+      for (let x = 1; x < ow - 1; x++) {
+        if (alphaAt(x, y) < 150) continue;
+        const aL = alphaAt(x - 1, y);
+        const aR = alphaAt(x + 1, y);
+        const aU = alphaAt(x, y - 1);
+        const aD = alphaAt(x, y + 1);
+        if (aL >= 80 && aR >= 80 && aU >= 80 && aD >= 80) continue;
+
+        const gx = (aL - aR);
+        const gy = (aU - aD);
+        const len = Math.hypot(gx, gy) || 1;
+        const nx = gx / len;
+        const ny = gy / len;
+
+        const u = x / ow;
+        const v = y / oh;
+        const px = padL + x * sx;
+        const py = padT + y * sy;
+
+        const isTop = ny < -0.32;
+        const isUpperCorner = nx > 0.20 && ny < 0.25 && v < 0.55;
+        const isRightL = u > 0.85 && nx > 0.28;
+        const isBottomCA = u < 0.36 && ny > 0.42;
+
+        // Dense milled grit weighted toward top bevels, upper corners, right edge of L, and light C/A bottom edge
+        if (isTop || isUpperCorner || isRightL) {
+          const w = isRightL ? 4 : 3;
+          for (let k = 0; k < w; k++) grit.push({ x: px, y: py, nx, ny, u, v });
+        } else if (isBottomCA) {
+          grit.push({ x: px, y: py, nx, ny, u, v });
+        } else if ((x + y) % 3 === 0) {
+          grit.push({ x: px, y: py, nx, ny, u, v });
+        }
+
+        // Assign to matching directional plume anchor bucket
+        for (let b = 0; b < CAPITAL_PLUME_ANCHORS.length; b++) {
+          const anc = CAPITAL_PLUME_ANCHORS[b];
+          if (u < anc.uMin || u > anc.uMax || v < anc.vMin || v > anc.vMax) continue;
+          if (anc.needTop && ny > 0.15) continue;
+          if (!anc.needTop && nx < 0.15 && ny > 0.15) continue;
+          buckets[b].push({ x: px, y: py, nx, ny, u, v });
+        }
+      }
+    }
+
+    return { grit, buckets };
+  }
+
+  function buildStaticBevelGritCanvas(gritSeeds, cw, ch, dpr, dark) {
+    const off = document.createElement('canvas');
+    off.width = Math.round(cw * dpr);
+    off.height = Math.round(ch * dpr);
+    const gctx = off.getContext('2d');
+    if (!gctx || !gritSeeds.length) return off;
+
+    gctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    gctx.clearRect(0, 0, cw, ch);
+
+    // Pack ~3,700 ultra-fine 0.8px-1.9px rectangular specks tightly within 0-5px of bevels
+    const count = Math.min(4100, Math.max(3200, Math.round(cw * 2.65)));
+    for (let i = 0; i < count; i++) {
+      const seed = gritSeeds[(Math.random() * gritSeeds.length) | 0];
+      const dist = Math.pow(Math.random(), 1.85) * 5.0;
+      const tangential = (Math.random() - 0.5) * 2.4;
+      const gx = seed.x + seed.nx * dist - seed.ny * tangential;
+      const gy = seed.y + seed.ny * dist + seed.nx * tangential;
+      const size = 0.8 + Math.random() * 1.1;
+      const falloff = 1 - (dist / 5.5) * 0.55;
+      const peak = dark ? (0.42 + Math.random() * 0.48) : (0.36 + Math.random() * 0.46);
+      const alpha = Math.min(0.92, peak * falloff);
+      const rgb = pickDustColorRGB(dark, Math.random());
+
+      gctx.fillStyle = `rgba(${rgb},${alpha.toFixed(3)})`;
+      gctx.fillRect(gx, gy, size, size);
+
+      // Occasional tight 2-grain micro-cluster right along the milled edge
+      if (dist < 2.2 && (i % 6 === 0)) {
+        const s2 = 0.8 + Math.random() * 0.7;
+        gctx.fillRect(gx + (Math.random() > 0.5 ? 1.1 : -1.1), gy - 0.8, s2, s2);
+      }
+    }
+    return off;
+  }
+
+  function spawnPlumeGrains(plumeBuckets, dark) {
+    const grains = [];
+    const total = Math.min(1380, Math.max(1120, Math.round(capitalDustState.cw * 0.88)));
+    let totalWeight = 0;
+    for (let b = 0; b < CAPITAL_PLUME_ANCHORS.length; b++) {
+      if (plumeBuckets[b] && plumeBuckets[b].length) totalWeight += CAPITAL_PLUME_ANCHORS[b].weight;
+    }
+    if (totalWeight <= 0) return grains;
+
+    for (let b = 0; b < CAPITAL_PLUME_ANCHORS.length; b++) {
+      const seeds = plumeBuckets[b];
+      if (!seeds || !seeds.length) continue;
+      const anc = CAPITAL_PLUME_ANCHORS[b];
+      const count = Math.max(70, Math.round((anc.weight / totalWeight) * total));
+
+      for (let i = 0; i < count; i++) {
+        const seed = seeds[(Math.random() * seeds.length) | 0];
+        // Gaussian-like tight ribbon core (avg of 2 randoms) so plumes read as tapered wispy streams
+        const coreSpread = ((Math.random() + Math.random()) - 1) * 14.0;
+        const travel = anc.minT + Math.random() * (anc.maxT - anc.minT);
+        const cSeed = Math.random();
+        grains.push({
+          plumeIdx: b,
+          sx: seed.x + (Math.random() - 0.5) * 2.2,
+          sy: seed.y + (Math.random() - 0.5) * 1.8,
+          travel,
+          life: Math.random(), // pre-staggered for immediate full wispy ribbons on frame 1
+          rate: 0.055 + Math.random() * 0.085,
+          dirX: anc.dirX + (Math.random() - 0.5) * 0.14,
+          dirY: anc.dirY + (Math.random() - 0.5) * 0.14,
+          amp: anc.amp * (0.72 + Math.random() * 0.55),
+          freq: anc.freq + (Math.random() - 0.5) * 0.25,
+          phase: anc.phase + (Math.random() - 0.5) * 0.45,
+          spread: coreSpread,
+          size: 1.0 + Math.random() * 1.35,
+          doubleGrain: (i % 5 === 0),
+          peakAlpha: dark ? (0.60 + Math.random() * 0.32) : (0.55 + Math.random() * 0.30),
+          cSeed,
+          rgb: pickDustColorRGB(dark, cSeed),
+          ox: 0,
+          oy: 0
+        });
+      }
+    }
+    return grains;
+  }
+
+  function refreshCapitalDustPalette() {
+    const dark = isDarkTheme();
+    if (capitalDustState.gritSeeds.length && capitalDustState.cw && capitalDustState.ch) {
+      capitalDustState.gritCanvas = buildStaticBevelGritCanvas(
+        capitalDustState.gritSeeds,
+        capitalDustState.cw,
+        capitalDustState.ch,
+        capitalDustState.dpr,
+        dark
+      );
+    }
+    const grains = capitalDustState.grains;
+    for (let i = 0; i < grains.length; i++) {
+      const g = grains[i];
+      g.rgb = pickDustColorRGB(dark, g.cSeed);
+      g.peakAlpha = dark ? (0.60 + g.cSeed * 0.32) : (0.55 + g.cSeed * 0.30);
+    }
+  }
+
+  function renderCapitalDustFrame(ctx, dt, tSec, staticOnly) {
+    const cw = capitalDustState.cw;
+    const ch = capitalDustState.ch;
+    ctx.clearRect(0, 0, cw, ch);
+
+    // Layer 1: Stamp cached milled bevel grit in a single GPU drawImage call
+    if (capitalDustState.gritCanvas) {
+      ctx.drawImage(capitalDustState.gritCanvas, 0, 0, cw, ch);
+    }
+
+    // Layer 2: Animate ~1,250 clustered plume wisp particles along tapered curved wind trails
+    const grains = capitalDustState.grains;
+    const buckets = capitalDustState.plumeBuckets;
+    const ptrActive = !staticOnly && capitalDustState.ptrActive;
+    const px = capitalDustState.ptrX;
+    const py = capitalDustState.ptrY;
+    const repRadius = 70;
+    const repRadiusSq = repRadius * repRadius;
+    const windTime = staticOnly ? 0 : tSec * 0.55;
+
+    for (let i = 0; i < grains.length; i++) {
+      const g = grains[i];
+      if (!staticOnly) {
+        g.life += dt * g.rate;
+        if (g.life >= 1) {
+          g.life -= 1;
+          const seeds = buckets[g.plumeIdx];
+          if (seeds && seeds.length) {
+            const seed = seeds[(Math.random() * seeds.length) | 0];
+            g.sx = seed.x + (Math.random() - 0.5) * 2.2;
+            g.sy = seed.y + (Math.random() - 0.5) * 1.8;
+          }
+        }
+      }
+
+      const u = g.life;
+      const prog = Math.pow(u, 0.85);
+      const dist = prog * g.travel;
+      // Smooth curved ribbon trail: gentle sinusoidal curl + progressive width taper
+      const wave = Math.sin(u * Math.PI * g.freq + g.phase + windTime * 0.35) * g.amp * prog;
+      const curlY = Math.cos(u * Math.PI * 1.25 + g.phase + windTime * 0.25) * g.amp * 0.42 * prog;
+      // Lateral spread stays tightly pinched near the metal edge and fans softly toward the fading tail
+      const fan = g.spread * (0.18 + 0.92 * prog);
+
+      const gx = g.sx + dist * g.dirX + wave * 0.72 + fan * 0.70;
+      const gy = g.sy - dist * g.dirY + curlY - fan * 0.45;
+
+      // Strong crisp opacity right off the edge, tapering smoothly down to 0 well before canvas bleed edge
+      const fadeIn = u < 0.08 ? (u / 0.08) : 1;
+      const fadeOut = Math.pow(1 - u, 1.48);
+      const a = g.peakAlpha * fadeIn * fadeOut;
+
+      if (ptrActive) {
+        const dx = gx - px;
+        const dy = gy - py;
+        const dSq = dx * dx + dy * dy;
+        if (dSq < repRadiusSq && dSq > 0.5) {
+          const d = Math.sqrt(dSq);
+          const push = (1 - d / repRadius) * 11;
+          g.ox += ((dx / d) * push - g.ox) * 0.22;
+          g.oy += ((dy / d) * push - g.oy) * 0.22;
+        } else {
+          g.ox *= 0.88;
+          g.oy *= 0.88;
+        }
+      } else if (g.ox || g.oy) {
+        g.ox *= 0.88;
+        g.oy *= 0.88;
+      }
+
+      if (a < 0.025) continue;
+      // Taper speck size slightly along the tail for wispy feathering
+      const sz = g.size * (1 - prog * 0.38);
+      const fx = gx + g.ox;
+      const fy = gy + g.oy;
+      ctx.fillStyle = `rgba(${g.rgb},${a.toFixed(3)})`;
+      ctx.fillRect(fx, fy, sz, sz);
+      if (g.doubleGrain && u < 0.55) {
+        const sz2 = Math.max(0.8, sz * 0.72);
+        ctx.fillRect(fx + 1.3, fy - 1.0, sz2, sz2);
+      }
+    }
+  }
+
   function startPortalDustCanvas() {
     stopPortalDustCanvas();
-    if (hasEnteredWorkspace || prefersReducedMotion()) return;
-    const canvas = document.getElementById('portal-dust-canvas');
-    const stage = document.getElementById('keynote-centerpiece');
-    if (!canvas || !stage) return;
+    if (hasEnteredWorkspace) return;
+
+    const canvas = document.getElementById('hero-capital-dust');
+    const centerpiece = document.getElementById('keynote-centerpiece');
+    const stage = document.getElementById('auth-portal-stage');
+    const portal = document.getElementById('auth-portal');
+    const imgEl = getActiveCapitalImgEl();
+    if (!canvas || !centerpiece || !imgEl) return;
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    let cw = 0;
-    let ch = 0;
-    const resize = () => {
-      const rect = stage.getBoundingClientRect();
+    if (!imgEl.complete || !imgEl.naturalWidth) {
+      imgEl.addEventListener('load', () => {
+        if (!hasEnteredWorkspace) startPortalDustCanvas();
+      }, { once: true });
+      return;
+    }
+
+    if (!capitalDustState.pointerBound && stage) {
+      capitalDustState.pointerBound = true;
+      stage.addEventListener('mousemove', (e) => {
+        if (hasEnteredWorkspace || prefersReducedMotion()) return;
+        const cRect = canvas.getBoundingClientRect();
+        capitalDustState.ptrX = e.clientX - cRect.left;
+        capitalDustState.ptrY = e.clientY - cRect.top;
+        capitalDustState.ptrActive = true;
+      }, { passive: true });
+      stage.addEventListener('mouseleave', () => {
+        capitalDustState.ptrActive = false;
+      });
+    }
+
+    if (!capitalDustState.observersBound) {
+      capitalDustState.observersBound = true;
+
+      if (stage && 'IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          const visible = !!(entries[0] && entries[0].isIntersecting);
+          capitalDustState.inViewport = visible;
+          if (visible && !hasEnteredWorkspace && !prefersReducedMotion() && portalDustRafId === null) {
+            startPortalDustCanvas();
+          } else if (!visible) {
+            stopPortalDustCanvas();
+          }
+        }, { root: portal || null, threshold: 0.02 });
+        io.observe(stage);
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          stopPortalDustCanvas();
+        } else if (!hasEnteredWorkspace && capitalDustState.inViewport && !prefersReducedMotion() && portalDustRafId === null) {
+          startPortalDustCanvas();
+        }
+      });
+
+      window.addEventListener('resize', () => {
+        if (hasEnteredWorkspace) return;
+        clearTimeout(capitalDustState.resizeTimer);
+        capitalDustState.resizeTimer = setTimeout(() => {
+          if (!hasEnteredWorkspace && capitalDustState.inViewport) startPortalDustCanvas();
+        }, 160);
+      }, { passive: true });
+
+      if ('MutationObserver' in window) {
+        const themeMo = new MutationObserver(() => {
+          if (hasEnteredWorkspace) return;
+          refreshCapitalDustPalette();
+          if (prefersReducedMotion()) {
+            const c = document.getElementById('hero-capital-dust');
+            const gctx = c ? c.getContext('2d') : null;
+            if (gctx) renderCapitalDustFrame(gctx, 0, 0, true);
+          } else {
+            requestAnimationFrame(() => {
+              if (!hasEnteredWorkspace && capitalDustState.inViewport) startPortalDustCanvas();
+            });
+          }
+        });
+        themeMo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+      }
+    }
+
+    const layoutAndBuild = () => {
+      const activeImg = getActiveCapitalImgEl();
+      if (!activeImg || !activeImg.complete || !activeImg.naturalWidth) return false;
+      const imgW = activeImg.clientWidth || activeImg.getBoundingClientRect().width;
+      const imgH = activeImg.clientHeight || activeImg.getBoundingClientRect().height;
+      if (!imgW || !imgH) return false;
+
+      const padL = capitalDustState.padLeft;
+      const padT = capitalDustState.padTop;
+      const padR = capitalDustState.padRight;
+      const padB = capitalDustState.padBottom;
+
+      const cw = Math.round(imgW + padL + padR);
+      const ch = Math.round(imgH + padT + padB);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      cw = Math.max(320, Math.round(rect.width));
-      ch = Math.max(240, Math.round(rect.height));
+
+      canvas.style.left = `${Math.round(activeImg.offsetLeft - padL)}px`;
+      canvas.style.top = `${Math.round(activeImg.offsetTop - padT)}px`;
+      canvas.style.width = `${cw}px`;
+      canvas.style.height = `${ch}px`;
       canvas.width = Math.round(cw * dpr);
       canvas.height = Math.round(ch * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      capitalDustState.cw = cw;
+      capitalDustState.ch = ch;
+      capitalDustState.dpr = dpr;
+
+      const dark = isDarkTheme();
+      const { grit, buckets } = sampleCapitalEdgeSeeds(activeImg, imgW, imgH, padL, padT);
+      capitalDustState.gritSeeds = grit;
+      capitalDustState.plumeBuckets = buckets;
+      capitalDustState.gritCanvas = buildStaticBevelGritCanvas(grit, cw, ch, dpr, dark);
+      capitalDustState.grains = spawnPlumeGrains(buckets, dark);
+      return true;
     };
-    resize();
 
-    const count = Math.min(96, Math.max(52, Math.round(cw / 14)));
-    portalDustParticles = Array.from({ length: count }, (_, idx) => ({
-      x: (Math.random() * 0.88 + 0.06) * cw,
-      y: ch * 0.39 + (Math.random() - 0.5) * Math.min(250, ch * 0.48),
-      r: 0.65 + Math.random() * 1.15,
-      vx: (Math.random() - 0.5) * 0.14,
-      vy: -0.05 - Math.random() * 0.12,
-      phase: idx * 0.65 + Math.random() * Math.PI * 2,
-      alpha: 0.22 + Math.random() * 0.44
-    }));
+    if (!layoutAndBuild()) return;
 
+    if (prefersReducedMotion()) {
+      renderCapitalDustFrame(ctx, 0, 0, true);
+      return;
+    }
+
+    let lastTs = performance.now();
     const tick = (now) => {
-      if (hasEnteredWorkspace || prefersReducedMotion()) {
+      if (hasEnteredWorkspace || prefersReducedMotion() || !capitalDustState.inViewport || document.hidden) {
         stopPortalDustCanvas();
         return;
       }
-      const rect = stage.getBoundingClientRect();
-      if (Math.abs(rect.width - cw) > 12 || Math.abs(rect.height - ch) > 12) {
-        resize();
-      }
-      ctx.clearRect(0, 0, cw, ch);
-      const dark = isDarkTheme();
-      const t = now * 0.0011;
-
-      for (let i = 0; i < portalDustParticles.length; i++) {
-        const p = portalDustParticles[i];
-        p.x += p.vx + Math.sin(t + p.phase) * 0.07;
-        p.y += p.vy;
-        const bandCenter = ch * 0.39;
-        const bandHalf = Math.min(150, ch * 0.34);
-        if (p.y < bandCenter - bandHalf || p.x < 16 || p.x > cw - 16) {
-          p.x = (Math.random() * 0.88 + 0.06) * cw;
-          p.y = bandCenter + bandHalf * (0.4 + Math.random() * 0.6);
-        }
-        const shimmer = 0.55 + 0.45 * Math.sin(t * 1.4 + p.phase);
-        const a = (p.alpha * shimmer * (dark ? 0.90 : 0.62)).toFixed(3);
-        ctx.fillStyle = dark
-          ? (i % 3 === 0 ? `rgba(252, 174, 118, ${a})` : `rgba(232, 206, 184, ${a})`)
-          : `rgba(92, 88, 80, ${a})`;
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) * 0.001));
+      lastTs = now;
+      renderCapitalDustFrame(ctx, dt, now * 0.001, false);
       portalDustRafId = requestAnimationFrame(tick);
     };
 
@@ -21373,11 +21829,13 @@
     if (!portal || !rig) return;
 
     rig.classList.remove('is-settled', 'is-front-settled');
+    capitalDustState.inViewport = true;
 
     if (prefersReducedMotion()) {
       portal.classList.add('is-ready');
       rig.classList.remove('is-entering');
       rig.classList.add('is-front-settled');
+      requestAnimationFrame(() => startPortalDustCanvas());
       return;
     }
 
@@ -21552,7 +22010,11 @@
   // KEYNOTE HIGHLIGHTS CAROUSEL + MACHINED-TITANIUM PHONE + SCROLL REVEALS
   // Pure illustrative sample data — ZERO /api/* requests
   // =========================================================================
-  const HL_SLIDE_COUNT = 4;
+  function getHighlightsSlideCount() {
+    const slides = document.querySelectorAll('#hl-carousel-track .hl-slide');
+    return slides.length > 0 ? slides.length : 4;
+  }
+  const HL_SLIDE_COUNT = getHighlightsSlideCount();
   const HL_SLIDE_DURATION_MS = 5000;
   let hlActiveIdx = 0;
   let hlPlaybackState = 'playing'; // 'playing' | 'paused' | 'ended'
@@ -21689,8 +22151,11 @@
     layoutHighlightsTrack();
     renderHighlightsDotFills(prefersReducedMotion() || hlPlaybackState === 'paused' ? 100 : 0);
 
+    const totalSlides = getHighlightsSlideCount();
     const counterEl = document.getElementById('hl-slide-counter');
-    if (counterEl) counterEl.textContent = `0${safeIdx + 1} — 0${HL_SLIDE_COUNT}`;
+    if (counterEl) {
+      counterEl.textContent = `${String(safeIdx + 1).padStart(2, '0')} — ${String(totalSlides).padStart(2, '0')}`;
+    }
 
     const activeSlideEl = document.getElementById(`hl-slide-${safeIdx}`);
     if (activeSlideEl) {
@@ -21738,6 +22203,7 @@
     if (hlPlaybackState === 'playing') {
       hlPlaybackState = 'paused';
       stopDemoAutoplayTimer();
+      renderHighlightsDotFills(100);
       updateHighlightsPlayIcon();
     } else {
       hlPlaybackState = 'playing';
