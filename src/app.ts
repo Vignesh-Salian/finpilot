@@ -21,6 +21,11 @@ import { InMemoryNetWorthRepository } from './repositories/net-worth.repository'
 import { NetWorthService } from './services/net-worth.service';
 import { InMemoryGoalRepository } from './repositories/goal.repository';
 import { GoalHealthService } from './services/goal-health.service';
+import { ReportingService } from './services/reporting.service';
+import {
+  createInternalCfoAuthMiddleware,
+  InternalCfoAuthOptions
+} from './services/internal-auth.middleware';
 import { createCaBridgeRouter, CaBridgeOptions } from './services/ca-bridge.service';
 import { CompositeBankLogoResolver } from './services/bank-logo-resolver';
 import { loadEnv, getLogoDevPublishableToken, getLogoDevSecretKey } from './config/env';
@@ -50,11 +55,14 @@ import {
   LoanType,
   PropertyStatus,
   PropertyType,
+  ReportStatementKind,
   SubscriptionStatus,
   TransactionType
 } from './domain/types';
 
-export function createApp(options: { caBridge?: CaBridgeOptions } = {}) {
+export function createApp(
+  options: { caBridge?: CaBridgeOptions; internalCfoAuth?: InternalCfoAuthOptions } = {}
+) {
   loadEnv();
   const app = express();
   app.use(express.json());
@@ -131,6 +139,17 @@ export function createApp(options: { caBridge?: CaBridgeOptions } = {}) {
     loanService,
     netWorthService
   );
+  const reportingService = new ReportingService(
+    ledgerService,
+    subscriptionService,
+    depositService,
+    investmentService,
+    propertyService,
+    loanService,
+    netWorthService,
+    goalHealthService
+  );
+  const internalCfoAuthMiddleware = createInternalCfoAuthMiddleware(options.internalCfoAuth);
 
   // Seed standard dev accounts: link HDFC Savings to HDFC Bank, leave Cash Wallet unlinked
   ledgerService.createAccount({ name: 'HDFC Savings', type: AccountType.SAVINGS, initialBalancePaise: 0, currency: 'INR' });
@@ -1659,6 +1678,133 @@ export function createApp(options: { caBridge?: CaBridgeOptions } = {}) {
     }
   });
 
+  // 19. Read-Only Reporting Layer (Step 13 — Cash Flow, P&L, Net Worth Statements & Safe CSV Export)
+  app.get('/api/reports/overview', (req: Request, res: Response) => {
+    try {
+      const month = typeof req.query.month === 'string' && req.query.month.trim() !== ''
+        ? req.query.month.trim()
+        : undefined;
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+      const scope = req.query.scope === 'all' ? 'all' : 'fy';
+      res.json(reportingService.getFinancialReportsOverview({ month, asOfDate, scope }));
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/reports/cash-flow', (req: Request, res: Response) => {
+    try {
+      const month = typeof req.query.month === 'string' && req.query.month.trim() !== ''
+        ? req.query.month.trim()
+        : undefined;
+      const startDate = typeof req.query.startDate === 'string' && req.query.startDate.trim() !== ''
+        ? req.query.startDate.trim()
+        : undefined;
+      const endDate = typeof req.query.endDate === 'string' && req.query.endDate.trim() !== ''
+        ? req.query.endDate.trim()
+        : undefined;
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+      res.json(reportingService.getCashFlowStatement({ month, startDate, endDate, asOfDate }));
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/reports/pnl', (req: Request, res: Response) => {
+    try {
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+      const scope = req.query.scope === 'all' ? 'all' : 'fy';
+      res.json(reportingService.getProfitAndLossReport({ asOfDate, scope }));
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/reports/net-worth', (req: Request, res: Response) => {
+    try {
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+      const month = typeof req.query.month === 'string' && req.query.month.trim() !== ''
+        ? req.query.month.trim()
+        : undefined;
+      res.json(reportingService.getNetWorthStatement({ asOfDate, month }));
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  app.get('/api/reports/export.csv', (req: Request, res: Response) => {
+    try {
+      const statement = (
+        typeof req.query.statement === 'string' && req.query.statement.trim() !== ''
+          ? req.query.statement.trim().toLowerCase()
+          : 'overview'
+      ) as ReportStatementKind;
+      const month = typeof req.query.month === 'string' && req.query.month.trim() !== ''
+        ? req.query.month.trim()
+        : undefined;
+      const startDate = typeof req.query.startDate === 'string' && req.query.startDate.trim() !== ''
+        ? req.query.startDate.trim()
+        : undefined;
+      const endDate = typeof req.query.endDate === 'string' && req.query.endDate.trim() !== ''
+        ? req.query.endDate.trim()
+        : undefined;
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+      const scope = req.query.scope === 'all' ? 'all' : 'fy';
+
+      const exported = reportingService.exportStatementCsv(statement, {
+        month,
+        startDate,
+        endDate,
+        asOfDate,
+        scope
+      });
+      res.setHeader('Content-Type', exported.contentType);
+      res.setHeader('Content-Disposition', `attachment; filename="${exported.filename}"`);
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.send(exported.csv);
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  // 20. Step 14 — Personal CFO Intelligence Telemetry Contract (security-middleware seam ready)
+  app.get(
+    '/api/v1/internal/cfo/cfo-intelligence',
+    internalCfoAuthMiddleware,
+    (req: Request, res: Response) => {
+      try {
+        const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+          ? req.query.asOfDate.trim()
+          : undefined;
+        const month = typeof req.query.month === 'string' && req.query.month.trim() !== ''
+          ? req.query.month.trim()
+          : undefined;
+        const userId = typeof req.query.userId === 'string' && req.query.userId.trim() !== ''
+          ? req.query.userId.trim()
+          : undefined;
+        res.json(reportingService.getCfoIntelligence({ asOfDate, month, userId }));
+      } catch (err: any) {
+        if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+        res.status(500).json({ error: 'Internal server error' });
+      }
+    }
+  );
+
   // Personal CA & Tax Engine Bridge (Nidhish domain — Python FastAPI on FINPILOT_CA_BASE_URL)
   const caBridgeRouter = createCaBridgeRouter(options.caBridge);
   app.use('/api/v1/ca', caBridgeRouter);
@@ -1679,6 +1825,7 @@ export function createApp(options: { caBridge?: CaBridgeOptions } = {}) {
     loanService,
     netWorthService,
     goalHealthService,
+    reportingService,
     accountRepo,
     categoryRepo,
     transactionRepo,

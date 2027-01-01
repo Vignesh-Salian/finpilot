@@ -1185,6 +1185,241 @@ export interface FinancialHealthReport {
   };
 }
 
+// ===== Read-Only Reporting Layer & Personal CFO Intelligence Contract (Steps 13–14) =====
+
+export type ReportStatementKind = 'overview' | 'cash-flow' | 'pnl' | 'net-worth';
+
+export interface CashFlowStatementCategoryRow {
+  categoryId: string;
+  categoryName: string;
+  parentName: string | null;
+  amountPaise: number;
+  shareBps: number; // integer basis points (0..10000)
+  transactionCount: number;
+  isEssential?: boolean;
+}
+
+export interface CashFlowStatementReport {
+  periodType: 'MONTH' | 'CUSTOM';
+  month: string | null;
+  startDate: string; // ISO YYYY-MM-DD
+  endDate: string; // ISO YYYY-MM-DD
+  asOfDate: string; // ISO YYYY-MM-DD
+  operatingInflowsPaise: number;
+  operatingOutflowsPaise: number;
+  essentialOutflowsPaise: number;
+  discretionaryOutflowsPaise: number;
+  ledgerRecordedEmiOutflowsPaise: number;
+  activeLoanEmisPaise: number;
+  deductedIncrementalEmiPaise: number;
+  monthlySubscriptionsCommitmentPaise: number;
+  activeSubscriptionsCount: number;
+  netOperatingCashFlowPaise: number; // operatingInflowsPaise - operatingOutflowsPaise
+  freeCashFlowPaise: number; // operatingInflowsPaise - operatingOutflowsPaise - deductedIncrementalEmiPaise
+  transfersExcludedPaise: number;
+  savingsRateBps: number | null; // null when operatingInflowsPaise === 0
+  transactionCount: number;
+  incomeCategories: CashFlowStatementCategoryRow[];
+  expenseCategories: CashFlowStatementCategoryRow[];
+}
+
+export interface ProfitAndLossReport {
+  financialYear: string;
+  scope: 'fy' | 'all';
+  fyStartDate: string;
+  fyEndDate: string;
+  asOfDate: string;
+  operatingSummary: {
+    grossIncomePaise: number;
+    totalExpensesPaise: number;
+    netOperatingSurplusPaise: number;
+    transfersExcludedPaise: number;
+    transactionCount: number;
+  };
+  realizedCapitalGains: {
+    investmentRealizedPnlPaise: number;
+    realizedTradesCount: number;
+    propertyRealizedGainPaise: number;
+    soldPropertiesCount: number;
+    totalRealizedCapitalGainsPaise: number;
+  };
+  passiveAndYieldIncome: {
+    depositAccruedInterestPaise: number;
+    depositTdsDeductedMemoPaise: number;
+    depositsCount: number;
+    grossRentalIncomePaise: number;
+    municipalTaxPaise: number;
+    netPreTaxRentalIncomePaise: number;
+    rentedPropertiesCount: number;
+    totalPassiveYieldIncomePaise: number;
+  };
+  financingCosts: {
+    loanInterestPaidPaise: number;
+    homeLoanInterestPaidPaise: number;
+    educationLoanInterestPaidPaise: number;
+    loanPrincipalRepaidMemoPaise: number;
+    loansPaymentsCount: number;
+  };
+  netRealizedWealthPnlPaise: number; // realizedCapitalGains + passiveAndYieldIncome - loanInterestPaid
+  unrealizedMemo: {
+    investmentsUnrealizedPnlPaise: number;
+    propertyUnrealizedGainPaise: number;
+    totalUnrealizedPnlPaise: number;
+    note: string;
+  };
+  taxBoundaryNote: string;
+}
+
+export interface NetWorthStatementReport {
+  asOfDate: string;
+  month: string;
+  solvency: {
+    totalAssetsPaise: number;
+    creditCardLiabilitiesPaise: number;
+    loanLiabilitiesPaise: number;
+    totalLiabilitiesPaise: number;
+    accruedTaxProvisionPaise: number;
+    totalObligationsPaise: number;
+    netWorthPaise: number;
+    liquidRatioBps: number;
+    debtToAssetRatioBps: number;
+  };
+  assetBreakdown: NetWorthBreakdownItem[];
+  liabilityBreakdown: NetWorthBreakdownItem[];
+  trajectory: NetWorthTrajectoryMetrics;
+  goalsCommitment: {
+    totalCount: number;
+    activeCount: number;
+    overdueCount: number;
+    achievedCount: number;
+    pausedCount: number;
+    wishlistCount: number;
+    activeTargetPaise: number;
+    activeAllocatedPaise: number;
+    activeRemainingGapPaise: number;
+    activeRequiredMonthlySipPaise: number;
+    overallProgressBps: number;
+    wishlistTargetPaise: number;
+    wishlistAllocatedPaise: number;
+  };
+}
+
+export interface FinancialReportsOverview {
+  generatedAt: string;
+  asOfDate: string;
+  month: string;
+  financialYear: string;
+  cashFlowStatement: CashFlowStatementReport;
+  profitAndLoss: ProfitAndLossReport;
+  netWorthStatement: NetWorthStatementReport;
+  healthMetrics: FinancialHealthReport;
+}
+
+export interface CfoHighestInterestLoan {
+  loan_id: string;
+  loan_name: string;
+  loan_type: LoanType;
+  outstanding_paise: number;
+  interest_rate_pct: number;
+  interest_rate_bps: number;
+  monthly_emi_paise: number;
+}
+
+export interface CfoUpcomingObligationItem {
+  obligation_type: 'LOAN_EMI' | 'SUBSCRIPTION';
+  source_id: string;
+  title: string;
+  amount_paise: number;
+  due_date: string; // ISO YYYY-MM-DD
+}
+
+export interface CfoCanonicalGoalItem {
+  goal_id: string;
+  name: string;
+  goal_type: GoalType;
+  priority: GoalPriority;
+  lifecycle_state: GoalLifecycleState;
+  display_status: GoalStatus;
+  target_amount_paise: number;
+  current_allocated_paise: number;
+  remaining_amount_paise: number;
+  required_monthly_sip_paise: number | null;
+  target_date: string;
+  feasibility_status: GoalFeasibilityStatus;
+  surplus_share_bps: number | null;
+  tier_cumulative_sip_paise: number;
+  cumulative_surplus_exceeded: boolean;
+}
+
+export interface CfoCanonicalGoalsSummary {
+  total_count: number;
+  active_count: number;
+  overdue_count: number;
+  achieved_count: number;
+  paused_count: number;
+  wishlist_count: number;
+  active_target_paise: number;
+  active_allocated_paise: number;
+  active_remaining_gap_paise: number;
+  active_required_monthly_sip_paise: number;
+  overall_progress_bps: number;
+  wishlist_target_paise: number;
+  wishlist_allocated_paise: number;
+  active_goals: CfoCanonicalGoalItem[];
+}
+
+export interface CfoIntelligencePayload {
+  user_id: string;
+  evaluated_at: string;
+  as_of_date: string;
+  month: string;
+  balance_sheet: {
+    net_worth_paise: number;
+    total_assets_paise: number;
+    total_liabilities_paise: number;
+    liquid_cash_paise: number;
+    accrued_tax_provision_paise: number;
+    total_obligations_paise: number;
+  };
+  cash_flow: {
+    monthly_gross_income_paise: number;
+    monthly_living_expenses_paise: number;
+    monthly_debt_emis_paise: number;
+    ledger_recorded_emi_expenses_paise: number;
+    deducted_incremental_emi_paise: number;
+    monthly_subscriptions_paise: number;
+    monthly_free_cash_flow_paise: number;
+    savings_rate_pct: number | null;
+    savings_rate_bps: number | null;
+  };
+  health_metrics: {
+    emergency_fund_runway_months: number | null;
+    debt_to_income_pct: number | null;
+    liquid_ratio_pct: number | null;
+    investment_allocation_gross_assets_pct: number | null;
+    composite_score: null;
+    composite_score_status: 'TBD';
+  };
+  asset_allocation: {
+    equities_pct: number;
+    real_estate_pct: number;
+    bank_deposits_pct: number;
+    bonds_sgb_pct: number;
+    retirement_pct: number;
+    gold_pct: number;
+    liquid_cash_pct: number;
+  };
+  liabilities_summary: {
+    highest_interest_loan: CfoHighestInterestLoan | null;
+    total_annual_interest_burn_paise: number;
+    active_loans_count: number;
+    credit_card_dues_paise: number;
+    weighted_average_rate_bps: number;
+  };
+  goals_summary: CfoCanonicalGoalsSummary;
+  upcoming_obligations_30d: CfoUpcomingObligationItem[];
+}
+
 
 
 
