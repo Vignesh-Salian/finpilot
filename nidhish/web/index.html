@@ -2484,9 +2484,23 @@
       hideApiError();
       const file = input.files && input.files[0];
       if (!file) return;
+      if (file.size > 5 * 1024 * 1024) {
+        const msg = 'PDF exceeds the 5 MB upload limit.';
+        document.getElementById('csv-out').innerHTML = `<span class="badge HIGH">Error</span> ${escapeHtml(msg)}`;
+        showApiError(msg);
+        return;
+      }
       try {
-        const buf = await file.arrayBuffer();
-        const b64 = btoa(String.fromCharCode(...new Uint8Array(buf)));
+        const b64 = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => {
+            const result = String(reader.result || '');
+            const commaIdx = result.indexOf(',');
+            resolve(commaIdx >= 0 ? result.slice(commaIdx + 1) : result);
+          };
+          reader.onerror = () => reject(reader.error || new Error('Failed to read PDF file.'));
+          reader.readAsDataURL(file);
+        });
         const d = await caFetchJson('/api/v1/ca/ingestion/parse-pdf', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({pdf_base64: b64, account_id:'acc_pdf'})});
         renderParsedStatement(d);
       } catch (err) {
@@ -2545,7 +2559,7 @@
         document.getElementById('proposals-out').innerHTML = props.proposals.slice(0, 6).map(p => `
           <div class="alert-item row-actions" style="justify-content:space-between;">
             <div><code class="mono-tag">${escapeHtml(p.proposal_id)}</code> · <b>${escapeHtml(p.payload.rule_id)}</b><div class="kpi-sub">${escapeHtml(humanizeEnum(p.status))} · ${escapeHtml(p.payload.source_url)}</div></div>
-            ${p.status === 'PENDING_APPROVAL' ? `<button class="btn" onclick="approveProposal('${escapeHtml(p.proposal_id)}')">Approve</button>` : ''}
+            ${p.status === 'PENDING_APPROVAL' ? `<button type="button" class="btn" data-action="approve-proposal" data-proposal-id="${escapeHtml(p.proposal_id)}">Approve</button>` : ''}
           </div>`).join('');
         document.getElementById('audit-out').innerHTML = `<table><thead><tr><th>Change ID</th><th>Action</th><th>Rule</th><th>New Value</th><th>Source</th><th>Checksum</th></tr></thead><tbody>
           ${audit.audit_log.map(a => `<tr><td><code class="mono-tag">${escapeHtml(a.change_id)}</code></td><td><span class="badge ${escapeHtml(a.action)}">${escapeHtml(humanizeEnum(a.action))}</span></td><td>${escapeHtml(a.rule_id)}</td><td>${escapeHtml(a.new_value)}</td><td>${escapeHtml(a.source_authority)}</td><td><code class="mono-tag">${escapeHtml(a.checksum)}</code></td></tr>`).join('')}
@@ -2554,6 +2568,13 @@
         showApiError('Failed to load rules & audit trail: ' + (err?.message || 'API error'));
       }
     }
+
+    document.addEventListener('click', (e) => {
+      const btn = e.target instanceof Element ? e.target.closest('[data-action="approve-proposal"]') : null;
+      if (!btn) return;
+      const pid = btn.dataset.proposalId;
+      if (pid) approveProposal(pid);
+    });
 
     loadHealth();
     loadCockpit();

@@ -50,6 +50,16 @@ describe('Personal CA & Tax Engine Express Bridge (Nidhish36 Integration)', () =
         }
         receivedRequests.push({ method: req.method || 'GET', url: req.url || '/', body: parsed });
 
+        if (req.url?.startsWith('/api/v1/ca/health?delay=true')) {
+          setTimeout(() => {
+            if (!res.writableEnded) {
+              res.writeHead(200, { 'Content-Type': 'application/json' });
+              res.end(JSON.stringify({ status: 'OK' }));
+            }
+          }, 400);
+          return;
+        }
+
         if (req.url?.startsWith('/api/v1/ca/health')) {
           res.writeHead(200, { 'Content-Type': 'application/json' });
           res.end(
@@ -100,7 +110,7 @@ describe('Personal CA & Tax Engine Express Bridge (Nidhish36 Integration)', () =
     if (!caAddr || typeof caAddr === 'string') throw new Error('Failed to bind mock CA port');
     mockCaUrl = `http://127.0.0.1:${caAddr.port}`;
 
-    const { app } = createApp({ caBridge: { caBaseUrl: mockCaUrl, timeoutMs: 3000 } });
+    const { app } = createApp({ caBridge: { caBaseUrl: mockCaUrl, timeoutMs: 9000 } });
     cfoServer = app.listen(0, '127.0.0.1');
     await new Promise<void>(resolve => cfoServer.once('listening', resolve));
     const cfoAddr = cfoServer.address();
@@ -187,21 +197,49 @@ describe('Personal CA & Tax Engine Express Bridge (Nidhish36 Integration)', () =
     assert.equal(receivedRequests.length, 0);
   });
 
-  it('returns 503 CA_ENGINE_UNAVAILABLE gracefully when Python CA service is offline', async () => {
-    const { app } = createApp({ caBridge: { caBaseUrl: 'http://127.0.0.1:1', timeoutMs: 800 } });
+  it('returns 503 CA_ENGINE_UNAVAILABLE gracefully without leaking caBaseUrl when Python CA service is offline or times out', async () => {
+    // Bind an ephemeral loopback server and immediately close it for deterministic ECONNREFUSED
+    const closedServer = http.createServer();
+    await new Promise<void>(resolve => closedServer.listen(0, '127.0.0.1', () => resolve()));
+    const closedAddr = closedServer.address();
+    if (!closedAddr || typeof closedAddr === 'string') throw new Error('Failed to bind ephemeral port');
+    const unusedPort = closedAddr.port;
+    await new Promise<void>(resolve => closedServer.close(() => resolve()));
+
+    const { app } = createApp({
+      caBridge: { caBaseUrl: `http://127.0.0.1:${unusedPort}`, timeoutMs: 2000 }
+    });
     const offlineServer = app.listen(0, '127.0.0.1');
     await new Promise<void>(resolve => offlineServer.once('listening', resolve));
     const addr = offlineServer.address();
     if (!addr || typeof addr === 'string') throw new Error('Failed to bind offline test port');
     const offlineUrl = `http://127.0.0.1:${addr.port}`;
 
+    // Also verify timeout handling cleanly against the dedicated delayed route
+    const { app: slowApp } = createApp({
+      caBridge: { caBaseUrl: mockCaUrl, timeoutMs: 120 }
+    });
+    const slowServer = slowApp.listen(0, '127.0.0.1');
+    await new Promise<void>(resolve => slowServer.once('listening', resolve));
+    const slowAddr = slowServer.address();
+    if (!slowAddr || typeof slowAddr === 'string') throw new Error('Failed to bind timeout test port');
+    const slowUrl = `http://127.0.0.1:${slowAddr.port}`;
+
     try {
       const res = await request(offlineUrl, 'GET', '/api/v1/ca/health');
       assert.equal(res.status, 503);
       assert.equal(res.data.code, 'CA_ENGINE_UNAVAILABLE');
+      assert.equal(res.data.caBaseUrl, undefined);
       assert.match(res.data.hint, /nidhish\.run_server/);
+
+      const timeoutRes = await request(slowUrl, 'GET', '/api/v1/ca/health?delay=true');
+      assert.equal(timeoutRes.status, 503);
+      assert.equal(timeoutRes.data.code, 'CA_ENGINE_UNAVAILABLE');
+      assert.equal(timeoutRes.data.caBaseUrl, undefined);
+      assert.match(timeoutRes.data.error, /timed out/i);
     } finally {
       await new Promise<void>(resolve => offlineServer.close(() => resolve()));
+      await new Promise<void>(resolve => slowServer.close(() => resolve()));
     }
   });
 });

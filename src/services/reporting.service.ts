@@ -41,8 +41,9 @@ export const VALID_REPORT_STATEMENTS: readonly ReportStatementKind[] = [
 ] as const;
 
 const MONTH_REGEX = /^(\d{4})-(\d{2})$/;
+const LEADING_INVISIBLE_CHARS_REGEX = /^[\u200B-\u200F\u202A-\u202E\u2060\uFEFF\u00AD]+/;
 const FORMULA_PREFIX_REGEX = /^[\t\r=+\-@]/;
-const LEADING_SPACE_FORMULA_REGEX = /^\s+[=+\-@]/;
+const LEADING_SPACE_FORMULA_REGEX = /^[\s\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]+[=+\-@\t\r]/;
 
 export interface CashFlowReportQuery {
   month?: string;
@@ -105,7 +106,8 @@ function formatIsoDate(year: number, month: number, day: number): string {
 
 /**
  * Neutralizes spreadsheet formula-injection prefixes (`=`, `+`, `-`, `@`, tab, CR — including
- * after leading whitespace) and applies RFC-4180 CSV quoting.
+ * after leading ASCII/Unicode whitespace or zero-width characters, and flattens embedded CR/LF)
+ * and applies RFC-4180 CSV quoting.
  *
  * Pass `isNumeric = true` ONLY for server-generated finite numbers / integer-paise decimals.
  * All user-controlled strings default to `isNumeric = false` and are unconditionally neutralized.
@@ -121,16 +123,24 @@ export function sanitizeCsvCell(
   }
 
   let str = String(value);
+  if (isNumeric && /^-?\d+(\.\d+)?$/.test(str)) {
+    return str;
+  }
+
+  // Strip leading zero-width/BOM characters and flatten embedded CR/LF (and leading LF) so
+  // spreadsheet importers cannot hide or split formulas onto a new line (e.g. `\u200B=SUM(1)` or `note\n=SUM(1)`),
+  // while still neutralizing and RFC-4180-quoting a leading `\r` prefix cleanly.
+  str = str
+    .replace(LEADING_INVISIBLE_CHARS_REGEX, '')
+    .replace(/(?<=.)[\r\n]+/g, ' ')
+    .replace(/^\n+/g, ' ');
+
+  const trimmedForFormulaCheck = str.replace(LEADING_INVISIBLE_CHARS_REGEX, '');
   if (
-    !isNumeric &&
-    (FORMULA_PREFIX_REGEX.test(str) || LEADING_SPACE_FORMULA_REGEX.test(str))
+    FORMULA_PREFIX_REGEX.test(trimmedForFormulaCheck) ||
+    LEADING_SPACE_FORMULA_REGEX.test(trimmedForFormulaCheck)
   ) {
     str = `'${str}`;
-  } else if (isNumeric && !/^-?\d+(\.\d+)?$/.test(str)) {
-    // Defense-in-depth: even if caller passed isNumeric=true with a non-numeric string, neutralize it
-    if (FORMULA_PREFIX_REGEX.test(str) || LEADING_SPACE_FORMULA_REGEX.test(str)) {
-      str = `'${str}`;
-    }
   }
 
   if (/[",\n\r\t]/.test(str)) {

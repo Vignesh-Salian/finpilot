@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Any, Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 
 class CompareRegimesRequest(BaseModel):
@@ -66,58 +66,76 @@ class TdsReconcileRequest(BaseModel):
 
 
 class ProposeRuleRequest(BaseModel):
-    rule_id: str
-    rule_type: str
-    description: str
-    financial_year: str
-    assessment_year: str
-    effective_date: str
+    rule_id: str = Field(min_length=1, max_length=128)
+    rule_type: str = Field(min_length=1, max_length=64)
+    description: str = Field(min_length=1, max_length=1_000)
+    financial_year: str = Field(min_length=1, max_length=16)
+    assessment_year: str = Field(min_length=1, max_length=16)
+    effective_date: str = Field(min_length=1, max_length=32)
     value: float | int
-    unit: str
-    source_url: str
-    source_document: str
-    source_publication_date: str
-    raw_content: str
-    applicability: str = "INDIVIDUAL_RESIDENT"
-    authority_level: str = "GAZETTE"
-    regime: Optional[str] = None
-    affected_modules: list[str] = Field(default_factory=lambda: ["TaxEstimator"])
+    unit: str = Field(min_length=1, max_length=32)
+    source_url: str = Field(min_length=1, max_length=1_000)
+    source_document: str = Field(min_length=1, max_length=256)
+    source_publication_date: str = Field(min_length=1, max_length=32)
+    raw_content: str = Field(min_length=1, max_length=200_000)
+    applicability: str = Field(default="INDIVIDUAL_RESIDENT", max_length=64)
+    authority_level: str = Field(default="GAZETTE", max_length=32)
+    regime: Optional[str] = Field(default=None, max_length=32)
+    affected_modules: list[str] = Field(default_factory=lambda: ["TaxEstimator"], max_length=20)
 
 
 class ApproveRuleRequest(BaseModel):
-    approved_by: str = "CA-Reviewer"
+    approved_by: str = Field(default="CA-Reviewer", min_length=1, max_length=128)
 
 
 class RollbackRuleRequest(BaseModel):
-    rule_id: str
-    financial_year: str
-    reason: str = "Superseded by errata"
+    rule_id: str = Field(min_length=1, max_length=128)
+    financial_year: str = Field(min_length=1, max_length=16)
+    reason: str = Field(default="Superseded by errata", min_length=1, max_length=500)
 
 
 class StatementParseRequest(BaseModel):
-    csv_content: str = Field(min_length=1)
-    account_id: str = "acc_primary"
+    csv_content: str = Field(min_length=1, max_length=2_000_000)
+    account_id: str = Field(default="acc_primary", min_length=1, max_length=128)
 
 
 class PdfStatementParseRequest(BaseModel):
-    pdf_base64: str = Field(min_length=1)
-    account_id: str = "acc_primary"
+    pdf_base64: str = Field(min_length=1, max_length=7_000_000)
+    account_id: str = Field(default="acc_primary", min_length=1, max_length=128)
 
 
 class VerifyTaxDocRequest(BaseModel):
-    doc_type: str = "FORM_16"
+    doc_type: str = Field(default="FORM_16", min_length=1, max_length=32)
     payload: dict[str, Any]
 
 
 class CopilotAskRequest(BaseModel):
-    question: str = Field(min_length=1)
-    financial_year: str = "FY 2026-27"
+    question: str = Field(min_length=1, max_length=2_000)
+    financial_year: str = Field(default="FY 2026-27", max_length=16)
     salary_gross_paise: Optional[int] = Field(default=None, ge=0)
     deduction_80c_other_paise: Optional[int] = Field(default=None, ge=0)
     deduction_80d_self_paise: Optional[int] = Field(default=None, ge=0)
     form_16_tds_paise: int = Field(default=0, ge=0)
     form_26as_tds_paise: int = Field(default=0, ge=0)
-    extra_names: list[str] = Field(default_factory=list)
-    history: list[dict[str, str]] = Field(default_factory=list)
-    local_llm_url: Optional[str] = None
-    local_llm_model: Optional[str] = None
+    extra_names: list[str] = Field(default_factory=list, max_length=20)
+    history: list[dict[str, str]] = Field(default_factory=list, max_length=20)
+    local_llm_url: Optional[str] = Field(default=None, max_length=256)
+    local_llm_model: Optional[str] = Field(default=None, max_length=128)
+
+    @field_validator("extra_names")
+    @classmethod
+    def _validate_extra_names(cls, items: list[str]) -> list[str]:
+        for name in items:
+            if len(name) > 120:
+                raise ValueError("Each extra_names entry must be at most 120 characters.")
+        return items
+
+    @field_validator("history")
+    @classmethod
+    def _validate_history(cls, turns: list[dict[str, str]]) -> list[dict[str, str]]:
+        for turn in turns:
+            if len(turn.get("role", "")) > 32:
+                raise ValueError("History turn role must be at most 32 characters.")
+            if len(turn.get("content", "")) > 4_000:
+                raise ValueError("Each history turn content must be at most 4000 characters.")
+        return turns

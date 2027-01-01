@@ -14918,7 +14918,7 @@
             <span>Linked to <strong>${escapeHtml(bank.canonicalName)}</strong></span>
           </div>
           <div class="bank-linked-chip-actions">
-            <button type="button" class="bank-linked-chip-btn" style="color: var(--text-muted);" onclick="unlinkAccountBank('${mode}')">Unlink</button>
+            <button type="button" class="bank-linked-chip-btn" style="color: var(--text-muted);" data-action="unlink-account-bank" data-mode="${escapeHtml(mode)}">Unlink</button>
           </div>
         `;
         linkedChip.style.display = 'flex';
@@ -14969,7 +14969,7 @@
       const badge = getBankBadge(b, 22) || `<span style="width: 22px; height: 22px; display: inline-flex; align-items: center; justify-content: center; color: var(--text-muted);">${GENERIC_BANK_PREVIEW_SVG}</span>`;
       const shortCode = b.logoKey && b.logoKey.length <= 6 ? b.logoKey.toUpperCase() : '';
       return `
-        <div class="bank-autocomplete-item" role="option" data-index="${idx}" onmousedown="event.preventDefault(); selectBankSuggestion('${mode}', '${b.id}')">
+        <div class="bank-autocomplete-item" role="option" data-index="${idx}" data-mousedown-action="select-bank-suggestion" data-mode="${escapeHtml(mode)}" data-bank-id="${escapeHtml(b.id)}">
           <div class="bank-autocomplete-item-left">
             ${badge}
             <span class="bank-autocomplete-item-name">${escapeHtml(b.canonicalName)}</span>
@@ -15207,6 +15207,8 @@
   async function loadDashboardData() {
     try {
       const { startDate, endDate } = getMonthDateRange(currentMonth);
+      const todayIso = getLocalTodayISO();
+      const asOfQs = `asOfDate=${encodeURIComponent(todayIso)}`;
 
       const [accRes, catRes, txRes, cfRes, csRes, bgRes, capRes, merRes, bnkRes, subRes, upRes, depRes, invRes, propRes, loanRes, nwRes, goalsRes, healthRes, reportsRes, logoCfgRes] = await Promise.all([
         fetch('/api/accounts'),
@@ -15219,24 +15221,24 @@
         fetch('/api/merchants'),
         fetch('/api/banks'),
         fetch('/api/subscriptions'),
-        fetch('/api/upcoming-payments?windowDays=30'),
-        fetch('/api/deposits'),
-        fetch('/api/investments/portfolio'),
-        fetch('/api/properties'),
-        fetch('/api/loans'),
-        fetch('/api/net-worth'),
-        fetch(`/api/goals?month=${encodeURIComponent(currentMonth)}`),
-        fetch(`/api/health-metrics?month=${encodeURIComponent(currentMonth)}`),
-        fetch(`/api/reports/overview?month=${encodeURIComponent(currentMonth)}`),
+        fetch(`/api/upcoming-payments?windowDays=30&${asOfQs}`),
+        fetch(`/api/deposits?${asOfQs}`),
+        fetch(`/api/investments/portfolio?${asOfQs}`),
+        fetch(`/api/properties?${asOfQs}`),
+        fetch(`/api/loans?${asOfQs}`),
+        fetch(`/api/net-worth?${asOfQs}`),
+        fetch(`/api/goals?month=${encodeURIComponent(currentMonth)}&${asOfQs}`),
+        fetch(`/api/health-metrics?month=${encodeURIComponent(currentMonth)}&${asOfQs}`),
+        fetch(`/api/reports/overview?month=${encodeURIComponent(currentMonth)}&${asOfQs}`),
         logoConfig.logoDevToken ? Promise.resolve(null) : fetch('/api/config/logos').catch(() => null)
       ]);
 
-      accounts = await accRes.json();
-      categories = await catRes.json();
-      transactions = await txRes.json();
-      const cashFlow = await cfRes.json();
-      const categorySummary = await csRes.json();
-      budgets = await bgRes.json();
+      accounts = accRes.ok ? await accRes.json() : [];
+      categories = catRes.ok ? await catRes.json() : [];
+      transactions = txRes.ok ? await txRes.json() : [];
+      const cashFlow = cfRes.ok ? await cfRes.json() : { grossIncomePaise: 0, totalExpensesPaise: 0, netCashFlowPaise: 0 };
+      const categorySummary = csRes.ok ? await csRes.json() : { incomeCategories: [], expenseCategories: [] };
+      budgets = bgRes.ok ? await bgRes.json() : [];
       try {
         merchants = await merRes.json();
       } catch (e) {
@@ -16007,8 +16009,8 @@
                tabindex="0"
                aria-label="Open details for ${escapeHtml(a.name)}"
                style="--wc-bg: ${theme.bg};"
-               onclick="openAccountDetailModal('${a.id}')"
-               onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openAccountDetailModal('${a.id}');}">
+               data-action="open-account-detail"
+               data-account-id="${escapeHtml(a.id)}">
             <svg class="wallet-leather-fold" viewBox="0 0 340 214" preserveAspectRatio="none" aria-hidden="true">
               <path d="M0,74 Q170,96 340,74 L340,214 L0,214 Z" fill="rgba(0,0,0,0.22)"/>
               <path d="M12,74 Q170,94 328,74" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>
@@ -16044,10 +16046,10 @@
       const payBillBtnHtml = hasCreditDue
         ? `<button type="button"
                    class="wallet-card-pay-btn"
-                   data-pay-bill-account-id="${a.id}"
-                   title="Pay ${escapeHtml(a.name)} bill via Transfer"
-                   onclick="event.stopPropagation(); openPayCreditCardBill('${a.id}')"
-                   onkeydown="event.stopPropagation();">
+                   data-action="pay-credit-bill"
+                   data-pay-bill-account-id="${escapeHtml(a.id)}"
+                   data-account-id="${escapeHtml(a.id)}"
+                   title="Pay ${escapeHtml(a.name)} bill via Transfer">
              <span>Pay bill</span>
              <span aria-hidden="true">→</span>
            </button>`
@@ -16059,8 +16061,8 @@
              tabindex="0"
              aria-label="Open details for ${escapeHtml(a.name)}"
              style="--wc-bg: ${theme.bg};"
-             onclick="openAccountDetailModal('${a.id}')"
-             onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openAccountDetailModal('${a.id}');}">
+             data-action="open-account-detail"
+             data-account-id="${escapeHtml(a.id)}">
           ${getBankCardArtworkSvg(theme.motif)}
           <div class="wallet-card-grain"></div>
           <div class="wallet-card-glare"></div>
@@ -16334,7 +16336,12 @@
           </div>
           <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
             <span style="font-size: 10.5px; color: var(--text-muted);">${accShortfall.affectedPaymentCount} payment${accShortfall.affectedPaymentCount === 1 ? '' : 's'} at risk</span>
-            <button type="button" class="btn-topup-inline" onclick="openTransferFundsForAccount('${acc.id}', ${accShortfall.shortfallPaise}, '${escapeHtml(acc.name)}')">Add / Transfer Funds</button>
+            <button type="button"
+                    class="btn-topup-inline"
+                    data-action="transfer-shortfall"
+                    data-account-id="${escapeHtml(acc.id)}"
+                    data-shortfall-paise="${Number(accShortfall.shortfallPaise) || 0}"
+                    data-reason-label="${escapeHtml(acc.name)}">Add / Transfer Funds</button>
           </div>
         </div>
       `
@@ -16351,7 +16358,7 @@
       : (hasCreditDetailDue ? 'var(--warning)' : (acc.balancePaise >= 0 ? 'var(--text-bright)' : 'var(--expense)'));
     const drawerPayBillHtml = hasCreditDetailDue
       ? `<div style="margin-top: 8px; display: flex; justify-content: flex-end;">
-           <button type="button" class="btn-subtle" style="padding: 5px 12px; font-size: 11.5px;" onclick="openPayCreditCardBill('${acc.id}')">Pay bill →</button>
+           <button type="button" class="btn-subtle" style="padding: 5px 12px; font-size: 11.5px;" data-action="pay-credit-bill" data-account-id="${escapeHtml(acc.id)}">Pay bill →</button>
          </div>`
       : '';
 
@@ -16381,11 +16388,11 @@
       </div>
 
       <div class="account-detail-actions" style="margin-top: auto; padding-top: 8px; border-top: 1px solid var(--border-subtle);">
-        <button type="button" class="btn-drawer-edit" onclick="launchAccountEditFromDetail('${acc.id}')">
+        <button type="button" class="btn-drawer-edit" data-action="edit-account" data-account-id="${escapeHtml(acc.id)}">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
           <span>Edit Account</span>
         </button>
-        <button type="button" class="btn-drawer-delete" onclick="launchAccountDeleteFromDetail('${acc.id}')">
+        <button type="button" class="btn-drawer-delete" data-action="delete-account" data-account-id="${escapeHtml(acc.id)}">
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
           <span>Delete Account</span>
         </button>
@@ -16525,7 +16532,7 @@
         const shortLbl = formatDotAxisLabel(item.categoryName);
         const barPct = Math.max(8, Math.round((item.totalAmountPaise / maxPaise) * 100));
         return `
-          <button type="button" class="dot-col ${isActive ? 'is-active' : ''}" onclick="selectDotMatrixColumn(${idx})" title="${escapeHtml(item.categoryName)}">
+          <button type="button" class="dot-col ${isActive ? 'is-active' : ''}" data-action="select-dot-col" data-index="${idx}" title="${escapeHtml(item.categoryName)}">
             <span class="dot-col-tooltip">${escapeHtml(tooltipVal)}</span>
             <div class="dot-stack">${rowsHtml}</div>
             <div class="dark-bar-track" aria-hidden="true"><div class="dark-bar-fill ${!showCardBalances ? 'is-masked' : ''}" style="height: ${barPct}%;"></div></div>
@@ -16596,11 +16603,11 @@
     // Subtle #1C1D21 category chips + overflow toggle chip
     if (footerEl) {
       const previewChips = items.slice(0, 4).map((item, idx) => `
-        <button type="button" class="top-cat-chip" onclick="selectDotMatrixColumn(${idx})" title="Highlight ${escapeHtml(item.categoryName)}">${escapeHtml(item.categoryName)}</button>
+        <button type="button" class="top-cat-chip" data-action="select-dot-col" data-index="${idx}" title="Highlight ${escapeHtml(item.categoryName)}">${escapeHtml(item.categoryName)}</button>
       `).join('');
       const extraCount = items.length > 5 ? items.length - 5 : 0;
       const expandChip = items.length > 5
-        ? `<button type="button" class="top-cat-chip" onclick="${toggleFnName}()">${isExpanded ? 'Show less' : `+${extraCount} more`}</button>`
+        ? `<button type="button" class="top-cat-chip" data-action="toggle-breakdown-expand" data-fn="${escapeHtml(toggleFnName)}">${isExpanded ? 'Show less' : `+${extraCount} more`}</button>`
         : '';
       footerEl.innerHTML = `<div class="top-cat-chips-row">${previewChips}${expandChip}</div>`;
     }
@@ -16712,10 +16719,10 @@
 
           <!-- Row Edit/Delete Actions -->
           <div class="row-actions">
-            <button class="btn-action-icon" title="Edit Budget" onclick="openEditBudgetModal('${budgetId}')">
+            <button class="btn-action-icon" title="Edit Budget" data-action="edit-budget" data-id="${escapeHtml(budgetId)}">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
             </button>
-            <button class="btn-action-icon btn-action-delete" title="Delete Budget" onclick="openDeleteBudgetConfirm('${budgetId}')">
+            <button class="btn-action-icon btn-action-delete" title="Delete Budget" data-action="delete-budget" data-id="${escapeHtml(budgetId)}">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
             </button>
           </div>
@@ -17169,7 +17176,7 @@
     }
 
     dropdown.innerHTML = matches.map((item, idx) => `
-      <div class="bank-autocomplete-item" role="option" data-index="${idx}" onmousedown="event.preventDefault(); selectMerchantSuggestion('${mode}', ${idx})">
+      <div class="bank-autocomplete-item" role="option" data-index="${idx}" data-mousedown-action="select-merchant-suggestion" data-mode="${escapeHtml(mode)}">
         <div class="bank-autocomplete-item-left">
           ${renderSmallMerchantThumb(item, 22)}
           <span class="bank-autocomplete-item-name">${escapeHtml(item.name)}</span>
@@ -17482,7 +17489,7 @@
       const finalAmtClass = showCardBalances ? amtClass : 'tx-amt-masked';
 
       return `
-        <div class="tx-item" onclick="openTxDetailModal('${t.id}')">
+        <div class="tx-item" data-action="open-tx-detail" data-id="${escapeHtml(t.id)}">
           <div class="tx-left">
             ${badgeHtml}
             <div>
@@ -17499,10 +17506,10 @@
             <div class="tx-date">${t.date}</div>
             <div class="tx-amount ${finalAmtClass}">${amtDisplay}</div>
             <div class="row-actions">
-              <button class="btn-action-icon" title="Edit Transaction" onclick="event.stopPropagation(); openEditTxModal('${t.id}')">
+              <button class="btn-action-icon" title="Edit Transaction" data-action="edit-tx" data-id="${escapeHtml(t.id)}">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
               </button>
-              <button class="btn-action-icon btn-action-delete" title="Void / Delete Transaction" onclick="event.stopPropagation(); openDeleteTxConfirm('${t.id}')">
+              <button class="btn-action-icon btn-action-delete" title="Void / Delete Transaction" data-action="delete-tx" data-id="${escapeHtml(t.id)}">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
               </button>
             </div>
@@ -17574,11 +17581,11 @@
         <div class="tx-detail-title">${escapeHtml(titleText)}</div>
         <div class="${headlineCls}">${headlineHtml}</div>
         <div class="tx-detail-actions">
-          <button type="button" class="tx-detail-action-btn" onclick="closeModals(); openEditTxModal('${t.id}')">
+          <button type="button" class="tx-detail-action-btn" data-action="detail-edit-tx" data-id="${escapeHtml(t.id)}">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
             <span>Edit</span>
           </button>
-          <button type="button" class="tx-detail-action-btn is-danger" onclick="closeModals(); openDeleteTxConfirm('${t.id}')">
+          <button type="button" class="tx-detail-action-btn is-danger" data-action="detail-delete-tx" data-id="${escapeHtml(t.id)}">
             <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
             <span>Delete</span>
           </button>
@@ -18252,10 +18259,10 @@
             </div>
           </div>
           <div class="row-actions">
-            <button class="btn-action-icon" title="Edit Category" onclick="openEditCategoryModal('${c.id}')">
+            <button class="btn-action-icon" title="Edit Category" data-action="edit-category" data-id="${escapeHtml(c.id)}">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
             </button>
-            <button class="btn-action-icon btn-action-delete" title="Delete Category" onclick="openDeleteCategoryConfirm('${c.id}')">
+            <button class="btn-action-icon btn-action-delete" title="Delete Category" data-action="delete-category" data-id="${escapeHtml(c.id)}">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
             </button>
           </div>
@@ -18621,7 +18628,12 @@
       const shortfallRowExtraHtml = isShortfall
         ? `<div style="display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 5px;">
              <span class="shortfall-badge ${isUrgent ? 'is-urgent' : ''}">${escapeHtml(shortfallBadgeText)}</span>
-             <button type="button" class="btn-topup-inline" onclick="openTransferFundsForAccount('${p.accountId}', ${p.shortfallPaise || 0}, '${escapeHtml(p.name)}')">Add / Transfer Funds</button>
+             <button type="button"
+                     class="btn-topup-inline"
+                     data-action="transfer-shortfall"
+                     data-account-id="${escapeHtml(p.accountId)}"
+                     data-shortfall-paise="${Number(p.shortfallPaise) || 0}"
+                     data-reason-label="${escapeHtml(p.name)}">Add / Transfer Funds</button>
            </div>`
         : '';
 
@@ -18658,7 +18670,7 @@
               <span class="sub-amount">${formatPaise(p.amountPaise)}</span>
               <span class="sub-due-chip ${p.daysUntilDue === 0 ? 'due-today' : ''}">${escapeHtml(formatDueCountdown(p.daysUntilDue))}</span>
             </div>
-            <button type="button" class="btn-action-icon" title="Record as actual transaction (manual)" onclick="prefillTxFromSubscription('${p.subscriptionId}')">
+            <button type="button" class="btn-action-icon" title="Record as actual transaction (manual)" data-action="prefill-sub-tx" data-sub-id="${escapeHtml(p.subscriptionId)}">
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"></polyline></svg>
             </button>
           </div>
@@ -18710,6 +18722,241 @@
     }
     updateTxPreventiveNotice();
   }
+
+  // Delegated click, mousedown, focusin & keyboard dispatcher for ALL dynamic entity controls
+  // (eliminates every inline onclick/onmousedown/onfocus string interpolation XSS vector)
+  document.addEventListener('click', (event) => {
+    const actionEl = event.target instanceof Element ? event.target.closest('[data-action]') : null;
+    if (!actionEl) return;
+    const action = actionEl.dataset.action;
+    if (!action) return;
+
+    const id = actionEl.dataset.id || '';
+    switch (action) {
+      case 'unlink-account-bank':
+        if (actionEl.dataset.mode) unlinkAccountBank(actionEl.dataset.mode);
+        return;
+      case 'pay-credit-bill': {
+        event.stopPropagation();
+        const accId = actionEl.dataset.accountId || actionEl.dataset.payBillAccountId;
+        if (accId) openPayCreditCardBill(accId);
+        return;
+      }
+      case 'open-account-detail': {
+        const accId = actionEl.dataset.accountId;
+        if (accId) openAccountDetailModal(accId);
+        return;
+      }
+      case 'transfer-shortfall': {
+        event.stopPropagation();
+        const accId = actionEl.dataset.accountId || '';
+        const shortfallPaise = Number(actionEl.dataset.shortfallPaise) || 0;
+        const reasonLabel = actionEl.dataset.reasonLabel || '';
+        if (accId) openTransferFundsForAccount(accId, shortfallPaise, reasonLabel);
+        return;
+      }
+      case 'edit-account':
+        if (actionEl.dataset.accountId) launchAccountEditFromDetail(actionEl.dataset.accountId);
+        return;
+      case 'delete-account':
+        if (actionEl.dataset.accountId) launchAccountDeleteFromDetail(actionEl.dataset.accountId);
+        return;
+      case 'select-dot-col':
+        selectDotMatrixColumn(Number(actionEl.dataset.index) || 0);
+        return;
+      case 'toggle-breakdown-expand':
+        if (actionEl.dataset.fn === 'toggleIncomeBreakdownExpand') {
+          toggleIncomeBreakdownExpand();
+        } else {
+          toggleExpenseBreakdownExpand();
+        }
+        return;
+      case 'edit-budget':
+        if (id) openEditBudgetModal(id);
+        return;
+      case 'delete-budget':
+        if (id) openDeleteBudgetConfirm(id);
+        return;
+      case 'open-tx-detail':
+        if (id) openTxDetailModal(id);
+        return;
+      case 'edit-tx':
+        event.stopPropagation();
+        if (id) openEditTxModal(id);
+        return;
+      case 'delete-tx':
+        event.stopPropagation();
+        if (id) openDeleteTxConfirm(id);
+        return;
+      case 'detail-edit-tx':
+        closeModals();
+        if (id) openEditTxModal(id);
+        return;
+      case 'detail-delete-tx':
+        closeModals();
+        if (id) openDeleteTxConfirm(id);
+        return;
+      case 'edit-category':
+        if (id) openEditCategoryModal(id);
+        return;
+      case 'delete-category':
+        if (id) openDeleteCategoryConfirm(id);
+        return;
+      case 'prefill-sub-tx':
+        if (actionEl.dataset.subId) prefillTxFromSubscription(actionEl.dataset.subId);
+        return;
+      case 'skip-sub-cycle':
+        if (actionEl.dataset.subId) skipNextSubscriptionCycle(actionEl.dataset.subId);
+        return;
+      case 'toggle-sub-status': {
+        const subId = actionEl.dataset.subId;
+        const nextStatus = actionEl.dataset.nextStatus;
+        if (subId && (nextStatus === 'PAUSED' || nextStatus === 'ACTIVE')) {
+          toggleSubscriptionStatus(subId, nextStatus);
+        }
+        return;
+      }
+      case 'edit-sub':
+        if (actionEl.dataset.subId) openSubscriptionModal(actionEl.dataset.subId);
+        return;
+      case 'delete-sub':
+        if (actionEl.dataset.subId) openDeleteSubscriptionConfirm(actionEl.dataset.subId);
+        return;
+      case 'mark-deposit-matured':
+        if (id) markDepositMatured(id);
+        return;
+      case 'edit-deposit':
+        if (id) openDepositModal(id);
+        return;
+      case 'delete-deposit':
+        if (id) openDeleteDepositConfirm(id);
+        return;
+      case 'select-deposit-bank':
+        if (id) selectDepositBank(id);
+        return;
+      case 'open-inv-price':
+        if (id) openInvPriceModal(id);
+        return;
+      case 'open-inv-trade':
+        if (id && (actionEl.dataset.side === 'BUY' || actionEl.dataset.side === 'SELL')) {
+          openInvestmentTradeModal(id, actionEl.dataset.side);
+        }
+        return;
+      case 'edit-ipo':
+        if (id) openIpoModal(id);
+        return;
+      case 'delete-ipo':
+        if (id) openDeleteIpoConfirm(id);
+        return;
+      case 'delete-inv-trade':
+        if (id) deleteInvestmentTrade(id);
+        return;
+      case 'delete-prop-imp':
+        if (actionEl.dataset.propId && actionEl.dataset.impId) {
+          deletePropertyImprovement(actionEl.dataset.propId, actionEl.dataset.impId);
+        }
+        return;
+      case 'open-prop-imp':
+        if (id) openPropertyImprovementModal(id);
+        return;
+      case 'open-prop-val':
+        if (id) openPropertyValuationModal(id);
+        return;
+      case 'open-prop-sell':
+        if (id) openPropertySellModal(id);
+        return;
+      case 'edit-prop':
+        if (id) openPropertyModal(id);
+        return;
+      case 'delete-prop':
+        if (id) openDeletePropertyConfirm(id);
+        return;
+      case 'delete-loan-payment':
+        if (actionEl.dataset.loanId && actionEl.dataset.paymentId) {
+          deleteLoanPayment(actionEl.dataset.loanId, actionEl.dataset.paymentId);
+        }
+        return;
+      case 'open-loan-prepay':
+        if (id) openLoanPrepayModal(id);
+        return;
+      case 'open-loan-schedule':
+        if (id) openLoanScheduleModal(id);
+        return;
+      case 'open-loan-payment':
+        if (id) openLoanPaymentModal(id);
+        return;
+      case 'edit-loan':
+        if (id) openLoanModal(id);
+        return;
+      case 'delete-loan':
+        if (id) openDeleteLoanConfirm(id);
+        return;
+      case 'delete-snapshot':
+        if (id) openDeleteSnapshotConfirm(id);
+        return;
+      case 'open-goal-adjust':
+        if (id) openGoalAdjustModal(id);
+        return;
+      case 'goal-adjust-action':
+        if (id && actionEl.dataset.adjustAction) {
+          executeGoalAdjustAction(id, actionEl.dataset.adjustAction);
+        }
+        return;
+      case 'open-goal-contribute':
+        if (id) openGoalContributeModal(id);
+        return;
+      case 'edit-goal':
+        if (id) openGoalModal(id);
+        return;
+      case 'delete-goal':
+        if (id) confirmDeleteGoal(id);
+        return;
+      case 'apply-goal-extend':
+        if (id) applyGoalExtendDate(id);
+        return;
+    }
+  });
+
+  document.addEventListener('mousedown', (event) => {
+    const el = event.target instanceof Element ? event.target.closest('[data-mousedown-action]') : null;
+    if (!el) return;
+    const action = el.dataset.mousedownAction;
+    if (action === 'select-bank-suggestion') {
+      event.preventDefault();
+      if (el.dataset.mode && el.dataset.bankId) {
+        selectBankSuggestion(el.dataset.mode, el.dataset.bankId);
+      }
+    } else if (action === 'select-merchant-suggestion') {
+      event.preventDefault();
+      if (el.dataset.mode) {
+        selectMerchantSuggestion(el.dataset.mode, Number(el.dataset.index) || 0);
+      }
+    } else if (action === 'select-sub-brand') {
+      event.preventDefault();
+      selectSubBrandSuggestion(Number(el.dataset.index) || 0);
+    }
+  });
+
+  document.addEventListener('focusin', (event) => {
+    const el = event.target instanceof Element ? event.target.closest('[data-nw-point-idx]') : null;
+    if (!el) return;
+    const idx = Number(el.dataset.nwPointIdx);
+    if (Number.isFinite(idx)) {
+      highlightNwChartPoint(idx, true);
+      showNwChartTooltip(idx);
+    }
+  });
+
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Enter' && event.key !== ' ') return;
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target) return;
+    if (target.dataset.action === 'open-account-detail') {
+      event.preventDefault();
+      const accId = target.dataset.accountId;
+      if (accId) openAccountDetailModal(accId);
+    }
+  });
 
   function renderSubscriptions() {
     const container = document.getElementById('subscriptions-list-container');
@@ -18768,13 +19015,13 @@
         : '';
 
       const skipBtnHtml = (s.status === 'ACTIVE' && s.nextPaymentDate)
-        ? `<button type="button" class="btn-action-icon" title="Skip next cycle (keeps original billing anchor day)" aria-label="Skip next cycle" onclick="skipNextSubscriptionCycle('${s.id}')">
+        ? `<button type="button" class="btn-action-icon" title="Skip next cycle (keeps original billing anchor day)" aria-label="Skip next cycle" data-action="skip-sub-cycle" data-sub-id="${escapeHtml(s.id)}">
              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 4 15 12 5 20 5 4"></polygon><line x1="19" y1="5" x2="19" y2="19"></line></svg>
            </button>`
         : '';
 
       const toggleBtnHtml = s.status !== 'CANCELLED'
-        ? `<button type="button" class="btn-action-icon" title="${s.status === 'ACTIVE' ? 'Pause tracking (does not cancel actual billing or UPI AutoPay).' : 'Resume Subscription'}" aria-label="${s.status === 'ACTIVE' ? 'Pause Subscription' : 'Resume Subscription'}" onclick="toggleSubscriptionStatus('${s.id}', '${s.status === 'ACTIVE' ? 'PAUSED' : 'ACTIVE'}')">
+        ? `<button type="button" class="btn-action-icon" title="${s.status === 'ACTIVE' ? 'Pause tracking (does not cancel actual billing or UPI AutoPay).' : 'Resume Subscription'}" aria-label="${s.status === 'ACTIVE' ? 'Pause Subscription' : 'Resume Subscription'}" data-action="toggle-sub-status" data-sub-id="${escapeHtml(s.id)}" data-next-status="${s.status === 'ACTIVE' ? 'PAUSED' : 'ACTIVE'}">
              ${s.status === 'ACTIVE'
                ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>'
                : '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>'}
@@ -18816,10 +19063,10 @@
             <div class="row-actions">
               ${skipBtnHtml}
               ${toggleBtnHtml}
-              <button type="button" class="btn-action-icon" title="Edit Subscription" onclick="openSubscriptionModal('${s.id}')">
+              <button type="button" class="btn-action-icon" title="Edit Subscription" data-action="edit-sub" data-sub-id="${escapeHtml(s.id)}">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
               </button>
-              <button type="button" class="btn-action-icon btn-action-delete" title="Delete Subscription" onclick="openDeleteSubscriptionConfirm('${s.id}')">
+              <button type="button" class="btn-action-icon btn-action-delete" title="Delete Subscription" data-action="delete-sub" data-sub-id="${escapeHtml(s.id)}">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
               </button>
             </div>
@@ -18962,7 +19209,7 @@
     }
 
     dropdown.innerHTML = items.map((item, idx) => `
-      <div class="bank-autocomplete-item" role="option" data-index="${idx}" onmousedown="event.preventDefault(); selectSubBrandSuggestion(${idx})">
+      <div class="bank-autocomplete-item" role="option" data-index="${idx}" data-mousedown-action="select-sub-brand">
         <div class="bank-autocomplete-item-left">
           ${renderSmallMerchantThumb(item, 22)}
           <span class="bank-autocomplete-item-name">${escapeHtml(item.name)}</span>
@@ -19556,7 +19803,7 @@
         : '';
 
       const matureBtnHtml = d.status === 'ACTIVE'
-        ? `<button type="button" class="btn-action-icon" title="Mark Deposit as Matured" aria-label="Mark Deposit Matured" onclick="markDepositMatured('${d.id}')">
+        ? `<button type="button" class="btn-action-icon" title="Mark Deposit as Matured" aria-label="Mark Deposit Matured" data-action="mark-deposit-matured" data-id="${escapeHtml(d.id)}">
              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"></polyline></svg>
            </button>`
         : '';
@@ -19579,10 +19826,10 @@
             </div>
             <div class="row-actions" style="flex-shrink: 0;">
               ${matureBtnHtml}
-              <button type="button" class="btn-action-icon" title="Edit Deposit" aria-label="Edit Deposit" onclick="openDepositModal('${d.id}')">
+              <button type="button" class="btn-action-icon" title="Edit Deposit" aria-label="Edit Deposit" data-action="edit-deposit" data-id="${escapeHtml(d.id)}">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
               </button>
-              <button type="button" class="btn-action-icon btn-action-delete" title="Delete Deposit" aria-label="Delete Deposit" onclick="openDeleteDepositConfirm('${d.id}')">
+              <button type="button" class="btn-action-icon btn-action-delete" title="Delete Deposit" aria-label="Delete Deposit" data-action="delete-deposit" data-id="${escapeHtml(d.id)}">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
               </button>
             </div>
@@ -19658,7 +19905,7 @@
     }
 
     dropdownEl.innerHTML = matches.map(b => `
-      <div class="bank-suggestion-item" role="option" onclick="selectDepositBank('${b.id}')">
+      <div class="bank-suggestion-item" role="option" data-action="select-deposit-bank" data-id="${escapeHtml(b.id)}">
         ${getBankBadge(b, 20)}
         <span>${escapeHtml(b.canonicalName)}</span>
       </div>
@@ -20216,13 +20463,13 @@
                 </div>
               </div>
               <div class="row-actions" style="flex-shrink: 0;">
-                <button type="button" class="btn-action-icon" title="Update CMP / NAV" aria-label="Update CMP / NAV" onclick="openInvPriceModal('${inst.id}')">
+                <button type="button" class="btn-action-icon" title="Update CMP / NAV" aria-label="Update CMP / NAV" data-action="open-inv-price" data-id="${escapeHtml(inst.id)}">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
                 </button>
-                <button type="button" class="btn-action-icon" title="Buy More" aria-label="Buy More" onclick="openInvestmentTradeModal('${inst.id}', 'BUY')">
+                <button type="button" class="btn-action-icon" title="Buy More" aria-label="Buy More" data-action="open-inv-trade" data-id="${escapeHtml(inst.id)}" data-side="BUY">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                 </button>
-                ${h.totalQuantity > 0 ? `<button type="button" class="btn-action-icon" title="Record Sell" aria-label="Record Sell" onclick="openInvestmentTradeModal('${inst.id}', 'SELL')"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"></line></svg></button>` : ''}
+                ${h.totalQuantity > 0 ? `<button type="button" class="btn-action-icon" title="Record Sell" aria-label="Record Sell" data-action="open-inv-trade" data-id="${escapeHtml(inst.id)}" data-side="SELL"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"></line></svg></button>` : ''}
               </div>
             </div>
             <div class="deposit-metrics-grid">
@@ -20281,10 +20528,10 @@
                 </div>
               </div>
               <div class="row-actions" style="flex-shrink: 0;">
-                <button type="button" class="btn-action-icon" title="Edit / Update Allotment" aria-label="Edit IPO" onclick="openIpoModal('${ipo.id}')">
+                <button type="button" class="btn-action-icon" title="Edit / Update Allotment" aria-label="Edit IPO" data-action="edit-ipo" data-id="${escapeHtml(ipo.id)}">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
                 </button>
-                <button type="button" class="btn-action-icon btn-action-delete" title="Delete IPO" aria-label="Delete IPO" onclick="openDeleteIpoConfirm('${ipo.id}')">
+                <button type="button" class="btn-action-icon btn-action-delete" title="Delete IPO" aria-label="Delete IPO" data-action="delete-ipo" data-id="${escapeHtml(ipo.id)}">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
                 </button>
               </div>
@@ -20334,7 +20581,7 @@
           </div>
           <div style="display: flex; align-items: center; gap: 10px; flex-shrink: 0;">
             <span style="font-family: monospace; font-size: 12.5px; font-weight: 700; color: var(--text-bright);">${maskAmt(totalPaise)}</span>
-            <button type="button" class="btn-action-icon btn-action-delete" title="Delete Trade" aria-label="Delete Trade" onclick="deleteInvestmentTrade('${t.id}')">
+            <button type="button" class="btn-action-icon btn-action-delete" title="Delete Trade" aria-label="Delete Trade" data-action="delete-inv-trade" data-id="${escapeHtml(t.id)}">
               <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
             </button>
           </div>
@@ -20825,7 +21072,7 @@
                  </div>
                  <div class="prop-imp-right">
                    <span>${maskAmt(imp.amountPaise)}</span>
-                   ${!isSold ? `<button type="button" class="btn-action-icon btn-action-delete prop-imp-del-btn" title="Remove capital improvement" aria-label="Remove capital improvement" onclick="deletePropertyImprovement('${p.id}', '${imp.id}')">
+                   ${!isSold ? `<button type="button" class="btn-action-icon btn-action-delete prop-imp-del-btn" title="Remove capital improvement" aria-label="Remove capital improvement" data-action="delete-prop-imp" data-prop-id="${escapeHtml(p.id)}" data-imp-id="${escapeHtml(imp.id)}">
                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
                    </button>` : ''}
                  </div>
@@ -20851,20 +21098,20 @@
             </div>
             <div class="row-actions" style="flex-shrink: 0;">
               ${!isSold ? `
-                <button type="button" class="btn-action-icon" title="Add Capital Improvement" aria-label="Add Capital Improvement" onclick="openPropertyImprovementModal('${p.id}')">
+                <button type="button" class="btn-action-icon" title="Add Capital Improvement" aria-label="Add Capital Improvement" data-action="open-prop-imp" data-id="${escapeHtml(p.id)}">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                 </button>
-                <button type="button" class="btn-action-icon" title="Update Valuation" aria-label="Update Valuation" onclick="openPropertyValuationModal('${p.id}')">
+                <button type="button" class="btn-action-icon" title="Update Valuation" aria-label="Update Valuation" data-action="open-prop-val" data-id="${escapeHtml(p.id)}">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
                 </button>
-                <button type="button" class="btn-action-icon" title="Record Sale" aria-label="Record Sale" onclick="openPropertySellModal('${p.id}')">
+                <button type="button" class="btn-action-icon" title="Record Sale" aria-label="Record Sale" data-action="open-prop-sell" data-id="${escapeHtml(p.id)}">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"></polyline></svg>
                 </button>
               ` : ''}
-              <button type="button" class="btn-action-icon" title="Edit Property" aria-label="Edit Property" onclick="openPropertyModal('${p.id}')">
+              <button type="button" class="btn-action-icon" title="Edit Property" aria-label="Edit Property" data-action="edit-prop" data-id="${escapeHtml(p.id)}">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
               </button>
-              <button type="button" class="btn-action-icon btn-action-delete" title="Delete Property" aria-label="Delete Property" onclick="openDeletePropertyConfirm('${p.id}')">
+              <button type="button" class="btn-action-icon btn-action-delete" title="Delete Property" aria-label="Delete Property" data-action="delete-prop" data-id="${escapeHtml(p.id)}">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
               </button>
             </div>
@@ -21396,7 +21643,7 @@
                 <div style="display: flex; align-items: center; gap: 8px; flex-shrink: 0;">
                   <span style="font-weight: 700; color: var(--text-bright);">${maskVal(p.totalAmountPaise)}</span>
                   <span style="color: var(--text-muted); font-size: 10.5px;">${showCardBalances ? `(P: ${formatPaise(p.principalComponentPaise)} • I: ${formatPaise(p.interestComponentPaise)})` : ''}</span>
-                  <button type="button" class="btn-action-icon btn-action-delete" title="Reverse payment" aria-label="Reverse payment" onclick="deleteLoanPayment('${loan.id}', '${p.id}')">
+                  <button type="button" class="btn-action-icon btn-action-delete" title="Reverse payment" aria-label="Reverse payment" data-action="delete-loan-payment" data-loan-id="${escapeHtml(loan.id)}" data-payment-id="${escapeHtml(p.id)}">
                     <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
                   </button>
                 </div>
@@ -21424,13 +21671,13 @@
             </div>
 
             <div class="loan-card-actions">
-              ${isActive ? `<button type="button" class="btn-loan-sim" onclick="openLoanPrepayModal('${loan.id}')">What If I Prepay?</button>` : ''}
-              ${isActive ? `<button type="button" class="btn-subtle" style="padding: 4px 10px; font-size: 11px;" onclick="openLoanScheduleModal('${loan.id}')">Schedule</button>` : ''}
-              ${isActive ? `<button type="button" class="btn-subtle" style="padding: 4px 10px; font-size: 11px;" onclick="openLoanPaymentModal('${loan.id}')">+ Payment</button>` : ''}
-              <button type="button" class="btn-action-icon" title="Edit Loan" aria-label="Edit Loan" onclick="openLoanModal('${loan.id}')">
+              ${isActive ? `<button type="button" class="btn-loan-sim" data-action="open-loan-prepay" data-id="${escapeHtml(loan.id)}">What If I Prepay?</button>` : ''}
+              ${isActive ? `<button type="button" class="btn-subtle" style="padding: 4px 10px; font-size: 11px;" data-action="open-loan-schedule" data-id="${escapeHtml(loan.id)}">Schedule</button>` : ''}
+              ${isActive ? `<button type="button" class="btn-subtle" style="padding: 4px 10px; font-size: 11px;" data-action="open-loan-payment" data-id="${escapeHtml(loan.id)}">+ Payment</button>` : ''}
+              <button type="button" class="btn-action-icon" title="Edit Loan" aria-label="Edit Loan" data-action="edit-loan" data-id="${escapeHtml(loan.id)}">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
               </button>
-              <button type="button" class="btn-action-icon btn-action-delete" title="Delete Loan" aria-label="Delete Loan" onclick="openDeleteLoanConfirm('${loan.id}')">
+              <button type="button" class="btn-action-icon btn-action-delete" title="Delete Loan" aria-label="Delete Loan" data-action="delete-loan" data-id="${escapeHtml(loan.id)}">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
               </button>
             </div>
@@ -22492,7 +22739,7 @@
         const focusTargetsHtml = coords.map((c, i) => `
           <circle class="nw-chart-node-hit" cx="${c.x}" cy="${c.y}" r="12" fill="transparent" tabindex="0"
             aria-label="${escapeHtml(c.snap.snapshotDate)} Net Worth checkpoint"
-            onfocus="highlightNwChartPoint(${i}, true); showNwChartTooltip(${i});"
+            data-nw-point-idx="${i}"
             onblur="resetNwChartScrub()"/>
         `).join('');
 
@@ -22577,7 +22824,7 @@
                 <span style="font-size: 11px; color: var(--text-muted);">Assets ${maskVal(s.totalAssetsPaise)} • Liab ${maskVal(s.totalLiabilitiesPaise)}${taxPart}</span>
                 ${deltaBadgeHtml}
                 <span style="font-weight: 700; color: var(--text-bright);">${maskVal(s.netWorthPaise)}</span>
-                <button type="button" class="btn-action-icon btn-action-delete" title="Delete Snapshot" aria-label="Delete Snapshot" onclick="openDeleteSnapshotConfirm('${s.id}')">
+                <button type="button" class="btn-action-icon btn-action-delete" title="Delete Snapshot" aria-label="Delete Snapshot" data-action="delete-snapshot" data-id="${escapeHtml(s.id)}">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
                 </button>
               </div>
@@ -23135,11 +23382,11 @@
             ${linksHtml}
 
             <div class="gh-goal-actions">
-              ${showAdjustPlan ? `<button type="button" class="gh-action-btn is-adjust" onclick="openGoalAdjustModal('${g.id}')">Adjust Plan</button>` : ''}
-              ${lc === 'PAUSED' ? `<button type="button" class="gh-action-btn is-primary" onclick="executeGoalAdjustAction('${g.id}', 'RESUME')">Resume</button>` : ''}
-              ${lc === 'ACTIVE' && ds !== 'ACHIEVED' ? `<button type="button" class="gh-action-btn is-primary" onclick="openGoalContributeModal('${g.id}')">+ Top Up</button>` : ''}
-              <button type="button" class="gh-action-btn" onclick="openGoalModal('${g.id}')">Edit</button>
-              <button type="button" class="gh-action-btn is-danger" onclick="confirmDeleteGoal('${g.id}')">Delete</button>
+              ${showAdjustPlan ? `<button type="button" class="gh-action-btn is-adjust" data-action="open-goal-adjust" data-id="${escapeHtml(g.id)}">Adjust Plan</button>` : ''}
+              ${lc === 'PAUSED' ? `<button type="button" class="gh-action-btn is-primary" data-action="goal-adjust-action" data-id="${escapeHtml(g.id)}" data-adjust-action="RESUME">Resume</button>` : ''}
+              ${lc === 'ACTIVE' && ds !== 'ACHIEVED' ? `<button type="button" class="gh-action-btn is-primary" data-action="open-goal-contribute" data-id="${escapeHtml(g.id)}">+ Top Up</button>` : ''}
+              <button type="button" class="gh-action-btn" data-action="edit-goal" data-id="${escapeHtml(g.id)}">Edit</button>
+              <button type="button" class="gh-action-btn is-danger" data-action="delete-goal" data-id="${escapeHtml(g.id)}">Delete</button>
             </div>
           </article>
         `;
@@ -23179,9 +23426,9 @@
                 </div>
               </div>
               <div class="gh-goal-actions">
-                <button type="button" class="gh-action-btn is-primary" onclick="executeGoalAdjustAction('${g.id}', 'RESUME')">Move to Active</button>
-                <button type="button" class="gh-action-btn" onclick="openGoalModal('${g.id}')">Edit</button>
-                <button type="button" class="gh-action-btn is-danger" onclick="confirmDeleteGoal('${g.id}')">Delete</button>
+                <button type="button" class="gh-action-btn is-primary" data-action="goal-adjust-action" data-id="${escapeHtml(g.id)}" data-adjust-action="RESUME">Move to Active</button>
+                <button type="button" class="gh-action-btn" data-action="edit-goal" data-id="${escapeHtml(g.id)}">Edit</button>
+                <button type="button" class="gh-action-btn is-danger" data-action="delete-goal" data-id="${escapeHtml(g.id)}">Delete</button>
               </div>
             </article>
           `;
@@ -23346,7 +23593,7 @@
         <div class="gh-adjust-option">
           <div class="gh-adjust-option-top">
             <div class="gh-adjust-option-title">Switch to Phase 1 (20% Down Payment)</div>
-            <button type="button" class="gh-adjust-apply-btn" onclick="executeGoalAdjustAction('${g.id}', 'SWITCH_TO_PHASE_ONE')">Set ${maskGhMoney(phaseOne.phaseOneTargetPaise)}</button>
+            <button type="button" class="gh-adjust-apply-btn" data-action="goal-adjust-action" data-id="${escapeHtml(g.id)}" data-adjust-action="SWITCH_TO_PHASE_ONE">Set ${maskGhMoney(phaseOne.phaseOneTargetPaise)}</button>
           </div>
           <div class="gh-adjust-option-desc">
             Updates target from ${maskGhMoney(g.targetAmountPaise)} to ${maskGhMoney(phaseOne.phaseOneTargetPaise)} (20% down payment). ${escapeHtml(phaseOne.dtiNote)}
@@ -23368,21 +23615,21 @@
           <div class="gh-adjust-option-desc">${escapeHtml(suggestedBasis)}</div>
           <div class="gh-adjust-date-row">
             <input type="date" id="gh-adjust-extend-date" value="${escapeHtml(suggestedDate)}" aria-label="New target date">
-            <button type="button" class="gh-adjust-apply-btn" onclick="applyGoalExtendDate('${g.id}')">Extend to Date</button>
+            <button type="button" class="gh-adjust-apply-btn" data-action="apply-goal-extend" data-id="${escapeHtml(g.id)}">Extend to Date</button>
           </div>
         </div>
         ${phaseOneHtml}
         <div class="gh-adjust-option">
           <div class="gh-adjust-option-top">
             <div class="gh-adjust-option-title">Move to Wishlist / Someday</div>
-            <button type="button" class="gh-adjust-apply-btn is-secondary" onclick="executeGoalAdjustAction('${g.id}', 'MOVE_TO_WISHLIST')">Move to Wishlist</button>
+            <button type="button" class="gh-adjust-apply-btn is-secondary" data-action="goal-adjust-action" data-id="${escapeHtml(g.id)}" data-adjust-action="MOVE_TO_WISHLIST">Move to Wishlist</button>
           </div>
           <div class="gh-adjust-option-desc">Parks this dream cleanly without deleting progress or linked assets, and removes it from active monthly SIP pressure.</div>
         </div>
         <div class="gh-adjust-option">
           <div class="gh-adjust-option-top">
             <div class="gh-adjust-option-title">Pause Goal</div>
-            <button type="button" class="gh-adjust-apply-btn is-secondary" onclick="executeGoalAdjustAction('${g.id}', 'PAUSE')">Pause Plan</button>
+            <button type="button" class="gh-adjust-apply-btn is-secondary" data-action="goal-adjust-action" data-id="${escapeHtml(g.id)}" data-adjust-action="PAUSE">Pause Plan</button>
           </div>
           <div class="gh-adjust-option-desc">Freezes reminders and SIP pressure during tight months — resume anytime in 1 click.</div>
         </div>
@@ -24078,7 +24325,7 @@
   async function exportActiveReportCsv() {
     try {
       const statement = getActiveReportStatementTab();
-      const url = `/api/reports/export.csv?statement=${encodeURIComponent(statement)}&month=${encodeURIComponent(currentMonth)}`;
+      const url = `/api/reports/export.csv?statement=${encodeURIComponent(statement)}&month=${encodeURIComponent(currentMonth)}&asOfDate=${encodeURIComponent(getLocalTodayISO())}`;
       const res = await fetch(url);
       if (!res.ok) {
         const parsed = await safeParseJsonResponse(res);
