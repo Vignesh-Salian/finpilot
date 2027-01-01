@@ -1,13 +1,32 @@
-import { Request, Response, Router } from 'express';
+import { Request, RequestHandler, Response, Router } from 'express';
 
 export interface CaBridgeOptions {
   caBaseUrl?: string;
   timeoutMs?: number;
+  /**
+   * Optional service-to-service token forwarded as `X-FinPilot-Internal-Token`.
+   * Defaults dynamically to `process.env.FINPILOT_INTERNAL_CFO_TOKEN`.
+   */
+  internalToken?: string;
 }
 
 const DEFAULT_CA_BASE_URL = 'http://127.0.0.1:8000';
 const DEFAULT_TIMEOUT_MS = 10_000;
 const MAX_PAISE_VALIDATION_DEPTH = 20;
+
+export function resolveCaBaseUrl(explicit?: string): string {
+  return (
+    explicit ||
+    process.env.CA_ENGINE_URL ||
+    process.env.FINPILOT_CA_BASE_URL ||
+    DEFAULT_CA_BASE_URL
+  ).replace(/\/+$/, '');
+}
+
+function resolveInternalServiceToken(explicit?: string): string {
+  if (explicit !== undefined) return explicit.trim();
+  return (process.env.FINPILOT_INTERNAL_CFO_TOKEN || '').trim();
+}
 
 /**
  * Explicit user-safe route allowlist for the Express -> Personal CA bridge.
@@ -129,20 +148,193 @@ function normalizeBridgePathname(originalUrl: string): string | null {
   return rawPath.length > 1 ? rawPath.replace(/\/+$/, '') : rawPath;
 }
 
+function renderCaOfflineHtml(): string {
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FinPilot Tax &amp; CA Engine — Temporarily Unavailable</title>
+  <script>
+    (function(){
+      try {
+        var saved = localStorage.getItem('finpilot-theme') || localStorage.getItem('finpilot_theme');
+        if (saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #F4F4F1;
+      --card: #FFFFFF;
+      --border: rgba(17, 17, 19, 0.10);
+      --ink: #111113;
+      --muted: #66676E;
+      --accent: #FF4F17;
+      --btn-bg: #111113;
+      --btn-ink: #FFFFFF;
+    }
+    [data-theme="dark"] {
+      --bg: #0A0807;
+      --card: #151210;
+      --border: rgba(255, 232, 210, 0.11);
+      --ink: #F5F2EE;
+      --muted: #A39B93;
+      --accent: #FF6B2B;
+      --btn-bg: #FAF7F4;
+      --btn-ink: #111111;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif;
+    }
+    .card {
+      width: 100%;
+      max-width: 480px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 28px 26px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.08);
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 14px;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    p {
+      margin: 0 0 22px;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--ink);
+    }
+    .btn-primary {
+      background: var(--btn-bg);
+      color: var(--btn-ink);
+      border-color: transparent;
+    }
+  </style>
+</head>
+<body>
+  <main class="card" role="status">
+    <div class="pill"><span class="dot" aria-hidden="true"></span>FinPilot Tax &amp; CA Engine</div>
+    <h1>Tax &amp; CA Engine is temporarily unavailable</h1>
+    <p>Tax &amp; CA Engine is waking up or temporarily unavailable. Core CFO features remain active.</p>
+    <div class="actions">
+      <button type="button" class="btn btn-primary" onclick="window.location.reload()">Retry Connection</button>
+      <a class="btn" href="/?app=1">Return to FinPilot CFO</a>
+    </div>
+  </main>
+</body>
+</html>`;
+}
+
+/**
+ * Same-origin proxy handler for `GET /ca` that serves the Full CA UI from `CA_ENGINE_URL`
+ * without exposing upstream ports or hostnames, degrading cleanly to an offline fallback page.
+ */
+export function createCaUiProxyHandler(options: CaBridgeOptions = {}): RequestHandler {
+  const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+
+  return async (_req: Request, res: Response) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'no-store');
+
+    const baseUrl = resolveCaBaseUrl(options.caBaseUrl);
+    const internalToken = resolveInternalServiceToken(options.internalToken);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+
+    try {
+      const upstream = await fetch(`${baseUrl}/`, {
+        method: 'GET',
+        headers: {
+          Accept: 'text/html',
+          ...(internalToken ? { 'X-FinPilot-Internal-Token': internalToken } : {}),
+        },
+        signal: controller.signal,
+      });
+
+      const rawContentType = upstream.headers.get('content-type') || '';
+      const baseMime = rawContentType.split(';')[0].trim().toLowerCase();
+      if (!upstream.ok || baseMime !== 'text/html') {
+        res.setHeader('Content-Type', 'text/html; charset=utf-8');
+        return res.status(503).send(renderCaOfflineHtml());
+      }
+
+      const html = await upstream.text();
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      return res.status(200).send(html);
+    } catch {
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      return res.status(503).send(renderCaOfflineHtml());
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+}
+
 /**
  * Creates an Express Router that bridges allowlisted `/api/v1/ca/*` and `/api/v1/internal/ca/*`
- * routes to Nidhish's Python FastAPI Personal CA & Tax Engine (`nidhish/api/app.py`).
+ * routes to the Python FastAPI Tax & CA Engine (`CA_ENGINE_URL`).
  *
  * Guarantees:
  * - Zero duplication of statutory tax rules (Python engine remains single source of truth).
  * - Explicit user-safe route allowlist (blocks rule mutation endpoints `/propose`, `/approve`, `/rollback`).
  * - Recursive integer-paise boundary validation (400 on invalid inputs, zero CFO state mutation).
+ * - Forwards `X-FinPilot-Internal-Token` when configured on the server (never exposed to browser JS).
  * - Strict upstream Content-Type enforcement (`application/json`, or `text/event-stream` on `/copilot/stream`).
- * - Graceful 503 JSON response without leaking internal upstream URLs when Python CA is offline.
+ * - Graceful 503 JSON response without leaking internal upstream URLs when the CA service is offline.
  */
 export function createCaBridgeRouter(options: CaBridgeOptions = {}): Router {
   const router = Router();
-  const baseUrl = (options.caBaseUrl || process.env.FINPILOT_CA_BASE_URL || DEFAULT_CA_BASE_URL).replace(/\/+$/, '');
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
 
   router.all(/.*/, async (req: Request, res: Response) => {
@@ -178,7 +370,9 @@ export function createCaBridgeRouter(options: CaBridgeOptions = {}): Router {
       }
     }
 
-    // 3. Forward to Personal CA FastAPI service preserving exact original path + query string
+    // 3. Forward to Tax & CA FastAPI service preserving exact original path + query string
+    const baseUrl = resolveCaBaseUrl(options.caBaseUrl);
+    const internalToken = resolveInternalServiceToken(options.internalToken);
     const targetUrl = `${baseUrl}${req.originalUrl}`;
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -190,6 +384,7 @@ export function createCaBridgeRouter(options: CaBridgeOptions = {}): Router {
         headers: {
           Accept: isStreamRoute ? 'text/event-stream, application/json' : 'application/json',
           ...(method === 'POST' ? { 'Content-Type': 'application/json' } : {}),
+          ...(internalToken ? { 'X-FinPilot-Internal-Token': internalToken } : {}),
         },
         signal: controller.signal,
       };
@@ -215,24 +410,24 @@ export function createCaBridgeRouter(options: CaBridgeOptions = {}): Router {
           return res.status(upstream.status).json(parsedJson);
         } catch {
           return res.status(502).json({
-            error: 'Personal CA & Tax Engine returned malformed JSON.',
+            error: 'Tax & CA Engine returned malformed JSON.',
             code: 'CA_ENGINE_INVALID_RESPONSE',
           });
         }
       }
 
       return res.status(502).json({
-        error: 'Personal CA & Tax Engine returned an unsupported content type.',
+        error: 'Tax & CA Engine returned an unsupported content type.',
         code: 'CA_ENGINE_INVALID_CONTENT_TYPE',
       });
     } catch (err: any) {
       const isTimeout = err?.name === 'AbortError';
       return res.status(503).json({
         error: isTimeout
-          ? 'Personal CA & Tax Engine timed out while processing the request.'
-          : 'Personal CA & Tax Engine is currently offline.',
+          ? 'Tax & CA Engine timed out while processing the request.'
+          : 'Tax & CA Engine is waking up or temporarily unavailable.',
         code: 'CA_ENGINE_UNAVAILABLE',
-        hint: 'Start the Personal CA service with: python -m nidhish.run_server',
+        hint: 'Core CFO features remain active. Please retry shortly.',
       });
     } finally {
       clearTimeout(timer);

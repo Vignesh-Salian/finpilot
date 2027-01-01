@@ -71,7 +71,8 @@ export interface ReportsOverviewQuery {
 export interface CfoIntelligenceQuery {
   asOfDate?: string;
   month?: string;
-  userId?: string;
+  /** Verified server-side identity from authenticated context (never populated from query params). */
+  verifiedUserId?: string;
 }
 
 export interface CsvExportResult {
@@ -672,7 +673,7 @@ export class ReportingService {
     const month = this.resolveValidMonth(query?.month, refDate);
 
     const userId =
-      (query?.userId && query.userId.trim()) ||
+      (query?.verifiedUserId && query.verifiedUserId.trim()) ||
       (process.env.FINPILOT_DEV_USER_ID && process.env.FINPILOT_DEV_USER_ID.trim()) ||
       'usr_vignesh_01';
 

@@ -24,9 +24,14 @@ import { GoalHealthService } from './services/goal-health.service';
 import { ReportingService } from './services/reporting.service';
 import {
   createInternalCfoAuthMiddleware,
+  InternalAuthenticatedRequest,
   InternalCfoAuthOptions
 } from './services/internal-auth.middleware';
-import { createCaBridgeRouter, CaBridgeOptions } from './services/ca-bridge.service';
+import {
+  createCaBridgeRouter,
+  createCaUiProxyHandler,
+  CaBridgeOptions
+} from './services/ca-bridge.service';
 import {
   ALLOWED_LOGO_PROXY_MIME_TYPES,
   MAX_LOGO_PROXY_BYTES,
@@ -1090,8 +1095,12 @@ export function createApp(
     }
   });
 
-  // 12. Vignesh -> Nidhish Internal Tax Telemetry Contract (deposits interest & TDS facts)
-  app.get('/api/v1/internal/cfo/deposits-interest', (req: Request, res: Response) => {
+  // Shared internal CFO router — ALL `/api/v1/internal/cfo/*` routes protected by internalCfoAuthMiddleware
+  const internalCfoRouter = express.Router();
+  internalCfoRouter.use(internalCfoAuthMiddleware);
+
+  // 12. Internal Tax Telemetry Contract (deposits interest & TDS facts)
+  internalCfoRouter.get('/deposits-interest', (req: Request, res: Response) => {
     try {
       const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
         ? req.query.asOfDate.trim()
@@ -1230,8 +1239,8 @@ export function createApp(
     }
   });
 
-  // 14. Vignesh -> Nidhish Capital Gains Tax Telemetry Contract (FIFO trade lots & holding periods)
-  app.get('/api/v1/internal/cfo/investment-trades', (req: Request, res: Response) => {
+  // 14. Internal Capital Gains Tax Telemetry Contract (FIFO trade lots & holding periods)
+  internalCfoRouter.get('/investment-trades', (req: Request, res: Response) => {
     try {
       const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
         ? req.query.asOfDate.trim()
@@ -1374,8 +1383,8 @@ export function createApp(
     }
   });
 
-  // 16. Vignesh -> Nidhish Real Estate & Rental Tax Telemetry Contract
-  app.get('/api/v1/internal/cfo/real-estate-trades', (req: Request, res: Response) => {
+  // 16. Internal Real Estate & Rental Tax Telemetry Contract
+  internalCfoRouter.get('/real-estate-trades', (req: Request, res: Response) => {
     try {
       const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
         ? req.query.asOfDate.trim()
@@ -1536,8 +1545,8 @@ export function createApp(
     }
   });
 
-  // 16c. Vignesh -> Nidhish Loans Tax Telemetry Contract (Section 24b, 80C, 80E raw facts)
-  app.get('/api/v1/internal/cfo/loans-tax-data', (req: Request, res: Response) => {
+  // 16c. Internal Loans Tax Telemetry Contract (Section 24b, 80C, 80E raw facts)
+  internalCfoRouter.get('/loans-tax-data', (req: Request, res: Response) => {
     try {
       const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
         ? req.query.asOfDate.trim()
@@ -1595,7 +1604,24 @@ export function createApp(
     }
   });
 
+  // User-facing manual tax provision endpoint (flagged for Phase 4 user-session auth; never requires
+  // FINPILOT_INTERNAL_CFO_TOKEN in browser JS). FastAPI service push sync can use the token-protected
+  // `/api/v1/internal/cfo/tax-provision` alias below.
   app.patch('/api/net-worth/tax-provision', (req: Request, res: Response) => {
+    try {
+      const amountPaise = req.body?.accruedTaxProvisionPaise;
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+      res.json(netWorthService.setAccruedTaxProvision(amountPaise, asOfDate));
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
+  // Internal token-protected alias for FastAPI Tax & CA push sync
+  internalCfoRouter.patch('/tax-provision', (req: Request, res: Response) => {
     try {
       const amountPaise = req.body?.accruedTaxProvisionPaise;
       const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
@@ -1896,33 +1922,30 @@ export function createApp(
     }
   });
 
-  // 20. Step 14 — Personal CFO Intelligence Telemetry Contract (security-middleware seam ready)
-  app.get(
-    '/api/v1/internal/cfo/cfo-intelligence',
-    internalCfoAuthMiddleware,
-    (req: Request, res: Response) => {
-      try {
-        const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
-          ? req.query.asOfDate.trim()
-          : undefined;
-        const month = typeof req.query.month === 'string' && req.query.month.trim() !== ''
-          ? req.query.month.trim()
-          : undefined;
-        const userId = typeof req.query.userId === 'string' && req.query.userId.trim() !== ''
-          ? req.query.userId.trim()
-          : undefined;
-        res.json(reportingService.getCfoIntelligence({ asOfDate, month, userId }));
-      } catch (err: any) {
-        if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
-        res.status(500).json({ error: 'Internal server error' });
-      }
+  // 20. Step 14 — Personal CFO Intelligence Telemetry Contract (caller-supplied ?userId= ignored)
+  internalCfoRouter.get('/cfo-intelligence', (req: Request, res: Response) => {
+    try {
+      const asOfDate = typeof req.query.asOfDate === 'string' && req.query.asOfDate.trim() !== ''
+        ? req.query.asOfDate.trim()
+        : undefined;
+      const month = typeof req.query.month === 'string' && req.query.month.trim() !== ''
+        ? req.query.month.trim()
+        : undefined;
+      const verifiedUserId = (req as InternalAuthenticatedRequest).internalAuth?.verifiedUserId;
+      res.json(reportingService.getCfoIntelligence({ asOfDate, month, verifiedUserId }));
+    } catch (err: any) {
+      if (err instanceof ValidationError) return res.status(400).json({ error: err.message });
+      res.status(500).json({ error: 'Internal server error' });
     }
-  );
+  });
 
-  // Personal CA & Tax Engine Bridge (Nidhish domain — Python FastAPI on FINPILOT_CA_BASE_URL)
+  app.use('/api/v1/internal/cfo', internalCfoRouter);
+
+  // Tax & CA Engine Bridge & Same-Origin `/ca` UI Route (Python FastAPI via CA_ENGINE_URL)
   const caBridgeRouter = createCaBridgeRouter(options.caBridge);
   app.use('/api/v1/ca', caBridgeRouter);
   app.use('/api/v1/internal/ca', caBridgeRouter);
+  app.get(['/ca', '/ca/'], createCaUiProxyHandler(options.caBridge));
 
   // Health check
   app.get('/api/health', (req: Request, res: Response) => {
