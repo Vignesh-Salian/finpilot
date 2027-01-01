@@ -29,6 +29,7 @@ class CFOIntelligenceBundle:
     upcoming_payments: dict[str, Any]
     category_summary: dict[str, Any] = field(default_factory=dict)
     budget_progress: dict[str, Any] = field(default_factory=dict)
+    cfo_intelligence: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -285,6 +286,39 @@ def build_demo_bundle(base_url: str, as_of_date: Optional[str] = None) -> CFOInt
     )
 
 
+def _map_cfo_intelligence_to_legacy_views(
+    intel: dict[str, Any],
+) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any]]:
+    """Map Contract 5 `cfo-intelligence` payload to existing bundle views."""
+    bs = intel.get("balance_sheet") if isinstance(intel.get("balance_sheet"), dict) else {}
+    cf = intel.get("cash_flow") if isinstance(intel.get("cash_flow"), dict) else {}
+    obligations = intel.get("upcoming_obligations_30d")
+    payments = obligations if isinstance(obligations, list) else []
+
+    net_worth = {
+        "netWorthPaise": bs.get("net_worth_paise", 0),
+        "totalAssetsPaise": bs.get("total_assets_paise", 0),
+        "liabilitiesPaise": bs.get("total_liabilities_paise", 0),
+        "liquidBalancePaise": bs.get("liquid_cash_paise", 0),
+        "accruedTaxProvisionPaise": bs.get("accrued_tax_provision_paise", 0),
+        "totalObligationsPaise": bs.get("total_obligations_paise", 0),
+    }
+    cash_flow = {
+        "grossIncomePaise": cf.get("monthly_gross_income_paise", 0),
+        "totalExpensesPaise": cf.get("monthly_living_expenses_paise", 0),
+        "netCashFlowPaise": cf.get("monthly_free_cash_flow_paise", 0),
+        "monthlyDebtEmisPaise": cf.get("monthly_debt_emis_paise", 0),
+        "monthlySubscriptionsPaise": cf.get("monthly_subscriptions_paise", 0),
+    }
+    upcoming_payments = {"payments": payments}
+    subs_fallback = {
+        "summary": {
+            "totalMonthlyCommitmentPaise": int(cf.get("monthly_subscriptions_paise", 0)),
+        }
+    }
+    return net_worth, cash_flow, upcoming_payments, subs_fallback
+
+
 class VigneshCFOClient:
     """HTTP client connecting Nidhish's CA engine to Vignesh's Express CFO server."""
 
@@ -293,19 +327,42 @@ class VigneshCFOClient:
         base_url: Optional[str] = None,
         timeout: float = 3.0,
         transport: Optional[httpx.BaseTransport] = None,
+        internal_token: Optional[str] = None,
     ) -> None:
         self.base_url = (base_url or os.getenv("FINPILOT_CFO_BASE_URL", "http://localhost:3000")).rstrip("/")
         self.timeout = timeout
         self._transport = transport
+        raw_token = internal_token if internal_token is not None else os.getenv("FINPILOT_INTERNAL_CFO_TOKEN", "")
+        self.internal_token = raw_token.strip()
 
     def _client(self) -> httpx.Client:
-        return httpx.Client(base_url=self.base_url, timeout=self.timeout, transport=self._transport)
+        headers: dict[str, str] = {}
+        if self.internal_token:
+            headers["X-FinPilot-Internal-Token"] = self.internal_token
+        return httpx.Client(
+            base_url=self.base_url,
+            timeout=self.timeout,
+            transport=self._transport,
+            headers=headers or None,
+        )
 
     def _get_json(self, client: httpx.Client, path: str, params: Optional[dict[str, str]] = None) -> dict[str, Any]:
         resp = client.get(path, params=params)
         resp.raise_for_status()
         data = resp.json()
         return data if isinstance(data, dict) else {"items": data}
+
+    def _get_optional_json(
+        self,
+        client: httpx.Client,
+        path: str,
+        default: dict[str, Any],
+        params: Optional[dict[str, str]] = None,
+    ) -> dict[str, Any]:
+        try:
+            return self._get_json(client, path, params)
+        except Exception:
+            return default
 
     def fetch_intelligence_bundle(
         self,
@@ -319,33 +376,67 @@ class VigneshCFOClient:
                 probe = client.get("/api/health", timeout=0.4)
                 probe.raise_for_status()
                 month_str = (as_of_date or datetime.now(timezone.utc).strftime("%Y-%m-%d"))[:7]
-                try:
-                    cat_sum = self._get_json(client, "/api/category-summary")
-                except Exception:
-                    cat_sum = {}
-                try:
-                    bud_prog = self._get_json(client, "/api/budgets", {"month": month_str, "progress": "true"})
-                except Exception:
-                    bud_prog = {"items": []}
+
+                intel_params: dict[str, str] = {"month": month_str}
+                if as_of_date:
+                    intel_params["asOfDate"] = as_of_date
+
+                cfo_intel: dict[str, Any] = {}
+                intel_resp = client.get("/api/v1/internal/cfo/cfo-intelligence", params=intel_params)
+                if intel_resp.status_code in (401, 403, 503):
+                    intel_resp.raise_for_status()
+                if intel_resp.status_code == 200:
+                    intel_json = intel_resp.json()
+                    if isinstance(intel_json, dict) and "balance_sheet" in intel_json:
+                        cfo_intel = intel_json
+                elif intel_resp.status_code != 404:
+                    intel_resp.raise_for_status()
+
+                if cfo_intel:
+                    net_worth, cash_flow, upcoming_payments, subs_fallback = _map_cfo_intelligence_to_legacy_views(cfo_intel)
+                else:
+                    net_worth = self._get_json(client, "/api/net-worth", params)
+                    cash_flow = self._get_json(client, "/api/cash-flow", params)
+                    upcoming_payments = self._get_json(client, "/api/upcoming-payments", params)
+                    subs_fallback = {}
+
+                deposits_telemetry = self._get_json(client, "/api/v1/internal/cfo/deposits-interest", params)
+                investments_telemetry = self._get_json(client, "/api/v1/internal/cfo/investment-trades", params)
+                real_estate_telemetry = self._get_json(client, "/api/v1/internal/cfo/real-estate-trades", params)
+                loans_telemetry = self._get_json(client, "/api/v1/internal/cfo/loans-tax-data", params)
+
+                cat_sum = self._get_optional_json(client, "/api/category-summary", {})
+                bud_prog = self._get_optional_json(
+                    client,
+                    "/api/budgets",
+                    {"items": []},
+                    {"month": month_str, "progress": "true"},
+                )
+                loans_overview = self._get_optional_json(client, "/api/loans", {}, params)
+                deposits_overview = self._get_optional_json(client, "/api/deposits", {}, params)
+                portfolio_overview = self._get_optional_json(client, "/api/investments/portfolio", {}, params)
+                properties_overview = self._get_optional_json(client, "/api/properties", {}, params)
+                subscriptions = self._get_optional_json(client, "/api/subscriptions", subs_fallback)
 
                 return CFOIntelligenceBundle(
                     source="live_cfo",
                     base_url=self.base_url,
                     as_of_date=as_of_date,
-                    deposits_telemetry=self._get_json(client, "/api/v1/internal/cfo/deposits-interest", params),
-                    investments_telemetry=self._get_json(client, "/api/v1/internal/cfo/investment-trades", params),
-                    real_estate_telemetry=self._get_json(client, "/api/v1/internal/cfo/real-estate-trades", params),
-                    loans_telemetry=self._get_json(client, "/api/v1/internal/cfo/loans-tax-data", params),
-                    net_worth=self._get_json(client, "/api/net-worth", params),
-                    cash_flow=self._get_json(client, "/api/cash-flow", params),
-                    loans_overview=self._get_json(client, "/api/loans", params),
-                    deposits_overview=self._get_json(client, "/api/deposits", params),
-                    portfolio_overview=self._get_json(client, "/api/investments/portfolio", params),
-                    properties_overview=self._get_json(client, "/api/properties", params),
-                    subscriptions=self._get_json(client, "/api/subscriptions"),
-                    upcoming_payments=self._get_json(client, "/api/upcoming-payments", params),
+                    deposits_telemetry=deposits_telemetry,
+                    investments_telemetry=investments_telemetry,
+                    real_estate_telemetry=real_estate_telemetry,
+                    loans_telemetry=loans_telemetry,
+                    net_worth=net_worth,
+                    cash_flow=cash_flow,
+                    loans_overview=loans_overview,
+                    deposits_overview=deposits_overview,
+                    portfolio_overview=portfolio_overview,
+                    properties_overview=properties_overview,
+                    subscriptions=subscriptions,
+                    upcoming_payments=upcoming_payments,
                     category_summary=cat_sum,
                     budget_progress=bud_prog,
+                    cfo_intelligence=cfo_intel,
                 )
         except Exception:
             if allow_demo_fallback:

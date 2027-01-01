@@ -438,7 +438,7 @@ class PersonalCACopilot:
         elif _has_keyword(
             q_low,
             exact_words=("portfolio",),
-            substrings=("net worth", "balance sheet", "assets", "liabilities"),
+            substrings=("net worth", "balance sheet", "assets", "liabilities", "all my money", "my money"),
         ) or (
             _has_keyword(q_low, exact_words=("own", "owe"))
             and not _has_keyword(q_low, exact_words=("tax", "taxes", "tds", "234b", "234c"), substrings=("advance tax",))
