@@ -12575,10 +12575,10 @@
             </svg>
             <span class="colophon-builder">FinPilot</span>
             <span class="colophon-muted" aria-hidden="true">—</span>
-            <span class="colophon-muted">Wealth &amp; Cash Flow</span>
+            <span class="colophon-muted">Personal CFO</span>
             <span class="colophon-builder">Vignesh N Salian</span>
             <span class="colophon-muted" aria-hidden="true">·</span>
-            <span class="colophon-muted">Tax Planning &amp; AI</span>
+            <span class="colophon-muted">Personal CA &amp; Tax Engine</span>
             <span class="colophon-builder">Nidhish</span>
           </div>
           <div class="colophon-right">
@@ -13990,7 +13990,7 @@
         </div>
       </div>
 
-      <p class="fp-disclaimer">FinPilot AI (Personal CA Bot) provides educational explanations and deterministic estimates for discussion with a licensed Chartered Accountant.</p>
+      <p class="fp-disclaimer">FinPilot AI (Personal CA Bot) provides educational explanations and deterministic estimates for discussion with a licensed Chartered Accountant. <a href="/ca" target="_blank" rel="noopener" class="fp-link-btn" id="fp-ai-advanced-console-link">Local Ollama / MCP Console ↗</a></p>
     </section>
 
     <!-- 12. Dedicated Full Settings Page -->
@@ -14106,6 +14106,15 @@
                 <span class="fp-pill is-live">Zero-PII Active</span>
               </div>
               <div class="fp-list-item-body">PAN, Aadhaar, account numbers, and personal names are scrubbed before any prompt reaches an AI model.</div>
+            </div>
+            <div class="fp-settings-row" style="margin-top:8px;padding-top:14px;border-top:1px solid var(--border-subtle);">
+              <div class="fp-settings-meta">
+                <div class="fp-settings-label">Advanced AI &amp; Diagnostics Console</div>
+                <div class="fp-settings-desc">Configure local Ollama / LM Studio, MCP Server, or inspect the full Zero-PII Dossier.</div>
+              </div>
+              <div class="fp-settings-control">
+                <a href="/ca" target="_blank" rel="noopener" class="fp-btn fp-btn-secondary" id="fp-settings-ca-console-link">Open Advanced Console ↗</a>
+              </div>
             </div>
           </div>
         </div>
@@ -15824,6 +15833,7 @@
     }
   }
   let showCardBalances = loadPrivacySessionState();
+  window.getShowCardBalances = () => showCardBalances;
   let lastCashFlowSummary = null;
   let selectedAccountId = null;
   let activeAccountDetailId = null;
@@ -15882,6 +15892,7 @@
     role: 'USER',
     email: null
   };
+  window.getFinPilotCurrentUser = () => currentUser;
 
   function getTimeOfDayGreeting(dateObj = new Date()) {
     const hour = dateObj.getHours();
@@ -15941,6 +15952,9 @@
       displayName: trimmed || null
     };
     updatePersonalGreeting();
+    if (window.FinPilotUnified && typeof window.FinPilotUnified.syncSettings === 'function') {
+      window.FinPilotUnified.syncSettings();
+    }
   }
 
   async function loadCurrentUser() {
@@ -15970,6 +15984,9 @@
 
     currentUser = profile;
     updatePersonalGreeting();
+    if (window.FinPilotUnified && typeof window.FinPilotUnified.syncSettings === 'function') {
+      window.FinPilotUnified.syncSettings();
+    }
   }
 
   function initProfileGreeting() {
@@ -17300,6 +17317,9 @@
       btn.setAttribute('aria-label', title);
       btn.innerHTML = iconAndLabel;
     });
+    if (window.FinPilotUnified && typeof window.FinPilotUnified.onPrivacyChange === 'function') {
+      window.FinPilotUnified.onPrivacyChange(showCardBalances);
+    }
   }
 
   function toggleCardBalances() {
@@ -26766,6 +26786,9 @@
       }
       updateCardBalancesToggleUI();
       loadDashboardData();
+      if (window.FinPilotUnified && typeof window.FinPilotUnified.onWorkspaceUnlocked === 'function') {
+        window.FinPilotUnified.onWorkspaceUnlocked();
+      }
     };
 
     const instant = !!options.instant || prefersReducedMotion();
@@ -27819,6 +27842,20 @@
     }
   }
 
+  async function refreshUnifiedNetWorth() {
+    try {
+      const nwRes = await fetch('/api/net-worth');
+      const parsedNw = await safeParseJsonResponse(nwRes);
+      if (parsedNw.ok && parsedNw.data) {
+        unifiedNetWorthReport = parsedNw.data;
+        renderUnifiedNetWorth();
+      }
+    } catch {
+      // Non-fatal: Net Worth card retains its previous state if refresh fails
+    }
+  }
+  window.refreshUnifiedNetWorth = refreshUnifiedNetWorth;
+
   async function syncCaTaxProvisionToNetWorth() {
     const fy = encodeURIComponent(getCaSelectedFy());
     const btn = document.getElementById('ca-sync-provision-btn');
@@ -27832,12 +27869,7 @@
       }
       caTaxSummaryData = parsed.data;
       renderTaxCaSection();
-      const nwRes = await fetch('/api/net-worth');
-      const parsedNw = await safeParseJsonResponse(nwRes);
-      if (parsedNw.ok && parsedNw.data) {
-        unifiedNetWorthReport = parsedNw.data;
-        renderUnifiedNetWorth();
-      }
+      await refreshUnifiedNetWorth();
       showToast('Synced accrued tax provision to Unified Net Worth.');
     } catch (err) {
       showToast('Failed to sync tax provision.', true);

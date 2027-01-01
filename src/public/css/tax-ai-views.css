@@ -62,7 +62,9 @@ body[data-active-view] .main-workspace-inner > * {
 }
 
 /* Dashboard view keeps the core overview + compact Tax Overview card */
-body[data-active-view="dashboard"] .main-workspace-inner > header.dashboard-header,
+body[data-active-view="dashboard"] .main-workspace-inner > header.dashboard-header {
+  display: flex !important;
+}
 body[data-active-view="dashboard"] .main-workspace-inner > .summary-grid,
 body[data-active-view="dashboard"] .main-workspace-inner > .quick-actions-row,
 body[data-active-view="dashboard"] .main-workspace-inner > .accounts-section,
@@ -96,8 +98,8 @@ body[data-active-view="investments"] .main-workspace-inner > .investments-sectio
 body[data-active-view="property"] .main-workspace-inner > .property-section { display: block !important; margin-top: 4px; }
 body[data-active-view="loans"] .main-workspace-inner > .loans-section { display: block !important; margin-top: 4px; }
 body[data-active-view="net-worth"] .main-workspace-inner > .net-worth-section { display: block !important; margin-top: 4px; }
-body[data-active-view="goals-health"] .main-workspace-inner > .goals-health-section { display: block !important; margin-top: 4px; }
-body[data-active-view="reports"] .main-workspace-inner > .reports-section { display: block !important; margin-top: 4px; }
+body[data-active-view="goals-health"] .main-workspace-inner > .goals-health-section { display: flex !important; margin-top: 4px; }
+body[data-active-view="reports"] .main-workspace-inner > .reports-section { display: flex !important; margin-top: 4px; }
 
 /* Native Unified Tax & AI Views */
 body[data-active-view="tax-planner"] .main-workspace-inner > #fp-view-tax-planner,
@@ -772,87 +774,9 @@ body[data-active-view="settings"] .main-workspace-inner > #fp-view-settings {
   outline: none;
 }
 
-/* --- Financial Reports Focused View (Editorial Breathing Room) --- */
-body[data-active-view="reports"] .reports-section {
-  display: flex !important;
-  flex-direction: column;
-  gap: 22px;
-  background: transparent;
-  border: none;
-  box-shadow: none;
-  padding: 4px 0 36px;
-}
-body[data-active-view="reports"] .reports-section .rep-header-row {
-  flex-direction: column;
-  align-items: stretch;
-  gap: 16px;
-  margin-bottom: 0;
-}
-body[data-active-view="reports"] .reports-section .rep-title-group {
-  gap: 12px;
-}
-body[data-active-view="reports"] .reports-section .rep-title-group .card-title {
-  font-size: 24px;
-  font-weight: 700;
-  letter-spacing: -0.025em;
-}
-body[data-active-view="reports"] .reports-section .rep-controls-row {
-  justify-content: space-between;
-  gap: 12px 16px;
-  padding: 12px 16px;
-  border-radius: 14px;
-  border: 1px solid var(--border);
-  background: var(--card-gradient);
-  box-shadow: var(--card-shadow);
-}
-body[data-active-view="reports"] .reports-section .rep-seg-btn {
-  padding: 7px 14px;
-  font-size: 12.5px;
-}
-body[data-active-view="reports"] .reports-section .rep-export-btn {
-  padding: 8px 14px;
-}
-body[data-active-view="reports"] .reports-section #rep-content-slot {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-}
-body[data-active-view="reports"] .reports-section .rep-kpi-grid {
-  gap: 16px;
-}
-body[data-active-view="reports"] .reports-section .rep-kpi-card {
-  padding: 20px 22px;
-  min-height: 118px;
-  border-radius: 16px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-}
-body[data-active-view="reports"] .reports-section .rep-kpi-val {
-  font-size: 24px;
-  margin: 10px 0 6px;
-}
-body[data-active-view="reports"] .reports-section .rep-detail-grid {
-  gap: 18px;
-}
-body[data-active-view="reports"] .reports-section .rep-panel {
-  padding: 22px 24px;
-  border-radius: 16px;
-}
-body[data-active-view="reports"] .reports-section .rep-panel-head {
-  margin-bottom: 16px;
-  padding-bottom: 12px;
-}
-body[data-active-view="reports"] .reports-section .rep-row {
-  padding: 12px 4px;
-}
-body[data-active-view="reports"] .reports-section .rep-empty {
-  padding: 42px 20px;
-}
-body[data-active-view="reports"] .reports-section .sub-derived-note {
-  margin-top: 8px;
-  padding-top: 16px;
-}
+/* --- Financial Reports Focused View ---
+   Heavy desktop/mobile restyling intentionally deferred pending review so
+   existing 360-390px 2-row header and 2x2 mobile KPI grid remain untouched. */
 
 /* --- Dedicated Full Settings Page --- */
 .fp-settings-stack {
@@ -967,13 +891,34 @@ body[data-active-view="reports"] .reports-section .sub-derived-note {
 @media (max-width: 1100px) {
   .fp-input-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
-@media (max-width: 960px) {
-  body[data-active-view="reports"] .reports-section .rep-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  body[data-active-view="reports"] .reports-section .rep-detail-grid { grid-template-columns: 1fr; }
-}
 @media (max-width: 900px) {
-  .fp-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fp-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .fp-grid-2 { grid-template-columns: 1fr; }
+  #header-ask-ai-btn {
+    min-height: 44px;
+    min-width: 44px;
+    justify-content: center;
+  }
+  .fp-btn,
+  .fp-select,
+  .fp-chip,
+  .fp-link-btn,
+  .fp-field input,
+  .fp-field select,
+  .fp-chat-composer input,
+  .fp-settings-input,
+  .fp-theme-option {
+    min-height: 44px;
+  }
+}
+@media (max-width: 768px) {
+  .fp-field input,
+  .fp-field select,
+  .fp-select,
+  .fp-chat-composer input,
+  .fp-settings-input {
+    font-size: 16px;
+  }
 }
 @media (max-width: 680px) {
   .fp-settings-row { flex-direction: column; align-items: flex-start; gap: 10px; }
@@ -984,10 +929,11 @@ body[data-active-view="reports"] .reports-section .sub-derived-note {
   .fp-input-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .fp-form-grid { grid-template-columns: 1fr; }
   .header-ask-ai-btn span { display: none; }
-  body[data-active-view="reports"] .reports-section .rep-kpi-grid { grid-template-columns: 1fr; }
 }
 @media (max-width: 480px) {
-  .fp-kpi-grid { grid-template-columns: 1fr; }
+  .fp-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .fp-kpi { min-width: 0; padding: 12px 13px; }
+  .fp-kpi-value { font-size: clamp(16px, 4.2vw, 22px); overflow-wrap: anywhere; }
   .fp-input-row { grid-template-columns: 1fr; }
   .fp-card { padding: 14px 16px; }
   .fp-chat-shell { min-height: 440px; max-height: calc(100vh - 160px); }

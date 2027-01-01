@@ -34,11 +34,14 @@
   const MAX_PDF_BYTES = 5 * 1024 * 1024;
 
   let chatHistory = [];
+  let chatWidgetBindings = [];
   let lastTaxData = null;
   let lastAlerts = [];
   let lastSchedule = null;
   let lastRulesStatus = null;
   let lastSavingsPlan = null;
+  let balancesVisible =
+    typeof window.getShowCardBalances === 'function' ? Boolean(window.getShowCardBalances()) : false;
   let backendAiState = { provider: 'deterministic', active: false, model: '' };
 
   function escapeHtml(val) {
@@ -51,7 +54,19 @@
   }
 
   function isMasked() {
-    return typeof window.showCardBalances === 'boolean' ? !window.showCardBalances : false;
+    if (typeof window.getShowCardBalances === 'function') {
+      balancesVisible = Boolean(window.getShowCardBalances());
+    }
+    return !balancesVisible;
+  }
+
+  function maskMoneyText(text) {
+    const raw = String(text ?? '');
+    if (!isMasked()) return raw;
+    return raw.replace(
+      /[+-]?\s*₹\s*[\d,]+(?:\.\d+)?(?:\s*(?:Cr|L|K|Lakh|Lakhs|Crore|Crores))?/gi,
+      '₹ ••••••'
+    );
   }
 
   function formatInr(paise, allowMask = true) {
@@ -129,6 +144,7 @@
   }
 
   async function refreshAiHealth() {
+    if (document.body.classList.contains('portal-locked')) return;
     try {
       const h = await fetchJson('/api/v1/ca/health');
       backendAiState = {
@@ -185,8 +201,15 @@
     document.body.classList.remove('tax-ca-isolated');
 
     document.querySelectorAll('.sidebar .nav-item').forEach((el) => el.classList.remove('active'));
-    const navEl = document.getElementById(explicitNavId || meta.navId);
+    const resolvedNavId = explicitNavId || meta.navId;
+    const navEl = document.getElementById(resolvedNavId);
     if (navEl) navEl.classList.add('active');
+    if (typeof window.syncMobileBottomNavActive === 'function') {
+      window.syncMobileBottomNavActive(resolvedNavId);
+    }
+    if (typeof window.setMobileSidebarOpen === 'function') {
+      window.setMobileSidebarOpen(false);
+    }
 
     const askBtn = document.getElementById('header-ask-ai-btn');
     if (askBtn) askBtn.classList.toggle('is-active', resolvedView === 'assistant');
@@ -414,8 +437,8 @@
           !synced
         );
       }
-      if (syncToCfo && typeof window.loadUnifiedNetWorth === 'function') {
-        window.loadUnifiedNetWorth();
+      if (syncToCfo && typeof window.refreshUnifiedNetWorth === 'function') {
+        window.refreshUnifiedNetWorth();
       }
     } catch (err) {
       showError('fp-tp-error', err.message || 'Tax engine is temporarily unavailable.');
@@ -696,7 +719,7 @@
             ${w.items
               .map(
                 (it) =>
-                  `<div class="fp-widget-metric"><div class="fp-widget-metric-label">${escapeHtml(it.label)}</div><div class="fp-widget-metric-val">${escapeHtml(it.value)}</div></div>`
+                  `<div class="fp-widget-metric"><div class="fp-widget-metric-label">${escapeHtml(it.label)}</div><div class="fp-widget-metric-val">${escapeHtml(maskMoneyText(it.value))}</div></div>`
               )
               .join('')}
           </div>
@@ -712,7 +735,7 @@
             .map(
               (b) => `
             <div class="fp-bar-row">
-              <div class="fp-bar-head"><span>${escapeHtml(b.label)}</span><strong>${escapeHtml(b.display)}</strong></div>
+              <div class="fp-bar-head"><span>${escapeHtml(b.label)}</span><strong>${escapeHtml(maskMoneyText(b.display))}</strong></div>
               <div class="fp-bar-track"><div class="fp-bar-fill ${b.is_optimal ? '' : 'is-muted'}" style="width:${Math.round((Number(b.value_paise || 0) / maxVal) * 100)}%"></div></div>
             </div>`
             )
@@ -728,7 +751,7 @@
             ${w.items
               .map(
                 (it) =>
-                  `<div class="fp-list-item"><div class="fp-list-item-head"><span>${escapeHtml(it.title)}</span><span class="fp-badge ${escapeHtml(it.priority)}">${escapeHtml(it.annual_savings)}/yr</span></div><div class="fp-list-item-body">${escapeHtml(humanize(it.pillar))}</div></div>`
+                  `<div class="fp-list-item"><div class="fp-list-item-head"><span>${escapeHtml(it.title)}</span><span class="fp-badge ${escapeHtml(it.priority)}">${escapeHtml(maskMoneyText(it.annual_savings))}/yr</span></div><div class="fp-list-item-body">${escapeHtml(humanize(it.pillar))}</div></div>`
               )
               .join('')}
           </div>
@@ -736,6 +759,18 @@
       `;
     }
     return '';
+  }
+
+  function renderWidgetsMarkup(widgets) {
+    return (Array.isArray(widgets) ? widgets : []).map(renderWidget).join('');
+  }
+
+  function rerenderChatWidgets() {
+    chatWidgetBindings.forEach((entry) => {
+      if (entry && entry.el && entry.el.isConnected) {
+        entry.el.innerHTML = renderWidgetsMarkup(entry.widgets);
+      }
+    });
   }
 
   function appendChatMessage(role, text, meta) {
@@ -788,7 +823,7 @@
       if (pending) {
         const srcLabel = data.data_source === 'live_cfo' ? 'Live Data' : 'Sample Data';
         const metaText = `${srcLabel} · ${data.provider_used || 'deterministic'} · ${data.pii_redactions || 0} PII scrubbed`;
-        const widgetsHtml = (data.widgets || []).map(renderWidget).join('');
+        const widgets = Array.isArray(data.widgets) ? data.widgets : [];
         const previewId = 'fp-prompt-' + Date.now() + '-' + Math.floor(Math.random() * 9999);
         const promptPreview = data.scrubbed_prompt_sent
           ? `<pre class="fp-prompt-preview" id="${escapeHtml(previewId)}">${escapeHtml(data.scrubbed_prompt_sent)}</pre>`
@@ -796,7 +831,7 @@
         pending.innerHTML = `
           <div class="fp-msg-meta">${escapeHtml(metaText)}</div>
           <div class="fp-msg-bubble">${escapeHtml(data.answer || '')}</div>
-          ${widgetsHtml}
+          <div class="fp-msg-widgets"></div>
           <div class="fp-msg-actions">
             <button type="button" class="fp-link-btn" data-fp-action="copy-text" data-copy-text="${escapeHtml(data.answer || '')}">Copy</button>
             ${data.scrubbed_prompt_sent ? `<button type="button" class="fp-link-btn" data-fp-action="toggle-prompt" data-target-id="${escapeHtml(previewId)}">Inspect Zero-PII prompt</button>` : ''}
@@ -804,6 +839,11 @@
           </div>
           ${promptPreview}
         `;
+        const widgetsEl = pending.querySelector('.fp-msg-widgets');
+        if (widgetsEl && widgets.length > 0) {
+          widgetsEl.innerHTML = renderWidgetsMarkup(widgets);
+          chatWidgetBindings.push({ el: widgetsEl, widgets });
+        }
       }
       const feed = document.getElementById('fp-chat-feed');
       if (feed) feed.scrollTop = feed.scrollHeight;
@@ -819,6 +859,7 @@
 
   function resetChat() {
     chatHistory = [];
+    chatWidgetBindings = [];
     const feed = document.getElementById('fp-chat-feed');
     if (feed) {
       feed.querySelectorAll('.fp-msg').forEach((el) => el.remove());
@@ -828,10 +869,47 @@
   }
 
   // --- Dedicated Settings Page ---
+  function applySavedTaxDefaults() {
+    try {
+      const savedFy = localStorage.getItem(DEFAULT_FY_KEY);
+      if (savedFy) {
+        const settingsFy = document.getElementById('fp-settings-default-fy');
+        const tpFy = document.getElementById('fp-tp-fy');
+        const caFy = document.getElementById('ca-fy-select');
+        if (settingsFy) settingsFy.value = savedFy;
+        if (tpFy) tpFy.value = savedFy;
+        if (caFy) caFy.value = savedFy;
+      }
+      const savedSal = localStorage.getItem(DEFAULT_SALARIED_KEY);
+      if (savedSal !== null) {
+        const isSalaried = savedSal === 'true';
+        const settingsSal = document.getElementById('fp-settings-salaried');
+        const caSal = document.getElementById('ca-is-salaried');
+        if (settingsSal) settingsSal.checked = isSalaried;
+        if (caSal) caSal.checked = isSalaried;
+      }
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
   function syncSettingsPageUI() {
     const nameInput = document.getElementById('fp-settings-display-name');
-    if (nameInput && window.currentUser && typeof window.currentUser.displayName === 'string') {
-      nameInput.value = window.currentUser.displayName;
+    const userObj =
+      typeof window.getFinPilotCurrentUser === 'function'
+        ? window.getFinPilotCurrentUser()
+        : window.currentUser;
+    if (nameInput) {
+      let resolvedName =
+        userObj && typeof userObj.displayName === 'string' ? userObj.displayName : '';
+      if (!resolvedName) {
+        try {
+          resolvedName = (localStorage.getItem('finpilot-display-name') || '').trim();
+        } catch {
+          // Ignore storage errors
+        }
+      }
+      if (resolvedName) nameInput.value = resolvedName;
     }
     const theme = document.documentElement.getAttribute('data-theme') || 'light';
     const darkOpt = document.getElementById('fp-theme-opt-dark');
@@ -977,8 +1055,11 @@
       document.body.dataset.activeView = 'dashboard';
     }
     bindEvents();
+    applySavedTaxDefaults();
     syncSettingsPageUI();
-    refreshAiHealth();
+    if (!document.body.classList.contains('portal-locked')) {
+      refreshAiHealth();
+    }
 
     const hashView = (window.location.hash || '').replace(/^#/, '');
     if (hashView && VIEW_LABELS[hashView]) {
@@ -989,9 +1070,24 @@
   window.openUnifiedView = openUnifiedView;
   window.FinPilotUnified = {
     openView: openUnifiedView,
-    onPrivacyChange: () => {
+    syncSettings: syncSettingsPageUI,
+    onPrivacyChange: (visible) => {
+      if (typeof visible === 'boolean') {
+        balancesVisible = visible;
+      } else if (typeof window.getShowCardBalances === 'function') {
+        balancesVisible = Boolean(window.getShowCardBalances());
+      }
       if (lastTaxData) renderTaxPlanner();
+      rerenderChatWidgets();
       syncSettingsPageUI();
+    },
+    onWorkspaceUnlocked: () => {
+      if (typeof window.getShowCardBalances === 'function') {
+        balancesVisible = Boolean(window.getShowCardBalances());
+      }
+      applySavedTaxDefaults();
+      syncSettingsPageUI();
+      refreshAiHealth();
     },
     refreshAiHealth,
   };
