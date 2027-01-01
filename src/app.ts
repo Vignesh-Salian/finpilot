@@ -95,6 +95,7 @@ export function createApp(
     next();
   });
 
+  app.use('/api/v1/ca/ingestion', express.json({ limit: '8mb' }));
   app.use(express.json({ limit: '256kb' }));
   app.use(express.static(path.join(__dirname, 'public')));
 

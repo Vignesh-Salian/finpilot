@@ -1,0 +1,1004 @@
+/* ==========================================================================
+   FinPilot Unified Views Controller (Tax Planner, Capital Gains, Documents,
+   Tax Rules, FinPilot AI — Personal CA Bot).
+   - Zero hardcoded localhost ports (all relative /api/v1/... calls).
+   - Zero interpolated inline event handlers (data-* delegation only).
+   - Strict HTML escaping on all dynamic strings.
+   ========================================================================== */
+(function () {
+  'use strict';
+
+  const VIEW_LABELS = {
+    dashboard: { navId: 'nav-dashboard', label: 'Dashboard' },
+    transactions: { navId: 'nav-transactions', label: 'Transactions' },
+    budgets: { navId: 'nav-budgets', label: 'Budgets' },
+    subscriptions: { navId: 'nav-subscriptions', label: 'Subscriptions' },
+    deposits: { navId: 'nav-deposits', label: 'Deposits (FD/RD)' },
+    investments: { navId: 'nav-investments', label: 'Investments' },
+    property: { navId: 'nav-property', label: 'Real Estate & Plots' },
+    loans: { navId: 'nav-loans', label: 'Loans & EMI' },
+    'net-worth': { navId: 'nav-net-worth', label: 'Net Worth' },
+    'goals-health': { navId: 'nav-goals-health', label: 'Goals & Health' },
+    'tax-planner': { navId: 'nav-tax-planner', label: 'Tax Planner' },
+    'capital-gains': { navId: 'nav-capital-gains', label: 'Capital Gains' },
+    documents: { navId: 'nav-documents', label: 'Documents & Import' },
+    'tax-rules': { navId: 'nav-tax-rules', label: 'Tax Rules & Audit' },
+    assistant: { navId: 'nav-assistant', label: 'FinPilot AI' },
+    reports: { navId: 'nav-reports', label: 'Reports' },
+    settings: { navId: 'nav-settings', label: 'Settings' },
+  };
+
+  const DEFAULT_FY_KEY = 'finpilot-default-fy';
+  const DEFAULT_SALARIED_KEY = 'finpilot-default-salaried';
+
+  const MAX_PDF_BYTES = 5 * 1024 * 1024;
+
+  let chatHistory = [];
+  let lastTaxData = null;
+  let lastAlerts = [];
+  let lastSchedule = null;
+  let lastRulesStatus = null;
+  let lastSavingsPlan = null;
+  let backendAiState = { provider: 'deterministic', active: false, model: '' };
+
+  function escapeHtml(val) {
+    return String(val ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function isMasked() {
+    return typeof window.showCardBalances === 'boolean' ? !window.showCardBalances : false;
+  }
+
+  function formatInr(paise, allowMask = true) {
+    if (allowMask && isMasked()) return '₹ ••••••';
+    const num = Number(paise || 0);
+    const sign = num < 0 ? '-' : '';
+    const rupees = Math.round(Math.abs(num) / 100);
+    return sign + '₹' + rupees.toLocaleString('en-IN');
+  }
+
+  function humanize(val) {
+    return String(val || '')
+      .replace(/_/g, ' ')
+      .toLowerCase()
+      .replace(/\b\w/g, (c) => c.toUpperCase());
+  }
+
+  function rupeesInputToPaise(id) {
+    const el = document.getElementById(id);
+    if (!el) return 0;
+    const raw = String(el.value || '').replace(/[^\d]/g, '');
+    const n = Number(raw || 0);
+    return Number.isFinite(n) && n >= 0 ? Math.trunc(n) * 100 : 0;
+  }
+
+  function getSelectedFy() {
+    const sel = document.getElementById('fp-tp-fy');
+    return (sel && sel.value) || 'FY 2026-27';
+  }
+
+  function showError(bannerId, msg) {
+    const el = document.getElementById(bannerId);
+    if (!el) return;
+    el.textContent = msg || 'Unable to reach the tax service.';
+    el.classList.add('is-visible');
+  }
+
+  function clearError(bannerId) {
+    const el = document.getElementById(bannerId);
+    if (!el) return;
+    el.textContent = '';
+    el.classList.remove('is-visible');
+  }
+
+  async function fetchJson(url, init) {
+    const resp = await fetch(url, init);
+    const ct = resp.headers.get('content-type') || '';
+    const data = ct.includes('application/json') ? await resp.json() : {};
+    if (!resp.ok) {
+      const msg = data.detail || data.error || `Request failed (${resp.status})`;
+      throw new Error(msg);
+    }
+    return data;
+  }
+
+  function updateAiProviderBadge() {
+    const pill = document.getElementById('fp-ai-provider-pill');
+    const chip = document.getElementById('fp-ai-composer-chip');
+    if (backendAiState.active) {
+      const pretty =
+        backendAiState.provider.charAt(0).toUpperCase() + backendAiState.provider.slice(1);
+      if (pill) {
+        pill.textContent = `AI: ${pretty}`;
+        pill.className = 'fp-pill is-live';
+        pill.title = `${pretty} (${backendAiState.model})`;
+      }
+      if (chip) chip.textContent = `${pretty} · Zero-PII`;
+      return;
+    }
+    if (pill) {
+      pill.textContent = 'Offline Deterministic';
+      pill.className = 'fp-pill is-warn';
+    }
+    if (chip) chip.textContent = 'Deterministic · Zero-PII';
+  }
+
+  async function refreshAiHealth() {
+    try {
+      const h = await fetchJson('/api/v1/ca/health');
+      backendAiState = {
+        provider: h.llm_provider || 'deterministic',
+        active: Boolean(h.llm_active),
+        model: h.llm_model || '',
+      };
+      const enginePill = document.getElementById('fp-tp-engine-pill');
+      if (enginePill) {
+        const live = h.cfo_bridge_status === 'live_cfo';
+        enginePill.className = live ? 'fp-pill is-live' : 'fp-pill is-warn';
+        const txt = enginePill.querySelector('.fp-pill-text');
+        if (txt) txt.textContent = live ? 'Live Data Connected' : 'Sample Data Mode';
+      }
+      const dataStatus = document.getElementById('fp-settings-data-status');
+      if (dataStatus) {
+        const live = h.cfo_bridge_status === 'live_cfo';
+        dataStatus.className = live ? 'fp-pill is-live' : 'fp-pill is-warn';
+        dataStatus.textContent = live ? 'Live Data Connected' : 'Sample Data Mode';
+      }
+    } catch {
+      const enginePill = document.getElementById('fp-tp-engine-pill');
+      if (enginePill) {
+        enginePill.className = 'fp-pill is-warn';
+        const txt = enginePill.querySelector('.fp-pill-text');
+        if (txt) txt.textContent = 'Tax Engine Offline';
+      }
+      const dataStatus = document.getElementById('fp-settings-data-status');
+      if (dataStatus) {
+        dataStatus.className = 'fp-pill is-warn';
+        dataStatus.textContent = 'Offline';
+      }
+    }
+    updateAiProviderBadge();
+    const aiStatus = document.getElementById('fp-settings-ai-status');
+    if (aiStatus) {
+      if (backendAiState.active) {
+        const pretty =
+          backendAiState.provider.charAt(0).toUpperCase() + backendAiState.provider.slice(1);
+        aiStatus.className = 'fp-pill is-live';
+        aiStatus.textContent = `${pretty} (${backendAiState.model})`;
+      } else {
+        aiStatus.className = 'fp-pill is-warn';
+        aiStatus.textContent = 'Offline Deterministic';
+      }
+    }
+  }
+
+  // --- Focused Single-View Router ---
+  function openUnifiedView(viewId, explicitLabel, explicitNavId) {
+    const meta = VIEW_LABELS[viewId] || VIEW_LABELS.dashboard;
+    const resolvedView = VIEW_LABELS[viewId] ? viewId : 'dashboard';
+    document.body.dataset.activeView = resolvedView;
+    document.body.classList.remove('tax-ca-isolated');
+
+    document.querySelectorAll('.sidebar .nav-item').forEach((el) => el.classList.remove('active'));
+    const navEl = document.getElementById(explicitNavId || meta.navId);
+    if (navEl) navEl.classList.add('active');
+
+    const askBtn = document.getElementById('header-ask-ai-btn');
+    if (askBtn) askBtn.classList.toggle('is-active', resolvedView === 'assistant');
+
+    const labelEl = document.getElementById('sticky-section-label');
+    if (labelEl) labelEl.textContent = explicitLabel || meta.label;
+
+    if (window.location.hash !== `#${resolvedView}`) {
+      try {
+        window.history.replaceState(null, '', `#${resolvedView}`);
+      } catch {
+        // Ignore history restrictions
+      }
+    }
+
+    window.scrollTo({ top: 0, behavior: 'instant' });
+
+    if (resolvedView === 'tax-planner') {
+      loadTaxPlanner();
+    } else if (resolvedView === 'tax-rules') {
+      loadTaxRulesView();
+    } else if (resolvedView === 'assistant') {
+      refreshAiHealth();
+    } else if (resolvedView === 'settings') {
+      syncSettingsPageUI();
+      refreshAiHealth();
+    } else if (resolvedView === 'dashboard' && typeof window.loadTaxCaData === 'function') {
+      window.loadTaxCaData(false);
+    }
+  }
+
+  // --- Tax Planner ---
+  function buildTaxRequestPayload(syncToCfo = false) {
+    return {
+      financial_year: getSelectedFy(),
+      salary_gross_paise: rupeesInputToPaise('fp-tp-salary'),
+      deduction_80c_other_paise: rupeesInputToPaise('fp-tp-80c'),
+      deduction_80d_self_paise: rupeesInputToPaise('fp-tp-80d'),
+      deduction_80ccd1b_nps_paise: rupeesInputToPaise('fp-tp-nps'),
+      form_16_tds_paise: rupeesInputToPaise('fp-tp-tds'),
+      form_26as_tds_paise: rupeesInputToPaise('fp-tp-tds'),
+      sync_to_cfo: Boolean(syncToCfo),
+    };
+  }
+
+  function renderTaxPlanner() {
+    const kpiRegime = document.getElementById('fp-tp-kpi-regime');
+    const kpiRegimeSub = document.getElementById('fp-tp-kpi-regime-sub');
+    const kpiPayable = document.getElementById('fp-tp-kpi-payable');
+    const kpiPayableSub = document.getElementById('fp-tp-kpi-payable-sub');
+    const kpiBreakeven = document.getElementById('fp-tp-kpi-breakeven');
+    const kpiBreakevenSub = document.getElementById('fp-tp-kpi-breakeven-sub');
+    const kpiTds = document.getElementById('fp-tp-kpi-tds');
+    const kpiTdsSub = document.getElementById('fp-tp-kpi-tds-sub');
+
+    if (lastTaxData) {
+      if (kpiRegime) kpiRegime.textContent = lastTaxData.recommended_regime || '—';
+      if (kpiRegimeSub) {
+        kpiRegimeSub.textContent = `Saves ${formatInr(lastTaxData.tax_savings_paise)} vs. alternate regime`;
+      }
+      if (kpiPayable) kpiPayable.textContent = formatInr(lastTaxData.net_tax_payable_paise);
+      const tdsRec = lastTaxData.tds_reconciliation || {};
+      if (kpiPayableSub) {
+        kpiPayableSub.textContent = `After ${formatInr(tdsRec.verified_tds_credit_paise || 0)} TDS credit`;
+      }
+      if (kpiBreakeven) kpiBreakeven.textContent = formatInr(lastTaxData.breakeven_deductions_paise || 0);
+      if (kpiBreakevenSub) kpiBreakevenSub.textContent = 'Deductions for Old Regime parity';
+      const hasMismatch = Array.isArray(tdsRec.mismatches) && tdsRec.mismatches.length > 0;
+      if (kpiTds) kpiTds.textContent = tdsRec.status ? humanize(tdsRec.status) : (hasMismatch ? 'Mismatch Flagged' : 'Reconciled');
+      if (kpiTdsSub) kpiTdsSub.textContent = lastTaxData.tax_year_label || lastTaxData.financial_year || '';
+
+      const newTax = Number((lastTaxData.new_regime || {}).total_tax_paise || 0);
+      const oldTax = Number((lastTaxData.old_regime || {}).total_tax_paise || 0);
+      const maxTax = Math.max(1, newTax, oldTax);
+      const cmpEl = document.getElementById('fp-tp-comparison');
+      if (cmpEl) {
+        cmpEl.innerHTML = `
+          <div class="fp-bar-row">
+            <div class="fp-bar-head"><span>New Regime</span><strong>${escapeHtml(formatInr(newTax))}</strong></div>
+            <div class="fp-bar-track"><div class="fp-bar-fill ${lastTaxData.recommended_regime === 'NEW' ? '' : 'is-muted'}" style="width:${Math.round((newTax / maxTax) * 100)}%"></div></div>
+          </div>
+          <div class="fp-bar-row">
+            <div class="fp-bar-head"><span>Old Regime</span><strong>${escapeHtml(formatInr(oldTax))}</strong></div>
+            <div class="fp-bar-track"><div class="fp-bar-fill ${lastTaxData.recommended_regime === 'OLD' ? '' : 'is-muted'}" style="width:${Math.round((oldTax / maxTax) * 100)}%"></div></div>
+          </div>
+          <div class="fp-view-subtitle" style="margin-top:10px;">Source: ${escapeHtml(lastTaxData.source_citation || 'Income Tax Department of India')}</div>
+        `;
+      }
+
+      const headsEl = document.getElementById('fp-tp-heads');
+      if (headsEl) {
+        const heads = lastTaxData.income_heads_paise || lastTaxData.income_heads || {};
+        const rows = [
+          ['Salary', heads.salary ?? heads.salary_paise ?? 0],
+          ['House Property', heads.house_property ?? heads.house_property_paise ?? 0],
+          ['Business / Profession', heads.business_profession ?? heads.business_profession_paise ?? 0],
+          ['Capital Gains', heads.capital_gains ?? heads.capital_gains_total_paise ?? 0],
+          ['Other Sources', heads.other_sources ?? heads.other_sources_paise ?? 0],
+        ];
+        headsEl.innerHTML = `
+          <div class="fp-table-wrap"><table class="fp-table">
+            <thead><tr><th>Income Head</th><th style="text-align:right;">Amount</th></tr></thead>
+            <tbody>${rows.map(([label, amt]) => `<tr><td>${escapeHtml(label)}</td><td style="text-align:right;font-weight:600;">${escapeHtml(formatInr(amt))}</td></tr>`).join('')}</tbody>
+          </table></div>
+        `;
+      }
+    }
+
+    const alertsEl = document.getElementById('fp-tp-alerts');
+    if (alertsEl) {
+      const items = [];
+      if (lastSavingsPlan && Array.isArray(lastSavingsPlan.recommendations)) {
+        lastSavingsPlan.recommendations.slice(0, 4).forEach((r) => {
+          items.push({
+            title: r.title,
+            badge: r.priority || 'INFO',
+            body: `${humanize(r.pillar)} · Est. ${formatInr(r.annual_savings_paise)}/yr savings. ${r.summary || ''}`,
+          });
+        });
+      }
+      lastAlerts.slice(0, 4).forEach((a) => {
+        items.push({
+          title: a.title || a.alert_id,
+          badge: a.severity || 'INFO',
+          body: a.summary || '',
+        });
+      });
+      alertsEl.innerHTML = items.length
+        ? items
+            .map(
+              (it) => `
+          <div class="fp-list-item">
+            <div class="fp-list-item-head"><span>${escapeHtml(it.title)}</span><span class="fp-badge ${escapeHtml(it.badge)}">${escapeHtml(humanize(it.badge))}</span></div>
+            <div class="fp-list-item-body">${escapeHtml(it.body)}</div>
+          </div>`
+            )
+            .join('')
+        : '<div class="fp-view-subtitle">No active alerts or savings opportunities found for this profile.</div>';
+    }
+
+    const schedEl = document.getElementById('fp-tp-schedule');
+    if (schedEl && lastSchedule) {
+      const rows = Array.isArray(lastSchedule.schedule) ? lastSchedule.schedule : [];
+      const note = lastSchedule.advance_tax_exemption_note
+        ? `<div class="fp-view-subtitle" style="margin-bottom:8px;">${escapeHtml(lastSchedule.advance_tax_exemption_note)}</div>`
+        : '';
+      schedEl.innerHTML =
+        note +
+        (rows.length
+          ? `<div class="fp-table-wrap"><table class="fp-table">
+              <thead><tr><th>Installment</th><th>Due Date</th><th>Cumulative</th><th style="text-align:right;">Shortfall</th></tr></thead>
+              <tbody>${rows
+                .map(
+                  (r) =>
+                    `<tr><td><strong>${escapeHtml(r.installment || '')}</strong></td><td>${escapeHtml(r.due_date || r.label || '')}</td><td>${escapeHtml(r.cumulative_pct ?? r.cumulative_percent ?? '')}%</td><td style="text-align:right;font-weight:600;">${escapeHtml(formatInr(r.shortfall_paise ?? r.cumulative_required_paise ?? 0))}</td></tr>`
+                )
+                .join('')}</tbody>
+            </table></div>`
+          : '<div class="fp-view-subtitle">Advance tax installments are not required below ₹10,000 net tax payable.</div>') +
+        `<div class="fp-view-subtitle" style="margin-top:8px;">Sec 234B est.: <strong>${escapeHtml(formatInr(lastSchedule.interest_234b_estimate_paise || 0))}</strong> · Sec 234C est.: <strong>${escapeHtml(formatInr(lastSchedule.interest_234c_estimate_paise || 0))}</strong></div>`;
+    }
+
+    const xwalkEl = document.getElementById('fp-tp-crosswalk');
+    if (xwalkEl && lastRulesStatus && lastRulesStatus.section_crosswalk) {
+      const entries = Object.entries(lastRulesStatus.section_crosswalk);
+      xwalkEl.innerHTML = `<div class="fp-table-wrap"><table class="fp-table">
+        <thead><tr><th>Topic / Section</th><th>1961 Act</th><th>2025 Act Mapping</th></tr></thead>
+        <tbody>${entries
+          .map(([k, v]) => {
+            if (v && typeof v === 'object') {
+              return `<tr><td><strong>${escapeHtml(k)}</strong></td><td>${escapeHtml(v.act_1961 || k)}</td><td>${escapeHtml(v.act_2025_ref || v.act_2025 || '')}</td></tr>`;
+            }
+            return `<tr><td><strong>${escapeHtml(k)}</strong></td><td>Sec ${escapeHtml(k)}</td><td>${escapeHtml(String(v))}</td></tr>`;
+          })
+          .join('')}</tbody>
+      </table></div>`;
+    }
+  }
+
+  async function loadTaxPlanner(syncToCfo = false) {
+    clearError('fp-tp-error');
+    const body = buildTaxRequestPayload(syncToCfo);
+    const qs = new URLSearchParams({
+      financial_year: body.financial_year,
+      salary_gross_paise: String(body.salary_gross_paise),
+      deduction_80c_other_paise: String(body.deduction_80c_other_paise),
+      deduction_80d_self_paise: String(body.deduction_80d_self_paise),
+      deduction_80ccd1b_nps_paise: String(body.deduction_80ccd1b_nps_paise),
+      form_16_tds_paise: String(body.form_16_tds_paise),
+    }).toString();
+
+    try {
+      const [summary, alerts, schedule, rulesStatus, savingsPlan] = await Promise.all([
+        fetchJson('/api/v1/internal/ca/tax-summary', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        }),
+        fetchJson('/api/v1/ca/proactive-alerts?' + qs),
+        fetchJson('/api/v1/ca/advance-tax-schedule?' + qs),
+        fetchJson('/api/v1/internal/ca/tax-rules/status?financial_year=' + encodeURIComponent(body.financial_year)),
+        fetchJson('/api/v1/ca/savings-plan?' + qs),
+      ]);
+      lastTaxData = summary;
+      lastAlerts = alerts.alerts || [];
+      lastSchedule = schedule;
+      lastRulesStatus = rulesStatus;
+      lastSavingsPlan = savingsPlan;
+
+      const enginePill = document.getElementById('fp-tp-engine-pill');
+      if (enginePill) {
+        const live = summary.data_source === 'live_cfo';
+        enginePill.className = live ? 'fp-pill is-live' : 'fp-pill is-warn';
+        const txt = enginePill.querySelector('.fp-pill-text');
+        if (txt) txt.textContent = live ? 'Live Data Connected' : 'Sample Data Mode';
+      }
+
+      renderTaxPlanner();
+      if (syncToCfo && typeof window.showToast === 'function') {
+        const synced = summary.cfo_sync && summary.cfo_sync.synced !== false;
+        window.showToast(
+          synced
+            ? 'Accrued tax provision synced to Net Worth.'
+            : 'Tax computed, but Net Worth sync was unavailable.',
+          !synced
+        );
+      }
+      if (syncToCfo && typeof window.loadUnifiedNetWorth === 'function') {
+        window.loadUnifiedNetWorth();
+      }
+    } catch (err) {
+      showError('fp-tp-error', err.message || 'Tax engine is temporarily unavailable.');
+    }
+  }
+
+  function loadTaxSampleProfile() {
+    const map = {
+      'fp-tp-salary': '1800000',
+      'fp-tp-80c': '150000',
+      'fp-tp-80d': '25000',
+      'fp-tp-nps': '50000',
+      'fp-tp-tds': '110000',
+    };
+    Object.entries(map).forEach(([id, val]) => {
+      const el = document.getElementById(id);
+      if (el) el.value = val;
+    });
+    loadTaxPlanner(false);
+  }
+
+  async function downloadItrPrefill() {
+    clearError('fp-tp-error');
+    const body = buildTaxRequestPayload(false);
+    const qs = new URLSearchParams({
+      financial_year: body.financial_year,
+      salary_gross_paise: String(body.salary_gross_paise),
+      deduction_80c_other_paise: String(body.deduction_80c_other_paise),
+      deduction_80d_self_paise: String(body.deduction_80d_self_paise),
+      deduction_80ccd1b_nps_paise: String(body.deduction_80ccd1b_nps_paise),
+      form_16_tds_paise: String(body.form_16_tds_paise),
+    }).toString();
+    try {
+      const data = await fetchJson('/api/v1/ca/itr-prefill?' + qs);
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `finpilot-itr-prefill-${body.financial_year.replace(/\s+/g, '-')}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch (err) {
+      showError('fp-tp-error', 'Could not export ITR pre-fill JSON: ' + err.message);
+    }
+  }
+
+  // --- Capital Gains Simulator ---
+  async function runRealEstateSim() {
+    clearError('fp-cg-error');
+    const out = document.getElementById('fp-re-out');
+    const payload = {
+      scenario_type: 'REAL_ESTATE_SALE',
+      financial_year: getSelectedFy(),
+      property_type: (document.getElementById('fp-re-type') || {}).value || 'LAND_PLOT',
+      purchase_date: (document.getElementById('fp-re-buy-date') || {}).value || '',
+      sale_date: (document.getElementById('fp-re-sell-date') || {}).value || '',
+      cost_basis_paise: rupeesInputToPaise('fp-re-cost'),
+      sale_proceeds_paise: rupeesInputToPaise('fp-re-proceeds'),
+      sec_54_reinvestment_paise: rupeesInputToPaise('fp-re-54'),
+      sec_54ec_bond_paise: rupeesInputToPaise('fp-re-54ec'),
+    };
+    try {
+      const d = await fetchJson('/api/v1/internal/ca/simulate-impact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (out) {
+        const gainType = d.is_long_term ? 'Long-Term Capital Gain (LTCG)' : 'Short-Term Capital Gain (STCG)';
+        out.innerHTML = `
+          <div><strong>Classification:</strong> ${escapeHtml(gainType)} · ${escapeHtml(d.holding_days || 0)} days</div>
+          <div><strong>Gross Capital Gain:</strong> ${escapeHtml(formatInr(d.raw_gain_paise ?? 0, false))}</div>
+          <div><strong>Exemptions Applied:</strong> Sec 54 ${escapeHtml(formatInr(d.sec_54_exemption_paise || 0, false))} · Sec 54EC ${escapeHtml(formatInr(d.sec_54ec_exemption_paise || 0, false))}</div>
+          <div><strong>Optimal Tax Payable:</strong> <strong style="color:var(--signal-orange);">${escapeHtml(formatInr(d.optimal_tax_paise || 0, false))}</strong> (${escapeHtml(humanize(d.recommended_method || ''))})</div>
+          ${d.tds_194ia_paise ? `<div><strong>Buyer TDS (Sec 194-IA 1%):</strong> ${escapeHtml(formatInr(d.tds_194ia_paise, false))}</div>` : ''}
+          ${d.notes ? `<div class="fp-view-subtitle" style="margin-top:6px;">${escapeHtml(d.notes)}</div>` : ''}
+        `;
+      }
+    } catch (err) {
+      showError('fp-cg-error', err.message);
+    }
+  }
+
+  async function runEquitySim() {
+    clearError('fp-cg-error');
+    const out = document.getElementById('fp-eq-out');
+    const payload = {
+      scenario_type: 'EQUITY_TRADE',
+      financial_year: getSelectedFy(),
+      stcg_111a_paise: rupeesInputToPaise('fp-eq-stcg'),
+      ltcg_112a_paise: rupeesInputToPaise('fp-eq-ltcg'),
+    };
+    try {
+      const d = await fetchJson('/api/v1/internal/ca/simulate-impact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (out) {
+        out.innerHTML = `
+          <div><strong>STCG Tax (Sec 111A @ 20%):</strong> ${escapeHtml(formatInr(d.stcg_111a_tax_paise ?? d.stcg_tax_paise ?? 0, false))}</div>
+          <div><strong>LTCG Exempt Threshold (Sec 112A):</strong> ${escapeHtml(formatInr(d.ltcg_112a_exemption_used_paise ?? 0, false))}</div>
+          <div><strong>LTCG Tax (Sec 112A @ 12.5%):</strong> ${escapeHtml(formatInr(d.ltcg_112a_tax_paise ?? d.ltcg_tax_paise ?? 0, false))}</div>
+          <div><strong>Total Equity Capital Gains Tax:</strong> <strong style="color:var(--signal-orange);">${escapeHtml(formatInr(d.total_special_rate_tax_paise ?? d.total_tax_paise ?? 0, false))}</strong></div>
+        `;
+      }
+    } catch (err) {
+      showError('fp-cg-error', err.message);
+    }
+  }
+
+  // --- Documents & Import ---
+  async function runForm16Verify() {
+    clearError('fp-doc-error');
+    const out = document.getElementById('fp-f16-out');
+    const payload = {
+      employee_pan: ((document.getElementById('fp-f16-pan') || {}).value || '').trim().toUpperCase(),
+      employer_tan: ((document.getElementById('fp-f16-tan') || {}).value || '').trim().toUpperCase(),
+      gross_salary_paise: rupeesInputToPaise('fp-f16-gross'),
+      total_deductions_paise: rupeesInputToPaise('fp-f16-ded'),
+      taxable_income_paise: rupeesInputToPaise('fp-f16-taxable'),
+      total_tds_deducted_paise: rupeesInputToPaise('fp-f16-tds'),
+    };
+    try {
+      const d = await fetchJson('/api/v1/ca/ingestion/verify-tax-doc', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ doc_type: 'FORM_16', payload }),
+      });
+      if (out) {
+        const decisions = Array.isArray(d.decisions) ? d.decisions : [];
+        out.innerHTML = `
+          <div style="margin-bottom:8px;"><strong>Verification Status:</strong> <span class="fp-badge ${escapeHtml(d.overall_status)}">${escapeHtml(humanize(d.overall_status))}</span> · Invariants: <strong>${d.arithmetic_invariants_passed ? 'Passed' : 'Check Needed'}</strong></div>
+          ${decisions.map((c) => `<div class="fp-view-subtitle">${c.status === 'accept' ? '✓' : '⚠'} <strong>${escapeHtml(humanize(c.field))}:</strong> ${escapeHtml((c.reasons || []).join(' '))}</div>`).join('')}
+        `;
+      }
+    } catch (err) {
+      showError('fp-doc-error', err.message);
+    }
+  }
+
+  function renderStatementResult(d) {
+    const out = document.getElementById('fp-stmt-out');
+    if (!out) return;
+    const txns = Array.isArray(d.transactions) ? d.transactions : [];
+    out.innerHTML = `
+      <div style="margin-bottom:8px;">Parsed <strong>${txns.length}</strong> transactions${d.duplicates_skipped ? ` · <strong>${escapeHtml(d.duplicates_skipped)}</strong> duplicates skipped` : ''}.</div>
+      ${
+        txns.length
+          ? `<div class="fp-table-wrap"><table class="fp-table">
+              <thead><tr><th>Date</th><th>Description</th><th style="text-align:right;">Amount</th></tr></thead>
+              <tbody>${txns
+                .slice(0, 12)
+                .map(
+                  (t) =>
+                    `<tr><td>${escapeHtml(t.date || t.transaction_date || '')}</td><td>${escapeHtml(t.narration || t.description || '')}</td><td style="text-align:right;font-weight:600;">${escapeHtml(formatInr(t.amount_paise || 0, false))}</td></tr>`
+                )
+                .join('')}</tbody>
+            </table></div>`
+          : ''
+      }
+    `;
+  }
+
+  async function runCsvParse() {
+    clearError('fp-doc-error');
+    const csv = ((document.getElementById('fp-csv-input') || {}).value || '').trim();
+    if (!csv) {
+      showError('fp-doc-error', 'Paste CSV statement content first.');
+      return;
+    }
+    try {
+      const d = await fetchJson('/api/v1/ca/ingestion/parse-statement', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ csv_content: csv, account_id: 'acc_import' }),
+      });
+      renderStatementResult(d);
+    } catch (err) {
+      showError('fp-doc-error', err.message);
+    }
+  }
+
+  async function runPdfParse() {
+    clearError('fp-doc-error');
+    const input = document.getElementById('fp-pdf-input');
+    const file = input && input.files ? input.files[0] : null;
+    if (!file) {
+      showError('fp-doc-error', 'Select a PDF bank statement first.');
+      return;
+    }
+    if (file.size > MAX_PDF_BYTES) {
+      showError('fp-doc-error', 'PDF exceeds the 5 MB maximum upload size.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        const resultStr = String(reader.result || '');
+        const commaIdx = resultStr.indexOf(',');
+        const b64 = commaIdx >= 0 ? resultStr.slice(commaIdx + 1) : resultStr;
+        const d = await fetchJson('/api/v1/ca/ingestion/parse-pdf', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ pdf_base64: b64, account_id: 'acc_pdf' }),
+        });
+        renderStatementResult(d);
+      } catch (err) {
+        showError('fp-doc-error', err.message);
+      }
+    };
+    reader.onerror = () => showError('fp-doc-error', 'Could not read the selected PDF file.');
+    reader.readAsDataURL(file);
+  }
+
+  // --- Tax Rules & Audit (Read-only Governance) ---
+  async function loadTaxRulesView() {
+    clearError('fp-rules-error');
+    try {
+      const [status, proposals, audit] = await Promise.all([
+        fetchJson('/api/v1/internal/ca/tax-rules/status'),
+        fetchJson('/api/v1/ca/rules/proposals'),
+        fetchJson('/api/v1/ca/rules/audit-log?limit=50'),
+      ]);
+      const countEl = document.getElementById('fp-rules-active-count');
+      if (countEl) countEl.textContent = `${status.active_rules_count || 0} Active Rules`;
+
+      const propsEl = document.getElementById('fp-rules-proposals');
+      if (propsEl) {
+        const list = Array.isArray(proposals.proposals) ? proposals.proposals : [];
+        propsEl.innerHTML = list.length
+          ? list
+              .slice(0, 8)
+              .map(
+                (p) => `
+            <div class="fp-list-item">
+              <div class="fp-list-item-head">
+                <span><code class="fp-mono">${escapeHtml(p.proposal_id)}</code> · ${escapeHtml((p.payload || {}).rule_id || '')}</span>
+                <span class="fp-badge ${escapeHtml(p.status)}">${escapeHtml(humanize(p.status))}</span>
+              </div>
+              <div class="fp-list-item-body">${escapeHtml((p.payload || {}).description || '')}</div>
+            </div>`
+              )
+              .join('')
+          : '<div class="fp-view-subtitle">No rule proposals recorded yet.</div>';
+      }
+
+      const auditEl = document.getElementById('fp-rules-audit');
+      if (auditEl) {
+        const rows = Array.isArray(audit.audit_log) ? audit.audit_log : [];
+        auditEl.innerHTML = rows.length
+          ? `<div class="fp-table-wrap"><table class="fp-table">
+              <thead><tr><th>Change ID</th><th>Action</th><th>Rule</th><th>New Value</th><th>Source</th><th>Checksum</th></tr></thead>
+              <tbody>${rows
+                .map(
+                  (a) =>
+                    `<tr><td><code class="fp-mono">${escapeHtml(a.change_id)}</code></td><td><span class="fp-badge ${escapeHtml(a.action)}">${escapeHtml(humanize(a.action))}</span></td><td>${escapeHtml(a.rule_id)}</td><td>${escapeHtml(a.new_value)}</td><td>${escapeHtml(a.source_authority)}</td><td><code class="fp-mono">${escapeHtml(String(a.checksum || '').slice(0, 12))}</code></td></tr>`
+                )
+                .join('')}</tbody>
+            </table></div>`
+          : '<div class="fp-view-subtitle">No audit entries available.</div>';
+      }
+    } catch (err) {
+      showError('fp-rules-error', err.message);
+    }
+  }
+
+  // --- FinPilot AI (Personal CA Bot) ---
+  function renderWidget(w) {
+    if (!w || typeof w !== 'object') return '';
+    if (w.type === 'metric_grid' && Array.isArray(w.items)) {
+      return `
+        <div class="fp-widget-card">
+          <div class="fp-widget-title">${escapeHtml(w.title || 'Snapshot')}</div>
+          <div class="fp-widget-metrics">
+            ${w.items
+              .map(
+                (it) =>
+                  `<div class="fp-widget-metric"><div class="fp-widget-metric-label">${escapeHtml(it.label)}</div><div class="fp-widget-metric-val">${escapeHtml(it.value)}</div></div>`
+              )
+              .join('')}
+          </div>
+        </div>
+      `;
+    }
+    if (w.type === 'comparison_bars' && Array.isArray(w.bars)) {
+      const maxVal = Math.max(1, ...w.bars.map((b) => Number(b.value_paise || 0)));
+      return `
+        <div class="fp-widget-card">
+          <div class="fp-widget-title">${escapeHtml(w.title || 'Comparison')}</div>
+          ${w.bars
+            .map(
+              (b) => `
+            <div class="fp-bar-row">
+              <div class="fp-bar-head"><span>${escapeHtml(b.label)}</span><strong>${escapeHtml(b.display)}</strong></div>
+              <div class="fp-bar-track"><div class="fp-bar-fill ${b.is_optimal ? '' : 'is-muted'}" style="width:${Math.round((Number(b.value_paise || 0) / maxVal) * 100)}%"></div></div>
+            </div>`
+            )
+            .join('')}
+        </div>
+      `;
+    }
+    if (w.type === 'savings_plan' && Array.isArray(w.items)) {
+      return `
+        <div class="fp-widget-card">
+          <div class="fp-widget-title">${escapeHtml(w.title || 'Savings Plan')}</div>
+          <div class="fp-list">
+            ${w.items
+              .map(
+                (it) =>
+                  `<div class="fp-list-item"><div class="fp-list-item-head"><span>${escapeHtml(it.title)}</span><span class="fp-badge ${escapeHtml(it.priority)}">${escapeHtml(it.annual_savings)}/yr</span></div><div class="fp-list-item-body">${escapeHtml(humanize(it.pillar))}</div></div>`
+              )
+              .join('')}
+          </div>
+        </div>
+      `;
+    }
+    return '';
+  }
+
+  function appendChatMessage(role, text, meta) {
+    const feed = document.getElementById('fp-chat-feed');
+    if (!feed) return null;
+    const shell = document.getElementById('fp-chat-shell');
+    if (shell) shell.classList.remove('is-empty');
+
+    const wrap = document.createElement('div');
+    wrap.className = `fp-msg ${role === 'user' ? 'is-user' : 'is-ai'}`;
+
+    const metaHtml = meta ? `<div class="fp-msg-meta">${escapeHtml(meta)}</div>` : '';
+    wrap.innerHTML = `${metaHtml}<div class="fp-msg-bubble">${escapeHtml(text)}</div>`;
+    feed.appendChild(wrap);
+    feed.scrollTop = feed.scrollHeight;
+    return wrap;
+  }
+
+  async function sendChatQuestion(rawQuestion) {
+    const input = document.getElementById('fp-chat-input');
+    const q = String(rawQuestion ?? (input ? input.value : '')).trim();
+    if (!q) return;
+    if (input) input.value = '';
+
+    appendChatMessage('user', q);
+    const pending = appendChatMessage('ai', 'Thinking with verified FinPilot numbers…', 'FinPilot AI · Personal CA Bot');
+
+    const payload = {
+      question: q,
+      financial_year: getSelectedFy(),
+      history: chatHistory.slice(-6),
+    };
+    const sal = rupeesInputToPaise('fp-tp-salary');
+    const d80c = rupeesInputToPaise('fp-tp-80c');
+    const d80d = rupeesInputToPaise('fp-tp-80d');
+    if (sal > 0) payload.salary_gross_paise = sal;
+    if (d80c > 0) payload.deduction_80c_other_paise = d80c;
+    if (d80d > 0) payload.deduction_80d_self_paise = d80d;
+
+    try {
+      const data = await fetchJson('/api/v1/ca/copilot/ask', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      chatHistory.push({ role: 'user', content: q });
+      chatHistory.push({ role: 'assistant', content: data.answer || '' });
+
+      if (pending) {
+        const srcLabel = data.data_source === 'live_cfo' ? 'Live Data' : 'Sample Data';
+        const metaText = `${srcLabel} · ${data.provider_used || 'deterministic'} · ${data.pii_redactions || 0} PII scrubbed`;
+        const widgetsHtml = (data.widgets || []).map(renderWidget).join('');
+        const previewId = 'fp-prompt-' + Date.now() + '-' + Math.floor(Math.random() * 9999);
+        const promptPreview = data.scrubbed_prompt_sent
+          ? `<pre class="fp-prompt-preview" id="${escapeHtml(previewId)}">${escapeHtml(data.scrubbed_prompt_sent)}</pre>`
+          : '';
+        pending.innerHTML = `
+          <div class="fp-msg-meta">${escapeHtml(metaText)}</div>
+          <div class="fp-msg-bubble">${escapeHtml(data.answer || '')}</div>
+          ${widgetsHtml}
+          <div class="fp-msg-actions">
+            <button type="button" class="fp-link-btn" data-fp-action="copy-text" data-copy-text="${escapeHtml(data.answer || '')}">Copy</button>
+            ${data.scrubbed_prompt_sent ? `<button type="button" class="fp-link-btn" data-fp-action="toggle-prompt" data-target-id="${escapeHtml(previewId)}">Inspect Zero-PII prompt</button>` : ''}
+            <button type="button" class="fp-link-btn" data-fp-action="new-chat">New chat</button>
+          </div>
+          ${promptPreview}
+        `;
+      }
+      const feed = document.getElementById('fp-chat-feed');
+      if (feed) feed.scrollTop = feed.scrollHeight;
+    } catch (err) {
+      if (pending) {
+        pending.innerHTML = `
+          <div class="fp-msg-meta">FinPilot AI · Error</div>
+          <div class="fp-msg-bubble">${escapeHtml(err.message || 'Unable to reach FinPilot AI right now.')}</div>
+        `;
+      }
+    }
+  }
+
+  function resetChat() {
+    chatHistory = [];
+    const feed = document.getElementById('fp-chat-feed');
+    if (feed) {
+      feed.querySelectorAll('.fp-msg').forEach((el) => el.remove());
+    }
+    const shell = document.getElementById('fp-chat-shell');
+    if (shell) shell.classList.add('is-empty');
+  }
+
+  // --- Dedicated Settings Page ---
+  function syncSettingsPageUI() {
+    const nameInput = document.getElementById('fp-settings-display-name');
+    if (nameInput && window.currentUser && typeof window.currentUser.displayName === 'string') {
+      nameInput.value = window.currentUser.displayName;
+    }
+    const theme = document.documentElement.getAttribute('data-theme') || 'light';
+    const darkOpt = document.getElementById('fp-theme-opt-dark');
+    const lightOpt = document.getElementById('fp-theme-opt-light');
+    if (darkOpt) darkOpt.classList.toggle('is-selected', theme === 'dark');
+    if (lightOpt) lightOpt.classList.toggle('is-selected', theme !== 'dark');
+
+    const privacyEl = document.getElementById('fp-settings-privacy-status');
+    if (privacyEl) {
+      privacyEl.textContent = isMasked()
+        ? 'Balances are currently hidden across FinPilot.'
+        : 'Balances are currently visible across FinPilot.';
+    }
+
+    try {
+      const savedFy = localStorage.getItem(DEFAULT_FY_KEY);
+      const fyEl = document.getElementById('fp-settings-default-fy');
+      if (fyEl && savedFy) fyEl.value = savedFy;
+      const savedSal = localStorage.getItem(DEFAULT_SALARIED_KEY);
+      const salEl = document.getElementById('fp-settings-salaried');
+      if (salEl && savedSal !== null) salEl.checked = savedSal === 'true';
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  async function copyToClipboard(text, okMsg) {
+    try {
+      await navigator.clipboard.writeText(text);
+      if (typeof window.showToast === 'function') window.showToast(okMsg || 'Copied to clipboard.');
+    } catch {
+      // Fallback ignored
+    }
+  }
+
+  // --- Delegated Click & Submit Handlers ---
+  function bindEvents() {
+    document.addEventListener('click', (e) => {
+      const target = e.target instanceof Element ? e.target : null;
+      if (!target) return;
+
+      const viewTrigger = target.closest('[data-fp-view]');
+      if (viewTrigger) {
+        e.preventDefault();
+        openUnifiedView(
+          viewTrigger.getAttribute('data-fp-view'),
+          viewTrigger.getAttribute('data-fp-label') || undefined,
+          viewTrigger.id || undefined
+        );
+        return;
+      }
+
+      const promptChip = target.closest('[data-fp-prompt]');
+      if (promptChip) {
+        sendChatQuestion(promptChip.getAttribute('data-fp-prompt'));
+        return;
+      }
+
+      const themeBtn = target.closest('[data-fp-theme]');
+      if (themeBtn) {
+        const nextTheme = themeBtn.getAttribute('data-fp-theme');
+        if (typeof window.setTheme === 'function') window.setTheme(nextTheme);
+        syncSettingsPageUI();
+        return;
+      }
+
+      const actionBtn = target.closest('[data-fp-action]');
+      if (!actionBtn) return;
+      const action = actionBtn.getAttribute('data-fp-action');
+      if (action === 'recalc-tax') loadTaxPlanner(false);
+      else if (action === 'load-sample') loadTaxSampleProfile();
+      else if (action === 'sync-provision') loadTaxPlanner(true);
+      else if (action === 'export-itr') downloadItrPrefill();
+      else if (action === 'sim-re') runRealEstateSim();
+      else if (action === 'sim-eq') runEquitySim();
+      else if (action === 'verify-f16') runForm16Verify();
+      else if (action === 'parse-csv') runCsvParse();
+      else if (action === 'parse-pdf') runPdfParse();
+      else if (action === 'refresh-rules') loadTaxRulesView();
+      else if (action === 'save-display-name') {
+        const nameEl = document.getElementById('fp-settings-display-name');
+        if (nameEl && typeof window.onDisplayNameInput === 'function') {
+          window.onDisplayNameInput(nameEl.value);
+        }
+        if (typeof window.showToast === 'function') window.showToast('Display name saved.');
+      } else if (action === 'open-accounts') {
+        if (typeof window.openAccountsModal === 'function') window.openAccountsModal();
+      } else if (action === 'open-categories') {
+        if (typeof window.openCategoriesModal === 'function') window.openCategoriesModal();
+      } else if (action === 'toggle-privacy') {
+        if (typeof window.toggleCardBalances === 'function') window.toggleCardBalances();
+        syncSettingsPageUI();
+      } else if (action === 'lock-workspace') {
+        if (typeof window.lockWorkspace === 'function') window.lockWorkspace();
+      } else if (action === 'copy-text') {
+        copyToClipboard(actionBtn.getAttribute('data-copy-text') || '', 'Reply copied.');
+      } else if (action === 'toggle-prompt') {
+        const box = document.getElementById(actionBtn.getAttribute('data-target-id') || '');
+        if (box) box.classList.toggle('is-open');
+      } else if (action === 'new-chat') {
+        resetChat();
+      }
+    });
+
+    const chatForm = document.getElementById('fp-chat-form');
+    if (chatForm) {
+      chatForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        sendChatQuestion();
+      });
+    }
+
+    const fySelect = document.getElementById('fp-tp-fy');
+    if (fySelect) {
+      fySelect.addEventListener('change', () => loadTaxPlanner(false));
+    }
+
+    const settingsFy = document.getElementById('fp-settings-default-fy');
+    if (settingsFy) {
+      settingsFy.addEventListener('change', () => {
+        const val = settingsFy.value;
+        try { localStorage.setItem(DEFAULT_FY_KEY, val); } catch {}
+        const tpFy = document.getElementById('fp-tp-fy');
+        const caFy = document.getElementById('ca-fy-select');
+        if (tpFy) tpFy.value = val;
+        if (caFy) caFy.value = val;
+        if (typeof window.showToast === 'function') window.showToast(`Default FY set to ${val}.`);
+      });
+    }
+
+    const settingsSal = document.getElementById('fp-settings-salaried');
+    if (settingsSal) {
+      settingsSal.addEventListener('change', () => {
+        try { localStorage.setItem(DEFAULT_SALARIED_KEY, String(settingsSal.checked)); } catch {}
+        const caSal = document.getElementById('ca-is-salaried');
+        if (caSal) caSal.checked = settingsSal.checked;
+      });
+    }
+  }
+
+  function init() {
+    if (!document.body.dataset.activeView) {
+      document.body.dataset.activeView = 'dashboard';
+    }
+    bindEvents();
+    syncSettingsPageUI();
+    refreshAiHealth();
+
+    const hashView = (window.location.hash || '').replace(/^#/, '');
+    if (hashView && VIEW_LABELS[hashView]) {
+      openUnifiedView(hashView);
+    }
+  }
+
+  window.openUnifiedView = openUnifiedView;
+  window.FinPilotUnified = {
+    openView: openUnifiedView,
+    onPrivacyChange: () => {
+      if (lastTaxData) renderTaxPlanner();
+      syncSettingsPageUI();
+    },
+    refreshAiHealth,
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init);
+  } else {
+    init();
+  }
+})();
