@@ -12454,7 +12454,7 @@
 
       <div class="sub-derived-note">
         <span>Zero double-counting • Transfers &amp; asset purchases are net-worth neutral • Read-only balance sheet synthesis</span>
-        <span>External tax provision only (statutory tax logic owned by Nidhish CA Engine)</span>
+        <span>External tax provision only (computed by FinPilot Tax &amp; CA Engine)</span>
       </div>
     </section>
 
@@ -12510,14 +12510,14 @@
       </div>
     </section>
 
-    <!-- 5b. Personal CA & Tax Engine (Nidhish36 Domain Bridge) -->
+    <!-- 5b. FinPilot Tax & CA Engine Bridge -->
     <section class="tax-ca-section glass-card" id="tax-ca-section">
       <div class="ca-header-row">
         <div class="ca-title-wrap">
-          <div class="card-title"><span>Tax &amp; Personal CA</span></div>
+          <div class="card-title"><span>FinPilot Tax &amp; CA Engine</span></div>
           <span class="ca-status-pill" id="ca-status-badge">
             <span class="ca-status-dot"></span>
-            <span id="ca-status-text">Checking CA Engine…</span>
+            <span id="ca-status-text">Checking Tax &amp; CA Engine…</span>
           </span>
         </div>
         <div class="ca-controls-row">
@@ -12526,24 +12526,23 @@
             <option value="FY 2026-27" selected>FY 2026-27 (Tax Year 2026-27)</option>
             <option value="FY 2024-25">FY 2024-25 (AY 2025-26)</option>
           </select>
-          <button type="button" class="ca-refresh-icon-btn" id="ca-refresh-btn" onclick="loadTaxCaData(true)" aria-label="Refresh tax summary" title="Refresh tax summary">
+          <button type="button" class="ca-refresh-icon-btn" id="ca-refresh-btn" onclick="retryTaxCaConnection()" aria-label="Refresh tax summary" title="Refresh tax summary">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <polyline points="23 4 23 10 17 10"></polyline>
               <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
             </svg>
           </button>
-          <button type="button" class="ca-cta-btn" id="ca-sync-provision-btn" onclick="syncCaTaxProvisionToNetWorth()">Sync Tax Provision</button>
-          <a class="ca-cockpit-link" id="ca-cockpit-link" href="http://127.0.0.1:8000" target="_blank" rel="noopener" title="Opens Gains Simulator, AI Copilot &amp; detailed tax breakdown" onclick="return onOpenFullCaClick(event)">Open Full CA ↗</a>
-          <span class="ca-cockpit-offline-hint" id="ca-cockpit-offline-hint">(:8000 offline)</span>
+          <button type="button" class="ca-cta-btn" id="ca-sync-provision-btn" onclick="syncCaTaxProvisionToNetWorth()" disabled>Sync Tax Provision</button>
+          <a class="ca-cockpit-link" id="ca-cockpit-link" href="/ca" target="_blank" rel="noopener" title="Opens Gains Simulator, AI Copilot &amp; detailed tax breakdown" onclick="return onOpenFullCaClick(event)">Open Full CA ↗</a>
+          <span class="ca-cockpit-offline-hint" id="ca-cockpit-offline-hint">(Temporarily unavailable)</span>
         </div>
       </div>
 
       <div class="ca-offline-banner" id="ca-offline-banner" role="status">
-        <div>
-          <strong>Personal CA Engine is offline.</strong> Start Nidhish's FastAPI service with
-          <code class="ca-offline-code">python -m nidhish.run_server</code> to enable live statutory tax, 6-Pillar savings, and Zero-PII Copilot.
+        <div id="ca-offline-banner-text">
+          <strong>Tax &amp; CA Engine is waking up or temporarily unavailable.</strong> Core CFO features remain active.
         </div>
-        <button type="button" class="btn-subtle" style="padding: 5px 10px; font-size: 11.5px;" onclick="loadTaxCaData(true)">Retry Connection</button>
+        <button type="button" class="btn-subtle" id="ca-retry-btn" style="padding: 5px 10px; font-size: 11.5px;" onclick="retryTaxCaConnection()">Retry Connection</button>
       </div>
 
       <div class="ca-kpi-grid">
@@ -12636,13 +12635,13 @@
           </div>
           <div class="ca-panel-footer-link">
             <span>Need Capital Gains simulation or AI Q&amp;A?</span>
-            <a id="ca-footer-full-link" href="http://127.0.0.1:8000" target="_blank" rel="noopener" title="Opens Gains Simulator, AI Copilot &amp; detailed tax breakdown" onclick="return onOpenFullCaClick(event)">Open Full CA ↗</a>
+            <a id="ca-footer-full-link" href="/ca" target="_blank" rel="noopener" title="Opens Gains Simulator, AI Copilot &amp; detailed tax breakdown" onclick="return onOpenFullCaClick(event)">Open Full CA ↗</a>
           </div>
         </div>
       </div>
 
       <div class="sub-derived-note">
-        <span>Powered by Nidhish Personal CA Engine (read-only CFO telemetry bridge • integer paise)</span>
+        <span>FinPilot Tax &amp; CA Engine (read-only CFO telemetry bridge • integer paise)</span>
         <span>Informational &amp; educational tax guidance only — does not constitute certified CA or legal advice</span>
       </div>
     </section>
@@ -12679,7 +12678,7 @@
 
       <div class="sub-derived-note">
         <span>Read-only synthesis across Ledger, Subscriptions, Deposits, Investments, Real Estate, Loans &amp; Goals • Zero balance mutation</span>
-        <span>Pre-tax factual statements only • Statutory tax calculation owned by Nidhish CA Engine</span>
+        <span>Pre-tax factual statements only • Statutory tax calculation handled by FinPilot Tax &amp; CA Engine</span>
       </div>
     </section>
 
@@ -14060,7 +14059,7 @@
       <div class="form-group">
         <label for="nw-tax-amount">Estimated Unpaid Tax Provision (₹)</label>
         <input type="number" id="nw-tax-amount" step="0.01" min="0" placeholder="0.00">
-        <div class="form-field-hint">Supplied by Nidhish's Statutory Tax Engine (GET /ca/tax-summary). Deducted from Unified Net Worth without altering bank balances.</div>
+        <div class="form-field-hint">Supplied by FinPilot Tax &amp; CA Engine. Deducted from Unified Net Worth without altering bank balances.</div>
       </div>
       <div class="modal-btn-row">
         <button type="button" class="btn-cancel" onclick="closeModals()">Cancel</button>
@@ -25897,6 +25896,7 @@
   // ========================================================================
   let caBridgeOnline = false;
   let caBridgeChecked = false;
+  let caBridgeRetrying = false;
   let caTaxSummaryData = null;
   let caCompareResultData = null;
   let caSavingsPlanData = null;
@@ -25944,10 +25944,22 @@
         banner.classList.add('is-visible');
         banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
-      showToast('Personal CA (:8000) is offline. Run: python -m nidhish.run_server', true);
+      showToast('Tax & CA Engine is waking up or temporarily unavailable. Core CFO features remain active.', true);
       return false;
     }
     return true;
+  }
+
+  async function retryTaxCaConnection() {
+    if (caBridgeRetrying) return;
+    caBridgeRetrying = true;
+    renderTaxCaSection();
+    try {
+      await loadTaxCaData(true);
+    } finally {
+      caBridgeRetrying = false;
+      renderTaxCaSection();
+    }
   }
 
   function caEscapeHtml(str) {
@@ -26024,19 +26036,40 @@
     const badge = document.getElementById('ca-status-badge');
     const statusText = document.getElementById('ca-status-text');
     const offlineBanner = document.getElementById('ca-offline-banner');
+    const offlineBannerText = document.getElementById('ca-offline-banner-text');
     const offlineHint = document.getElementById('ca-cockpit-offline-hint');
     const syncBtn = document.getElementById('ca-sync-provision-btn');
+    const compareBtn = document.getElementById('ca-compare-btn');
+    const retryBtn = document.getElementById('ca-retry-btn');
 
     if (badge && statusText) {
-      badge.classList.toggle('is-live', caBridgeOnline);
-      badge.classList.toggle('is-offline', caBridgeChecked && !caBridgeOnline);
-      statusText.textContent = caBridgeOnline
-        ? (caTaxSummaryData?.data_source === 'live_cfo' ? 'Live CA + CFO Bridge' : 'Live CA Engine')
-        : (caBridgeChecked ? 'CA Engine Offline' : 'Checking CA Engine…');
+      badge.classList.toggle('is-live', caBridgeOnline && !caBridgeRetrying);
+      badge.classList.toggle('is-offline', caBridgeChecked && !caBridgeOnline && !caBridgeRetrying);
+      if (caBridgeRetrying) {
+        statusText.textContent = 'Waking Tax & CA Engine…';
+      } else if (caBridgeOnline) {
+        statusText.textContent = caTaxSummaryData?.data_source === 'live_cfo'
+          ? 'Live Tax & CA Engine'
+          : 'FinPilot Tax & CA Engine';
+      } else {
+        statusText.textContent = caBridgeChecked ? 'Temporarily Unavailable' : 'Checking Tax & CA Engine…';
+      }
     }
-    if (offlineBanner) offlineBanner.classList.toggle('is-visible', caBridgeChecked && !caBridgeOnline);
-    if (offlineHint) offlineHint.classList.toggle('is-visible', caBridgeChecked && !caBridgeOnline);
-    if (syncBtn) syncBtn.disabled = !caBridgeOnline;
+    if (offlineBanner) {
+      offlineBanner.classList.toggle('is-visible', caBridgeRetrying || (caBridgeChecked && !caBridgeOnline));
+    }
+    if (offlineBannerText) {
+      offlineBannerText.innerHTML = caBridgeRetrying
+        ? '<strong>Waking FinPilot Tax &amp; CA Engine…</strong> Checking service availability. Core CFO features remain active.'
+        : '<strong>Tax &amp; CA Engine is waking up or temporarily unavailable.</strong> Core CFO features remain active.';
+    }
+    if (retryBtn) {
+      retryBtn.disabled = caBridgeRetrying;
+      retryBtn.textContent = caBridgeRetrying ? 'Retrying…' : 'Retry Connection';
+    }
+    if (offlineHint) offlineHint.classList.toggle('is-visible', caBridgeChecked && !caBridgeOnline && !caBridgeRetrying);
+    if (syncBtn) syncBtn.disabled = !caBridgeOnline || caBridgeRetrying;
+    if (compareBtn) compareBtn.disabled = !caBridgeOnline || caBridgeRetrying;
 
     const regEl = document.getElementById('ca-kpi-regime');
     const regSub = document.getElementById('ca-kpi-regime-sub');
@@ -26071,7 +26104,9 @@
       }
     } else {
       if (regEl) regEl.textContent = '—';
-      if (regSub) regSub.textContent = caBridgeChecked ? 'Start Personal CA Engine (:8000) to compute' : 'Awaiting statutory computation';
+      if (regSub) regSub.textContent = caBridgeRetrying
+        ? 'Waking Tax & CA Engine…'
+        : (caBridgeChecked ? 'Tax & CA Engine temporarily unavailable' : 'Awaiting statutory computation');
       if (liabEl) liabEl.textContent = showCardBalances ? '—' : '₹ ••••••';
       if (savEl) savEl.textContent = showCardBalances ? '—' : '₹ ••••••';
       if (provEl) provEl.textContent = showCardBalances ? '—' : '₹ ••••••';
@@ -26103,7 +26138,7 @@
         ? caSavingsPlanData.recommendations
         : (Array.isArray(caSavingsPlanData?.actions) ? caSavingsPlanData.actions : []);
       if (!caBridgeOnline) {
-        savingsEl.innerHTML = '<div class="ca-item-desc">Start the Personal CA Engine to load your 6-Pillar savings plan.</div>';
+        savingsEl.innerHTML = '<div class="ca-item-desc">Tax &amp; CA Engine is waking up or temporarily unavailable.</div>';
       } else if (recs.length === 0) {
         savingsEl.innerHTML = '<div class="ca-item-desc">No additional savings optimizations detected for the current profile.</div>';
       } else {
@@ -26128,7 +26163,7 @@
     const alertsEl = document.getElementById('ca-tab-alerts');
     if (alertsEl) {
       if (!caBridgeOnline) {
-        alertsEl.innerHTML = '<div class="ca-item-desc">Start the Personal CA Engine to evaluate proactive tax &amp; liquidity alerts.</div>';
+        alertsEl.innerHTML = '<div class="ca-item-desc">Tax &amp; CA Engine is waking up or temporarily unavailable.</div>';
       } else if (!Array.isArray(caAlertsData) || caAlertsData.length === 0) {
         alertsEl.innerHTML = '<div class="ca-item-desc">No active proactive CA alerts right now.</div>';
       } else {
@@ -26255,9 +26290,9 @@
       renderTaxCaSection();
       loadTaxCaData(true);
     } catch (err) {
-      showToast('Unable to reach Personal CA Engine.', true);
+      showToast('Tax & CA Engine is temporarily unavailable. Please retry shortly.', true);
     } finally {
-      if (btn) btn.disabled = false;
+      if (btn) btn.disabled = !caBridgeOnline || caBridgeRetrying;
     }
   }
 
@@ -26315,7 +26350,7 @@
       caCopilotLastReply = parsed.data;
       renderTaxCaSection();
     } catch (err) {
-      if (replyEl) replyEl.textContent = 'Personal CA Engine is unreachable.';
+      if (replyEl) replyEl.textContent = 'Tax & CA Engine is temporarily unavailable. Please retry shortly.';
     } finally {
       if (btn) btn.disabled = false;
     }

@@ -604,7 +604,7 @@ describe('Internal CFO Intelligence Auth Middleware Seam (Security Hardening Rea
   it('rejects missing or invalid tokens with 401 and accepts valid X-FinPilot-Internal-Token or Bearer token', async () => {
     const unauth = await request(baseUrl, 'GET', '/api/v1/internal/cfo/cfo-intelligence');
     assert.equal(unauth.status, 401);
-    assert.equal(unauth.data.code, 'INTERNAL_AUTH_REQUIRED');
+    assert.equal(unauth.data.code, 'UNAUTHORIZED');
 
     const wrong = await request(
       baseUrl,

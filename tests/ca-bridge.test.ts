@@ -230,7 +230,7 @@ describe('Personal CA & Tax Engine Express Bridge (Nidhish36 Integration)', () =
       assert.equal(res.status, 503);
       assert.equal(res.data.code, 'CA_ENGINE_UNAVAILABLE');
       assert.equal(res.data.caBaseUrl, undefined);
-      assert.match(res.data.hint, /nidhish\.run_server/);
+      assert.match(res.data.hint, /Core CFO features remain active/i);
 
       const timeoutRes = await request(slowUrl, 'GET', '/api/v1/ca/health?delay=true');
       assert.equal(timeoutRes.status, 503);
