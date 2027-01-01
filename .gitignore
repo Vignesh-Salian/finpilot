@@ -3,3 +3,11 @@ dist/
 *.log
 scratch/
 .env
+.env.*
+!.env.example
+*.db
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.pem
+*.key

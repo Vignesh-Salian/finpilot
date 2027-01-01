@@ -2,6 +2,7 @@ import { Merchant } from '../domain/types';
 import { ValidationError, NotFoundError } from '../domain/errors';
 import { normalizeMerchantName, normalizeKey } from '../services/merchant-normalizer';
 import { IMerchantLogoResolver, LocalMerchantLogoResolver } from '../services/merchant-logo-resolver';
+import { assertSafeLogoUrl } from '../services/url-validation';
 
 export interface IMerchantRepository {
   create(data: { canonicalName: string; aliases?: string[]; logoKey?: string; logoUrl?: string }): Merchant;
@@ -65,8 +66,13 @@ export class InMemoryMerchantRepository implements IMerchantRepository {
       }
     }
 
-    const resolvedLogo = (!data.logoKey || !data.logoUrl)
-      ? this.logoResolver.resolve({ canonicalName: trimmedName, logoKey: data.logoKey, logoUrl: data.logoUrl })
+    const validatedLogoUrl =
+      data.logoUrl !== undefined && data.logoUrl !== ''
+        ? assertSafeLogoUrl(data.logoUrl, 'logoUrl')
+        : undefined;
+
+    const resolvedLogo = (!data.logoKey || !validatedLogoUrl)
+      ? this.logoResolver.resolve({ canonicalName: trimmedName, logoKey: data.logoKey, logoUrl: validatedLogoUrl })
       : null;
 
     const now = new Date().toISOString();
@@ -77,7 +83,7 @@ export class InMemoryMerchantRepository implements IMerchantRepository {
       normalizedKey,
       aliases: cleanedAliases && cleanedAliases.length > 0 ? cleanedAliases : undefined,
       logoKey: data.logoKey ? data.logoKey.trim() : (resolvedLogo?.logoKey || undefined),
-      logoUrl: data.logoUrl ? data.logoUrl.trim() : (resolvedLogo?.logoUrl || undefined),
+      logoUrl: validatedLogoUrl ?? (resolvedLogo?.logoUrl || undefined),
       createdAt: now,
       updatedAt: now
     };
@@ -160,13 +166,18 @@ export class InMemoryMerchantRepository implements IMerchantRepository {
       newAliases = cleaned.length > 0 ? cleaned : undefined;
     }
 
+    const newLogoUrl =
+      updates.logoUrl !== undefined
+        ? (updates.logoUrl ? assertSafeLogoUrl(updates.logoUrl, 'logoUrl') : undefined)
+        : existing.logoUrl;
+
     const updated: Merchant = {
       ...existing,
       canonicalName: newCanonical,
       normalizedKey: newKey,
       aliases: newAliases && newAliases.length > 0 ? newAliases : undefined,
       logoKey: updates.logoKey !== undefined ? (updates.logoKey ? updates.logoKey.trim() : undefined) : existing.logoKey,
-      logoUrl: updates.logoUrl !== undefined ? (updates.logoUrl ? updates.logoUrl.trim() : undefined) : existing.logoUrl,
+      logoUrl: newLogoUrl,
       updatedAt: new Date().toISOString()
     };
 

@@ -27,6 +27,12 @@ import {
   InternalCfoAuthOptions
 } from './services/internal-auth.middleware';
 import { createCaBridgeRouter, CaBridgeOptions } from './services/ca-bridge.service';
+import {
+  ALLOWED_LOGO_PROXY_MIME_TYPES,
+  MAX_LOGO_PROXY_BYTES,
+  assertSafeLogoUrl,
+  validatePublicLogoProxyDomain
+} from './services/url-validation';
 import { CompositeBankLogoResolver } from './services/bank-logo-resolver';
 import { loadEnv, getLogoDevPublishableToken, getLogoDevSecretKey } from './config/env';
 import {
@@ -61,11 +67,30 @@ import {
 } from './domain/types';
 
 export function createApp(
-  options: { caBridge?: CaBridgeOptions; internalCfoAuth?: InternalCfoAuthOptions } = {}
+  options: {
+    caBridge?: CaBridgeOptions;
+    internalCfoAuth?: InternalCfoAuthOptions;
+    logoProxyFetch?: typeof fetch;
+  } = {}
 ) {
   loadEnv();
   const app = express();
-  app.use(express.json());
+  app.disable('x-powered-by');
+
+  // Baseline security headers (Track A1 local hardening; inline script/style extraction deferred to Track B)
+  app.use((_req: Request, res: Response, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('X-Frame-Options', 'DENY');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=()');
+    res.setHeader(
+      'Content-Security-Policy',
+      "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data:; connect-src 'self' http://127.0.0.1:8000 http://localhost:8000; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'"
+    );
+    next();
+  });
+
+  app.use(express.json({ limit: '256kb' }));
   app.use(express.static(path.join(__dirname, 'public')));
 
   const accountRepo = new InMemoryAccountRepository();
@@ -507,6 +532,30 @@ export function createApp(
   // Live Brand Search Proxy (Logo.dev v2 Search API — uses server-side sk_ secret key, never exposed to client)
   const brandSearchCache = new Map<string, { expiresAt: number; data: Array<{ name: string; domain: string; logo_url: string }> }>();
   const BRAND_SEARCH_TTL_MS = 5 * 60 * 1000;
+  const BRAND_SEARCH_MAX_ENTRIES = 500;
+
+  function setBrandSearchCache(
+    key: string,
+    data: Array<{ name: string; domain: string; logo_url: string }>
+  ) {
+    const now = Date.now();
+    if (brandSearchCache.size >= BRAND_SEARCH_MAX_ENTRIES) {
+      for (const [k, v] of brandSearchCache.entries()) {
+        if (v.expiresAt <= now) {
+          brandSearchCache.delete(k);
+        }
+      }
+      while (brandSearchCache.size >= BRAND_SEARCH_MAX_ENTRIES) {
+        const oldestKey = brandSearchCache.keys().next().value;
+        if (oldestKey === undefined) break;
+        brandSearchCache.delete(oldestKey);
+      }
+    }
+    brandSearchCache.set(key, {
+      expiresAt: now + BRAND_SEARCH_TTL_MS,
+      data
+    });
+  }
 
   app.get('/api/brands/search', async (req: Request, res: Response) => {
     const q = typeof req.query?.q === 'string' ? req.query.q.trim() : '';
@@ -555,10 +604,7 @@ export function createApp(
           return { name, domain, logo_url };
         });
 
-      brandSearchCache.set(cacheKey, {
-        expiresAt: Date.now() + BRAND_SEARCH_TTL_MS,
-        data: items
-      });
+      setBrandSearchCache(cacheKey, items);
 
       return res.json({ data: items });
     } catch {
@@ -603,6 +649,9 @@ export function createApp(
 
   app.post('/api/merchants', (req: Request, res: Response) => {
     try {
+      if (req.body?.logoUrl !== undefined && req.body?.logoUrl !== null && req.body?.logoUrl !== '') {
+        assertSafeLogoUrl(req.body.logoUrl, 'logoUrl');
+      }
       const merchant = ledgerService.createMerchant(req.body);
       res.status(201).json(merchant);
     } catch (err: any) {
@@ -623,6 +672,9 @@ export function createApp(
 
   app.patch('/api/merchants/:id', (req: Request, res: Response) => {
     try {
+      if (req.body?.logoUrl !== undefined && req.body?.logoUrl !== null && req.body?.logoUrl !== '') {
+        assertSafeLogoUrl(req.body.logoUrl, 'logoUrl');
+      }
       const updated = ledgerService.updateMerchant(req.params.id as string, req.body);
       res.json(updated);
     } catch (err: any) {
@@ -650,28 +702,84 @@ export function createApp(
     res.json(result);
   });
 
-  // Secure server-side logo proxy protecting private provider API keys
+  // Secure server-side logo proxy protecting private provider API keys (strict MIME/size/domain guard)
+  const logoProxyFetch = options.logoProxyFetch || fetch;
+
   app.get('/api/banks/logo-proxy', async (req: Request, res: Response) => {
-    const domain = typeof req.query?.domain === 'string' ? req.query.domain.trim() : '';
-    if (!domain) {
-      return res.status(400).json({ error: 'Domain parameter is required' });
+    let cleanDomain: string;
+    try {
+      cleanDomain = validatePublicLogoProxyDomain(req.query?.domain);
+    } catch (err: any) {
+      return res.status(400).json({ error: err?.message || 'Invalid domain parameter' });
     }
-    const cleanDomain = domain.replace(/[^a-zA-Z0-9.-]/g, '');
+
     const apiKey = process.env.BANK_LOGO_API_KEY;
     const template = process.env.BANK_LOGO_PROVIDER_URL_TEMPLATE || 'https://unavatar.io/{domain}';
-    const targetUrl = template.replace('{domain}', encodeURIComponent(cleanDomain)).replace('{apiKey}', apiKey || '');
+    const targetUrl = template
+      .replace('{domain}', encodeURIComponent(cleanDomain))
+      .replace('{apiKey}', apiKey || '');
+
     try {
-      const response = await fetch(targetUrl);
+      const response = await logoProxyFetch(targetUrl, {
+        signal: AbortSignal.timeout(4000)
+      });
       if (!response.ok) {
-        return res.status(404).send('Logo not found');
+        return res.status(404).json({ error: 'Logo not found' });
       }
-      const contentType = response.headers.get('content-type') || 'image/png';
-      res.setHeader('Content-Type', contentType);
+
+      const rawContentType = response.headers.get('content-type') || '';
+      const baseMime = rawContentType.split(';')[0].trim().toLowerCase();
+      if (!ALLOWED_LOGO_PROXY_MIME_TYPES.has(baseMime)) {
+        return res.status(415).json({
+          error: 'Unsupported logo media type; only raster images (PNG, JPEG, WebP, ICO) are permitted.'
+        });
+      }
+
+      const contentLengthHeader = response.headers.get('content-length');
+      if (contentLengthHeader) {
+        const declaredBytes = Number(contentLengthHeader);
+        if (Number.isFinite(declaredBytes) && declaredBytes > MAX_LOGO_PROXY_BYTES) {
+          return res.status(413).json({ error: 'Remote logo exceeds the 256 KB maximum size limit.' });
+        }
+      }
+
+      let payloadBuffer: Buffer;
+      if (response.body && typeof response.body.getReader === 'function') {
+        const reader = response.body.getReader();
+        const chunks: Uint8Array[] = [];
+        let totalBytes = 0;
+        while (true) {
+          const { done, value } = await reader.read();
+          if (done) break;
+          if (value) {
+            totalBytes += value.byteLength;
+            if (totalBytes > MAX_LOGO_PROXY_BYTES) {
+              try {
+                await reader.cancel();
+              } catch {
+                // ignore cancellation error
+              }
+              return res.status(413).json({ error: 'Remote logo exceeds the 256 KB maximum size limit.' });
+            }
+            chunks.push(value);
+          }
+        }
+        payloadBuffer = Buffer.concat(chunks.map(c => Buffer.from(c)));
+      } else {
+        const arrayBuffer = await response.arrayBuffer();
+        if (arrayBuffer.byteLength > MAX_LOGO_PROXY_BYTES) {
+          return res.status(413).json({ error: 'Remote logo exceeds the 256 KB maximum size limit.' });
+        }
+        payloadBuffer = Buffer.from(arrayBuffer);
+      }
+
+      res.setHeader('Content-Type', baseMime);
+      res.setHeader('X-Content-Type-Options', 'nosniff');
+      res.setHeader('Content-Security-Policy', "default-src 'none'; sandbox");
       res.setHeader('Cache-Control', 'public, max-age=86400');
-      const arrayBuffer = await response.arrayBuffer();
-      return res.send(Buffer.from(arrayBuffer));
+      return res.send(payloadBuffer);
     } catch {
-      return res.status(502).send('Error fetching remote logo');
+      return res.status(502).json({ error: 'Error fetching remote logo' });
     }
   });
 
@@ -681,6 +789,9 @@ export function createApp(
 
   app.post('/api/banks', (req: Request, res: Response) => {
     try {
+      if (req.body?.logoUrl !== undefined && req.body?.logoUrl !== null && req.body?.logoUrl !== '') {
+        assertSafeLogoUrl(req.body.logoUrl, 'logoUrl');
+      }
       const bank = ledgerService.createBank(req.body);
       res.status(201).json(bank);
     } catch (err: any) {
@@ -701,6 +812,9 @@ export function createApp(
 
   app.patch('/api/banks/:id', (req: Request, res: Response) => {
     try {
+      if (req.body?.logoUrl !== undefined && req.body?.logoUrl !== null && req.body?.logoUrl !== '') {
+        assertSafeLogoUrl(req.body.logoUrl, 'logoUrl');
+      }
       const updated = ledgerService.updateBank(req.params.id as string, req.body);
       res.json(updated);
     } catch (err: any) {
@@ -1813,6 +1927,51 @@ export function createApp(
   // Health check
   app.get('/api/health', (req: Request, res: Response) => {
     res.json({ status: 'OK', timestamp: new Date().toISOString() });
+  });
+
+  // Global Express JSON error handler: catches malformed JSON, malformed gzip/Content-Encoding,
+  // oversized payloads (413), and unexpected errors cleanly without leaking HTML or stack traces.
+  app.use((err: any, _req: Request, res: Response, _next: any) => {
+    if (res.headersSent) return;
+    const status = typeof err?.status === 'number'
+      ? err.status
+      : (typeof err?.statusCode === 'number' ? err.statusCode : 500);
+    const errType = String(err?.type || '');
+    const errCode = String(err?.code || '');
+
+    if (errType === 'entity.too.large' || status === 413) {
+      return res.status(413).json({
+        error: 'Request payload exceeds the 256 KB maximum size limit.',
+        code: 'PAYLOAD_TOO_LARGE'
+      });
+    }
+    if (
+      errType === 'encoding.unsupported' ||
+      errType === 'stream.encoding.set' ||
+      errCode.startsWith('Z_') ||
+      status === 415
+    ) {
+      return res.status(status === 415 ? 415 : 400).json({
+        error: 'Invalid or unsupported request Content-Encoding.',
+        code: 'INVALID_CONTENT_ENCODING'
+      });
+    }
+    if (errType === 'entity.parse.failed' || (err instanceof SyntaxError && status === 400)) {
+      return res.status(400).json({
+        error: 'Malformed JSON request body.',
+        code: 'INVALID_JSON'
+      });
+    }
+    if (status >= 400 && status < 500) {
+      return res.status(status).json({
+        error: typeof err?.message === 'string' && err.message ? err.message : 'Bad request.',
+        code: 'BAD_REQUEST'
+      });
+    }
+    return res.status(500).json({
+      error: 'Internal server error',
+      code: 'INTERNAL_SERVER_ERROR'
+    });
   });
 
   return {

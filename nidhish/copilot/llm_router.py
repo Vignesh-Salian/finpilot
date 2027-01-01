@@ -44,8 +44,13 @@ def probe_local_llm(base_url: str = "http://localhost:11434/v1", timeout: float 
             if isinstance(m, dict) and (m.get("id") or m.get("name"))
         ]
         return {"reachable": True, "base_url": cleaned, "models": names, "error": None}
-    except Exception as exc:
-        return {"reachable": False, "base_url": cleaned, "models": [], "error": str(exc)}
+    except Exception:
+        return {
+            "reachable": False,
+            "base_url": cleaned,
+            "models": [],
+            "error": "Local AI endpoint is not reachable on localhost.",
+        }
 
 
 @dataclass(frozen=True)

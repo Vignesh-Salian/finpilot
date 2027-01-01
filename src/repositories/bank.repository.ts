@@ -2,6 +2,7 @@ import { Bank } from '../domain/types';
 import { ValidationError, NotFoundError } from '../domain/errors';
 import { normalizeBankName } from '../services/bank-normalizer';
 import { IBankLogoResolver, CompositeBankLogoResolver } from '../services/bank-logo-resolver';
+import { assertSafeLogoUrl } from '../services/url-validation';
 import {
   DEFAULT_GLOBAL_BANK_LOGOS_BASE_URL,
   GLOBAL_BANK_CATALOG,
@@ -71,9 +72,13 @@ export class InMemoryBankRepository implements IBankRepository {
     }
 
     const cleanDomain = data.domain ? data.domain.trim().toLowerCase() : undefined;
+    const validatedLogoUrl =
+      data.logoUrl !== undefined && data.logoUrl !== ''
+        ? assertSafeLogoUrl(data.logoUrl, 'logoUrl')
+        : undefined;
 
-    const resolvedLogo = (!data.logoKey || !data.logoUrl)
-      ? this.logoResolver.resolve({ canonicalName: trimmedName, logoKey: data.logoKey, logoUrl: data.logoUrl, domain: cleanDomain })
+    const resolvedLogo = (!data.logoKey || !validatedLogoUrl)
+      ? this.logoResolver.resolve({ canonicalName: trimmedName, logoKey: data.logoKey, logoUrl: validatedLogoUrl, domain: cleanDomain })
       : null;
 
     const now = new Date().toISOString();
@@ -85,7 +90,7 @@ export class InMemoryBankRepository implements IBankRepository {
       aliases: cleanedAliases && cleanedAliases.length > 0 ? cleanedAliases : undefined,
       domain: cleanDomain,
       logoKey: data.logoKey ? data.logoKey.trim() : (resolvedLogo?.logoKey || undefined),
-      logoUrl: data.logoUrl ? data.logoUrl.trim() : (resolvedLogo?.logoUrl || undefined),
+      logoUrl: validatedLogoUrl ?? (resolvedLogo?.logoUrl || undefined),
       createdAt: now,
       updatedAt: now
     };
@@ -168,6 +173,10 @@ export class InMemoryBankRepository implements IBankRepository {
     }
 
     const newDomain = updates.domain !== undefined ? (updates.domain ? updates.domain.trim().toLowerCase() : undefined) : existing.domain;
+    const newLogoUrl =
+      updates.logoUrl !== undefined
+        ? (updates.logoUrl ? assertSafeLogoUrl(updates.logoUrl, 'logoUrl') : undefined)
+        : existing.logoUrl;
 
     const updated: Bank = {
       ...existing,
@@ -176,7 +185,7 @@ export class InMemoryBankRepository implements IBankRepository {
       aliases: newAliases && newAliases.length > 0 ? newAliases : undefined,
       domain: newDomain,
       logoKey: updates.logoKey !== undefined ? (updates.logoKey ? updates.logoKey.trim() : undefined) : existing.logoKey,
-      logoUrl: updates.logoUrl !== undefined ? (updates.logoUrl ? updates.logoUrl.trim() : undefined) : existing.logoUrl,
+      logoUrl: newLogoUrl,
       updatedAt: new Date().toISOString()
     };
 

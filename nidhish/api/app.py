@@ -7,9 +7,9 @@ import os
 from pathlib import Path
 from typing import Any, Optional
 
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 
 from nidhish.api.schemas import (
     ApproveRuleRequest,
@@ -39,16 +39,41 @@ from nidhish.tax_engine.statutory_engine import FiveHeadIncomeInput, compute_ful
 from nidhish.tax_engine.tds_reconciler import TdsReconciler
 
 WEB_INDEX_PATH = Path(__file__).resolve().parent.parent / "web" / "index.html"
+MAX_REQUEST_BODY_BYTES = 8 * 1024 * 1024  # 8 MB ceiling (supports up to ~5 MB base64-encoded PDFs)
+MAX_DECODED_PDF_BYTES = 5 * 1024 * 1024   # 5 MB decoded PDF cap
+
+_CA_CSP_HEADER = (
+    "default-src 'self'; "
+    "script-src 'self' 'unsafe-inline'; "
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
+    "font-src 'self' https://fonts.gstatic.com data:; "
+    "img-src 'self' https: data:; "
+    "connect-src 'self' http://127.0.0.1:3000 http://localhost:3000; "
+    "object-src 'none'; "
+    "base-uri 'self'; "
+    "frame-ancestors 'none'; "
+    "form-action 'self'"
+)
+
+
+def _docs_enabled_from_env() -> bool:
+    raw = os.getenv("FINPILOT_ENABLE_DOCS", "true").strip().lower()
+    return raw not in ("0", "false", "no", "off")
 
 
 def create_app(
     db_path: Optional[str] = None,
     cfo_client: Optional[VigneshCFOClient] = None,
+    enable_docs: Optional[bool] = None,
 ) -> FastAPI:
+    docs_on = _docs_enabled_from_env() if enable_docs is None else bool(enable_docs)
     app = FastAPI(
         title="FinPilot — Personal CA, Tax Intelligence & AI Copilot API",
         version="1.0.0",
         description="Nidhish domain service bridging Vignesh's Personal CFO engine with statutory tax intelligence.",
+        docs_url="/docs" if docs_on else None,
+        redoc_url="/redoc" if docs_on else None,
+        openapi_url="/openapi.json" if docs_on else None,
     )
 
     origins_env = os.getenv("FINPILOT_CORS_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000")
@@ -57,9 +82,46 @@ def create_app(
         CORSMiddleware,
         allow_origins=allow_origins,
         allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_methods=["GET", "POST", "OPTIONS"],
+        allow_headers=["Content-Type", "Accept", "Authorization", "X-FinPilot-Internal-Token"],
     )
+
+    @app.middleware("http")
+    async def security_and_body_limit_middleware(request: Request, call_next):
+        content_length = request.headers.get("content-length")
+        if content_length:
+            try:
+                if int(content_length) > MAX_REQUEST_BODY_BYTES:
+                    return JSONResponse(
+                        status_code=413,
+                        content={"detail": "Request payload exceeds the 8 MB maximum size limit."},
+                    )
+            except ValueError:
+                return JSONResponse(status_code=400, content={"detail": "Invalid Content-Length header."})
+
+        if request.method in ("POST", "PUT", "PATCH"):
+            body = await request.body()
+            if len(body) > MAX_REQUEST_BODY_BYTES:
+                return JSONResponse(
+                    status_code=413,
+                    content={"detail": "Request payload exceeds the 8 MB maximum size limit."},
+                )
+
+        response = await call_next(request)
+        response.headers.setdefault("X-Content-Type-Options", "nosniff")
+        response.headers.setdefault("X-Frame-Options", "DENY")
+        response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+        response.headers.setdefault(
+            "Permissions-Policy",
+            "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
+        )
+        if not request.url.path.startswith(("/docs", "/redoc")):
+            response.headers.setdefault("Content-Security-Policy", _CA_CSP_HEADER)
+        return response
+
+    @app.exception_handler(Exception)
+    async def unhandled_exception_handler(_request: Request, _exc: Exception):
+        return JSONResponse(status_code=500, content={"detail": "Internal server error."})
 
     store = VersionedRuleStore(db_path or os.getenv("FINPILOT_RULES_DB_PATH", ":memory:"))
     cfo = cfo_client or VigneshCFOClient()
@@ -173,8 +235,8 @@ def create_app(
         if sync_to_cfo:
             try:
                 cfo_sync_result = cfo.sync_tax_provision(rep.accrued_tax_provision_paise)
-            except Exception as exc:
-                cfo_sync_result = {"synced": False, "error": str(exc)}
+            except Exception:
+                cfo_sync_result = {"synced": False, "error": "Personal CFO server unreachable or rejected sync."}
         return {
             "data_source": bundle.source,
             "input_mode": input_mode,
@@ -215,8 +277,8 @@ def create_app(
         if req.sync_to_cfo:
             try:
                 sync_res = cfo.sync_tax_provision(rep.accrued_tax_provision_paise)
-            except Exception as exc:
-                sync_res = {"synced": False, "error": str(exc)}
+            except Exception:
+                sync_res = {"synced": False, "error": "Personal CFO server unreachable or rejected sync."}
         return {"data_source": bundle.source, "input_mode": input_mode, "cfo_sync": sync_res, **rep.to_dict()}
 
     @app.post("/api/v1/internal/ca/simulate-impact")
@@ -514,7 +576,10 @@ def create_app(
     def api_parse_statement(req: StatementParseRequest) -> dict[str, Any]:
         if not req.csv_content.strip():
             raise HTTPException(status_code=400, detail="CSV statement content cannot be empty.")
-        res = stmt_parser.parse_csv_bytes(req.csv_content.encode("utf-8"), account_id=req.account_id)
+        try:
+            res = stmt_parser.parse_csv_bytes(req.csv_content.encode("utf-8"), account_id=req.account_id)
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
         return res.to_dict()
 
     @app.post("/api/v1/ca/ingestion/parse-pdf")
@@ -522,9 +587,11 @@ def create_app(
         try:
             pdf_bytes = base64.b64decode(req.pdf_base64, validate=True)
         except Exception as exc:
-            raise HTTPException(status_code=400, detail=f"Invalid base64 PDF payload: {exc}") from exc
-        if not pdf_bytes.startswith(b"%PDF"):
-            raise HTTPException(status_code=400, detail="Payload is not a valid PDF document.")
+            raise HTTPException(status_code=400, detail="Invalid base64 PDF payload.") from exc
+        if len(pdf_bytes) > MAX_DECODED_PDF_BYTES:
+            raise HTTPException(status_code=413, detail="Decoded PDF exceeds the 5 MB maximum size limit.")
+        if not pdf_bytes.startswith(b"%PDF-"):
+            raise HTTPException(status_code=400, detail="Payload is not a valid PDF document (missing %PDF- header).")
         try:
             return stmt_parser.parse_pdf_bytes(pdf_bytes, account_id=req.account_id).to_dict()
         except PdfParserUnavailableError as exc:
