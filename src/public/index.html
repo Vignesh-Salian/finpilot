@@ -10254,6 +10254,361 @@
       .goals-health-section .gh-goals-summary-strip,
       .goals-health-section .gh-goal-metrics { grid-template-columns: 1fr; }
     }
+
+    /* ========================================================================
+       READ-ONLY FINANCIAL REPORTS SECTION (Step 13 — Editorial Light & Dark)
+       ======================================================================== */
+    .reports-section {
+      margin-bottom: 24px;
+      scroll-margin-top: 72px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .reports-section .rep-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 10px;
+      flex-wrap: wrap;
+    }
+    .reports-section .rep-title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      min-width: 0;
+    }
+    .reports-section .rep-readonly-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.01em;
+      background: #ECECE7;
+      color: #52565C;
+      border: 1px solid rgba(17, 17, 19, 0.08);
+    }
+    .reports-section .rep-controls-row {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .reports-section .rep-period-caption {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .reports-section .rep-month-input {
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text-bright);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      cursor: pointer;
+      box-sizing: border-box;
+      width: 156px;
+    }
+    .reports-section .rep-month-input:focus {
+      outline: none;
+      border-color: rgba(17, 17, 19, 0.34);
+    }
+    .reports-section .rep-seg-track {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: #ECECE7;
+      flex-wrap: wrap;
+    }
+    .reports-section .rep-seg-btn {
+      border: none;
+      background: transparent;
+      color: #5C6069;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease;
+      white-space: nowrap;
+    }
+    .reports-section .rep-seg-btn.active {
+      background: #111113;
+      color: #FFFFFF;
+    }
+    .reports-section .rep-export-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text-bright);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+    .reports-section .rep-export-btn:hover {
+      background: #F4F4F1;
+      border-color: rgba(17, 17, 19, 0.22);
+    }
+    .reports-section .rep-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .reports-section .rep-kpi-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+    .reports-section .rep-kpi-card.is-focal {
+      background: #141416;
+      border-color: #141416;
+      color: #FFFFFF;
+    }
+    .reports-section .rep-kpi-card.is-focal .rep-kpi-lbl,
+    .reports-section .rep-kpi-card.is-focal .rep-kpi-sub {
+      color: rgba(255, 255, 255, 0.68);
+    }
+    .reports-section .rep-kpi-card.is-focal .rep-kpi-val {
+      color: #FFFFFF;
+    }
+    .reports-section .rep-kpi-lbl {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-dim);
+    }
+    .reports-section .rep-kpi-val {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-bright);
+      font-variant-numeric: tabular-nums;
+      line-height: 1.15;
+    }
+    .reports-section .rep-kpi-val.is-positive {
+      color: #15803d;
+    }
+    .reports-section .rep-kpi-val.is-negative {
+      color: #b91c1c;
+    }
+    .reports-section .rep-kpi-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.35;
+      font-variant-numeric: tabular-nums;
+    }
+    .reports-section .rep-detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .reports-section .rep-panel {
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+    .reports-section .rep-panel-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .reports-section .rep-panel-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-bright);
+      letter-spacing: -0.01em;
+    }
+    .reports-section .rep-panel-meta {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .reports-section .rep-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .reports-section .rep-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(17, 17, 19, 0.06);
+      font-size: 12.5px;
+    }
+    .reports-section .rep-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .reports-section .rep-row.is-total {
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      border-bottom: none;
+      font-weight: 700;
+      color: var(--text-bright);
+    }
+    .reports-section .rep-row-left {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .reports-section .rep-row-label {
+      color: var(--text-bright);
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .reports-section .rep-row-sub {
+      font-size: 11px;
+      color: var(--text-dim);
+      font-variant-numeric: tabular-nums;
+    }
+    .reports-section .rep-row-val {
+      font-weight: 700;
+      color: var(--text-bright);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .reports-section .rep-row-val.is-positive {
+      color: #15803d;
+    }
+    .reports-section .rep-row-val.is-negative {
+      color: #b91c1c;
+    }
+    .reports-section .rep-empty {
+      padding: 18px 14px;
+      text-align: center;
+      border-radius: 10px;
+      border: 1px dashed var(--border);
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+    .reports-section .rep-memo-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+      flex-wrap: wrap;
+      padding: 10px 14px;
+      border-radius: 11px;
+      background: #F6F5F0;
+      border: 1px solid rgba(17, 17, 19, 0.08);
+      font-size: 12px;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .reports-section .rep-memo-strip strong {
+      color: var(--text-bright);
+    }
+
+    /* Warm Obsidian Dark Mode Parity for Financial Reports */
+    [data-theme="dark"] .reports-section .rep-readonly-pill {
+      background: rgba(255, 228, 204, 0.08);
+      color: #b5aba2;
+      border-color: rgba(255, 228, 204, 0.14);
+    }
+    [data-theme="dark"] .reports-section .rep-seg-track {
+      background: rgba(20, 16, 14, 0.90);
+      border: 1px solid rgba(255, 228, 204, 0.10);
+    }
+    [data-theme="dark"] .reports-section .rep-seg-btn {
+      color: #a3988e;
+    }
+    [data-theme="dark"] .reports-section .rep-seg-btn.active {
+      background: rgba(242, 130, 56, 0.24);
+      color: #ff9c5e;
+    }
+    [data-theme="dark"] .reports-section .rep-export-btn {
+      background: rgba(28, 22, 19, 0.90);
+      border-color: rgba(255, 228, 204, 0.16);
+      color: #f5f2ee;
+    }
+    [data-theme="dark"] .reports-section .rep-month-input {
+      background: rgba(28, 22, 19, 0.90);
+      border-color: rgba(255, 228, 204, 0.16);
+      color: #f5f2ee;
+      color-scheme: dark;
+    }
+    [data-theme="dark"] .reports-section .rep-month-input:focus {
+      border-color: rgba(246, 148, 84, 0.45);
+    }
+    [data-theme="dark"] .reports-section .rep-export-btn:hover {
+      background: rgba(42, 33, 27, 0.96);
+      border-color: rgba(246, 148, 84, 0.42);
+    }
+    [data-theme="dark"] .reports-section .rep-kpi-card {
+      background: linear-gradient(180deg, rgba(28, 22, 19, 0.88) 0%, rgba(16, 13, 12, 0.95) 100%);
+      border-color: rgba(255, 228, 204, 0.11);
+      box-shadow: inset 0 1px 0 rgba(255, 236, 218, 0.08), 0 10px 26px rgba(0, 0, 0, 0.42);
+    }
+    [data-theme="dark"] .reports-section .rep-kpi-card.is-focal {
+      background: linear-gradient(160deg, rgba(46, 29, 20, 0.94) 0%, rgba(18, 13, 11, 0.98) 100%);
+      border-color: rgba(246, 148, 84, 0.34);
+    }
+    [data-theme="dark"] .reports-section .rep-panel,
+    [data-theme="dark"] .reports-section .rep-memo-strip {
+      background: rgba(20, 16, 14, 0.86);
+      border-color: rgba(255, 228, 204, 0.10);
+    }
+    [data-theme="dark"] .reports-section .rep-row {
+      border-bottom-color: rgba(255, 228, 204, 0.07);
+    }
+    [data-theme="dark"] .reports-section .rep-kpi-val.is-positive,
+    [data-theme="dark"] .reports-section .rep-row-val.is-positive {
+      color: #4ade80;
+    }
+    [data-theme="dark"] .reports-section .rep-kpi-val.is-negative,
+    [data-theme="dark"] .reports-section .rep-row-val.is-negative {
+      color: #fca5a5;
+    }
+    @media (max-width: 1080px) {
+      .reports-section .rep-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 860px) {
+      .reports-section .rep-detail-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .reports-section .rep-kpi-grid { grid-template-columns: 1fr; }
+    }
   </style>
 </head>
 <body class="portal-locked">
@@ -11424,7 +11779,7 @@
 
       <div class="nav-group nav-group-system">
         <div class="nav-section-label">System</div>
-        <a class="nav-item" id="nav-reports" title="Reports" onclick="scrollToDashboardSection('.breakdowns-grid', this, 'Reports')">
+        <a class="nav-item" id="nav-reports" title="Reports" onclick="scrollToDashboardSection('.reports-section', this, 'Reports')">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
             <line x1="18" y1="20" x2="18" y2="10"></line>
             <line x1="12" y1="20" x2="12" y2="4"></line>
@@ -12289,6 +12644,42 @@
       <div class="sub-derived-note">
         <span>Powered by Nidhish Personal CA Engine (read-only CFO telemetry bridge • integer paise)</span>
         <span>Informational &amp; educational tax guidance only — does not constitute certified CA or legal advice</span>
+      </div>
+    </section>
+
+    <!-- 5c. Read-Only Financial Reports (Step 13 — Cash Flow, P&L & Net Worth Statements) -->
+    <section class="reports-section glass-card" id="reports-section">
+      <div class="rep-header-row">
+        <div class="rep-title-group">
+          <div class="card-title"><span>Financial Reports</span></div>
+          <span class="rep-readonly-pill" title="Strictly read-only synthesis from Ledger, Subscriptions, Deposits, Investments, Real Estate, Loans, Net Worth &amp; Goals — zero balance mutation.">Read-Only Synthesis</span>
+        </div>
+        <div class="rep-controls-row">
+          <input type="month" id="rep-month-picker" class="rep-month-input" aria-label="Reports Period Month" title="Select reporting month (syncs dashboard &amp; CSV export)" onchange="onReportMonthChange(this.value)">
+          <span class="rep-period-caption" id="rep-period-caption">FY —</span>
+          <div class="rep-seg-track" id="rep-statement-tabs" role="tablist" aria-label="Financial statements">
+            <button type="button" class="rep-seg-btn active" data-rep-tab="cash-flow" onclick="switchReportTab('cash-flow')" role="tab" aria-selected="true">Cash Flow</button>
+            <button type="button" class="rep-seg-btn" data-rep-tab="pnl" onclick="switchReportTab('pnl')" role="tab" aria-selected="false">Profit &amp; Loss</button>
+            <button type="button" class="rep-seg-btn" data-rep-tab="net-worth" onclick="switchReportTab('net-worth')" role="tab" aria-selected="false">Net Worth</button>
+          </div>
+          <button type="button" class="rep-export-btn" id="rep-export-csv-btn" onclick="exportActiveReportCsv()" title="Export current Cash Flow statement as CSV" aria-label="Export current Cash Flow statement as CSV">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            <span>Export CSV</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="rep-content-slot">
+        <div class="rep-empty">Loading read-only financial statements…</div>
+      </div>
+
+      <div class="sub-derived-note">
+        <span>Read-only synthesis across Ledger, Subscriptions, Deposits, Investments, Real Estate, Loans &amp; Goals • Zero balance mutation</span>
+        <span>Pre-tax factual statements only • Statutory tax calculation owned by Nidhish CA Engine</span>
       </div>
     </section>
 
@@ -13830,6 +14221,8 @@
   };
   let goalFilter = 'ALL';
   let financialHealthReport = null;
+  let financialReportsOverview = null;
+  let activeReportTab = 'cash-flow';
   let editingGoalId = null;
   let contributingGoalId = null;
   let adjustingGoalId = null;
@@ -14738,6 +15131,21 @@
     const incTag = document.getElementById('income-month-tag');
     if (expTag) expTag.textContent = label;
     if (incTag) incTag.textContent = label;
+    const repMonthEl = document.getElementById('rep-month-picker');
+    if (repMonthEl) {
+      repMonthEl.max = maxMonth;
+      repMonthEl.value = currentMonth;
+    }
+  }
+
+  function onReportMonthChange(val) {
+    if (!val || !/^\d{4}-\d{2}$/.test(val)) {
+      updateMonthPickerBounds();
+      return;
+    }
+    const inputEl = document.getElementById('month-select');
+    if (inputEl) inputEl.value = val;
+    onMonthChange();
   }
 
   function onMonthChange() {
@@ -14800,7 +15208,7 @@
     try {
       const { startDate, endDate } = getMonthDateRange(currentMonth);
 
-      const [accRes, catRes, txRes, cfRes, csRes, bgRes, capRes, merRes, bnkRes, subRes, upRes, depRes, invRes, propRes, loanRes, nwRes, goalsRes, healthRes, logoCfgRes] = await Promise.all([
+      const [accRes, catRes, txRes, cfRes, csRes, bgRes, capRes, merRes, bnkRes, subRes, upRes, depRes, invRes, propRes, loanRes, nwRes, goalsRes, healthRes, reportsRes, logoCfgRes] = await Promise.all([
         fetch('/api/accounts'),
         fetch('/api/categories'),
         fetch('/api/transactions'),
@@ -14819,6 +15227,7 @@
         fetch('/api/net-worth'),
         fetch(`/api/goals?month=${encodeURIComponent(currentMonth)}`),
         fetch(`/api/health-metrics?month=${encodeURIComponent(currentMonth)}`),
+        fetch(`/api/reports/overview?month=${encodeURIComponent(currentMonth)}`),
         logoConfig.logoDevToken ? Promise.resolve(null) : fetch('/api/config/logos').catch(() => null)
       ]);
 
@@ -14943,6 +15352,15 @@
         financialHealthReport = null;
       }
       try {
+        if (reportsRes && reportsRes.ok) {
+          financialReportsOverview = await reportsRes.json();
+        } else {
+          financialReportsOverview = null;
+        }
+      } catch (e) {
+        financialReportsOverview = null;
+      }
+      try {
         currentBudgetCapacity = await capRes.json();
       } catch (e) {
         currentBudgetCapacity = null;
@@ -14994,6 +15412,7 @@
       renderLoans();
       renderUnifiedNetWorth();
       renderGoalsAndHealth();
+      renderFinancialReports();
       renderRecentTransactions();
       loadTaxCaData();
     } catch (err) {
@@ -15412,6 +15831,7 @@
     renderLoans();
     renderUnifiedNetWorth();
     renderGoalsAndHealth();
+    renderFinancialReports();
     renderTaxCaSection();
     renderRecentTransactions();
     if (activePrepaySimLoanId) {
@@ -23282,7 +23702,416 @@
     );
   }
 
+  // =========================================================================
+  // READ-ONLY FINANCIAL REPORTS RENDERING & SAFE CSV EXPORT (STEP 13)
+  // =========================================================================
+  const REPORT_TAB_LABELS = {
+    'cash-flow': 'Cash Flow',
+    'pnl': 'Profit & Loss',
+    'net-worth': 'Net Worth'
+  };
+
+  function getActiveReportStatementTab() {
+    const activeBtn = document.querySelector('#rep-statement-tabs .rep-seg-btn.active');
+    const domTab = activeBtn ? activeBtn.getAttribute('data-rep-tab') : null;
+    if (domTab && REPORT_TAB_LABELS[domTab]) {
+      activeReportTab = domTab;
+      return domTab;
+    }
+    return REPORT_TAB_LABELS[activeReportTab] ? activeReportTab : 'cash-flow';
+  }
+
+  function updateReportExportButtonMeta() {
+    const btn = document.getElementById('rep-export-csv-btn');
+    if (!btn) return;
+    const tab = getActiveReportStatementTab();
+    const label = REPORT_TAB_LABELS[tab] || 'Financial';
+    const desc = `Export current ${label} statement as CSV`;
+    btn.title = desc;
+    btn.setAttribute('aria-label', desc);
+  }
+
+  function switchReportTab(tab) {
+    if (!tab || !REPORT_TAB_LABELS[tab]) return;
+    activeReportTab = tab;
+    const tabsWrap = document.getElementById('rep-statement-tabs');
+    if (tabsWrap) {
+      tabsWrap.querySelectorAll('.rep-seg-btn').forEach(btn => {
+        const isAct = btn.getAttribute('data-rep-tab') === activeReportTab;
+        btn.classList.toggle('active', isAct);
+        btn.setAttribute('aria-selected', isAct ? 'true' : 'false');
+      });
+    }
+    updateReportExportButtonMeta();
+    renderFinancialReports();
+  }
+
+  function formatRepSignedMoney(paise) {
+    if (!showCardBalances) return '₹ ••••••';
+    if (paise > 0) return `+${formatPaise(paise)}`;
+    if (paise < 0) return `−${formatPaise(Math.abs(paise))}`;
+    return formatPaise(0);
+  }
+
+  function repToneClass(paise) {
+    if (!showCardBalances || paise === 0) return '';
+    return paise > 0 ? 'is-positive' : 'is-negative';
+  }
+
+  function renderFinancialReports() {
+    const slot = document.getElementById('rep-content-slot');
+    const caption = document.getElementById('rep-period-caption');
+    if (!slot) return;
+
+    const rep = financialReportsOverview;
+    const repMonthEl = document.getElementById('rep-month-picker');
+    if (repMonthEl) {
+      repMonthEl.max = getLocalCurrentMonth();
+      repMonthEl.value = currentMonth;
+    }
+    updateReportExportButtonMeta();
+    if (!rep) {
+      if (caption) caption.textContent = 'FY —';
+      slot.innerHTML = `<div class="rep-empty">Financial statements unavailable right now.</div>`;
+      return;
+    }
+
+    if (caption) {
+      caption.textContent = `${rep.financialYear}`;
+    }
+
+    if (activeReportTab === 'cash-flow') {
+      const cf = rep.cashFlowStatement;
+      const srText = cf.savingsRateBps !== null ? formatGhBpsPct(cf.savingsRateBps) : '—';
+      const inflowSub = cf.transactionCount > 0
+        ? `${cf.incomeCategories.length} income source${cf.incomeCategories.length === 1 ? '' : 's'} · ${cf.startDate} to ${cf.endDate}`
+        : `No transactions recorded in ${rep.month}`;
+      const outflowSub = showCardBalances
+        ? `Essential ${formatPaise(cf.essentialOutflowsPaise)} · Discretionary ${formatPaise(cf.discretionaryOutflowsPaise)}`
+        : `${cf.expenseCategories.length} expense categor${cf.expenseCategories.length === 1 ? 'y' : 'ies'}`;
+      const fcfSub = showCardBalances
+        ? `EMIs ${formatPaise(cf.activeLoanEmisPaise)} · Subs ${formatPaise(cf.monthlySubscriptionsCommitmentPaise)}/mo`
+        : `${cf.activeSubscriptionsCount} active subscription${cf.activeSubscriptionsCount === 1 ? '' : 's'} · EMI-deduplicated`;
+      const srSub = showCardBalances && cf.transfersExcludedPaise > 0
+        ? `Transfers excluded: ${formatPaise(cf.transfersExcludedPaise)}`
+        : `Internal transfers excluded`;
+
+      const incRowsHtml = cf.incomeCategories.length > 0
+        ? cf.incomeCategories.map(c => `
+            <div class="rep-row">
+              <div class="rep-row-left">
+                <span class="rep-row-label">${escapeHtml(c.categoryName)}</span>
+                <span class="rep-row-sub">${c.transactionCount} txn${c.transactionCount === 1 ? '' : 's'} · ${formatGhBpsPct(c.shareBps)}</span>
+              </div>
+              <span class="rep-row-val ${showCardBalances ? 'is-positive' : ''}">${maskGhMoney(c.amountPaise)}</span>
+            </div>
+          `).join('')
+        : `<div class="rep-empty">No operating inflows recorded for ${escapeHtml(rep.month)}.</div>`;
+
+      const expRowsHtml = cf.expenseCategories.length > 0
+        ? cf.expenseCategories.map(c => `
+            <div class="rep-row">
+              <div class="rep-row-left">
+                <span class="rep-row-label">${escapeHtml(c.categoryName)}</span>
+                <span class="rep-row-sub">${c.transactionCount} txn${c.transactionCount === 1 ? '' : 's'} · ${formatGhBpsPct(c.shareBps)}${c.isEssential ? ' · Essential' : ' · Discretionary'}</span>
+              </div>
+              <span class="rep-row-val">${maskGhMoney(c.amountPaise)}</span>
+            </div>
+          `).join('')
+        : `<div class="rep-empty">No operating outflows recorded for ${escapeHtml(rep.month)}.</div>`;
+
+      slot.innerHTML = `
+        <div class="rep-kpi-grid">
+          <div class="rep-kpi-card">
+            <div class="rep-kpi-lbl">Operating Inflows</div>
+            <div class="rep-kpi-val">${maskGhMoney(cf.operatingInflowsPaise)}</div>
+            <div class="rep-kpi-sub">${escapeHtml(inflowSub)}</div>
+          </div>
+          <div class="rep-kpi-card">
+            <div class="rep-kpi-lbl">Operating Outflows</div>
+            <div class="rep-kpi-val">${maskGhMoney(cf.operatingOutflowsPaise)}</div>
+            <div class="rep-kpi-sub">${escapeHtml(outflowSub)}</div>
+          </div>
+          <div class="rep-kpi-card is-focal">
+            <div class="rep-kpi-lbl">Free Cash Flow</div>
+            <div class="rep-kpi-val">${formatRepSignedMoney(cf.freeCashFlowPaise)}</div>
+            <div class="rep-kpi-sub">${escapeHtml(fcfSub)}</div>
+          </div>
+          <div class="rep-kpi-card">
+            <div class="rep-kpi-lbl">Operating Savings Rate</div>
+            <div class="rep-kpi-val">${escapeHtml(srText)}</div>
+            <div class="rep-kpi-sub">${escapeHtml(srSub)}</div>
+          </div>
+        </div>
+        <div class="rep-detail-grid">
+          <div class="rep-panel">
+            <div class="rep-panel-head">
+              <span class="rep-panel-title">Operating Inflows by Category</span>
+              <span class="rep-panel-meta">${maskGhMoney(cf.operatingInflowsPaise)}</span>
+            </div>
+            <div class="rep-rows">${incRowsHtml}</div>
+          </div>
+          <div class="rep-panel">
+            <div class="rep-panel-head">
+              <span class="rep-panel-title">Operating Outflows &amp; Debt Service</span>
+              <span class="rep-panel-meta">${maskGhMoney(cf.operatingOutflowsPaise)}</span>
+            </div>
+            <div class="rep-rows">
+              ${expRowsHtml}
+              ${cf.deductedIncrementalEmiPaise > 0 ? `
+                <div class="rep-row is-total">
+                  <div class="rep-row-left">
+                    <span class="rep-row-label">Incremental Active Loan EMIs</span>
+                    <span class="rep-row-sub">Not yet logged as ledger expenses (zero double-count)</span>
+                  </div>
+                  <span class="rep-row-val">${maskGhMoney(cf.deductedIncrementalEmiPaise)}</span>
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+      return;
+    }
+
+    if (activeReportTab === 'pnl') {
+      const pnl = rep.profitAndLoss;
+      const cg = pnl.realizedCapitalGains;
+      const py = pnl.passiveAndYieldIncome;
+      const fc = pnl.financingCosts;
+      const um = pnl.unrealizedMemo;
+
+      slot.innerHTML = `
+        <div class="rep-kpi-grid">
+          <div class="rep-kpi-card">
+            <div class="rep-kpi-lbl">Realized Capital Gains</div>
+            <div class="rep-kpi-val ${repToneClass(cg.totalRealizedCapitalGainsPaise)}">${formatRepSignedMoney(cg.totalRealizedCapitalGainsPaise)}</div>
+            <div class="rep-kpi-sub">${cg.realizedTradesCount} FIFO trade match${cg.realizedTradesCount === 1 ? '' : 'es'} · ${cg.soldPropertiesCount} sold propert${cg.soldPropertiesCount === 1 ? 'y' : 'ies'}</div>
+          </div>
+          <div class="rep-kpi-card">
+            <div class="rep-kpi-lbl">Passive &amp; Yield Income</div>
+            <div class="rep-kpi-val ${repToneClass(py.totalPassiveYieldIncomePaise)}">${maskGhMoney(py.totalPassiveYieldIncomePaise)}</div>
+            <div class="rep-kpi-sub">${py.depositsCount} deposit${py.depositsCount === 1 ? '' : 's'} · ${py.rentedPropertiesCount} rented propert${py.rentedPropertiesCount === 1 ? 'y' : 'ies'}</div>
+          </div>
+          <div class="rep-kpi-card">
+            <div class="rep-kpi-lbl">Debt Financing Cost</div>
+            <div class="rep-kpi-val">${maskGhMoney(fc.loanInterestPaidPaise)}</div>
+            <div class="rep-kpi-sub">${fc.loansPaymentsCount} logged loan payment${fc.loansPaymentsCount === 1 ? '' : 's'} in ${escapeHtml(pnl.financialYear)}</div>
+          </div>
+          <div class="rep-kpi-card is-focal">
+            <div class="rep-kpi-lbl">Net Realized Result</div>
+            <div class="rep-kpi-val">${formatRepSignedMoney(pnl.netRealizedWealthPnlPaise)}</div>
+            <div class="rep-kpi-sub">Pre-tax ${escapeHtml(pnl.financialYear)} · Excludes paper gains</div>
+          </div>
+        </div>
+        <div class="rep-detail-grid">
+          <div class="rep-panel">
+            <div class="rep-panel-head">
+              <span class="rep-panel-title">Realized Gains &amp; Passive Yield (${escapeHtml(pnl.financialYear)})</span>
+              <span class="rep-panel-meta">${escapeHtml(pnl.fyStartDate)} → ${escapeHtml(pnl.fyEndDate)}</span>
+            </div>
+            <div class="rep-rows">
+              <div class="rep-row">
+                <div class="rep-row-left">
+                  <span class="rep-row-label">Investments Realized P&amp;L (FIFO)</span>
+                  <span class="rep-row-sub">${cg.realizedTradesCount} matched sell lot${cg.realizedTradesCount === 1 ? '' : 's'}</span>
+                </div>
+                <span class="rep-row-val ${repToneClass(cg.investmentRealizedPnlPaise)}">${formatRepSignedMoney(cg.investmentRealizedPnlPaise)}</span>
+              </div>
+              <div class="rep-row">
+                <div class="rep-row-left">
+                  <span class="rep-row-label">Real Estate Realized Gain</span>
+                  <span class="rep-row-sub">${cg.soldPropertiesCount} sold propert${cg.soldPropertiesCount === 1 ? 'y' : 'ies'}</span>
+                </div>
+                <span class="rep-row-val ${repToneClass(cg.propertyRealizedGainPaise)}">${formatRepSignedMoney(cg.propertyRealizedGainPaise)}</span>
+              </div>
+              <div class="rep-row">
+                <div class="rep-row-left">
+                  <span class="rep-row-label">Deposits Accrued Interest (FD/RD)</span>
+                  <span class="rep-row-sub">Bank-reported TDS memo: ${maskGhMoney(py.depositTdsDeductedMemoPaise)}</span>
+                </div>
+                <span class="rep-row-val">${maskGhMoney(py.depositAccruedInterestPaise)}</span>
+              </div>
+              <div class="rep-row">
+                <div class="rep-row-left">
+                  <span class="rep-row-label">Net Pre-Tax Rental Income</span>
+                  <span class="rep-row-sub">Gross ${maskGhMoney(py.grossRentalIncomePaise)} − Municipal tax ${maskGhMoney(py.municipalTaxPaise)}</span>
+                </div>
+                <span class="rep-row-val">${maskGhMoney(py.netPreTaxRentalIncomePaise)}</span>
+              </div>
+            </div>
+          </div>
+          <div class="rep-panel">
+            <div class="rep-panel-head">
+              <span class="rep-panel-title">Financing Cost &amp; Operating Ledger (${escapeHtml(pnl.financialYear)})</span>
+              <span class="rep-panel-meta">Pre-tax facts</span>
+            </div>
+            <div class="rep-rows">
+              <div class="rep-row">
+                <div class="rep-row-left">
+                  <span class="rep-row-label">Loan Interest Paid (All Loans)</span>
+                  <span class="rep-row-sub">Home ${maskGhMoney(fc.homeLoanInterestPaidPaise)} · Education ${maskGhMoney(fc.educationLoanInterestPaidPaise)}</span>
+                </div>
+                <span class="rep-row-val">${maskGhMoney(fc.loanInterestPaidPaise)}</span>
+              </div>
+              <div class="rep-row">
+                <div class="rep-row-left">
+                  <span class="rep-row-label">Loan Principal Repaid (Balance-Sheet Memo)</span>
+                  <span class="rep-row-sub">Reduces debt principal — not an expense</span>
+                </div>
+                <span class="rep-row-val">${maskGhMoney(fc.loanPrincipalRepaidMemoPaise)}</span>
+              </div>
+              <div class="rep-row">
+                <div class="rep-row-left">
+                  <span class="rep-row-label">FY Operating Gross Income</span>
+                  <span class="rep-row-sub">${pnl.operatingSummary.transactionCount} ledger txn${pnl.operatingSummary.transactionCount === 1 ? '' : 's'}</span>
+                </div>
+                <span class="rep-row-val">${maskGhMoney(pnl.operatingSummary.grossIncomePaise)}</span>
+              </div>
+              <div class="rep-row is-total">
+                <div class="rep-row-left">
+                  <span class="rep-row-label">FY Operating Net Surplus</span>
+                  <span class="rep-row-sub">Operating inflows minus operating expenses</span>
+                </div>
+                <span class="rep-row-val ${repToneClass(pnl.operatingSummary.netOperatingSurplusPaise)}">${formatRepSignedMoney(pnl.operatingSummary.netOperatingSurplusPaise)}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="rep-memo-strip">
+          <span><strong>Unrealized Paper Gain Memo:</strong> ${formatRepSignedMoney(um.totalUnrealizedPnlPaise)} (Investments ${formatRepSignedMoney(um.investmentsUnrealizedPnlPaise)} · Real Estate ${formatRepSignedMoney(um.propertyUnrealizedGainPaise)})</span>
+          <span>Excluded from realized P&amp;L</span>
+        </div>
+      `;
+      return;
+    }
+
+    // Net Worth Statement tab (Solvent Equity + Canonical Goal Commitments)
+    const nws = rep.netWorthStatement;
+    const sol = nws.solvency;
+    const gc = nws.goalsCommitment;
+
+    const assetRowsHtml = nws.assetBreakdown.length > 0
+      ? nws.assetBreakdown.map(a => `
+          <div class="rep-row">
+            <div class="rep-row-left">
+              <span class="rep-row-label">${escapeHtml(a.label)}</span>
+              <span class="rep-row-sub">${a.count} holding${a.count === 1 ? '' : 's'} · ${formatGhBpsPct(a.shareBps)} of assets</span>
+            </div>
+            <span class="rep-row-val">${maskGhMoney(a.amountPaise)}</span>
+          </div>
+        `).join('')
+      : `<div class="rep-empty">No asset balances recorded as of ${escapeHtml(nws.asOfDate)}.</div>`;
+
+    const liabRowsHtml = nws.liabilityBreakdown.length > 0
+      ? nws.liabilityBreakdown.map(l => `
+          <div class="rep-row">
+            <div class="rep-row-left">
+              <span class="rep-row-label">${escapeHtml(l.label)}</span>
+              <span class="rep-row-sub">${l.count} account${l.count === 1 ? '' : 's'} · ${formatGhBpsPct(l.shareBps)} of debt</span>
+            </div>
+            <span class="rep-row-val">${maskGhMoney(l.amountPaise)}</span>
+          </div>
+        `).join('')
+      : `<div class="rep-empty">Zero active debt liabilities recorded as of ${escapeHtml(nws.asOfDate)}.</div>`;
+
+    const activeGoalDetails = [];
+    if (gc.overdueCount > 0) activeGoalDetails.push(`${gc.overdueCount} overdue`);
+    if (gc.achievedCount > 0) activeGoalDetails.push(`${gc.achievedCount} achieved`);
+    const goalsBreakdownNote = `${gc.totalCount} total · ${gc.activeCount} active${activeGoalDetails.length > 0 ? ` (${activeGoalDetails.join(', ')})` : ''} · ${gc.pausedCount} paused · ${gc.wishlistCount} wishlist`;
+
+    slot.innerHTML = `
+      <div class="rep-kpi-grid">
+        <div class="rep-kpi-card">
+          <div class="rep-kpi-lbl">Consolidated Assets</div>
+          <div class="rep-kpi-val">${maskGhMoney(sol.totalAssetsPaise)}</div>
+          <div class="rep-kpi-sub">${nws.assetBreakdown.length} asset class${nws.assetBreakdown.length === 1 ? '' : 'es'} · Liquid ${formatGhBpsPct(sol.liquidRatioBps)}</div>
+        </div>
+        <div class="rep-kpi-card">
+          <div class="rep-kpi-lbl">Consolidated Liabilities</div>
+          <div class="rep-kpi-val">${maskGhMoney(sol.totalLiabilitiesPaise)}</div>
+          <div class="rep-kpi-sub">Debt-to-Asset ${formatGhBpsPct(sol.debtToAssetRatioBps)} · CC + Active Loans</div>
+        </div>
+        <div class="rep-kpi-card">
+          <div class="rep-kpi-lbl">Accrued Tax Provision</div>
+          <div class="rep-kpi-val">${maskGhMoney(sol.accruedTaxProvisionPaise)}</div>
+          <div class="rep-kpi-sub">External CA input deducted from Net Worth</div>
+        </div>
+        <div class="rep-kpi-card is-focal">
+          <div class="rep-kpi-lbl">Solvent Net Worth</div>
+          <div class="rep-kpi-val">${maskGhMoney(sol.netWorthPaise)}</div>
+          <div class="rep-kpi-sub">As of ${escapeHtml(nws.asOfDate)} · Assets − Obligations</div>
+        </div>
+      </div>
+      <div class="rep-detail-grid">
+        <div class="rep-panel">
+          <div class="rep-panel-head">
+            <span class="rep-panel-title">Asset Schedule</span>
+            <span class="rep-panel-meta">${maskGhMoney(sol.totalAssetsPaise)}</span>
+          </div>
+          <div class="rep-rows">${assetRowsHtml}</div>
+        </div>
+        <div class="rep-panel">
+          <div class="rep-panel-head">
+            <span class="rep-panel-title">Liabilities &amp; Tax Obligations</span>
+            <span class="rep-panel-meta">${maskGhMoney(sol.totalObligationsPaise)}</span>
+          </div>
+          <div class="rep-rows">
+            ${liabRowsHtml}
+            <div class="rep-row is-total">
+              <div class="rep-row-left">
+                <span class="rep-row-label">Accrued Tax Provision (External CA)</span>
+                <span class="rep-row-sub">Deducted cleanly once in Unified Net Worth</span>
+              </div>
+              <span class="rep-row-val">${maskGhMoney(sol.accruedTaxProvisionPaise)}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="rep-memo-strip">
+        <span><strong>Canonical Active Goal Commitments:</strong> ${maskGhMoney(gc.activeRequiredMonthlySipPaise)}/mo SIP · ${maskGhMoney(gc.activeRemainingGapPaise)} active remaining gap (${formatGhBpsPct(gc.overallProgressBps)} funded)</span>
+        <span>${escapeHtml(goalsBreakdownNote)}</span>
+      </div>
+    `;
+  }
+
+  async function exportActiveReportCsv() {
+    try {
+      const statement = getActiveReportStatementTab();
+      const url = `/api/reports/export.csv?statement=${encodeURIComponent(statement)}&month=${encodeURIComponent(currentMonth)}`;
+      const res = await fetch(url);
+      if (!res.ok) {
+        const parsed = await safeParseJsonResponse(res);
+        showToast(parsed.error || 'Failed to export CSV report', true);
+        return;
+      }
+      // Read raw bytes via res.blob() so the server's leading UTF-8 BOM (0xEF 0xBB 0xBF) is preserved for Excel
+      const blob = await res.blob();
+      const cd = res.headers.get('content-disposition') || '';
+      const fnMatch = /filename="([^"]+)"/i.exec(cd);
+      const fyTag = (financialReportsOverview?.financialYear || 'FY-2026-27').replace(/\s+/g, '-');
+      const fallbackFilename = statement === 'pnl'
+        ? `finpilot-pnl-${fyTag}.csv`
+        : `finpilot-${statement}-${currentMonth}.csv`;
+      const filename = fnMatch ? fnMatch[1] : fallbackFilename;
+
+      const dlUrl = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = dlUrl;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(dlUrl), 1000);
+      showToast(`Exported ${REPORT_TAB_LABELS[statement] || statement} CSV (${filename}).`);
+    } catch (err) {
+      showToast('CSV export failed: ' + err.message, true);
+    }
+  }
+
   // Sidebar navigation & sticky breadcrumb helpers
+  let scrollSpyLockUntil = 0;
+
   function setActiveNavItem(el, breadcrumbLabel) {
     if (el) {
       document.querySelectorAll('.sidebar .nav-item').forEach(item => item.classList.remove('active'));
@@ -23295,6 +24124,7 @@
   }
 
   function scrollToDashboardSection(selector, navEl, label) {
+    scrollSpyLockUntil = Date.now() + 550;
     setActiveNavItem(navEl, label);
     if (selector === '.tax-ca-section') {
       document.body.classList.add('tax-ca-isolated');
@@ -23315,22 +24145,23 @@
 
   function initStickyBreadcrumbScrollSpy() {
     const sections = [
-      { sel: '.transactions-card', navId: 'nav-transactions', label: 'Transactions' },
-      { sel: '.tax-ca-section', navId: 'nav-tax-ca', label: 'Tax & Personal CA' },
-      { sel: '.goals-health-section', navId: 'nav-goals-health', label: 'Goals & Health' },
-      { sel: '.net-worth-section', navId: 'nav-net-worth', label: 'Unified Net Worth' },
-      { sel: '.loans-section', navId: 'nav-loans', label: 'Loans & Debt' },
-      { sel: '.property-section', navId: 'nav-property', label: 'Real Estate & Plots' },
-      { sel: '.investments-section', navId: 'nav-investments', label: 'Investments' },
-      { sel: '.deposits-section', navId: 'nav-deposits', label: 'Deposits (FD/RD)' },
-      { sel: '.subscriptions-section', navId: 'nav-subscriptions', label: 'Subscriptions' },
+      { sel: '.accounts-section', navId: 'nav-dashboard', label: 'Accounts & Wallets' },
       { sel: '.budget-section', navId: 'nav-budgets', label: 'Budgets' },
-      { sel: '.breakdowns-grid', navId: 'nav-reports', label: 'Overview & Breakdowns' },
-      { sel: '.accounts-section', navId: 'nav-dashboard', label: 'Accounts & Wallets' }
+      { sel: '.subscriptions-section', navId: 'nav-subscriptions', label: 'Subscriptions' },
+      { sel: '.deposits-section', navId: 'nav-deposits', label: 'Deposits (FD/RD)' },
+      { sel: '.investments-section', navId: 'nav-investments', label: 'Investments' },
+      { sel: '.property-section', navId: 'nav-property', label: 'Real Estate & Plots' },
+      { sel: '.loans-section', navId: 'nav-loans', label: 'Loans & Debt' },
+      { sel: '.net-worth-section', navId: 'nav-net-worth', label: 'Unified Net Worth' },
+      { sel: '.goals-health-section', navId: 'nav-goals-health', label: 'Goals & Health' },
+      { sel: '.tax-ca-section', navId: 'nav-tax-ca', label: 'Tax & Personal CA' },
+      { sel: '.reports-section', navId: 'nav-reports', label: 'Financial Reports' },
+      { sel: '.transactions-card', navId: 'nav-transactions', label: 'Transactions' }
     ];
     let ticking = false;
     window.addEventListener('scroll', () => {
       if (document.body.classList.contains('tax-ca-isolated')) return;
+      if (Date.now() < scrollSpyLockUntil) return;
       if (ticking) return;
       ticking = true;
       window.requestAnimationFrame(() => {
@@ -23340,14 +24171,24 @@
           setActiveNavItem(document.getElementById('nav-dashboard'), 'Dashboard');
           return;
         }
+        const stickyTop = 64;
+        const vh = window.innerHeight || 900;
+        let bestSection = null;
+        let bestVisibleHeight = -1;
         for (const s of sections) {
           const el = document.querySelector(s.sel);
           if (!el) continue;
           const rect = el.getBoundingClientRect();
-          if (rect.top <= 160) {
-            setActiveNavItem(document.getElementById(s.navId), s.label);
-            return;
+          const visTop = Math.max(rect.top, stickyTop);
+          const visBottom = Math.min(rect.bottom, vh);
+          const visibleHeight = Math.max(0, visBottom - visTop);
+          if (visibleHeight > bestVisibleHeight) {
+            bestVisibleHeight = visibleHeight;
+            bestSection = s;
           }
+        }
+        if (bestSection && bestVisibleHeight > 0) {
+          setActiveNavItem(document.getElementById(bestSection.navId), bestSection.label);
         }
       });
     }, { passive: true });
