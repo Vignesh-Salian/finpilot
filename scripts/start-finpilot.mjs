@@ -35,14 +35,17 @@ function readEnvValue(filePath, key) {
 }
 
 function resolveSharedToken() {
-  const fromEnv = (process.env.FINPILOT_INTERNAL_CFO_TOKEN || '').trim();
-  if (fromEnv) return { token: fromEnv, source: 'env' };
-
-  const fromRootEnv = readEnvValue(path.join(ROOT_DIR, '.env'), 'FINPILOT_INTERNAL_CFO_TOKEN').trim();
-  if (fromRootEnv) return { token: fromRootEnv, source: 'root .env' };
-
-  const fromCaEnv = readEnvValue(path.join(ROOT_DIR, 'nidhish', '.env'), 'FINPILOT_INTERNAL_CFO_TOKEN').trim();
-  if (fromCaEnv) return { token: fromCaEnv, source: 'nidhish/.env' };
+  const candidates = [
+    { key: 'FINPILOT_INTERNAL_CFO_TOKEN', val: (process.env.FINPILOT_INTERNAL_CFO_TOKEN || '').trim(), source: 'env' },
+    { key: 'FINPILOT_INTERNAL_CA_TOKEN', val: (process.env.FINPILOT_INTERNAL_CA_TOKEN || '').trim(), source: 'env (CA token)' },
+    { key: 'FINPILOT_INTERNAL_CFO_TOKEN', val: readEnvValue(path.join(ROOT_DIR, '.env'), 'FINPILOT_INTERNAL_CFO_TOKEN').trim(), source: 'root .env' },
+    { key: 'FINPILOT_INTERNAL_CA_TOKEN', val: readEnvValue(path.join(ROOT_DIR, '.env'), 'FINPILOT_INTERNAL_CA_TOKEN').trim(), source: 'root .env (CA token)' },
+    { key: 'FINPILOT_INTERNAL_CFO_TOKEN', val: readEnvValue(path.join(ROOT_DIR, 'nidhish', '.env'), 'FINPILOT_INTERNAL_CFO_TOKEN').trim(), source: 'nidhish/.env' },
+    { key: 'FINPILOT_INTERNAL_CA_TOKEN', val: readEnvValue(path.join(ROOT_DIR, 'nidhish', '.env'), 'FINPILOT_INTERNAL_CA_TOKEN').trim(), source: 'nidhish/.env (CA token)' },
+  ];
+  for (const item of candidates) {
+    if (item.val) return { token: item.val, source: item.source };
+  }
 
   return { token: crypto.randomBytes(24).toString('hex'), source: 'ephemeral session token' };
 }
@@ -70,12 +73,22 @@ function pickPythonCommand() {
 }
 
 function resolveTsxInvocation() {
-  const localJsCli = path.join(ROOT_DIR, 'node_modules', 'tsx', 'dist', 'cli.mjs');
-  if (fs.existsSync(localJsCli)) {
-    return { cmd: process.execPath, args: [localJsCli, 'src/server.ts'] };
+  const localMjsCli = path.join(ROOT_DIR, 'node_modules', 'tsx', 'dist', 'cli.mjs');
+  if (fs.existsSync(localMjsCli)) {
+    return { cmd: process.execPath, args: [localMjsCli, 'src/server.ts'] };
+  }
+  const localCjsCli = path.join(ROOT_DIR, 'node_modules', 'tsx', 'dist', 'cli.cjs');
+  if (fs.existsSync(localCjsCli)) {
+    return { cmd: process.execPath, args: [localCjsCli, 'src/server.ts'] };
   }
   if (process.platform === 'win32') {
-    return { cmd: 'npx.cmd', args: ['tsx', 'src/server.ts'] };
+    const npxCliJs = path.join(path.dirname(process.execPath), 'node_modules', 'npm', 'bin', 'npx-cli.js');
+    if (fs.existsSync(npxCliJs)) {
+      return { cmd: process.execPath, args: [npxCliJs, 'tsx', 'src/server.ts'] };
+    }
+    throw new Error(
+      'Could not locate local tsx CLI or npx-cli.js. Please run `npm install` in the repository root.'
+    );
   }
   return { cmd: 'npx', args: ['tsx', 'src/server.ts'] };
 }
@@ -140,6 +153,7 @@ const childEnv = {
   FINPILOT_CA_PORT: caPort,
   FINPILOT_CFO_BASE_URL: appUrl,
   FINPILOT_INTERNAL_CFO_TOKEN: sharedToken,
+  FINPILOT_INTERNAL_CA_TOKEN: sharedToken,
 };
 
 const py = pickPythonCommand();
@@ -161,6 +175,9 @@ function shutdown(exitCode = 0) {
 
 process.on('SIGINT', () => shutdown(0));
 process.on('SIGTERM', () => shutdown(0));
+if (process.platform === 'win32') {
+  process.on('SIGBREAK', () => shutdown(0));
+}
 
 const caProc = spawn(py.cmd, [...py.args, '-m', 'nidhish.run_server'], {
   cwd: ROOT_DIR,

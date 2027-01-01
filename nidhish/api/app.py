@@ -102,8 +102,10 @@ _CA_CSP_HEADER = (
 
 
 def _docs_enabled_from_env() -> bool:
-    raw = os.getenv("FINPILOT_ENABLE_DOCS", "true").strip().lower()
-    return raw not in ("0", "false", "no", "off")
+    raw = os.getenv("FINPILOT_ENABLE_DOCS")
+    if raw is None or not raw.strip():
+        return not is_production_env()
+    return raw.strip().lower() not in ("0", "false", "no", "off")
 
 
 def _constant_time_sha256_match(provided: str, expected: str) -> bool:
@@ -467,7 +469,7 @@ def create_app(
             "service": "finpilot-personal-ca",
             "timestamp": datetime.now(timezone.utc).isoformat(),
             "cfo_bridge_status": bundle.source,
-            "cfo_base_url": cfo.base_url,
+            "cfo_base_url": None if is_production_env() else cfo.base_url,
             "llm_provider": copilot.llm_router.config.provider,
             "llm_active": copilot.llm_router.is_llm_active,
             "llm_model": copilot.llm_router.config.model,
@@ -546,9 +548,10 @@ def create_app(
     def internal_tax_rules_status(financial_year: Optional[str] = Query(default=None)) -> dict[str, Any]:
         return _run_tax_rules_status(financial_year)
 
-    # --- Public CA APIs (used by browser UI — never require internal S2S token) ---
+    # --- Public CA APIs (used by browser UI — never require internal S2S token for read-only computation) ---
     @app.get("/api/v1/ca/tax-summary", response_model=TaxSummaryResponse)
     def api_get_tax_summary(
+        request: Request,
         financial_year: str = Query(default="FY 2026-27"),
         salary_gross_paise: Optional[int] = Query(default=None, ge=0),
         form_16_tds_paise: Optional[int] = Query(default=None, ge=0),
@@ -556,6 +559,8 @@ def create_app(
         sync_to_cfo: bool = Query(default=False),
         use_sample: bool = Query(default=False),
     ) -> dict[str, Any]:
+        if sync_to_cfo:
+            _require_internal_auth(request)
         return _run_get_tax_summary(
             financial_year,
             salary_gross_paise,
@@ -566,7 +571,9 @@ def create_app(
         )
 
     @app.post("/api/v1/ca/tax-summary", response_model=TaxSummaryResponse)
-    def api_post_tax_summary(req: TaxSummaryRequest) -> dict[str, Any]:
+    def api_post_tax_summary(req: TaxSummaryRequest, request: Request) -> dict[str, Any]:
+        if req.sync_to_cfo:
+            _require_internal_auth(request)
         return _run_post_tax_summary(req)
 
     @app.post("/api/v1/ca/simulate-impact", response_model=SimulateImpactResponse)

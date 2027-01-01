@@ -26,8 +26,9 @@ class TestCFOClient(unittest.TestCase):
         def handler(request: httpx.Request) -> httpx.Response:
             if request.url.path == "/api/health":
                 return httpx.Response(200, json={"status": "OK"})
-            if request.method == "PATCH" and request.url.path == "/api/net-worth/tax-provision":
+            if request.method == "PATCH" and request.url.path == "/api/v1/internal/cfo/tax-provision":
                 captured["body"] = json.loads(request.content.decode("utf-8"))
+                captured["token"] = request.headers.get("x-finpilot-internal-token")
                 return httpx.Response(200, json={"accruedTaxProvisionPaise": captured["body"]["accruedTaxProvisionPaise"]})
             if request.url.path == "/api/v1/internal/cfo/deposits-interest":
                 return httpx.Response(200, json={"totalFyAccruedInterestPaise": rupees(50_000), "totalTdsDeductedPaise": rupees(5_000)})
@@ -39,7 +40,11 @@ class TestCFOClient(unittest.TestCase):
                 return httpx.Response(200, json=[{"categoryName": "Dining", "budgetedPaise": rupees(10_000), "actualSpentPaise": rupees(15_000)}])
             return httpx.Response(200, json={})
 
-        client = VigneshCFOClient(base_url="http://mock-cfo:3000", transport=httpx.MockTransport(handler))
+        client = VigneshCFOClient(
+            base_url="http://mock-cfo:3000",
+            internal_token="mock-sync-token",
+            transport=httpx.MockTransport(handler),
+        )
         bundle = client.fetch_intelligence_bundle(allow_demo_fallback=False)
         self.assertEqual(bundle.source, "live_cfo")
         self.assertEqual(bundle.deposits_telemetry["totalFyAccruedInterestPaise"], rupees(50_000))
@@ -48,6 +53,7 @@ class TestCFOClient(unittest.TestCase):
 
         sync = client.sync_tax_provision(rupees(45_000))
         self.assertEqual(captured["body"], {"accruedTaxProvisionPaise": rupees(45_000)})
+        self.assertEqual(captured["token"], "mock-sync-token")
         self.assertEqual(sync["accruedTaxProvisionPaise"], rupees(45_000))
 
     def test_sends_internal_token_and_consumes_cfo_intelligence(self):

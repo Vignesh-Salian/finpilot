@@ -1267,8 +1267,9 @@
       .gem-provider-chip { display: none; }
     }
     @media (max-width: 480px) {
-      html, body { overflow-x: hidden; }
-      .main-content { min-width: 0; max-width: 100vw; overflow-x: hidden; }
+      html, body { overflow-x: clip; }
+      .main-content { min-width: 0; max-width: 100vw; overflow-x: clip; }
+      input, select, textarea { font-size: 16px; }
       .sidebar { padding: 12px; gap: 10px; }
       .nav-group { display: flex; flex-wrap: wrap; gap: 6px; }
       .nav-section-label { width: 100%; margin-bottom: 2px; }
@@ -2149,6 +2150,8 @@
       };
     }
 
+    const CA_TAX_BASE = window.location.port === '8000' ? '/api/v1/ca' : '/api/v1/internal/ca';
+
     async function loadCockpit() {
       hideApiError();
       const body = cockpitBody();
@@ -2161,10 +2164,10 @@
         + '&form_16_tds_paise=' + body.form_16_tds_paise;
       try {
         const [ts, al, adv, rs, sp] = await Promise.all([
-          caFetchJson('/api/v1/internal/ca/tax-summary', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)}),
+          caFetchJson(CA_TAX_BASE + '/tax-summary', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)}),
           caFetchJson('/api/v1/ca/proactive-alerts?' + qs),
           caFetchJson('/api/v1/ca/advance-tax-schedule?' + qs),
-          caFetchJson('/api/v1/internal/ca/tax-rules/status?financial_year=' + encodeURIComponent(fy)),
+          caFetchJson(CA_TAX_BASE + '/tax-rules/status?financial_year=' + encodeURIComponent(fy)),
           caFetchJson('/api/v1/ca/savings-plan?' + qs),
         ]);
         if (ts.data_source) syncBridgeBadge(ts.data_source);
@@ -2423,7 +2426,7 @@
           sec_54_reinvestment_paise: Number(document.getElementById('sim-54').value) * 100,
           sec_54ec_bond_paise: Number(document.getElementById('sim-54ec').value) * 100,
         };
-        const d = await caFetchJson('/api/v1/internal/ca/simulate-impact', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)});
+        const d = await caFetchJson(CA_TAX_BASE + '/simulate-impact', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)});
         document.getElementById('sim-prop-out').innerHTML = `<div class="part7">
           <div><b>Method</b>${escapeHtml(humanizeEnum(d.recommended_method))}</div>
           <div><b>Optimal Tax</b>${moneySpan(d.optimal_tax_paise)}</div>
@@ -2441,7 +2444,7 @@
     async function runEquitySim() {
       hideApiError();
       try {
-        const d = await caFetchJson('/api/v1/internal/ca/simulate-impact', {
+        const d = await caFetchJson(CA_TAX_BASE + '/simulate-impact', {
           method:'POST', headers:{'Content-Type':'application/json'},
           body: JSON.stringify({
             scenario_type:'EQUITY_TRADE',

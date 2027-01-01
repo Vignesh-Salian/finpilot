@@ -292,6 +292,8 @@ describe('Track A2 — Internal CFO Auth, Token Forwarding & Single-Origin /ca R
     assert.ok(html.includes('id="ca-cockpit-link"'));
     assert.ok(html.includes('id="fp-view-tax-planner"'));
     assert.ok(html.includes('id="fp-view-assistant"'));
+    assert.ok(html.includes('href="/ca"'));
+    assert.ok(html.includes('id="fp-settings-ca-console-link"'));
     assert.equal(html.includes('http://127.0.0.1:8000'), false);
     assert.equal(html.includes('python -m nidhish.run_server'), false);
     assert.equal(html.includes("Start Nidhish's FastAPI service"), false);

@@ -2,8 +2,24 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>FinPilot — Modern Financial Operating System</title>
+  <meta name="description" content="Private Personal CFO &amp; Indian Statutory Tax operating system with integer-paise precision, unified net worth, goals health, and read-only financial statements.">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F4F4F1">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0A0807">
+  <meta property="og:title" content="FinPilot — Personal CFO &amp; Tax OS">
+  <meta property="og:description" content="Private Personal CFO &amp; Indian Statutory Tax operating system with integer-paise precision, unified net worth, goals health, and read-only financial statements.">
+  <meta property="og:type" content="website">
+  <meta property="og:image" content="/assets/og-card.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="FinPilot Private CFO metallic card and CAPITAL monogram preview">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="FinPilot — Personal CFO &amp; Tax OS">
+  <meta name="twitter:description" content="Private Personal CFO &amp; Indian Statutory Tax operating system with integer-paise precision, unified net worth, goals health, and financial statements.">
+  <meta name="twitter:image" content="/assets/og-card.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="apple-touch-icon" sizes="192x192" href="/assets/icons/icon-192.png">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23111113'/%3E%3Cpath d='M6.5 27V9.4L8.3 7.5L23.5 5L21.8 9.6L11.5 11.3V25.2L9.8 27Z' fill='%23F4EBE2'/%3E%3Cpath d='M13.3 15.6L21.2 14.3L19.6 18.6L13.3 19.7Z' fill='%23DFC4AC'/%3E%3Cpath d='M25.4 3.4L27.9 5.3L25.2 7.8L23.2 5.8Z' fill='%23FF7A38'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -4436,12 +4452,16 @@
     .amort-table-wrap {
       max-height: 360px;
       overflow-y: auto;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      max-width: 100%;
       border: 1px solid var(--border);
       border-radius: 10px;
       margin-top: 12px;
     }
     .amort-table {
       width: 100%;
+      min-width: 520px;
       border-collapse: collapse;
       font-size: 11.5px;
       font-variant-numeric: tabular-nums;
@@ -10610,6 +10630,933 @@
     @media (max-width: 520px) {
       .reports-section .rep-kpi-grid { grid-template-columns: 1fr; }
     }
+
+    /* ========================================================================
+       MOBILE, TABLET & PWA RESPONSIVE POLISH (< 900px / < 640px)
+       Desktop (>= 901px / 1366x768 / 1440x900) remains 100% untouched.
+       ======================================================================== */
+    .keynote-wordmark-picture {
+      display: contents;
+    }
+    .rep-controls-period,
+    .rep-controls-actions {
+      display: contents;
+    }
+    .goal-form-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    .goal-form-row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      align-items: end;
+    }
+    .sticky-bar-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1 1 auto;
+    }
+    .summary-amount,
+    .deposit-kpi-value,
+    .gh-metric-val,
+    .gh-kpi-val,
+    .rep-kpi-val,
+    .ca-kpi-val,
+    .wallet-balance {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Mobile-only UI primitives (strictly hidden on Desktop >= 901px) */
+    .portal-mobile-menu-btn,
+    .portal-mobile-drawer,
+    .cue-mobile,
+    .mobile-drawer-toggle-btn,
+    .mobile-sidebar-backdrop,
+    .mobile-sidebar-close-btn,
+    .mobile-bottom-nav {
+      display: none;
+    }
+    @media (max-width: 900px), (hover: none) and (pointer: coarse) {
+      .cue-desktop { display: none; }
+      .cue-mobile { display: inline; }
+    }
+
+    /* Safe-area & overflow containment on mobile/tablet */
+    @media (max-width: 900px) {
+      html, body {
+        overflow-x: clip;
+      }
+      .app-shell {
+        display: block;
+        flex-direction: row;
+        min-height: 100vh;
+        min-height: 100dvh;
+        overflow-x: clip;
+      }
+      .main-content {
+        width: 100%;
+        min-width: 0;
+        overflow-x: clip;
+      }
+
+      /* Prevent iOS Safari zoom on input/select focus (minimum 16px) */
+      input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+      select,
+      textarea {
+        font-size: 16px !important;
+      }
+
+      /* ---------- 1. HERO / LANDING (#auth-portal) < 900px ---------- */
+      .auth-portal-nav {
+        height: auto;
+        min-height: 56px;
+        margin-bottom: -56px;
+        padding-top: env(safe-area-inset-top);
+      }
+      .auth-portal-nav-inner {
+        grid-template-columns: auto 1fr;
+        height: 56px;
+        padding: 0 max(16px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+        gap: 10px;
+      }
+      .auth-portal-nav-center {
+        display: none !important;
+      }
+      .auth-portal-nav-right {
+        gap: 8px;
+      }
+      .auth-portal-brand {
+        min-height: 44px;
+        padding: 0 2px;
+      }
+      .auth-portal-brand .brand-title {
+        display: flex !important;
+      }
+      .auth-nav-signin-link {
+        min-height: 44px;
+        padding: 0 8px;
+        display: inline-flex;
+        align-items: center;
+        font-size: 13.5px;
+      }
+      .portal-mobile-menu-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
+        border-radius: 10px;
+        border: 1px solid rgba(17, 17, 19, 0.12);
+        background: rgba(255, 255, 255, 0.72);
+        color: #111113;
+        cursor: pointer;
+        transition: background 0.16s ease, border-color 0.16s ease;
+      }
+      [data-theme="dark"] .portal-mobile-menu-btn {
+        background: rgba(26, 21, 18, 0.86);
+        border-color: rgba(255, 228, 204, 0.16);
+        color: #f5f2ee;
+      }
+      .portal-mobile-menu-btn:focus-visible {
+        outline: 2px solid var(--signal-orange);
+        outline-offset: 2px;
+      }
+      .portal-mobile-drawer {
+        display: none;
+        flex-direction: column;
+        gap: 4px;
+        padding: 10px 16px 14px 16px;
+        background: rgba(248, 248, 245, 0.98);
+        border-top: 1px solid rgba(17, 17, 19, 0.08);
+        border-bottom: 1px solid rgba(17, 17, 19, 0.10);
+        box-shadow: 0 18px 36px rgba(17, 17, 19, 0.12);
+      }
+      .portal-mobile-drawer.is-open {
+        display: flex;
+      }
+      [data-theme="dark"] .portal-mobile-drawer {
+        background: rgba(16, 13, 11, 0.98);
+        border-top-color: rgba(255, 228, 204, 0.10);
+        border-bottom-color: rgba(255, 228, 204, 0.14);
+        box-shadow: 0 22px 42px rgba(0, 0, 0, 0.56);
+      }
+      .portal-mobile-nav-link {
+        width: 100%;
+        min-height: 44px;
+        padding: 0 12px;
+        border-radius: 10px;
+        border: 1px solid transparent;
+        background: transparent;
+        color: #111113;
+        font-family: inherit;
+        font-size: 14.5px;
+        font-weight: 600;
+        text-align: left;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        cursor: pointer;
+        transition: background 0.14s ease, color 0.14s ease;
+      }
+      .portal-mobile-nav-link:hover,
+      .portal-mobile-nav-link:active {
+        background: rgba(17, 17, 19, 0.06);
+      }
+      [data-theme="dark"] .portal-mobile-nav-link {
+        color: #f5f2ee;
+      }
+      [data-theme="dark"] .portal-mobile-nav-link:hover,
+      [data-theme="dark"] .portal-mobile-nav-link:active {
+        background: rgba(255, 228, 204, 0.08);
+      }
+
+      /* Hero Stage: 100vh fallback + svh/dvh + safe-area bottom padding */
+      .auth-portal-stage {
+        height: auto;
+        min-height: 100vh;
+        min-height: 100svh;
+        min-height: 100dvh;
+        padding: calc(56px + env(safe-area-inset-top) + clamp(12px, 2.2vh, 26px))
+                 max(16px, env(safe-area-inset-right))
+                 max(22px, env(safe-area-inset-bottom))
+                 max(16px, env(safe-area-inset-left));
+      }
+      .keynote-wordmark-layer {
+        transform: translateY(calc(clamp(-78px, -9.5vh, -46px) + 10px));
+      }
+      .auth-portal.is-ready .keynote-wordmark-layer {
+        transform: translateY(clamp(-78px, -9.5vh, -46px));
+      }
+      .keynote-wordmark-img {
+        width: min(94vw, 720px);
+        max-width: 100%;
+        max-height: 28vh;
+      }
+      .keynote-flip-scene {
+        width: 100%;
+        padding: 6px 0;
+        transform: translateY(clamp(32px, 5.2vh, 56px));
+      }
+      .keynote-card-rig {
+        width: min(352px, calc(100vw - 36px));
+        height: 214px;
+      }
+      .keynote-card-rig.is-flipped {
+        width: min(400px, calc(100vw - 28px));
+      }
+      .keynote-bottom-anchor {
+        gap: 6px;
+        padding-bottom: max(4px, env(safe-area-inset-bottom));
+      }
+      .keynote-primary-pill {
+        min-height: 46px;
+        min-width: 148px;
+        padding: 11px 32px;
+        font-size: 15px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .keynote-scroll-cue {
+        min-height: 44px;
+        padding: 8px 14px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+      }
+      .portal-submit-btn,
+      .portal-auth-tab,
+      .portal-pw-toggle {
+        min-height: 44px;
+      }
+      .portal-field input {
+        min-height: 44px;
+      }
+
+      /* ---------- 2. DASHBOARD SLIDE-OVER SIDEBAR DRAWER (< 900px) ---------- */
+      .mobile-sidebar-backdrop {
+        display: block;
+        position: fixed;
+        inset: 0;
+        z-index: 940;
+        background: rgba(10, 8, 7, 0.56);
+        backdrop-filter: blur(3px);
+        -webkit-backdrop-filter: blur(3px);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.22s ease;
+      }
+      body.mobile-drawer-open .mobile-sidebar-backdrop {
+        opacity: 1;
+        pointer-events: auto;
+      }
+      body.mobile-drawer-open {
+        overflow: hidden;
+      }
+      .sidebar {
+        position: fixed !important;
+        top: 0;
+        left: 0;
+        bottom: 0;
+        width: min(286px, 84vw) !important;
+        height: 100vh !important;
+        height: 100dvh !important;
+        z-index: 950;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: stretch !important;
+        padding: max(14px, env(safe-area-inset-top)) 14px max(24px, env(safe-area-inset-bottom)) 14px !important;
+        border-right: 1px solid var(--border) !important;
+        border-bottom: none !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        transform: translateX(-108%);
+        transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+        box-shadow: 16px 0 42px rgba(0, 0, 0, 0.28);
+      }
+      body.mobile-drawer-open .sidebar {
+        transform: translateX(0);
+      }
+      .sidebar .brand {
+        justify-content: space-between !important;
+        padding: 4px 4px 12px 6px !important;
+        margin-bottom: 8px !important;
+        border-bottom: 1px solid var(--border-subtle) !important;
+      }
+      .sidebar .brand-left-wrap {
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+      }
+      .sidebar .brand-title {
+        display: flex !important;
+      }
+      .sidebar .sidebar-nav-root {
+        flex-direction: column !important;
+        align-items: stretch !important;
+        gap: 0 !important;
+      }
+      .sidebar .nav-group {
+        flex-direction: column !important;
+        margin-bottom: 12px !important;
+        gap: 2px !important;
+      }
+      .sidebar .nav-group-system {
+        margin-top: auto !important;
+        margin-left: 0 !important;
+        padding-top: 10px !important;
+        border-top: 1px solid var(--border-subtle) !important;
+      }
+      .sidebar .nav-section-label {
+        display: block !important;
+      }
+      .sidebar .nav-item {
+        justify-content: flex-start !important;
+        min-height: 44px;
+        padding: 9px 12px !important;
+        font-size: 14px;
+      }
+      .sidebar .nav-item span {
+        display: inline !important;
+      }
+      .mobile-sidebar-close-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: transparent;
+        color: var(--text-bright);
+        font-size: 20px;
+        line-height: 1;
+        cursor: pointer;
+      }
+
+      /* ---------- 3. STICKY TOP BAR & BOTTOM NAV BAR (< 900px) ---------- */
+      .main-sticky-bar {
+        height: auto;
+        min-height: 56px;
+        padding-top: env(safe-area-inset-top);
+      }
+      [data-theme="dark"] .main-sticky-bar {
+        background: rgba(14, 11, 9, 0.94);
+      }
+      .main-sticky-bar-inner {
+        height: 56px;
+        padding: 0 max(12px, env(safe-area-inset-right)) 0 max(10px, env(safe-area-inset-left)) !important;
+        gap: 8px;
+      }
+      .mobile-drawer-toggle-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--card-bg);
+        color: var(--text-bright);
+        flex-shrink: 0;
+        cursor: pointer;
+      }
+      [data-theme="dark"] .mobile-drawer-toggle-btn {
+        background: rgba(26, 21, 18, 0.86);
+        border-color: rgba(255, 228, 204, 0.16);
+        color: #f5f2ee;
+      }
+      .sticky-breadcrumb {
+        font-size: 14px;
+      }
+      .sticky-bar-right {
+        gap: 6px;
+      }
+      .global-privacy-btn {
+        min-height: 44px;
+        padding: 0 12px;
+      }
+      .user-profile-pill {
+        min-width: 44px;
+        min-height: 44px;
+        justify-content: center;
+      }
+
+      /* Sticky 5-Item Mobile Bottom Navigation Bar */
+      .mobile-bottom-nav {
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        align-items: stretch;
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 900;
+        background: #ffffff;
+        border-top: 1px solid #e6e6e1;
+        box-shadow: 0 -4px 18px rgba(17, 17, 19, 0.06);
+        padding: 5px max(4px, env(safe-area-inset-right)) calc(5px + env(safe-area-inset-bottom)) max(4px, env(safe-area-inset-left));
+      }
+      [data-theme="dark"] .mobile-bottom-nav {
+        background: #120f0d;
+        border-top-color: rgba(255, 228, 204, 0.12);
+        box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.52);
+      }
+      body.portal-locked .mobile-bottom-nav {
+        display: none !important;
+      }
+      .mobile-bottom-nav-item {
+        appearance: none;
+        border: none;
+        background: transparent;
+        color: var(--text-muted);
+        font-family: inherit;
+        font-size: 10.5px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+        min-height: 48px;
+        padding: 4px 2px;
+        border-radius: 10px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        cursor: pointer;
+        transition: color 0.15s ease, background 0.15s ease;
+        min-width: 0;
+      }
+      .mobile-bottom-nav-item span {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        max-width: 100%;
+      }
+      .mobile-bottom-nav-item.active {
+        color: #ff4f17;
+      }
+      [data-theme="dark"] .mobile-bottom-nav-item {
+        color: #9f948a;
+      }
+      [data-theme="dark"] .mobile-bottom-nav-item.active {
+        color: #ff9c5e;
+      }
+
+      /* Workspace clearance above sticky bottom nav bar */
+      .main-workspace-inner {
+        padding: 16px max(14px, env(safe-area-inset-right)) calc(88px + env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left)) !important;
+      }
+      .main-workspace-inner > section {
+        scroll-margin-top: 66px;
+      }
+      #toast-msg {
+        bottom: calc(78px + env(safe-area-inset-bottom));
+        left: 14px;
+        right: 14px;
+        text-align: center;
+      }
+
+      /* ---------- 4. 2x2 KPI STRIPS & DASHBOARD SECTIONS (< 900px) ---------- */
+      .glass-card {
+        padding: 16px;
+      }
+      .dashboard-header {
+        margin-bottom: 16px;
+        gap: 12px;
+      }
+      .header-greeting h1 {
+        font-size: 22px;
+      }
+      .month-nav-btn,
+      .month-display-btn {
+        min-height: 44px;
+      }
+      .month-nav-btn {
+        min-width: 38px;
+      }
+
+      /* Crisp 2x2 KPI Strips everywhere on mobile/tablet */
+      .summary-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px;
+      }
+      .summary-card {
+        min-width: 0;
+        min-height: 118px;
+        padding: 14px 14px;
+        gap: 10px;
+        border-radius: 16px;
+      }
+      .summary-card-hero .summary-amount,
+      .summary-amount {
+        font-size: clamp(16px, 4.4vw, 22px);
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+      }
+      .summary-label {
+        font-size: 11.5px;
+      }
+      .deposits-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px;
+      }
+      .deposit-kpi-tile {
+        min-width: 0;
+        padding: 11px 12px;
+      }
+      .quick-actions-row {
+        gap: 10px;
+      }
+      .quick-action-tile {
+        min-height: 52px;
+        padding: 10px 12px;
+      }
+      .qa-sub {
+        display: none;
+      }
+
+      /* Goals & Financial Health (< 900px) */
+      .goals-health-section .gh-health-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px;
+      }
+      .goals-health-section .gh-health-grid > .gh-metric-card:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+      }
+      .goals-health-section .gh-goals-summary-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px;
+      }
+      .goals-health-section .gh-metric-card,
+      .goals-health-section .gh-kpi-tile {
+        min-width: 0;
+        padding: 12px 13px;
+      }
+      .goals-health-section .gh-goals-grid,
+      .goals-health-section .gh-wishlist-grid {
+        grid-template-columns: 1fr !important;
+      }
+      .goals-health-section .gh-filter-row {
+        width: 100%;
+        min-width: 0;
+        overflow: hidden;
+      }
+      .goals-health-section .gh-filter-pills {
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        width: 100%;
+        max-width: 100%;
+        gap: 6px;
+        padding: 4px;
+      }
+      .goals-health-section .gh-filter-pills::-webkit-scrollbar {
+        display: none;
+      }
+      .goals-health-section .gh-filter-pill {
+        flex: 0 0 auto;
+        white-space: nowrap;
+        min-height: 44px;
+        padding: 0 14px;
+        display: inline-flex;
+        align-items: center;
+      }
+      .goals-health-section .gh-goal-actions {
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        gap: 8px;
+      }
+      .goals-health-section .gh-action-btn {
+        min-height: 44px;
+        padding: 0 14px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex: 1 1 auto;
+      }
+      .goals-health-section .gh-goal-metrics {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        gap: 8px;
+        padding: 10px;
+      }
+
+      /* Financial Reports: 2-row compact mobile header + 2x2 KPI + stacked panels */
+      .reports-section .rep-header-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+      .reports-section .rep-controls-row {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        width: 100%;
+      }
+      .reports-section .rep-controls-period {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        width: 100%;
+      }
+      .reports-section .rep-month-input {
+        width: auto;
+        flex: 1 1 172px;
+        max-width: 224px;
+        min-width: 164px;
+        height: 44px;
+        min-height: 44px;
+        padding: 0 12px;
+      }
+      .reports-section .rep-period-caption {
+        font-size: 12.5px;
+        flex-shrink: 0;
+      }
+      .reports-section .rep-controls-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        width: 100%;
+        min-width: 0;
+      }
+      .reports-section .rep-seg-track {
+        flex: 1 1 auto;
+        min-width: 0;
+        display: flex;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding: 3px;
+      }
+      .reports-section .rep-seg-track::-webkit-scrollbar {
+        display: none;
+      }
+      .reports-section .rep-seg-btn {
+        flex: 1 0 auto;
+        min-height: 44px;
+        padding: 0 10px;
+        font-size: 12px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .reports-section .rep-export-btn {
+        flex-shrink: 0;
+        min-height: 44px;
+        padding: 0 12px;
+        font-size: 12px;
+      }
+      .reports-section .rep-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px;
+      }
+      .reports-section .rep-kpi-card {
+        min-width: 0;
+        padding: 12px 13px;
+      }
+      .reports-section .rep-kpi-val {
+        font-size: clamp(16px, 4.3vw, 20px);
+        overflow-wrap: anywhere;
+      }
+      .reports-section .rep-detail-grid {
+        grid-template-columns: 1fr !important;
+      }
+
+      /* Tax & Personal CA (< 900px) */
+      .tax-ca-section .ca-header-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+      }
+      .tax-ca-section .ca-controls-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        width: 100%;
+      }
+      .tax-ca-section .ca-fy-select {
+        flex: 1 1 190px;
+        min-height: 44px;
+        height: 44px;
+      }
+      .tax-ca-section .ca-refresh-icon-btn {
+        width: 44px;
+        height: 44px;
+        min-width: 44px;
+        min-height: 44px;
+      }
+      .tax-ca-section .ca-cta-btn,
+      .tax-ca-section .ca-cockpit-link {
+        flex: 1 1 140px;
+        min-height: 44px;
+        height: 44px;
+        padding: 0 14px;
+        justify-content: center;
+      }
+      .tax-ca-section .ca-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 10px;
+      }
+      .tax-ca-section .ca-kpi-card {
+        min-width: 0;
+        padding: 12px 13px;
+      }
+      .tax-ca-section .ca-kpi-val {
+        font-size: clamp(16px, 4.2vw, 20px);
+      }
+      .tax-ca-section .ca-workspace-grid {
+        grid-template-columns: 1fr !important;
+      }
+      .tax-ca-section .ca-seg-tabs {
+        width: 100%;
+        display: flex;
+      }
+      .tax-ca-section button.ca-seg-tab {
+        flex: 1 1 0;
+        min-height: 44px;
+        padding: 6px 8px;
+      }
+      .tax-ca-section .ca-field input,
+      .tax-ca-section .ca-copilot-input {
+        min-height: 44px;
+      }
+      .tax-ca-section .ca-offline-banner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+      }
+      .tax-ca-section #ca-retry-btn {
+        min-height: 44px;
+        padding: 8px 16px !important;
+      }
+
+      /* Touch-friendly primary controls across dashboard sections */
+      .btn-nw-primary,
+      .btn-subtle,
+      .sub-filter-tab,
+      .modal-close,
+      .btn-cancel,
+      .form-submit-btn,
+      .gh-adjust-apply-btn {
+        min-height: 44px;
+      }
+      .modal-close {
+        min-width: 44px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .sub-filter-tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        max-width: 100%;
+      }
+      .sub-filter-tabs::-webkit-scrollbar {
+        display: none;
+      }
+      .sub-filter-tab {
+        flex: 0 0 auto;
+        white-space: nowrap;
+        padding: 0 14px;
+        display: inline-flex;
+        align-items: center;
+      }
+    }
+
+    /* Compact phone refinements (< 640px) */
+    @media (max-width: 640px) {
+      .sticky-breadcrumb-root,
+      .sticky-breadcrumb-sep,
+      .summary-card-hero .hero-inline-pill {
+        display: none;
+      }
+      .keynote-wordmark-layer {
+        transform: translateY(calc(clamp(-104px, -13vh, -72px) + 10px));
+      }
+      .auth-portal.is-ready .keynote-wordmark-layer {
+        transform: translateY(clamp(-104px, -13vh, -72px));
+      }
+      .keynote-wordmark-img {
+        width: min(94vw, 410px);
+      }
+      .keynote-flip-scene {
+        transform: translateY(clamp(28px, 4.4vh, 46px));
+      }
+      .keynote-card-rig {
+        width: min(328px, calc(100vw - 32px));
+        max-width: calc(100vw - 32px);
+        height: 202px;
+      }
+      .keynote-face-front {
+        padding: 16px 18px 15px 18px;
+      }
+
+      /* Bottom-sheet scrollable modals on phones (< 640px) */
+      .modal-overlay {
+        align-items: flex-end !important;
+        padding: 0 !important;
+      }
+      .modal-box {
+        width: 100% !important;
+        max-width: 100% !important;
+        max-height: 90vh;
+        max-height: 90dvh;
+        overflow-y: auto;
+        -webkit-overflow-scrolling: touch;
+        border-radius: 20px 20px 0 0 !important;
+        border-bottom: none;
+        padding: 18px 16px calc(20px + env(safe-area-inset-bottom)) 16px !important;
+        margin: 0 !important;
+      }
+      .goal-form-row-3 {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+      .goal-form-row-2 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+      #goal-modal .gh-linkable-list {
+        max-height: 210px;
+        padding: 6px;
+      }
+      #goal-modal .gh-linkable-list .gh-linkable-row {
+        padding: 9px 10px;
+        gap: 8px;
+        min-height: 52px;
+      }
+      #goal-modal .gh-linkable-list .gh-linkable-sub {
+        white-space: normal;
+        overflow: visible;
+        text-overflow: clip;
+        line-height: 1.28;
+      }
+      #goal-modal .gh-linkable-list input.gh-link-chk {
+        width: 20px;
+        height: 20px;
+        min-width: 20px;
+      }
+      #goal-modal .gh-linkable-list input.gh-linkable-pct {
+        width: 68px;
+        min-width: 64px;
+        min-height: 40px;
+        padding: 6px 8px;
+      }
+
+      .tax-ca-section .ca-form-grid {
+        grid-template-columns: 1fr !important;
+      }
+      .reports-section .rep-controls-actions {
+        flex-wrap: nowrap;
+        gap: 5px;
+      }
+      .reports-section .rep-seg-track {
+        flex: 1 1 auto;
+        min-width: 0;
+        gap: 2px;
+        padding: 3px;
+      }
+      .reports-section .rep-seg-btn {
+        padding: 0 5.5px;
+        font-size: 10.5px;
+      }
+      .reports-section .rep-export-btn {
+        flex-shrink: 0;
+        padding: 0 8px;
+        gap: 3px;
+        font-size: 10.5px;
+      }
+      .goals-health-section .gh-goal-metrics {
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      }
+      .goals-health-section .gh-goal-metrics > div:last-child:nth-child(odd) {
+        grid-column: 1 / -1;
+      }
+    }
+
+    /* Ultra-compact phone header (< 460px): keep privacy icon + SR text so breadcrumb never clips */
+    @media (max-width: 460px) {
+      .global-privacy-btn {
+        width: 44px;
+        min-width: 44px;
+        padding: 0;
+        justify-content: center;
+      }
+      .global-privacy-btn span {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+      }
+      .goal-form-row-2 {
+        grid-template-columns: 1fr;
+        gap: 0;
+      }
+    }
   </style>
 </head>
 <body class="portal-locked" data-active-view="dashboard">
@@ -10794,8 +11741,22 @@
         </div>
 
         <button type="button" class="auth-nav-signin-link" id="portal-nav-signin-btn" onclick="openPortalSignInFromAnyScroll()">Sign in</button>
+        <button type="button" class="portal-mobile-menu-btn" id="portal-mobile-menu-btn" aria-label="Open menu" aria-expanded="false" aria-controls="portal-mobile-drawer">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
       </div>
     </div>
+    <nav class="portal-mobile-drawer" id="portal-mobile-drawer" aria-label="Mobile showcase sections">
+      <button type="button" class="portal-mobile-nav-link" data-portal-jump="phone:0"><span>Cash Flow</span><span aria-hidden="true">→</span></button>
+      <button type="button" class="portal-mobile-nav-link" data-portal-jump="highlights:0"><span>Investments</span><span aria-hidden="true">→</span></button>
+      <button type="button" class="portal-mobile-nav-link" data-portal-jump="highlights:2"><span>Loans</span><span aria-hidden="true">→</span></button>
+      <button type="button" class="portal-mobile-nav-link" data-portal-jump="highlights:1"><span>Net Worth</span><span aria-hidden="true">→</span></button>
+      <button type="button" class="portal-mobile-nav-link" data-portal-jump="highlights:3"><span>Vault</span><span aria-hidden="true">→</span></button>
+    </nav>
   </header>
 
   <!-- Centered Monolithic Keynote Stage -->
@@ -10809,8 +11770,14 @@
     <div class="keynote-centerpiece" id="keynote-centerpiece">
       <!-- Theme-Aware 3D Brushed Metallic CAPITAL Wordmark + Lockstep Edge-Sampled Titanium Micro-Dust (Behind Card) -->
       <div class="keynote-wordmark-layer" id="keynote-wordmark-layer" aria-hidden="true">
-        <img class="keynote-wordmark-img keynote-wordmark-img--light" id="hero-capital-img-light" src="/assets/capital-light.png" alt="" width="1926" height="373" decoding="async" fetchpriority="high" />
-        <img class="keynote-wordmark-img keynote-wordmark-img--dark" id="hero-capital-img-dark" src="/assets/capital-dark.png" alt="" width="1926" height="373" decoding="async" fetchpriority="high" />
+        <picture class="keynote-wordmark-picture keynote-wordmark-picture--light">
+          <source srcset="/assets/capital-light.webp" type="image/webp">
+          <img class="keynote-wordmark-img keynote-wordmark-img--light" id="hero-capital-img-light" src="/assets/capital-light.png" alt="" width="1926" height="373" decoding="async" fetchpriority="high" />
+        </picture>
+        <picture class="keynote-wordmark-picture keynote-wordmark-picture--dark">
+          <source srcset="/assets/capital-dark.webp" type="image/webp">
+          <img class="keynote-wordmark-img keynote-wordmark-img--dark" id="hero-capital-img-dark" src="/assets/capital-dark.png" alt="" width="1926" height="373" decoding="async" fetchpriority="high" />
+        </picture>
         <canvas id="hero-capital-dust" class="hero-capital-dust" aria-hidden="true"></canvas>
       </div>
 
@@ -10970,7 +11937,8 @@
     <div class="keynote-bottom-anchor" id="keynote-bottom-anchor">
       <button type="button" class="keynote-primary-pill" id="portal-open-signin-btn" onclick="flipAuthCard(true, 'signin')">Sign in</button>
       <div class="keynote-subline">
-        <span>Click card to flip</span>
+        <span class="cue-desktop">Click card to flip</span>
+        <span class="cue-mobile">Tap card to flip</span>
       </div>
       <button type="button" class="keynote-scroll-cue" id="portal-scroll-cue" onclick="jumpToPortalShowcase('highlights', 0)" aria-label="Scroll to highlights">
         <span>Scroll to explore</span>
@@ -11607,10 +12575,10 @@
             </svg>
             <span class="colophon-builder">FinPilot</span>
             <span class="colophon-muted" aria-hidden="true">—</span>
-            <span class="colophon-muted">Wealth &amp; Cash Flow</span>
+            <span class="colophon-muted">Personal CFO</span>
             <span class="colophon-builder">Vignesh N Salian</span>
             <span class="colophon-muted" aria-hidden="true">·</span>
-            <span class="colophon-muted">Tax Planning &amp; AI</span>
+            <span class="colophon-muted">Personal CA &amp; Tax Engine</span>
             <span class="colophon-builder">Nidhish</span>
           </div>
           <div class="colophon-right">
@@ -11626,26 +12594,30 @@
 </div>
 
 <div class="app-shell">
+  <div class="mobile-sidebar-backdrop" id="mobile-sidebar-backdrop" aria-hidden="true"></div>
   <!-- ========================================================================
        1. LEFT SIDEBAR (Compact SaaS Navigation)
        ======================================================================== -->
-  <aside class="sidebar">
+  <aside class="sidebar" id="app-sidebar">
     <div class="brand">
-      <span class="brand-mark" aria-hidden="true">
-        <svg class="fp-emblem" width="22" height="22" viewBox="0 0 32 32" fill="none">
-          <path class="fp-blade-primary" d="M6.2 27.6 L6.2 9.4 L8.0 7.4 L23.8 4.8 L22.0 9.6 L11.4 11.4 L11.4 25.8 L9.6 27.6 Z"/>
-          <path class="fp-blade-secondary" d="M13.2 15.6 L21.4 14.2 L19.8 18.6 L13.2 19.7 Z"/>
-          <g clip-path="url(#fp-logo-blades-clip)">
-            <rect class="fp-blade-grain" x="0" y="0" width="32" height="32"/>
-            <rect class="fp-sheen-bar" x="0" y="-6" width="12" height="44"/>
-          </g>
-          <path class="fp-blade-rim" d="M6.55 26.8 L6.55 9.55 L8.15 7.75 L23.2 5.2 M13.55 19.2 L13.55 15.9 L20.9 14.6"/>
-          <path class="fp-blade-depth" d="M23.55 5.25 L21.85 9.4 L11.4 11.2 L11.4 25.6 L9.7 27.35 M21.2 14.55 L19.7 18.45 L13.4 19.55"/>
-          <path class="fp-blade-apex" d="M25.8 3.1 L28.4 5.1 L25.6 7.7 L23.5 5.6 Z"/>
-          <path class="fp-blade-apex-rim" d="M23.85 5.55 L25.8 3.45 L28.0 5.1"/>
-        </svg>
-      </span>
-      <div class="brand-title">Fin<span class="brand-accent">Pilot</span></div>
+      <div class="brand-left-wrap" style="display: inline-flex; align-items: center; gap: 9px;">
+        <span class="brand-mark" aria-hidden="true">
+          <svg class="fp-emblem" width="22" height="22" viewBox="0 0 32 32" fill="none">
+            <path class="fp-blade-primary" d="M6.2 27.6 L6.2 9.4 L8.0 7.4 L23.8 4.8 L22.0 9.6 L11.4 11.4 L11.4 25.8 L9.6 27.6 Z"/>
+            <path class="fp-blade-secondary" d="M13.2 15.6 L21.4 14.2 L19.8 18.6 L13.2 19.7 Z"/>
+            <g clip-path="url(#fp-logo-blades-clip)">
+              <rect class="fp-blade-grain" x="0" y="0" width="32" height="32"/>
+              <rect class="fp-sheen-bar" x="0" y="-6" width="12" height="44"/>
+            </g>
+            <path class="fp-blade-rim" d="M6.55 26.8 L6.55 9.55 L8.15 7.75 L23.2 5.2 M13.55 19.2 L13.55 15.9 L20.9 14.6"/>
+            <path class="fp-blade-depth" d="M23.55 5.25 L21.85 9.4 L11.4 11.2 L11.4 25.6 L9.7 27.35 M21.2 14.55 L19.7 18.45 L13.4 19.55"/>
+            <path class="fp-blade-apex" d="M25.8 3.1 L28.4 5.1 L25.6 7.7 L23.5 5.6 Z"/>
+            <path class="fp-blade-apex-rim" d="M23.85 5.55 L25.8 3.45 L28.0 5.1"/>
+          </svg>
+        </span>
+        <div class="brand-title">Fin<span class="brand-accent">Pilot</span></div>
+      </div>
+      <button type="button" class="mobile-sidebar-close-btn" id="mobile-sidebar-close-btn" aria-label="Close navigation menu">&times;</button>
     </div>
 
     <nav class="sidebar-nav-root" aria-label="Primary Navigation">
@@ -11848,10 +12820,19 @@
     <!-- Crisp 52px Sticky SaaS Header Bar -->
     <div class="main-sticky-bar" id="main-sticky-bar">
       <div class="main-sticky-bar-inner">
-        <div class="sticky-breadcrumb" id="workspace-breadcrumb">
-          <span class="sticky-breadcrumb-root">FinPilot</span>
-          <span class="sticky-breadcrumb-sep">/</span>
-          <span class="sticky-breadcrumb-active" id="sticky-section-label">Dashboard</span>
+        <div class="sticky-bar-left">
+          <button type="button" class="mobile-drawer-toggle-btn" id="mobile-sidebar-toggle-btn" aria-label="Open navigation menu" aria-expanded="false" aria-controls="app-sidebar">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <div class="sticky-breadcrumb" id="workspace-breadcrumb">
+            <span class="sticky-breadcrumb-root">FinPilot</span>
+            <span class="sticky-breadcrumb-sep">/</span>
+            <span class="sticky-breadcrumb-active" id="sticky-section-label">Dashboard</span>
+          </div>
         </div>
         <div class="sticky-bar-right">
           <button type="button" class="header-ask-ai-btn" id="header-ask-ai-btn" data-fp-view="assistant" data-fp-label="FinPilot AI" title="Open FinPilot AI (Personal CA Bot)">
@@ -12702,21 +13683,25 @@
           <span class="rep-readonly-pill" title="Strictly read-only synthesis from Ledger, Subscriptions, Deposits, Investments, Real Estate, Loans, Net Worth &amp; Goals — zero balance mutation.">Read-Only Synthesis</span>
         </div>
         <div class="rep-controls-row">
-          <input type="month" id="rep-month-picker" class="rep-month-input" aria-label="Reports Period Month" title="Select reporting month (syncs dashboard &amp; CSV export)" onchange="onReportMonthChange(this.value)">
-          <span class="rep-period-caption" id="rep-period-caption">FY —</span>
-          <div class="rep-seg-track" id="rep-statement-tabs" role="tablist" aria-label="Financial statements">
-            <button type="button" class="rep-seg-btn active" data-rep-tab="cash-flow" onclick="switchReportTab('cash-flow')" role="tab" aria-selected="true">Cash Flow</button>
-            <button type="button" class="rep-seg-btn" data-rep-tab="pnl" onclick="switchReportTab('pnl')" role="tab" aria-selected="false">Profit &amp; Loss</button>
-            <button type="button" class="rep-seg-btn" data-rep-tab="net-worth" onclick="switchReportTab('net-worth')" role="tab" aria-selected="false">Net Worth</button>
+          <div class="rep-controls-period">
+            <input type="month" id="rep-month-picker" class="rep-month-input" aria-label="Reports Period Month" title="Select reporting month (syncs dashboard &amp; CSV export)" onchange="onReportMonthChange(this.value)">
+            <span class="rep-period-caption" id="rep-period-caption">FY —</span>
           </div>
-          <button type="button" class="rep-export-btn" id="rep-export-csv-btn" onclick="exportActiveReportCsv()" title="Export current Cash Flow statement as CSV" aria-label="Export current Cash Flow statement as CSV">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-              <polyline points="7 10 12 15 17 10"></polyline>
-              <line x1="12" y1="15" x2="12" y2="3"></line>
-            </svg>
-            <span>Export CSV</span>
-          </button>
+          <div class="rep-controls-actions">
+            <div class="rep-seg-track" id="rep-statement-tabs" role="tablist" aria-label="Financial statements">
+              <button type="button" class="rep-seg-btn active" data-rep-tab="cash-flow" onclick="switchReportTab('cash-flow')" role="tab" aria-selected="true">Cash Flow</button>
+              <button type="button" class="rep-seg-btn" data-rep-tab="pnl" onclick="switchReportTab('pnl')" role="tab" aria-selected="false">Profit &amp; Loss</button>
+              <button type="button" class="rep-seg-btn" data-rep-tab="net-worth" onclick="switchReportTab('net-worth')" role="tab" aria-selected="false">Net Worth</button>
+            </div>
+            <button type="button" class="rep-export-btn" id="rep-export-csv-btn" onclick="exportActiveReportCsv()" title="Export current Cash Flow statement as CSV" aria-label="Export current Cash Flow statement as CSV">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                <polyline points="7 10 12 15 17 10"></polyline>
+                <line x1="12" y1="15" x2="12" y2="3"></line>
+              </svg>
+              <span>Export CSV</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -13018,7 +14003,7 @@
         </div>
       </div>
 
-      <p class="fp-disclaimer">FinPilot AI (Personal CA Bot) provides educational explanations and deterministic estimates for discussion with a licensed Chartered Accountant.</p>
+      <p class="fp-disclaimer">FinPilot AI (Personal CA Bot) provides educational explanations and deterministic estimates for discussion with a licensed Chartered Accountant. <a href="/ca" target="_blank" rel="noopener" class="fp-link-btn" id="fp-ai-advanced-console-link">Local Ollama / MCP Console ↗</a></p>
     </section>
 
     <!-- 12. Dedicated Full Settings Page -->
@@ -13135,6 +14120,15 @@
               </div>
               <div class="fp-list-item-body">PAN, Aadhaar, account numbers, and personal names are scrubbed before any prompt reaches an AI model.</div>
             </div>
+            <div class="fp-settings-row" style="margin-top:8px;padding-top:14px;border-top:1px solid var(--border-subtle);">
+              <div class="fp-settings-meta">
+                <div class="fp-settings-label">Advanced AI &amp; Diagnostics Console</div>
+                <div class="fp-settings-desc">Configure local Ollama / LM Studio, MCP Server, or inspect the full Zero-PII Dossier.</div>
+              </div>
+              <div class="fp-settings-control">
+                <a href="/ca" target="_blank" rel="noopener" class="fp-btn fp-btn-secondary" id="fp-settings-ca-console-link">Open Advanced Console ↗</a>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -13155,6 +14149,50 @@
     </section>
     </div>
   </main>
+
+  <!-- Sticky 5-Item Mobile Bottom Navigation Bar (< 900px) -->
+  <nav class="mobile-bottom-nav" id="mobile-bottom-nav" aria-label="Mobile quick navigation">
+    <button type="button" class="mobile-bottom-nav-item active" data-mobile-tab="overview">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="3" width="7" height="9" rx="1.5"></rect>
+        <rect x="14" y="3" width="7" height="5" rx="1.5"></rect>
+        <rect x="14" y="12" width="7" height="9" rx="1.5"></rect>
+        <rect x="3" y="16" width="7" height="5" rx="1.5"></rect>
+      </svg>
+      <span>Overview</span>
+    </button>
+    <button type="button" class="mobile-bottom-nav-item" data-mobile-tab="cashflow">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path>
+        <path d="M22 12A10 10 0 0 0 12 2v10z"></path>
+      </svg>
+      <span>Cash Flow</span>
+    </button>
+    <button type="button" class="mobile-bottom-nav-item" data-mobile-tab="goals">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"></circle>
+        <circle cx="12" cy="12" r="6"></circle>
+        <circle cx="12" cy="12" r="2"></circle>
+      </svg>
+      <span>Goals</span>
+    </button>
+    <button type="button" class="mobile-bottom-nav-item" data-mobile-tab="reports">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="18" y1="20" x2="18" y2="10"></line>
+        <line x1="12" y1="20" x2="12" y2="4"></line>
+        <line x1="6" y1="20" x2="6" y2="14"></line>
+      </svg>
+      <span>Reports</span>
+    </button>
+    <button type="button" class="mobile-bottom-nav-item" data-mobile-tab="more" aria-label="Open more sections">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+      <span>More</span>
+    </button>
+  </nav>
 </div>
 
 <!-- ========================================================================
@@ -14579,7 +15617,7 @@
         <label for="goal-name">Goal Name</label>
         <input type="text" id="goal-name" placeholder="e.g. Emergency Fund 6 Months" required>
       </div>
-      <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;">
+      <div class="goal-form-row-3">
         <div class="form-group">
           <label for="goal-type">Goal Type</label>
           <select id="goal-type" onchange="updateGoalModalFeasibilityHint()" required>
@@ -14609,7 +15647,7 @@
           </select>
         </div>
       </div>
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+      <div class="goal-form-row-2">
         <div class="form-group">
           <label for="goal-target-amount">Target Corpus (₹)</label>
           <input type="number" id="goal-target-amount" step="0.01" min="0.01" placeholder="600000" oninput="updateGoalModalFeasibilityHint()">
@@ -14620,7 +15658,7 @@
         </div>
       </div>
       <div class="gh-modal-feasibility-hint" id="goal-modal-feasibility-hint" style="display: none;"></div>
-      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+      <div class="goal-form-row-2">
         <div class="form-group">
           <label for="goal-manual-allocated">Virtual Allocated (₹)</label>
           <input type="number" id="goal-manual-allocated" step="0.01" min="0" placeholder="0.00" oninput="updateGoalModalFeasibilityHint()">
@@ -14847,6 +15885,7 @@
     }
   }
   let showCardBalances = loadPrivacySessionState();
+  window.getShowCardBalances = () => showCardBalances;
   let lastCashFlowSummary = null;
   let selectedAccountId = null;
   let activeAccountDetailId = null;
@@ -14905,6 +15944,7 @@
     role: 'USER',
     email: null
   };
+  window.getFinPilotCurrentUser = () => currentUser;
 
   function getTimeOfDayGreeting(dateObj = new Date()) {
     const hour = dateObj.getHours();
@@ -14964,6 +16004,9 @@
       displayName: trimmed || null
     };
     updatePersonalGreeting();
+    if (window.FinPilotUnified && typeof window.FinPilotUnified.syncSettings === 'function') {
+      window.FinPilotUnified.syncSettings();
+    }
   }
 
   async function loadCurrentUser() {
@@ -14993,6 +16036,9 @@
 
     currentUser = profile;
     updatePersonalGreeting();
+    if (window.FinPilotUnified && typeof window.FinPilotUnified.syncSettings === 'function') {
+      window.FinPilotUnified.syncSettings();
+    }
   }
 
   function initProfileGreeting() {
@@ -16323,6 +17369,9 @@
       btn.setAttribute('aria-label', title);
       btn.innerHTML = iconAndLabel;
     });
+    if (window.FinPilotUnified && typeof window.FinPilotUnified.onPrivacyChange === 'function') {
+      window.FinPilotUnified.onPrivacyChange(showCardBalances);
+    }
   }
 
   function toggleCardBalances() {
@@ -24871,10 +25920,27 @@
   // Sidebar navigation & sticky breadcrumb helpers
   let scrollSpyLockUntil = 0;
 
+  function syncMobileBottomNavActive(navId) {
+    const map = {
+      'nav-dashboard': 'overview',
+      'nav-accounts': 'overview',
+      'nav-transactions': 'cashflow',
+      'nav-budgets': 'cashflow',
+      'nav-subscriptions': 'cashflow',
+      'nav-goals-health': 'goals',
+      'nav-reports': 'reports'
+    };
+    const activeTab = map[navId] || 'more';
+    document.querySelectorAll('#mobile-bottom-nav .mobile-bottom-nav-item').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.mobileTab === activeTab);
+    });
+  }
+
   function setActiveNavItem(el, breadcrumbLabel) {
     if (el) {
       document.querySelectorAll('.sidebar .nav-item').forEach(item => item.classList.remove('active'));
       el.classList.add('active');
+      syncMobileBottomNavActive(el.id);
     }
     const labelEl = document.getElementById('sticky-section-label');
     if (labelEl && breadcrumbLabel) {
@@ -25772,6 +26838,9 @@
       }
       updateCardBalancesToggleUI();
       loadDashboardData();
+      if (window.FinPilotUnified && typeof window.FinPilotUnified.onWorkspaceUnlocked === 'function') {
+        window.FinPilotUnified.onWorkspaceUnlocked();
+      }
     };
 
     const instant = !!options.instant || prefersReducedMotion();
@@ -26825,6 +27894,20 @@
     }
   }
 
+  async function refreshUnifiedNetWorth() {
+    try {
+      const nwRes = await fetch('/api/net-worth');
+      const parsedNw = await safeParseJsonResponse(nwRes);
+      if (parsedNw.ok && parsedNw.data) {
+        unifiedNetWorthReport = parsedNw.data;
+        renderUnifiedNetWorth();
+      }
+    } catch {
+      // Non-fatal: Net Worth card retains its previous state if refresh fails
+    }
+  }
+  window.refreshUnifiedNetWorth = refreshUnifiedNetWorth;
+
   async function syncCaTaxProvisionToNetWorth() {
     const fy = encodeURIComponent(getCaSelectedFy());
     const btn = document.getElementById('ca-sync-provision-btn');
@@ -26838,12 +27921,7 @@
       }
       caTaxSummaryData = parsed.data;
       renderTaxCaSection();
-      const nwRes = await fetch('/api/net-worth');
-      const parsedNw = await safeParseJsonResponse(nwRes);
-      if (parsedNw.ok && parsedNw.data) {
-        unifiedNetWorthReport = parsedNw.data;
-        renderUnifiedNetWorth();
-      }
+      await refreshUnifiedNetWorth();
       showToast('Synced accrued tax provision to Unified Net Worth.');
     } catch (err) {
       showToast('Failed to sync tax provision.', true);
@@ -26885,11 +27963,116 @@
     }
   }
 
+  // Mobile Navigation Shell (Hero dropdown drawer, Slide-over Sidebar & Sticky Bottom Nav)
+  function setPortalMobileMenuOpen(open) {
+    const drawer = document.getElementById('portal-mobile-drawer');
+    const btn = document.getElementById('portal-mobile-menu-btn');
+    if (!drawer || !btn) return;
+    drawer.classList.toggle('is-open', Boolean(open));
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+
+  function setMobileSidebarOpen(open) {
+    const isOpen = Boolean(open);
+    document.body.classList.toggle('mobile-drawer-open', isOpen);
+    const toggleBtn = document.getElementById('mobile-sidebar-toggle-btn');
+    if (toggleBtn) toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+  }
+
+  function initMobileNavigation() {
+    // 1. Hero / Landing mobile menu dropdown
+    const portalMenuBtn = document.getElementById('portal-mobile-menu-btn');
+    const portalDrawer = document.getElementById('portal-mobile-drawer');
+    if (portalMenuBtn && portalDrawer) {
+      portalMenuBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setPortalMobileMenuOpen(!portalDrawer.classList.contains('is-open'));
+      });
+      portalDrawer.addEventListener('click', (e) => {
+        const target = e.target.closest('[data-portal-jump]');
+        if (!target) return;
+        const [sectionKey, idxStr] = String(target.dataset.portalJump || '').split(':');
+        setPortalMobileMenuOpen(false);
+        jumpToPortalShowcase(sectionKey, Number(idxStr));
+      });
+      document.addEventListener('click', (e) => {
+        if (!portalDrawer.classList.contains('is-open')) return;
+        if (!portalDrawer.contains(e.target) && !portalMenuBtn.contains(e.target)) {
+          setPortalMobileMenuOpen(false);
+        }
+      });
+    }
+
+    // 2. Dashboard slide-over sidebar drawer + backdrop
+    const sidebarToggleBtn = document.getElementById('mobile-sidebar-toggle-btn');
+    const sidebarCloseBtn = document.getElementById('mobile-sidebar-close-btn');
+    const sidebarBackdrop = document.getElementById('mobile-sidebar-backdrop');
+    const sidebarEl = document.getElementById('app-sidebar');
+
+    if (sidebarToggleBtn) {
+      sidebarToggleBtn.addEventListener('click', () => {
+        setMobileSidebarOpen(!document.body.classList.contains('mobile-drawer-open'));
+      });
+    }
+    if (sidebarCloseBtn) {
+      sidebarCloseBtn.addEventListener('click', () => setMobileSidebarOpen(false));
+    }
+    if (sidebarBackdrop) {
+      sidebarBackdrop.addEventListener('click', () => setMobileSidebarOpen(false));
+    }
+    if (sidebarEl) {
+      sidebarEl.addEventListener('click', (e) => {
+        if (e.target.closest('.nav-item')) {
+          setMobileSidebarOpen(false);
+        }
+      });
+    }
+
+    // 3. Sticky 5-item Mobile Bottom Navigation Bar
+    const bottomNav = document.getElementById('mobile-bottom-nav');
+    if (bottomNav) {
+      bottomNav.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-mobile-tab]');
+        if (!btn) return;
+        const tab = btn.dataset.mobileTab;
+        if (tab === 'more') {
+          setMobileSidebarOpen(!document.body.classList.contains('mobile-drawer-open'));
+          return;
+        }
+        setMobileSidebarOpen(false);
+        if (tab === 'overview') {
+          scrollToDashboardSection('top', document.getElementById('nav-dashboard'), 'Dashboard');
+        } else if (tab === 'cashflow') {
+          scrollToDashboardSection('.budget-section', document.getElementById('nav-budgets'), 'Budgets');
+        } else if (tab === 'goals') {
+          scrollToDashboardSection('.goals-health-section', document.getElementById('nav-goals-health'), 'Goals & Health');
+        } else if (tab === 'reports') {
+          scrollToDashboardSection('.reports-section', document.getElementById('nav-reports'), 'Financial Reports');
+        }
+      });
+    }
+
+    // 4. Escape & resize cleanup
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        setPortalMobileMenuOpen(false);
+        setMobileSidebarOpen(false);
+      }
+    });
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 900) {
+        setPortalMobileMenuOpen(false);
+        setMobileSidebarOpen(false);
+      }
+    }, { passive: true });
+  }
+
   // Initial Boot (Zero /api/* requests until workspace entry)
   initTheme();
   updateCardBalancesToggleUI();
   updateMonthPickerBounds();
   initStickyBreadcrumbScrollSpy();
+  initMobileNavigation();
   initAuthPortalBoot();
 </script>
 
