@@ -158,7 +158,7 @@ class HealthResponse(BaseResponseModel):
     service: str
     timestamp: str
     cfo_bridge_status: str
-    cfo_base_url: str
+    cfo_base_url: Optional[str] = None
     llm_provider: str
     llm_active: bool
     llm_model: str

@@ -216,11 +216,74 @@ class TestProdIntegrationSecurity(unittest.TestCase):
         bridge_ts = (Path(__file__).resolve().parent.parent.parent / "src" / "services" / "ca-bridge.service.ts").read_text(encoding="utf-8")
         allowed_paths = set(re.findall(r"'(?:GET|POST) (/api/v1/[^']+)'", bridge_ts))
         used_paths = set(re.findall(r"['\"](/api/v1/[^'\"?]+)", html))
-        mutation_routes = {"/api/v1/ca/rules/propose", "/api/v1/ca/rules/"}
+        mutation_routes = {"/api/v1/ca/rules/propose", "/api/v1/ca/rules/", "/api/v1/ca", "/api/v1/internal/ca"}
         for path in used_paths:
             if path in mutation_routes:
                 continue
             self.assertIn(path, allowed_paths, msg=f"UI route {path} missing from ALLOWED_CA_BRIDGE_ROUTES")
+        self.assertIn("overflow-x: clip", html)
+        self.assertIn("font-size: 16px", html)
+        self.assertIn("CA_TAX_BASE", html)
+
+    def test_public_tax_summary_rejects_unauthenticated_sync_to_cfo(self):
+        client = TestClient(create_app(db_path=":memory:", internal_auth_token="sync-guard-secret"))
+
+        # Read-only public tax-summary succeeds without token
+        self.assertEqual(client.get("/api/v1/ca/tax-summary").status_code, 200)
+        self.assertEqual(
+            client.post("/api/v1/ca/tax-summary", json={"salary_gross_paise": rupees(10_00_000), "sync_to_cfo": False}).status_code,
+            200,
+        )
+
+        # Writeback sync_to_cfo=True requires internal auth (401 missing, 403 invalid, 200 valid)
+        self.assertEqual(client.get("/api/v1/ca/tax-summary?sync_to_cfo=true").status_code, 401)
+        self.assertEqual(
+            client.post("/api/v1/ca/tax-summary", json={"salary_gross_paise": rupees(10_00_000), "sync_to_cfo": True}).status_code,
+            401,
+        )
+        self.assertEqual(
+            client.post(
+                "/api/v1/ca/tax-summary",
+                json={"salary_gross_paise": rupees(10_00_000), "sync_to_cfo": True},
+                headers={"X-FinPilot-Internal-Token": "wrong-token"},
+            ).status_code,
+            403,
+        )
+        self.assertEqual(
+            client.post(
+                "/api/v1/ca/tax-summary",
+                json={"salary_gross_paise": rupees(10_00_000), "sync_to_cfo": True},
+                headers={"X-FinPilot-Internal-Token": "sync-guard-secret"},
+            ).status_code,
+            200,
+        )
+
+    def test_production_masks_cfo_base_url_and_disables_docs_by_default(self):
+        with patch.dict(os.environ, {"FINPILOT_ENV": "production", "FINPILOT_ENABLE_DOCS": ""}, clear=False):
+            client = TestClient(create_app(db_path=":memory:"))
+            h1 = client.get("/health").json()
+            h2 = client.get("/api/v1/ca/health").json()
+            self.assertIsNone(h1["cfo_base_url"])
+            self.assertIsNone(h2["cfo_base_url"])
+            self.assertEqual(client.get("/docs").status_code, 404)
+            self.assertEqual(client.get("/redoc").status_code, 404)
+            self.assertEqual(client.get("/openapi.json").status_code, 404)
+
+    def test_requirements_pinned_and_dockerfile_non_root_proxy_headers(self):
+        nidhish_dir = Path(__file__).resolve().parent.parent
+        reqs = [
+            line.strip()
+            for line in (nidhish_dir / "requirements.txt").read_text(encoding="utf-8").splitlines()
+            if line.strip() and not line.strip().startswith("#")
+        ]
+        self.assertGreater(len(reqs), 0)
+        for line in reqs:
+            self.assertIn("==", line, msg=f"Unpinned requirement: {line}")
+
+        dockerfile = (nidhish_dir / "Dockerfile").read_text(encoding="utf-8")
+        self.assertIn("USER finpilot", dockerfile)
+        self.assertIn("--proxy-headers", dockerfile)
+        self.assertIn("EXPOSE 8000", dockerfile)
 
 
 if __name__ == "__main__":
