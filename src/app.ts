@@ -96,7 +96,15 @@ export function createApp(
   });
 
   app.use(express.json({ limit: '256kb' }));
-  app.use(express.static(path.join(__dirname, 'public')));
+  app.use(
+    express.static(path.join(__dirname, 'public'), {
+      setHeaders: (res, filePath) => {
+        if (filePath.endsWith('.webmanifest')) {
+          res.setHeader('Content-Type', 'application/manifest+json; charset=utf-8');
+        }
+      }
+    })
+  );
 
   const accountRepo = new InMemoryAccountRepository();
   const categoryRepo = new InMemoryCategoryRepository();
