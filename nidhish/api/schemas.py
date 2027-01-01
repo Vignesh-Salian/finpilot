@@ -118,6 +118,11 @@ class VerifyTaxDocRequest(StrictRequestModel):
     payload: dict[str, Any]
 
 
+class ImageExtractRequest(StrictRequestModel):
+    doc_type: str = Field(default="AUTO", pattern="^(AUTO|TRANSACTION|DEPOSIT|LOAN|FORM_16)$")
+    image_base64: str = Field(min_length=1, max_length=7_000_000)
+
+
 class CopilotAskRequest(StrictRequestModel):
     question: str = Field(min_length=1, max_length=2_000)
     financial_year: str = Field(default="FY 2026-27", max_length=16)
@@ -270,6 +275,16 @@ class StatementParseResponse(BaseResponseModel):
 
 class VerifyTaxDocResponse(BaseResponseModel):
     overall_status: str
+
+
+class ImageExtractResponse(BaseResponseModel):
+    detected_doc_type: str
+    confidence: str
+    provider_used: str
+    fields: dict[str, Any]
+    fields_to_verify: list[str]
+    warnings: list[str]
+    summary: str
 
 
 class CopilotAskResponse(BaseResponseModel):

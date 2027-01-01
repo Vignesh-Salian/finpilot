@@ -46,6 +46,7 @@ const ALLOWED_CA_BRIDGE_ROUTES: ReadonlySet<string> = new Set([
   'POST /api/v1/ca/ingestion/parse-statement',
   'POST /api/v1/ca/ingestion/parse-pdf',
   'POST /api/v1/ca/ingestion/verify-tax-doc',
+  'POST /api/v1/ca/ingestion/extract-image',
   'POST /api/v1/ca/copilot/ask',
   'POST /api/v1/ca/copilot/stream',
   'GET /api/v1/ca/copilot/dossier',

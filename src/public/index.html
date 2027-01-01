@@ -12901,6 +12901,19 @@
       <div class="fp-grid-2">
         <div class="fp-card">
           <h3 class="fp-card-title">Form 16 Arithmetic Verifier</h3>
+          <div class="fp-scan-strip" data-fp-scan-box="FORM_16">
+            <div class="fp-scan-row">
+              <div class="fp-scan-text">
+                <strong>Scan Form 16 / Salary Slip</strong>
+                <span>PNG, JPG, or WEBP (max 5 MB) · Extracts fields for your review before verifying</span>
+              </div>
+              <label class="fp-btn fp-btn-secondary fp-scan-trigger">
+                <input type="file" accept="image/png,image/jpeg,image/webp" class="fp-scan-file-input" data-fp-scan-type="FORM_16" hidden />
+                <span>Upload Image</span>
+              </label>
+            </div>
+            <div class="fp-scan-status" id="fp-scan-status-FORM_16"></div>
+          </div>
           <div class="fp-form-grid">
             <div class="fp-field"><label for="fp-f16-pan">Employee PAN</label><input type="text" id="fp-f16-pan" placeholder="ABCDE1234F" maxlength="10" /></div>
             <div class="fp-field"><label for="fp-f16-tan">Employer TAN</label><input type="text" id="fp-f16-tan" placeholder="BLRA12345B" maxlength="10" /></div>
@@ -13167,6 +13180,19 @@
       <button class="modal-close" onclick="closeModals()">&times;</button>
     </div>
     <form id="tx-form">
+      <div class="fp-scan-strip" data-fp-scan-box="TRANSACTION">
+        <div class="fp-scan-row">
+          <div class="fp-scan-text">
+            <strong>Scan Receipt / UPI Screenshot</strong>
+            <span>PNG, JPG, or WEBP (max 5 MB) · Crop PINs/CVVs · Always review before saving</span>
+          </div>
+          <label class="fp-btn fp-btn-secondary fp-scan-trigger">
+            <input type="file" accept="image/png,image/jpeg,image/webp" class="fp-scan-file-input" data-fp-scan-type="TRANSACTION" hidden />
+            <span>Upload Image</span>
+          </label>
+        </div>
+        <div class="fp-scan-status" id="fp-scan-status-TRANSACTION"></div>
+      </div>
       <div class="form-group">
         <label>Type</label>
         <select id="modal-tx-type" onchange="onTxTypeChange()" required>
@@ -13753,6 +13779,19 @@
       <button class="modal-close" onclick="closeModals()">&times;</button>
     </div>
     <form id="deposit-form">
+      <div class="fp-scan-strip" data-fp-scan-box="DEPOSIT">
+        <div class="fp-scan-row">
+          <div class="fp-scan-text">
+            <strong>Scan FD / RD Receipt</strong>
+            <span>PNG, JPG, or WEBP (max 5 MB) · Auto-fills fields for your review</span>
+          </div>
+          <label class="fp-btn fp-btn-secondary fp-scan-trigger">
+            <input type="file" accept="image/png,image/jpeg,image/webp" class="fp-scan-file-input" data-fp-scan-type="DEPOSIT" hidden />
+            <span>Upload Image</span>
+          </label>
+        </div>
+        <div class="fp-scan-status" id="fp-scan-status-DEPOSIT"></div>
+      </div>
       <input type="hidden" id="dep-edit-id">
       <input type="hidden" id="dep-type-value" value="FD">
       <input type="hidden" id="dep-bank-id">
@@ -14260,6 +14299,19 @@
       <button class="modal-close" onclick="closeModals()">&times;</button>
     </div>
     <form id="loan-form">
+      <div class="fp-scan-strip" data-fp-scan-box="LOAN">
+        <div class="fp-scan-row">
+          <div class="fp-scan-text">
+            <strong>Scan Loan Summary / Sanction Letter</strong>
+            <span>PNG, JPG, or WEBP (max 5 MB) · Auto-fills fields for your review</span>
+          </div>
+          <label class="fp-btn fp-btn-secondary fp-scan-trigger">
+            <input type="file" accept="image/png,image/jpeg,image/webp" class="fp-scan-file-input" data-fp-scan-type="LOAN" hidden />
+            <span>Upload Image</span>
+          </label>
+        </div>
+        <div class="fp-scan-status" id="fp-scan-status-LOAN"></div>
+      </div>
       <input type="hidden" id="loan-edit-id">
       <div class="form-field-hint" id="loan-privacy-hint" style="display: none; margin-bottom: 10px;"></div>
       <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
