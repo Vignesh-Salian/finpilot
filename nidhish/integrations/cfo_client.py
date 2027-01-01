@@ -444,11 +444,11 @@ class VigneshCFOClient:
             raise
 
     def sync_tax_provision(self, accrued_tax_provision_paise: int, as_of_date: Optional[str] = None) -> dict[str, Any]:
-        """Push calculated tax provision to Vignesh's PATCH /api/net-worth/tax-provision."""
+        """Push calculated tax provision to Vignesh's token-protected PATCH /api/v1/internal/cfo/tax-provision."""
         params = {"asOfDate": as_of_date} if as_of_date else None
         with self._client() as client:
             resp = client.patch(
-                "/api/net-worth/tax-provision",
+                "/api/v1/internal/cfo/tax-provision",
                 params=params,
                 json={"accruedTaxProvisionPaise": int(accrued_tax_provision_paise)},
             )
