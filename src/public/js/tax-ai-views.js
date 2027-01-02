@@ -30,6 +30,9 @@
 
   const DEFAULT_FY_KEY = 'finpilot-default-fy';
   const DEFAULT_SALARIED_KEY = 'finpilot-default-salaried';
+  const PROFILE_AVATAR_KEY = 'finpilot.profileAvatar';
+  const MAX_AVATAR_BYTES = 2 * 1024 * 1024;
+  const ALLOWED_AVATAR_MIMES = new Set(['image/png', 'image/jpeg', 'image/webp']);
 
   const MAX_PDF_BYTES = 5 * 1024 * 1024;
 
@@ -64,7 +67,7 @@
     const raw = String(text ?? '');
     if (!isMasked()) return raw;
     return raw.replace(
-      /[+-]?\s*₹\s*[\d,]+(?:\.\d+)?(?:\s*(?:Cr|L|K|Lakh|Lakhs|Crore|Crores))?/gi,
+      /[+\-\u2212]?\s*₹\s*[\d,]+(?:\.\d+)?(?:\s*(?:Cr|L|K|Lakh|Lakhs|Crore|Crores))?/gi,
       '₹ ••••••'
     );
   }
@@ -234,7 +237,9 @@
     } else if (resolvedView === 'assistant') {
       refreshAiHealth();
     } else if (resolvedView === 'settings') {
+      setAvatarError('');
       syncSettingsPageUI();
+      syncProfileAvatarUI();
       refreshAiHealth();
     } else if (resolvedView === 'dashboard' && typeof window.loadTaxCaData === 'function') {
       window.loadTaxCaData(false);
@@ -945,6 +950,297 @@
     }
   }
 
+  // --- Platform Keycap & Global Ctrl/Cmd+K Shortcut ---
+  function isMacPlatform() {
+    try {
+      const uaPlatform = navigator.userAgentData && navigator.userAgentData.platform;
+      const raw = String(uaPlatform || navigator.platform || navigator.userAgent || '');
+      return /mac|iphone|ipad|ipod/i.test(raw);
+    } catch {
+      return false;
+    }
+  }
+
+  function syncAskAiShortcutBadge() {
+    const isMac = isMacPlatform();
+    const kbd = document.getElementById('header-ask-ai-kbd');
+    const btn = document.getElementById('header-ask-ai-btn');
+    if (kbd) kbd.textContent = isMac ? '⌘K' : 'Ctrl K';
+    if (btn) btn.title = isMac ? 'Open FinPilot AI (⌘K)' : 'Open FinPilot AI (Ctrl+K)';
+  }
+
+  // --- Safe Client-Side Profile Avatar Storage & 512x512 Center-Crop ---
+  let lightboxTriggerEl = null;
+
+  function isValidAvatarDataUrl(val) {
+    if (typeof val !== 'string') return false;
+    const trimmed = val.trim();
+    if (trimmed.length < 32 || trimmed.length > 750_000) return false;
+    return /^data:image\/(?:webp|jpeg|png);base64,[A-Za-z0-9+/]+=*$/i.test(trimmed);
+  }
+
+  function getResolvedDisplayName() {
+    if (typeof window.getFinPilotCurrentUser === 'function') {
+      const user = window.getFinPilotCurrentUser();
+      if (user && typeof user.displayName === 'string' && user.displayName.trim()) {
+        return user.displayName.trim();
+      }
+    }
+    return 'Guest';
+  }
+
+  function isAvatarLightboxOpen() {
+    const lb = document.getElementById('fp-avatar-lightbox');
+    return Boolean(lb && lb.classList.contains('is-open'));
+  }
+
+  function openAvatarLightbox(triggerEl) {
+    const stored = getStoredProfileAvatar();
+    if (!stored) return;
+    const lb = document.getElementById('fp-avatar-lightbox');
+    const lbImg = document.getElementById('fp-lightbox-img');
+    const lbName = document.getElementById('fp-lightbox-name');
+    const closeBtn = document.getElementById('fp-lightbox-close-btn');
+    if (!lb || !lbImg) return;
+
+    const popoverShell = document.getElementById('popover-avatar-shell');
+    if (triggerEl === popoverShell) {
+      if (typeof window.closeProfilePopover === 'function') {
+        window.closeProfilePopover();
+      }
+      lightboxTriggerEl = document.getElementById('header-profile-pill');
+    } else {
+      lightboxTriggerEl = triggerEl instanceof HTMLElement ? triggerEl : null;
+    }
+
+    lbImg.src = stored;
+    if (lbName) lbName.textContent = getResolvedDisplayName();
+    lb.classList.add('is-open');
+    lb.setAttribute('aria-hidden', 'false');
+    if (closeBtn) {
+      setTimeout(() => closeBtn.focus(), 20);
+    }
+  }
+
+  function closeAvatarLightbox(restoreFocus = true) {
+    const lb = document.getElementById('fp-avatar-lightbox');
+    const lbImg = document.getElementById('fp-lightbox-img');
+    if (!lb || !lb.classList.contains('is-open')) return;
+    lb.classList.remove('is-open');
+    lb.setAttribute('aria-hidden', 'true');
+    if (lbImg) lbImg.removeAttribute('src');
+
+    const prevTrigger = lightboxTriggerEl;
+    lightboxTriggerEl = null;
+    if (restoreFocus && prevTrigger && typeof prevTrigger.focus === 'function') {
+      prevTrigger.focus();
+    }
+  }
+
+  function getStoredProfileAvatar() {
+    try {
+      const raw = localStorage.getItem(PROFILE_AVATAR_KEY);
+      return isValidAvatarDataUrl(raw) ? raw.trim() : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function setAvatarError(msg) {
+    const el = document.getElementById('settings-avatar-error');
+    if (!el) return;
+    if (msg) {
+      el.textContent = msg;
+      el.hidden = false;
+    } else {
+      el.textContent = '';
+      el.hidden = true;
+    }
+  }
+
+  function applyAvatarToSlot(shellId, imgId, dataUrl) {
+    const shell = document.getElementById(shellId);
+    const img = document.getElementById(imgId);
+    if (!shell || !img) return;
+    if (dataUrl && isValidAvatarDataUrl(dataUrl)) {
+      if (img.getAttribute('src') !== dataUrl) {
+        img.src = dataUrl;
+      }
+      img.hidden = false;
+      shell.classList.add('has-photo');
+    } else {
+      img.hidden = true;
+      img.removeAttribute('src');
+      shell.classList.remove('has-photo');
+    }
+  }
+
+  function syncProfileAvatarUI() {
+    const stored = getStoredProfileAvatar();
+    const hasPhoto = Boolean(stored);
+
+    applyAvatarToSlot('header-avatar-shell', 'header-avatar-img', stored);
+    applyAvatarToSlot('popover-avatar-shell', 'popover-avatar-img', stored);
+    applyAvatarToSlot('settings-avatar-shell', 'settings-avatar-img', stored);
+
+    const setLabel = document.getElementById('settings-avatar-upload-label');
+    if (setLabel) setLabel.textContent = hasPhoto ? 'Change photo' : 'Add photo';
+
+    const setRem = document.getElementById('settings-avatar-remove-btn');
+    if (setRem) setRem.hidden = !hasPhoto;
+
+    const setName = document.getElementById('settings-user-name');
+    if (setName) setName.textContent = getResolvedDisplayName();
+
+    const lbName = document.getElementById('fp-lightbox-name');
+    if (lbName) lbName.textContent = getResolvedDisplayName();
+
+    ['popover-avatar-shell', 'settings-avatar-shell'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (hasPhoto) {
+        el.setAttribute('role', 'button');
+        el.setAttribute('tabindex', '0');
+        el.setAttribute('aria-label', 'View profile photo');
+        el.setAttribute('title', 'View profile photo');
+      } else {
+        el.removeAttribute('role');
+        el.removeAttribute('tabindex');
+        el.removeAttribute('aria-label');
+        el.removeAttribute('title');
+      }
+    });
+
+    if (!hasPhoto && isAvatarLightboxOpen()) {
+      closeAvatarLightbox(false);
+    }
+  }
+
+  function bindAvatarImgFallbacks() {
+    [
+      ['header-avatar-shell', 'header-avatar-img'],
+      ['popover-avatar-shell', 'popover-avatar-img'],
+      ['settings-avatar-shell', 'settings-avatar-img'],
+    ].forEach(([shellId, imgId]) => {
+      const img = document.getElementById(imgId);
+      if (!img || img.dataset.fallbackBound === 'true') return;
+      img.dataset.fallbackBound = 'true';
+      img.addEventListener('error', () => {
+        applyAvatarToSlot(shellId, imgId, null);
+      });
+    });
+  }
+
+  function removeProfileAvatar() {
+    setAvatarError('');
+    try {
+      localStorage.removeItem(PROFILE_AVATAR_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+    syncProfileAvatarUI();
+    if (typeof window.showToast === 'function') {
+      window.showToast('Profile photo removed.');
+    }
+  }
+
+  function processProfileAvatarFile(file) {
+    setAvatarError('');
+    if (!file) return;
+
+    const fileName = String(file.name || '').toLowerCase();
+    const mime = String(file.type || '').toLowerCase();
+    if (mime === 'image/svg+xml' || fileName.endsWith('.svg') || !ALLOWED_AVATAR_MIMES.has(mime)) {
+      setAvatarError('Unsupported file type. Upload a PNG, JPG, or WebP image (SVG is not allowed).');
+      return;
+    }
+
+    if (typeof file.size !== 'number' || file.size <= 0 || file.size > MAX_AVATAR_BYTES) {
+      setAvatarError('Image exceeds the 2 MB limit. Please choose a smaller photo.');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onerror = () => {
+      setAvatarError('Could not read the selected image file.');
+    };
+    reader.onload = () => {
+      const rawDataUrl = typeof reader.result === 'string' ? reader.result.trim() : '';
+      if (!/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/i.test(rawDataUrl)) {
+        setAvatarError('Unsupported file type. Upload a PNG, JPG, or WebP image (SVG is not allowed).');
+        return;
+      }
+
+      const img = new Image();
+      img.onload = () => {
+        const w = img.naturalWidth || 0;
+        const h = img.naturalHeight || 0;
+        if (w <= 0 || h <= 0) {
+          setAvatarError('Invalid image dimensions. Please choose a valid PNG, JPG, or WebP photo.');
+          return;
+        }
+
+        const side = Math.min(w, h);
+        const sx = Math.floor((w - side) / 2);
+        const sy = Math.floor((h - side) / 2);
+        const targetSize = 512;
+
+        const canvas = document.createElement('canvas');
+        canvas.width = targetSize;
+        canvas.height = targetSize;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+          setAvatarError('Image processing is unavailable in this browser.');
+          return;
+        }
+        ctx.imageSmoothingEnabled = true;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.drawImage(img, sx, sy, side, side, 0, 0, targetSize, targetSize);
+
+        let dataUrl = '';
+        try {
+          dataUrl = canvas.toDataURL('image/webp', 0.85);
+          if (!dataUrl.startsWith('data:image/webp;base64,')) {
+            dataUrl = canvas.toDataURL('image/jpeg', 0.85);
+          }
+        } catch {
+          setAvatarError('Could not encode profile photo.');
+          return;
+        }
+
+        if (!isValidAvatarDataUrl(dataUrl)) {
+          setAvatarError('Processed image could not be validated. Please try another photo.');
+          return;
+        }
+
+        try {
+          localStorage.setItem(PROFILE_AVATAR_KEY, dataUrl);
+        } catch {
+          setAvatarError('Could not save photo — browser storage quota exceeded.');
+          return;
+        }
+
+        setAvatarError('');
+        syncProfileAvatarUI();
+        if (typeof window.showToast === 'function') {
+          window.showToast('Profile photo updated.');
+        }
+      };
+      img.onerror = () => {
+        setAvatarError('Could not load this image. Please choose a valid PNG, JPG, or WebP file.');
+      };
+      img.src = rawDataUrl;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function triggerAvatarFileDialog() {
+    const input = document.getElementById('fp-avatar-file-input');
+    if (!input) return;
+    input.value = '';
+    input.click();
+  }
+
   // --- Delegated Click & Submit Handlers ---
   function bindEvents() {
     document.addEventListener('click', (e) => {
@@ -954,10 +1250,13 @@
       const viewTrigger = target.closest('[data-fp-view]');
       if (viewTrigger) {
         e.preventDefault();
+        if (viewTrigger.getAttribute('data-fp-close-popover') === 'true' && typeof window.closeProfilePopover === 'function') {
+          window.closeProfilePopover();
+        }
         openUnifiedView(
           viewTrigger.getAttribute('data-fp-view'),
           viewTrigger.getAttribute('data-fp-label') || undefined,
-          viewTrigger.id || undefined
+          viewTrigger.id && viewTrigger.id.startsWith('nav-') ? viewTrigger.id : undefined
         );
         return;
       }
@@ -1003,7 +1302,38 @@
         if (typeof window.toggleCardBalances === 'function') window.toggleCardBalances();
         syncSettingsPageUI();
       } else if (action === 'lock-workspace') {
+        if (typeof window.closeProfilePopover === 'function') window.closeProfilePopover();
         if (typeof window.lockWorkspace === 'function') window.lockWorkspace();
+      } else if (action === 'trigger-avatar-upload') {
+        triggerAvatarFileDialog();
+      } else if (action === 'remove-avatar') {
+        removeProfileAvatar();
+      } else if (action === 'open-avatar-lightbox') {
+        if (actionBtn.classList.contains('has-photo')) {
+          openAvatarLightbox(actionBtn);
+        }
+      } else if (action === 'close-avatar-lightbox') {
+        const lb = document.getElementById('fp-avatar-lightbox');
+        if (actionBtn === lb && target !== lb) return;
+        closeAvatarLightbox(true);
+      } else if (action === 'lightbox-change-photo') {
+        closeAvatarLightbox(false);
+        openUnifiedView('settings', 'Settings', 'nav-settings');
+        setTimeout(() => {
+          const profileCard = document.getElementById('fp-settings-profile-card');
+          if (profileCard) profileCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          const uploadBtn = document.getElementById('settings-avatar-upload-btn');
+          if (uploadBtn) uploadBtn.focus();
+        }, 60);
+      } else if (action === 'open-settings-tax') {
+        if (typeof window.closeProfilePopover === 'function') window.closeProfilePopover();
+        openUnifiedView('settings', 'Settings', 'nav-settings');
+        setTimeout(() => {
+          const taxCard = document.getElementById('fp-settings-tax-card');
+          if (taxCard) taxCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          const fySel = document.getElementById('fp-settings-default-fy');
+          if (fySel) fySel.focus();
+        }, 60);
       } else if (action === 'copy-text') {
         copyToClipboard(actionBtn.getAttribute('data-copy-text') || '', 'Reply copied.');
       } else if (action === 'toggle-prompt') {
@@ -1048,15 +1378,63 @@
         if (caSal) caSal.checked = settingsSal.checked;
       });
     }
+
+    const avatarInput = document.getElementById('fp-avatar-file-input');
+    if (avatarInput) {
+      avatarInput.addEventListener('change', () => {
+        const file = avatarInput.files && avatarInput.files[0];
+        if (file) {
+          processProfileAvatarFile(file);
+        }
+        avatarInput.value = '';
+      });
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isAvatarLightboxOpen()) {
+        e.preventDefault();
+        e.stopPropagation();
+        closeAvatarLightbox(true);
+        return;
+      }
+      if ((e.key === 'Enter' || e.key === ' ') && e.target instanceof Element) {
+        const zoomTarget = e.target.closest('[data-fp-action="open-avatar-lightbox"]');
+        if (zoomTarget && zoomTarget.classList.contains('has-photo')) {
+          e.preventDefault();
+          openAvatarLightbox(zoomTarget);
+          return;
+        }
+      }
+      if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+      if (String(e.key || '').toLowerCase() !== 'k') return;
+      if (document.body.classList.contains('portal-locked')) return;
+      const active = document.activeElement;
+      if (active) {
+        const tag = (active.tagName || '').toUpperCase();
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || active.isContentEditable) {
+          return;
+        }
+      }
+      e.preventDefault();
+      if (typeof window.closeProfilePopover === 'function') window.closeProfilePopover();
+      openUnifiedView('assistant', 'FinPilot AI', 'nav-assistant');
+      setTimeout(() => {
+        const chatInput = document.getElementById('fp-chat-input');
+        if (chatInput) chatInput.focus();
+      }, 30);
+    });
   }
 
   function init() {
     if (!document.body.dataset.activeView) {
       document.body.dataset.activeView = 'dashboard';
     }
+    syncAskAiShortcutBadge();
+    bindAvatarImgFallbacks();
     bindEvents();
     applySavedTaxDefaults();
     syncSettingsPageUI();
+    syncProfileAvatarUI();
     if (!document.body.classList.contains('portal-locked')) {
       refreshAiHealth();
     }
@@ -1070,7 +1448,12 @@
   window.openUnifiedView = openUnifiedView;
   window.FinPilotUnified = {
     openView: openUnifiedView,
-    syncSettings: syncSettingsPageUI,
+    syncSettings: () => {
+      syncSettingsPageUI();
+      syncProfileAvatarUI();
+    },
+    syncProfileAvatar: syncProfileAvatarUI,
+    clearAvatarError: () => setAvatarError(''),
     onPrivacyChange: (visible) => {
       if (typeof visible === 'boolean') {
         balancesVisible = visible;
@@ -1087,6 +1470,7 @@
       }
       applySavedTaxDefaults();
       syncSettingsPageUI();
+      syncProfileAvatarUI();
       refreshAiHealth();
     },
     refreshAiHealth,

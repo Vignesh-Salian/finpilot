@@ -354,7 +354,7 @@
       border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      padding: 16px 12px 14px 12px;
+      padding: 12px 12px 10px 12px;
       position: sticky;
       top: 0;
       height: 100vh;
@@ -369,8 +369,8 @@
       display: flex;
       align-items: center;
       gap: 9px;
-      padding: 4px 10px 14px 10px;
-      margin-bottom: 8px;
+      padding: 2px 10px 10px 10px;
+      margin-bottom: 5px;
       border-bottom: 1px solid var(--border-subtle);
     }
     .brand-mark {
@@ -606,22 +606,23 @@
     .nav-group {
       display: flex;
       flex-direction: column;
-      gap: 2px;
-      margin-bottom: 12px;
+      gap: 1px;
+      margin-bottom: 6px;
     }
     .nav-group-system {
       margin-top: auto;
       margin-bottom: 0;
-      padding-top: 10px;
+      padding-top: 6px;
       border-top: 1px solid var(--border-subtle);
     }
     .nav-section-label {
-      font-size: 10px;
+      font-size: 9.5px;
       font-weight: 600;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--text-dim);
-      padding: 6px 10px 4px 10px;
+      padding: 3px 10px 2px 10px;
+      line-height: 1.2;
       user-select: none;
     }
     .nav-item {
@@ -629,11 +630,11 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 7px 10px;
+      padding: 4.5px 10px;
       color: var(--text-muted);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 500;
-      line-height: 1.35;
+      line-height: 1.3;
       border-radius: 7px;
       border: 1px solid transparent;
       text-decoration: none;
@@ -641,8 +642,8 @@
       transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
     }
     .nav-item svg {
-      width: 16px;
-      height: 16px;
+      width: 15px;
+      height: 15px;
       flex-shrink: 0;
       opacity: 0.82;
       transition: opacity 0.15s ease, color 0.15s ease;
@@ -661,36 +662,36 @@
       border-color: transparent;
       box-shadow: none;
     }
-    @media (max-height: 670px) {
+    @media (max-height: 740px) {
       .sidebar {
-        padding: 12px 12px 10px 12px;
+        padding: 10px 12px 8px 12px;
       }
       .brand {
-        padding: 2px 10px 10px 10px;
-        margin-bottom: 6px;
+        padding: 1px 10px 8px 10px;
+        margin-bottom: 4px;
       }
       .nav-group {
         gap: 1px;
-        margin-bottom: 6px;
+        margin-bottom: 4px;
       }
       .nav-section-label {
-        padding: 4px 10px 2px 10px;
-        font-size: 9.5px;
+        padding: 2px 10px 1px 10px;
+        font-size: 9px;
       }
       .nav-item {
-        padding: 5.5px 10px;
-        font-size: 12.5px;
+        padding: 3.5px 10px;
+        font-size: 12px;
       }
       .nav-group-system {
-        padding-top: 6px;
+        padding-top: 5px;
       }
     }
     .nav-item.active::before {
       content: '';
       position: absolute;
       left: 0;
-      top: 7px;
-      bottom: 7px;
+      top: 5px;
+      bottom: 5px;
       width: 2.5px;
       border-radius: 0 3px 3px 0;
       background: var(--signal-orange);
@@ -785,9 +786,10 @@
       align-items: center;
       justify-content: center;
       gap: 7px;
-      padding: 6px 14px;
+      height: 34px;
+      padding: 0 13px;
       border-radius: 999px;
-      background: var(--pill-inactive-bg);
+      background: #ffffff;
       border: 1px solid var(--border);
       color: var(--text-bright);
       font-size: 12px;
@@ -796,18 +798,35 @@
       transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
       white-space: nowrap;
     }
+    .global-privacy-btn svg {
+      color: var(--text-muted);
+      flex-shrink: 0;
+      transition: color 0.15s ease;
+    }
     .global-privacy-btn:hover {
-      background: var(--card-hover);
-      border-color: var(--text-bright);
+      background: #f8f8f5;
+      border-color: rgba(17, 17, 19, 0.24);
+    }
+    .global-privacy-btn:hover svg {
+      color: var(--text-bright);
     }
     .global-privacy-btn.active {
-      background: var(--pill-active-bg);
-      border-color: var(--pill-active-bg);
-      color: var(--pill-active-text);
+      background: #ffffff;
+      border-color: rgba(17, 17, 19, 0.20);
+      color: var(--text-bright);
+    }
+    .global-privacy-btn.active svg {
+      color: var(--text-bright);
+    }
+    .global-privacy-btn.active:hover {
+      background: #f8f8f5;
+      border-color: rgba(17, 17, 19, 0.30);
     }
 
     /* Header */
     .dashboard-header {
+      position: relative;
+      z-index: 42;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -841,13 +860,14 @@
       flex-wrap: wrap;
     }
 
-    /* Controls & Buttons */
+    /* Controls & Editorial Month Picker Capsule */
     .month-picker-pill {
       position: relative;
-      background: var(--pill-bg);
+      z-index: 42;
+      background: #ffffff;
       border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 4px 10px;
+      border-radius: 13px;
+      padding: 4px 5px 4px 5px;
       display: inline-flex;
       align-items: center;
       gap: 4px;
@@ -867,39 +887,78 @@
       color: var(--text-bright);
       font-family: inherit;
       font-size: 13px;
-      font-weight: 600;
-      letter-spacing: -0.01em;
-      padding: 2px 8px;
-      border-radius: 6px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      padding: 3px 8px 3px 4px;
+      border-radius: 9px;
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
       cursor: pointer;
       white-space: nowrap;
+      transition: background 0.15s ease;
     }
     .month-display-btn:hover {
       background: var(--nav-hover-bg);
     }
-    .month-picker-pill input[type="month"] {
+    .month-display-btn:focus-visible {
+      outline: 2px solid var(--signal-orange);
+      outline-offset: 2px;
+    }
+    .month-cal-badge {
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: rgba(255, 79, 23, 0.10);
+      color: var(--signal-orange);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .month-caret {
+      color: var(--text-dim);
+      flex-shrink: 0;
+      transition: transform 0.18s ease, color 0.15s ease;
+    }
+    .month-display-btn[aria-expanded="true"] .month-caret {
+      transform: rotate(180deg);
+      color: var(--text-bright);
+    }
+    .month-capsule-divider {
+      width: 1px;
+      height: 20px;
+      background: var(--border);
+      margin: 0 2px;
+      flex-shrink: 0;
+    }
+    .month-steppers {
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+    }
+    .month-native-sync-input {
       position: absolute;
-      inset: 0;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      border: 0;
       opacity: 0;
-      width: 100%;
-      height: 100%;
-      cursor: pointer;
-      border: none;
+      pointer-events: none;
     }
     .month-nav-btn {
       background: transparent;
       border: none;
       color: var(--text-muted);
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 16px;
       line-height: 1;
       cursor: pointer;
       transition: background 0.15s ease, color 0.15s ease;
@@ -953,34 +1012,46 @@
       color: var(--text-muted);
     }
 
-    /* Compact Avatar Button in Sticky Bar */
+    /* Compact Single-Ring Avatar Button in Sticky Bar */
     .user-profile-pill {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       background: transparent;
-      border: 1px solid var(--border);
+      border: none;
       border-radius: 999px;
-      padding: 2px;
+      padding: 0;
+      width: 34px;
+      height: 34px;
       cursor: pointer;
-      transition: border-color 0.15s ease, transform 0.15s ease;
+      transition: transform 0.15s ease;
     }
-    .user-profile-pill:hover {
-      border-color: var(--text-bright);
+    .user-profile-pill:focus-visible {
+      outline: none;
     }
     .user-avatar-circle {
-      width: 26px;
-      height: 26px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
-      background: var(--pill-active-bg);
-      color: var(--pill-active-text);
+      background: linear-gradient(180deg, #211c18 0%, #13100e 100%);
+      color: #f5f1ec;
+      border: 1px solid rgba(160, 135, 112, 0.45);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 700;
       text-transform: uppercase;
       flex-shrink: 0;
+      overflow: hidden;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .user-profile-pill:hover .user-avatar-circle {
+      border-color: rgba(196, 150, 112, 0.78);
+    }
+    .user-profile-pill:focus-visible .user-avatar-circle {
+      border-color: rgba(196, 150, 112, 0.85);
+      box-shadow: 0 0 0 2px var(--bg-surface, #ffffff), 0 0 0 4px rgba(196, 150, 112, 0.68);
     }
     .user-role-badge {
       font-size: 9.5px;
@@ -5131,26 +5202,48 @@
     /* Top bar sleek dark-glass controls (neutral obsidian glass, never brown-orange) */
     [data-theme="dark"] .global-privacy-btn,
     [data-theme="dark"] .global-privacy-btn.active {
-      background: rgba(26, 21, 18, 0.86);
-      border-color: rgba(255, 228, 204, 0.16);
-      color: #f5f2ee;
-      box-shadow: inset 0 1px 0 rgba(255, 240, 225, 0.08);
+      background: rgba(26, 21, 18, 0.78);
+      border-color: rgba(255, 228, 204, 0.14);
+      color: #eae4dd;
+      box-shadow: inset 0 1px 0 rgba(255, 240, 225, 0.06);
+    }
+    [data-theme="dark"] .global-privacy-btn svg,
+    [data-theme="dark"] .global-privacy-btn.active svg {
+      color: #b7aca2;
     }
     [data-theme="dark"] .global-privacy-btn:hover,
     [data-theme="dark"] .global-privacy-btn.active:hover {
-      background: rgba(38, 30, 25, 0.94);
-      border-color: rgba(255, 228, 204, 0.30);
+      background: rgba(36, 29, 25, 0.92);
+      border-color: rgba(255, 228, 204, 0.26);
+      color: #ffffff;
+    }
+    [data-theme="dark"] .global-privacy-btn:hover svg,
+    [data-theme="dark"] .global-privacy-btn.active:hover svg {
       color: #ffffff;
     }
     [data-theme="dark"] .user-avatar-circle {
-      background: rgba(32, 25, 21, 0.92);
-      color: #f5f2ee;
-      border: 1px solid rgba(255, 228, 204, 0.16);
+      background: linear-gradient(180deg, #27211d 0%, #161210 100%);
+      color: #f5f1ec;
+      border: 1px solid rgba(196, 150, 112, 0.45);
+    }
+    [data-theme="dark"] .user-profile-pill:hover .user-avatar-circle {
+      border-color: rgba(218, 174, 134, 0.78);
+    }
+    [data-theme="dark"] .user-profile-pill:focus-visible .user-avatar-circle {
+      border-color: rgba(218, 174, 134, 0.85);
+      box-shadow: 0 0 0 2px #0e0b09, 0 0 0 4px rgba(214, 174, 136, 0.72);
     }
     [data-theme="dark"] .month-picker-pill {
-      background: rgba(26, 21, 18, 0.82);
+      background: linear-gradient(180deg, rgba(32, 26, 22, 0.96) 0%, rgba(20, 16, 14, 0.98) 100%);
       border-color: rgba(255, 228, 204, 0.14);
-      backdrop-filter: blur(8px);
+      box-shadow: inset 0 1px 0 rgba(255, 238, 220, 0.08), 0 8px 24px rgba(0, 0, 0, 0.36);
+    }
+    [data-theme="dark"] .month-cal-badge {
+      background: rgba(255, 118, 58, 0.16);
+      color: #ff9c5e;
+    }
+    [data-theme="dark"] .month-capsule-divider {
+      background: rgba(255, 228, 204, 0.14);
     }
 
     /* 2. Layered Semi-Translucent Warm-Glass Cards & Rich Copper-Ember Hero */
@@ -6844,7 +6937,7 @@
       color: #ff9c5e;
     }
 
-    /* Profile Avatar Popover Menu (Preferences + Lock / Sign out) */
+    /* Profile Avatar Popover Menu (Editorial Private-Banking Dropdown) */
     .profile-menu-wrap {
       position: relative;
       display: inline-flex;
@@ -6852,47 +6945,49 @@
     }
     .profile-popover {
       position: absolute;
-      top: calc(100% + 8px);
+      top: calc(100% + 10px);
       right: 0;
-      min-width: 210px;
-      padding: 6px;
-      border-radius: 13px;
-      background: var(--card-bg);
+      width: 252px;
+      max-width: calc(100vw - 24px);
+      padding: 10px;
+      border-radius: 12px;
+      background: #ffffff;
       border: 1px solid var(--border);
-      box-shadow: 0 14px 36px rgba(17, 17, 19, 0.16);
-      z-index: 120;
+      box-shadow: 0 14px 36px rgba(17, 17, 19, 0.12), 0 2px 8px rgba(17, 17, 19, 0.04);
+      z-index: 160;
       display: none;
       flex-direction: column;
-      gap: 2px;
+      gap: 0;
     }
     .profile-popover.is-open {
       display: flex;
     }
     [data-theme="dark"] .profile-popover {
-      background: #1b1613;
+      background: #161210;
       border-color: rgba(255, 228, 204, 0.14);
-      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.68);
-    }
-    .profile-popover-header {
-      padding: 6px 10px 8px 10px;
-      border-bottom: 1px solid var(--border-subtle);
-      margin-bottom: 4px;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 238, 220, 0.08);
     }
     .profile-popover-name {
-      font-size: 12.5px;
+      font-size: 13.5px;
       font-weight: 700;
+      letter-spacing: -0.015em;
       color: var(--text-bright);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .profile-popover-sub {
-      font-size: 11px;
+      font-size: 11.5px;
       color: var(--text-muted);
+      margin-top: 1px;
     }
     .profile-popover-item {
       width: 100%;
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 8px;
-      padding: 8px 10px;
+      padding: 8px 9px;
       border: none;
       border-radius: 8px;
       background: transparent;
@@ -6908,14 +7003,23 @@
       background: var(--nav-hover-bg);
       color: var(--text-bright);
     }
+    .profile-popover-item:focus-visible {
+      outline: 2px solid rgba(196, 150, 112, 0.78);
+      outline-offset: -2px;
+    }
     .profile-popover-item.is-lock {
-      color: var(--signal-orange);
+      color: #a64432;
     }
     [data-theme="dark"] .profile-popover-item.is-lock {
-      color: #ff9c5e;
+      color: #e08670;
     }
     .profile-popover-item.is-lock:hover {
-      background: rgba(255, 79, 23, 0.10);
+      background: rgba(166, 68, 50, 0.09);
+      color: #8f3524;
+    }
+    [data-theme="dark"] .profile-popover-item.is-lock:hover {
+      background: rgba(224, 134, 112, 0.12);
+      color: #f29d88;
     }
 
     /* ==========================================================================
@@ -12835,11 +12939,13 @@
           </div>
         </div>
         <div class="sticky-bar-right">
-          <button type="button" class="header-ask-ai-btn" id="header-ask-ai-btn" data-fp-view="assistant" data-fp-label="FinPilot AI" title="Open FinPilot AI (Personal CA Bot)">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          <button type="button" class="header-ask-ai-btn" id="header-ask-ai-btn" data-fp-view="assistant" data-fp-label="FinPilot AI" title="Open FinPilot AI (Ctrl+K)">
+            <svg class="ask-ai-spark" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2.75L14.45 9.55L21.25 12L14.45 14.45L12 21.25L9.55 14.45L2.75 12L9.55 9.55L12 2.75Z"></path>
             </svg>
-            <span>Ask AI</span>
+            <span class="ask-ai-label">Ask AI</span>
+            <span class="ask-ai-divider" aria-hidden="true"></span>
+            <kbd class="ask-ai-kbd" id="header-ask-ai-kbd" aria-hidden="true">Ctrl K</kbd>
           </button>
           <!-- Monochrome Theme Switcher -->
           <div class="theme-toggle-pill" id="header-theme-toggle" onclick="toggleTheme()" title="Toggle Theme (Light / Dark)" role="button" tabindex="0" aria-label="Toggle Light or Dark Theme">
@@ -12869,26 +12975,50 @@
             <span>Show balances</span>
           </button>
 
-          <!-- Compact Avatar Menu (Profile / Settings + Lock / Sign out) -->
+          <!-- Compact Avatar Menu (Decluttered Editorial Private-Banking Popover) -->
           <div class="profile-menu-wrap" id="header-profile-menu-wrap">
             <button type="button" class="user-profile-pill" id="header-profile-pill" onclick="toggleProfilePopover(event)" title="Account &amp; Lock" aria-label="Account menu" aria-haspopup="menu" aria-expanded="false">
-              <span class="user-avatar-circle" id="header-user-initials">V</span>
+              <span class="user-avatar-circle" id="header-avatar-shell">
+                <img class="avatar-photo-img" id="header-avatar-img" alt="Profile photo" hidden />
+                <span class="avatar-initials-text" id="header-user-initials">V</span>
+              </span>
               <span class="user-name" id="header-user-name" style="display: none;">Vignesh</span>
               <span class="user-role-badge" id="header-user-role" style="display: none;">Owner</span>
             </button>
             <div class="profile-popover" id="header-profile-popover" role="menu" aria-label="Account actions">
-              <div class="profile-popover-header">
-                <div class="profile-popover-name" id="popover-user-name">Vignesh</div>
-                <div class="profile-popover-sub">Local Workspace</div>
+              <div class="pp-head">
+                <div class="pp-avatar-circle" id="popover-avatar-shell" data-fp-action="open-avatar-lightbox">
+                  <img class="avatar-photo-img" id="popover-avatar-img" alt="Profile photo" hidden />
+                  <span class="avatar-initials-text" id="popover-user-initials">V</span>
+                </div>
+                <div class="pp-identity">
+                  <div class="profile-popover-name" id="popover-user-name">Vignesh</div>
+                  <div class="profile-popover-sub">Local Workspace</div>
+                </div>
               </div>
-              <button type="button" class="profile-popover-item" role="menuitem" data-fp-view="settings" data-fp-label="Settings" onclick="closeProfilePopover();">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
-                <span>Profile &amp; Preferences</span>
-              </button>
-              <button type="button" class="profile-popover-item is-lock" id="header-lock-workspace-btn" role="menuitem" onclick="lockWorkspace()">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
-                <span>Lock / Sign out</span>
-              </button>
+              <div class="pp-menu-list">
+                <button type="button" class="profile-popover-item" role="menuitem" data-fp-view="settings" data-fp-label="Settings" data-fp-close-popover="true">
+                  <span class="pp-menu-left">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+                    <span>Profile &amp; Preferences</span>
+                  </span>
+                  <svg class="pp-menu-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </button>
+                <button type="button" class="profile-popover-item" role="menuitem" id="popover-tax-defaults-btn" data-fp-action="open-settings-tax">
+                  <span class="pp-menu-left">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
+                    <span>Tax &amp; FY Defaults</span>
+                  </span>
+                  <svg class="pp-menu-chevron" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </button>
+                <div class="pp-divider" role="separator"></div>
+                <button type="button" class="profile-popover-item is-lock" id="header-lock-workspace-btn" role="menuitem" data-fp-action="lock-workspace">
+                  <span class="pp-menu-left">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                    <span>Lock / Sign out</span>
+                  </span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -12904,17 +13034,50 @@
       </div>
 
       <div class="header-actions">
-        <!-- Month Picker Control (Past Months up to Current Month, Clean "December 2026" Format) -->
-        <div class="month-picker-pill" title="Select Reporting Month (up to current month)">
-          <button type="button" class="month-nav-btn" onclick="shiftMonth(-1)" aria-label="Previous Month" title="Previous Month">&#8249;</button>
+        <!-- Editorial Month Picker Capsule + Floating Popover -->
+        <div class="month-picker-pill" id="dashboard-month-capsule" title="Select Reporting Month (up to current month)">
           <div class="month-display-wrap">
-            <button type="button" class="month-display-btn" id="month-display-btn" onclick="openNativeMonthPicker()" aria-label="Choose Reporting Month">
-              <span id="month-display-label">December 2026</span>
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="opacity: 0.65;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+            <button type="button" class="month-display-btn" id="month-display-btn" data-mp-action="toggle" aria-label="Choose Reporting Month" aria-haspopup="dialog" aria-expanded="false" aria-controls="month-picker-popover">
+              <span class="month-cal-badge" aria-hidden="true">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                  <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+                  <line x1="16" y1="2" x2="16" y2="6"></line>
+                  <line x1="8" y1="2" x2="8" y2="6"></line>
+                  <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+              </span>
+              <span id="month-display-label">January 2027</span>
+              <svg class="month-caret" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
             </button>
-            <input type="month" id="month-select" aria-label="Reporting Month" oninput="onMonthChange()" onchange="onMonthChange()">
+            <input type="month" id="dashboard-month-picker" class="month-native-sync-input" tabindex="-1" aria-hidden="true">
           </div>
-          <button type="button" id="month-next-btn" class="month-nav-btn" onclick="shiftMonth(1)" aria-label="Next Month" title="Next Month">&#8250;</button>
+          <span class="month-capsule-divider" aria-hidden="true"></span>
+          <div class="month-steppers">
+            <button type="button" id="month-prev-btn" class="month-nav-btn" data-mp-action="prev-month" aria-label="Previous Month" title="Previous Month">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+            </button>
+            <button type="button" id="month-next-btn" class="month-nav-btn" data-mp-action="next-month" aria-label="Next Month" title="Next Month">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+            </button>
+          </div>
+          <div class="month-picker-popover" id="month-picker-popover" role="dialog" aria-label="Select reporting month" aria-hidden="true">
+            <div class="mp-header">
+              <button type="button" class="mp-year-btn" id="mp-prev-year-btn" data-mp-action="prev-year" aria-label="Previous Year" title="Previous Year">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+              </button>
+              <span class="mp-year-label" id="mp-year-label">2027</span>
+              <button type="button" class="mp-year-btn" id="mp-next-year-btn" data-mp-action="next-year" aria-label="Next Year" title="Next Year">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+              </button>
+            </div>
+            <div class="mp-grid" id="mp-month-grid" role="grid" aria-label="Months"></div>
+            <div class="mp-footer">
+              <span class="mp-legend" id="mp-activity-legend"><span class="mp-tx-dot" aria-hidden="true"></span><span>Recorded activity</span></span>
+              <button type="button" class="mp-jump-btn" id="mp-jump-current-btn" data-mp-action="jump-current">Jump to current month</button>
+            </div>
+          </div>
         </div>
       </div>
     </header>
@@ -12937,7 +13100,7 @@
         </div>
         <div>
           <div class="summary-amount" id="card-total-balance">₹ ••••••</div>
-          <div class="summary-sub" id="card-accounts-count">Across active accounts</div>
+          <div class="summary-sub" id="card-accounts-count">Cash &amp; bank accounts</div>
         </div>
       </div>
 
@@ -13000,7 +13163,7 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
         </span>
         <span class="qa-text">
-          <span class="qa-title">+ Expense</span>
+          <span class="qa-title">Expense</span>
           <span class="qa-sub">Log debit or merchant spend</span>
         </span>
       </button>
@@ -13010,7 +13173,7 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="7" y1="17" x2="17" y2="7"></line><polyline points="7 7 17 7 17 17"></polyline></svg>
         </span>
         <span class="qa-text">
-          <span class="qa-title">+ Income</span>
+          <span class="qa-title">Income</span>
           <span class="qa-sub">Salary, freelance, or credit</span>
         </span>
       </button>
@@ -14004,8 +14167,34 @@
 
       <div class="fp-settings-stack">
         <!-- Profile & Workspace -->
-        <div class="fp-card">
+        <div class="fp-card" id="fp-settings-profile-card">
           <h3 class="fp-card-title">Profile &amp; Workspace</h3>
+          <input type="file" id="fp-avatar-file-input" class="sr-only-file-input" accept="image/png,image/jpeg,image/webp" tabindex="-1" aria-hidden="true" />
+          <div class="fp-settings-portrait-row">
+            <div class="fp-settings-portrait-frame" id="settings-avatar-shell" data-fp-action="open-avatar-lightbox">
+              <div class="fp-settings-portrait-inner">
+                <img class="avatar-photo-img" id="settings-avatar-img" alt="Profile photo" hidden />
+                <span class="avatar-initials-text" id="settings-user-initials">V</span>
+              </div>
+            </div>
+            <div class="fp-settings-portrait-body">
+              <div class="fp-settings-portrait-name" id="settings-user-name">Vignesh</div>
+              <div class="fp-settings-portrait-sub">Personal CFO Workspace</div>
+              <div class="fp-settings-portrait-actions">
+                <button type="button" class="pp-action-btn" id="settings-avatar-upload-btn" data-fp-action="trigger-avatar-upload">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="17 8 12 3 7 8"></polyline>
+                    <line x1="12" y1="3" x2="12" y2="15"></line>
+                  </svg>
+                  <span id="settings-avatar-upload-label">Add photo</span>
+                </button>
+                <button type="button" class="pp-remove-btn" id="settings-avatar-remove-btn" data-fp-action="remove-avatar" hidden>Remove</button>
+              </div>
+              <div class="fp-settings-portrait-caption">PNG, JPG, WebP &middot; max 2 MB &middot; cropped locally</div>
+              <div class="pp-avatar-error" id="settings-avatar-error" role="alert" aria-live="polite" hidden></div>
+            </div>
+          </div>
           <div class="fp-settings-row">
             <div class="fp-settings-meta">
               <div class="fp-settings-label">Display Name</div>
@@ -14053,7 +14242,7 @@
         </div>
 
         <!-- Tax & Planning Defaults -->
-        <div class="fp-card">
+        <div class="fp-card" id="fp-settings-tax-card">
           <h3 class="fp-card-title">Tax &amp; Planning Defaults</h3>
           <div class="fp-settings-row">
             <div class="fp-settings-meta">
@@ -15922,9 +16111,26 @@
       headingEl.textContent = displayName ? `${greeting}, ${displayName}` : greeting;
     }
 
+    const initials = getProfileInitials(displayName);
     const initialsEl = document.getElementById('header-user-initials');
     if (initialsEl) {
-      initialsEl.textContent = getProfileInitials(displayName);
+      initialsEl.textContent = initials;
+    }
+    const popInitialsEl = document.getElementById('popover-user-initials');
+    if (popInitialsEl) {
+      popInitialsEl.textContent = initials;
+    }
+    const setInitialsEl = document.getElementById('settings-user-initials');
+    if (setInitialsEl) {
+      setInitialsEl.textContent = initials;
+    }
+    const popNameEl = document.getElementById('popover-user-name');
+    if (popNameEl) {
+      popNameEl.textContent = displayName || 'Guest';
+    }
+    const setNameEl = document.getElementById('settings-user-name');
+    if (setNameEl) {
+      setNameEl.textContent = displayName || 'Guest';
     }
 
     const nameEl = document.getElementById('header-user-name');
@@ -16598,22 +16804,175 @@
     return `${d.toLocaleDateString('en-US', { month: 'long' })} ${d.getFullYear()}`;
   }
 
-  function openNativeMonthPicker() {
-    const inputEl = document.getElementById('month-select');
-    if (!inputEl) return;
-    if (typeof inputEl.showPicker === 'function') {
-      try {
-        inputEl.showPicker();
-        return;
-      } catch {}
+  const MP_SHORT_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  let monthPickerViewYear = parseInt(currentMonth.slice(0, 4), 10);
+  let isMonthPickerOpen = false;
+
+  function getDashboardMonthInput() {
+    return document.getElementById('dashboard-month-picker');
+  }
+
+  function getRecordedTransactionMonthsSet() {
+    const set = new Set();
+    if (!Array.isArray(transactions)) return set;
+    for (const tx of transactions) {
+      const d = tx && typeof tx.date === 'string' ? tx.date.slice(0, 7) : '';
+      if (/^\d{4}-\d{2}$/.test(d)) set.add(d);
     }
-    inputEl.focus();
-    inputEl.click();
+    return set;
+  }
+
+  function renderMonthPickerGrid() {
+    const yearLabel = document.getElementById('mp-year-label');
+    const nextYearBtn = document.getElementById('mp-next-year-btn');
+    const gridEl = document.getElementById('mp-month-grid');
+    const jumpBtn = document.getElementById('mp-jump-current-btn');
+    const legendEl = document.getElementById('mp-activity-legend');
+    if (!gridEl) return;
+
+    const maxMonth = getLocalCurrentMonth();
+    const maxYear = parseInt(maxMonth.slice(0, 4), 10);
+    if (!Number.isFinite(monthPickerViewYear) || monthPickerViewYear > maxYear) {
+      monthPickerViewYear = maxYear;
+    }
+
+    if (yearLabel) yearLabel.textContent = String(monthPickerViewYear);
+    if (nextYearBtn) nextYearBtn.disabled = monthPickerViewYear >= maxYear;
+    if (jumpBtn) jumpBtn.disabled = currentMonth === maxMonth;
+
+    const txMonths = getRecordedTransactionMonthsSet();
+    if (legendEl) {
+      legendEl.style.visibility = txMonths.size > 0 ? 'visible' : 'hidden';
+    }
+
+    const cellsHtml = MP_SHORT_MONTHS.map((label, idx) => {
+      const mNum = String(idx + 1).padStart(2, '0');
+      const ym = `${monthPickerViewYear}-${mNum}`;
+      const isFuture = ym > maxMonth;
+      const isSelected = ym === currentMonth;
+      const isCurrentCal = ym === maxMonth;
+      const hasTx = !isFuture && txMonths.has(ym);
+      const classes = ['mp-month-cell'];
+      if (isSelected) classes.push('is-selected');
+      if (isCurrentCal) classes.push('is-current-cal');
+      const dotHtml = hasTx
+        ? '<span class="mp-tx-dot" aria-hidden="true"></span>'
+        : '<span class="mp-tx-dot-spacer" aria-hidden="true"></span>';
+      const ariaLabel = `${label} ${monthPickerViewYear}${hasTx ? ' (has transactions)' : ''}`;
+      return `<button type="button" class="${classes.join(' ')}" data-mp-month="${ym}" aria-label="${escapeHtml(ariaLabel)}" aria-pressed="${isSelected ? 'true' : 'false'}"${isFuture ? ' disabled' : ''}><span>${label}</span>${dotHtml}</button>`;
+    }).join('');
+
+    gridEl.innerHTML = cellsHtml;
+  }
+
+  function openMonthPickerPopover() {
+    const popover = document.getElementById('month-picker-popover');
+    const trigger = document.getElementById('month-display-btn');
+    if (!popover || !trigger) return;
+    monthPickerViewYear = parseInt((currentMonth || getLocalCurrentMonth()).slice(0, 4), 10);
+    renderMonthPickerGrid();
+    isMonthPickerOpen = true;
+    popover.classList.add('is-open');
+    popover.setAttribute('aria-hidden', 'false');
+    trigger.setAttribute('aria-expanded', 'true');
+  }
+
+  function closeMonthPickerPopover(returnFocus = false) {
+    const popover = document.getElementById('month-picker-popover');
+    const trigger = document.getElementById('month-display-btn');
+    if (!popover || !trigger) return;
+    if (!isMonthPickerOpen && !popover.classList.contains('is-open')) return;
+    isMonthPickerOpen = false;
+    popover.classList.remove('is-open');
+    popover.setAttribute('aria-hidden', 'true');
+    trigger.setAttribute('aria-expanded', 'false');
+    if (returnFocus) trigger.focus();
+  }
+
+  function toggleMonthPickerPopover() {
+    if (isMonthPickerOpen) {
+      closeMonthPickerPopover(false);
+    } else {
+      openMonthPickerPopover();
+    }
+  }
+
+  function initDashboardMonthPicker() {
+    const capsule = document.getElementById('dashboard-month-capsule');
+    if (!capsule || capsule.dataset.mpBound === 'true') return;
+    capsule.dataset.mpBound = 'true';
+
+    capsule.addEventListener('click', (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      if (!target) return;
+
+      const monthBtn = target.closest('[data-mp-month]');
+      if (monthBtn && !monthBtn.disabled) {
+        const ym = monthBtn.getAttribute('data-mp-month');
+        if (ym && /^\d{4}-\d{2}$/.test(ym)) {
+          const inputEl = getDashboardMonthInput();
+          if (inputEl) inputEl.value = ym;
+          closeMonthPickerPopover(false);
+          onMonthChange();
+        }
+        return;
+      }
+
+      const actionBtn = target.closest('[data-mp-action]');
+      if (!actionBtn || actionBtn.disabled) return;
+      const action = actionBtn.getAttribute('data-mp-action');
+      if (action === 'toggle') {
+        toggleMonthPickerPopover();
+      } else if (action === 'prev-month') {
+        closeMonthPickerPopover(false);
+        shiftMonth(-1);
+      } else if (action === 'next-month') {
+        closeMonthPickerPopover(false);
+        shiftMonth(1);
+      } else if (action === 'prev-year') {
+        monthPickerViewYear -= 1;
+        renderMonthPickerGrid();
+      } else if (action === 'next-year') {
+        const maxYear = parseInt(getLocalCurrentMonth().slice(0, 4), 10);
+        if (monthPickerViewYear < maxYear) {
+          monthPickerViewYear += 1;
+          renderMonthPickerGrid();
+        }
+      } else if (action === 'jump-current') {
+        const nowMonth = getLocalCurrentMonth();
+        const inputEl = getDashboardMonthInput();
+        if (inputEl) inputEl.value = nowMonth;
+        closeMonthPickerPopover(false);
+        onMonthChange();
+      }
+    });
+
+    const syncInput = getDashboardMonthInput();
+    if (syncInput) {
+      syncInput.addEventListener('change', () => onMonthChange());
+    }
+
+    document.addEventListener('click', (event) => {
+      if (!isMonthPickerOpen) return;
+      const target = event.target instanceof Node ? event.target : null;
+      if (target && !capsule.contains(target)) {
+        closeMonthPickerPopover(false);
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && isMonthPickerOpen) {
+        event.preventDefault();
+        closeMonthPickerPopover(true);
+      }
+    });
   }
 
   function updateMonthPickerBounds() {
+    initDashboardMonthPicker();
     const maxMonth = getLocalCurrentMonth();
-    const inputEl = document.getElementById('month-select');
+    const inputEl = getDashboardMonthInput();
+    const capsuleEl = document.getElementById('dashboard-month-capsule');
     const nextBtn = document.getElementById('month-next-btn');
     const displayEl = document.getElementById('month-display-label');
     if (inputEl) {
@@ -16622,12 +16981,19 @@
         currentMonth = maxMonth;
       }
       inputEl.value = currentMonth;
+      inputEl.setAttribute('value', currentMonth);
+    }
+    if (capsuleEl) {
+      capsuleEl.setAttribute('data-month', currentMonth);
     }
     if (displayEl) {
       displayEl.textContent = formatFullMonthDisplay(currentMonth);
     }
     if (nextBtn) {
       nextBtn.disabled = currentMonth >= maxMonth;
+    }
+    if (isMonthPickerOpen) {
+      renderMonthPickerGrid();
     }
     const label = formatMonthLabel(currentMonth);
     const expTag = document.getElementById('expense-month-tag');
@@ -16638,6 +17004,7 @@
     if (repMonthEl) {
       repMonthEl.max = maxMonth;
       repMonthEl.value = currentMonth;
+      repMonthEl.setAttribute('value', currentMonth);
     }
   }
 
@@ -16646,14 +17013,14 @@
       updateMonthPickerBounds();
       return;
     }
-    const inputEl = document.getElementById('month-select');
+    const inputEl = getDashboardMonthInput();
     if (inputEl) inputEl.value = val;
     onMonthChange();
   }
 
   function onMonthChange() {
     const maxMonth = getLocalCurrentMonth();
-    const inputEl = document.getElementById('month-select');
+    const inputEl = getDashboardMonthInput();
     const val = inputEl ? inputEl.value : '';
     if (!val || !/^\d{4}-\d{2}$/.test(val)) {
       updateMonthPickerBounds();
@@ -16684,7 +17051,7 @@
     if (nextMonth > maxMonth) {
       return;
     }
-    const inputEl = document.getElementById('month-select');
+    const inputEl = getDashboardMonthInput();
     if (inputEl) inputEl.value = nextMonth;
     onMonthChange();
   }
@@ -16919,6 +17286,7 @@
       renderGoalsAndHealth();
       renderFinancialReports();
       renderRecentTransactions();
+      if (isMonthPickerOpen) renderMonthPickerGrid();
       loadTaxCaData();
     } catch (err) {
       showToast('Error loading dashboard: ' + err.message, true);
@@ -16978,7 +17346,7 @@
           .map(seg => `<span class="hero-sub-seg">${escapeHtml(seg)}</span>`)
           .join('')}</span>`;
       } else {
-        accCountEl.textContent = `${accounts.length} active account${accounts.length === 1 ? '' : 's'}`;
+        accCountEl.textContent = 'Cash & bank accounts';
       }
     }
 
@@ -17308,8 +17676,8 @@
     }
     const title = showCardBalances ? 'Hide balances across FinPilot' : 'Show balances across FinPilot';
     const iconAndLabel = showCardBalances
-      ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg><span>Hide balances</span>`
-      : `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg><span>Show balances</span>`;
+      ? `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg><span>Hide balances</span>`
+      : `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg><span>Show balances</span>`;
     document.querySelectorAll('[data-privacy-toggle="true"]').forEach(btn => {
       btn.classList.toggle('active', showCardBalances);
       btn.setAttribute('aria-pressed', showCardBalances ? 'true' : 'false');
@@ -26856,6 +27224,7 @@
     if (pop) pop.classList.remove('is-open');
     if (btn) btn.setAttribute('aria-expanded', 'false');
   }
+  window.closeProfilePopover = closeProfilePopover;
 
   document.addEventListener('click', (e) => {
     const wrap = document.getElementById('header-profile-menu-wrap');
@@ -28023,6 +28392,38 @@
   initMobileNavigation();
   initAuthPortalBoot();
 </script>
+
+<!-- Click-to-Enlarge Profile Photo Lightbox (Only opens when a valid raster photo is stored) -->
+<div class="fp-avatar-lightbox" id="fp-avatar-lightbox" role="dialog" aria-modal="true" aria-labelledby="fp-lightbox-name" aria-hidden="true" data-fp-action="close-avatar-lightbox">
+  <div class="fp-lightbox-card" role="document">
+    <button type="button" class="fp-lightbox-close" id="fp-lightbox-close-btn" data-fp-action="close-avatar-lightbox" aria-label="Close profile photo" title="Close (Esc)">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="18" y1="6" x2="6" y2="18"></line>
+        <line x1="6" y1="6" x2="18" y2="18"></line>
+      </svg>
+    </button>
+    <div class="fp-lightbox-ring">
+      <div class="fp-lightbox-inner">
+        <img class="fp-lightbox-img" id="fp-lightbox-img" alt="Enlarged profile photo" />
+      </div>
+    </div>
+    <div class="fp-lightbox-meta">
+      <div class="fp-lightbox-name" id="fp-lightbox-name">Vignesh</div>
+      <div class="fp-lightbox-sub">Personal CFO Workspace</div>
+    </div>
+    <div class="fp-lightbox-actions">
+      <button type="button" class="fp-lightbox-btn fp-lightbox-btn-primary" id="fp-lightbox-change-btn" data-fp-action="lightbox-change-photo">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+          <polyline points="17 8 12 3 7 8"></polyline>
+          <line x1="12" y1="3" x2="12" y2="15"></line>
+        </svg>
+        <span>Change photo</span>
+      </button>
+      <button type="button" class="fp-lightbox-btn fp-lightbox-btn-ghost" id="fp-lightbox-dismiss-btn" data-fp-action="close-avatar-lightbox">Close</button>
+    </div>
+  </div>
+</div>
 
 <script src="/js/tax-ai-views.js" defer></script>
 </body>
