@@ -40,14 +40,18 @@
 
   let chatHistory = [];
   let chatWidgetBindings = [];
+  let chatMessageBindings = [];
   let lastTaxData = null;
   let lastAlerts = [];
   let lastSchedule = null;
   let lastRulesStatus = null;
+  let lastTaxRulesData = null;
   let lastSavingsPlan = null;
   let balancesVisible =
     typeof window.getShowCardBalances === 'function' ? Boolean(window.getShowCardBalances()) : false;
-  let backendAiState = { provider: 'deterministic', active: false, model: '' };
+  let backendAiState = { provider: 'deterministic', active: false, model: '', cfoBridgeStatus: '' };
+  let isAiModePopoverOpen = false;
+  let savedDisplayNameSnapshot = '';
 
   function escapeHtml(val) {
     return String(val ?? '')
@@ -129,25 +133,105 @@
     return data;
   }
 
+  function setInlineStatus(el, text, toneClass) {
+    if (!el) return;
+    el.className = `fp-status-inline${toneClass ? ' ' + toneClass : ''}`;
+    const textSpan = el.querySelector('.fp-status-text');
+    if (textSpan) {
+      textSpan.textContent = text;
+    } else {
+      el.textContent = text;
+    }
+  }
+
+  function syncAiGreeting() {
+    const el = document.getElementById('fp-ai-greeting');
+    if (!el) return;
+    const hr = new Date().getHours();
+    const salutation = hr < 12 ? 'Good morning' : (hr < 17 ? 'Good afternoon' : 'Good evening');
+    let name = '';
+    if (typeof window.getFinPilotCurrentUser === 'function') {
+      const user = window.getFinPilotCurrentUser();
+      if (user && typeof user.displayName === 'string') name = user.displayName.trim();
+    }
+    if (!name) {
+      try {
+        name = (localStorage.getItem('finpilot-display-name') || '').trim();
+      } catch {
+        // Ignore storage errors
+      }
+    }
+    el.textContent = name && name.toLowerCase() !== 'guest' ? `${salutation}, ${name}` : salutation;
+  }
+
+  function syncAiComposerState() {
+    const input = document.getElementById('fp-chat-input');
+    const sendBtn = document.getElementById('fp-chat-send-btn');
+    if (!input) return;
+    input.style.height = 'auto';
+    const nextH = Math.min(160, Math.max(28, input.scrollHeight));
+    input.style.height = nextH + 'px';
+    input.style.overflowY = input.scrollHeight > 160 ? 'auto' : 'hidden';
+    if (sendBtn) {
+      sendBtn.disabled = input.value.trim().length === 0;
+    }
+  }
+
+  function closeAiModePopover(returnFocus = false) {
+    const pop = document.getElementById('fp-ai-mode-popover');
+    const trigger = document.getElementById('fp-ai-mode-trigger');
+    if (!pop || !trigger) return;
+    if (!isAiModePopoverOpen && !pop.classList.contains('is-open')) return;
+    isAiModePopoverOpen = false;
+    pop.classList.remove('is-open');
+    pop.setAttribute('aria-hidden', 'true');
+    trigger.setAttribute('aria-expanded', 'false');
+    if (returnFocus) trigger.focus();
+  }
+
+  function toggleAiModePopover() {
+    const pop = document.getElementById('fp-ai-mode-popover');
+    const trigger = document.getElementById('fp-ai-mode-trigger');
+    if (!pop || !trigger) return;
+    if (isAiModePopoverOpen) {
+      closeAiModePopover(false);
+    } else {
+      isAiModePopoverOpen = true;
+      pop.classList.add('is-open');
+      pop.setAttribute('aria-hidden', 'false');
+      trigger.setAttribute('aria-expanded', 'true');
+    }
+  }
+
   function updateAiProviderBadge() {
     const pill = document.getElementById('fp-ai-provider-pill');
-    const chip = document.getElementById('fp-ai-composer-chip');
+    const dot = document.getElementById('fp-ai-mode-dot');
+    const popEngine = document.getElementById('fp-ai-popover-engine');
+    const popLedger = document.getElementById('fp-ai-popover-ledger');
+    if (popLedger) {
+      popLedger.textContent =
+        backendAiState.cfoBridgeStatus === 'live_cfo'
+          ? 'Live Ledger Connected'
+          : (backendAiState.cfoBridgeStatus === 'offline' ? 'Engine Offline' : 'Sample / Local Mode');
+    }
     if (backendAiState.active) {
       const pretty =
         backendAiState.provider.charAt(0).toUpperCase() + backendAiState.provider.slice(1);
+      const label = backendAiState.model ? `${pretty} · ${backendAiState.model}` : pretty;
       if (pill) {
-        pill.textContent = `AI: ${pretty}`;
-        pill.className = 'fp-pill is-live';
-        pill.title = `${pretty} (${backendAiState.model})`;
+        pill.textContent = pretty;
+        pill.title = label;
       }
-      if (chip) chip.textContent = `${pretty} · Zero-PII`;
+      if (dot) dot.classList.add('is-live');
+      if (popEngine) popEngine.textContent = label;
       return;
     }
     if (pill) {
-      pill.textContent = 'Offline Deterministic';
-      pill.className = 'fp-pill is-warn';
+      pill.textContent = 'Local · Deterministic';
+      pill.title = 'Deterministic local statutory & ledger reasoning';
     }
-    if (chip) chip.textContent = 'Deterministic · Zero-PII';
+    if (dot) dot.classList.remove('is-live');
+    if (popEngine) popEngine.textContent = 'Local · Deterministic';
   }
 
   async function refreshAiHealth() {
@@ -158,6 +242,7 @@
         provider: h.llm_provider || 'deterministic',
         active: Boolean(h.llm_active),
         model: h.llm_model || '',
+        cfoBridgeStatus: h.cfo_bridge_status || '',
       };
       const enginePill = document.getElementById('fp-tp-engine-pill');
       if (enginePill) {
@@ -169,10 +254,15 @@
       const dataStatus = document.getElementById('fp-settings-data-status');
       if (dataStatus) {
         const live = h.cfo_bridge_status === 'live_cfo';
-        dataStatus.className = live ? 'fp-pill is-live' : 'fp-pill is-warn';
-        dataStatus.textContent = live ? 'Live Data Connected' : 'Sample Data Mode';
+        setInlineStatus(dataStatus, live ? 'Ledger Connected' : 'Sample Data Mode', live ? 'is-live' : 'is-warn');
       }
     } catch {
+      backendAiState = {
+        provider: 'deterministic',
+        active: false,
+        model: '',
+        cfoBridgeStatus: 'offline',
+      };
       const enginePill = document.getElementById('fp-tp-engine-pill');
       if (enginePill) {
         enginePill.className = 'fp-pill is-warn';
@@ -181,8 +271,7 @@
       }
       const dataStatus = document.getElementById('fp-settings-data-status');
       if (dataStatus) {
-        dataStatus.className = 'fp-pill is-warn';
-        dataStatus.textContent = 'Offline';
+        setInlineStatus(dataStatus, 'Engine Offline', 'is-warn');
       }
     }
     updateAiProviderBadge();
@@ -191,11 +280,9 @@
       if (backendAiState.active) {
         const pretty =
           backendAiState.provider.charAt(0).toUpperCase() + backendAiState.provider.slice(1);
-        aiStatus.className = 'fp-pill is-live';
-        aiStatus.textContent = `${pretty} (${backendAiState.model})`;
+        setInlineStatus(aiStatus, `${pretty}${backendAiState.model ? ' (' + backendAiState.model + ')' : ''}`, 'is-live');
       } else {
-        aiStatus.className = 'fp-pill is-warn';
-        aiStatus.textContent = 'Offline Deterministic';
+        setInlineStatus(aiStatus, 'Deterministic Mode', 'is-warn');
       }
     }
   }
@@ -239,6 +326,9 @@
     } else if (resolvedView === 'tax-rules') {
       loadTaxRulesView();
     } else if (resolvedView === 'assistant') {
+      closeAiModePopover(false);
+      syncAiGreeting();
+      syncAiComposerState();
       refreshAiHealth();
     } else if (resolvedView === 'settings') {
       setAvatarError('');
@@ -666,52 +756,212 @@
   }
 
   // --- Tax Rules & Audit (Read-only Governance) ---
+  function buildRuleUnitLookup(activeRules, proposalsList) {
+    const byChecksum = new Map();
+    const byRuleFy = new Map();
+    const byRuleId = new Map();
+
+    const record = (ruleId, fy, unit, checksum) => {
+      if (!unit) return;
+      const u = String(unit).trim().toUpperCase();
+      if (!u) return;
+      if (checksum) byChecksum.set(String(checksum).trim(), u);
+      if (ruleId && fy) byRuleFy.set(`${ruleId}|${fy}`, u);
+      if (ruleId && !byRuleId.has(ruleId)) byRuleId.set(ruleId, u);
+    };
+
+    if (Array.isArray(activeRules)) {
+      activeRules.forEach((r) => record(r && r.rule_id, r && r.financial_year, r && r.unit, null));
+    }
+    if (Array.isArray(proposalsList)) {
+      proposalsList.forEach((p) => {
+        const pl = (p && p.payload) || {};
+        const val = (p && p.validation) || {};
+        record(pl.rule_id, pl.financial_year, pl.unit, val.checksum);
+      });
+    }
+    return { byChecksum, byRuleFy, byRuleId };
+  }
+
+  function resolveAuditRuleUnit(auditRow, unitLookup) {
+    if (auditRow && auditRow.unit) {
+      return String(auditRow.unit).trim().toUpperCase();
+    }
+    const checksum = String((auditRow && auditRow.checksum) || '').trim();
+    const ruleId = String((auditRow && auditRow.rule_id) || '').trim();
+    const fy = String((auditRow && auditRow.financial_year) || '').trim();
+    if (unitLookup) {
+      if (checksum && unitLookup.byChecksum.has(checksum)) return unitLookup.byChecksum.get(checksum);
+      if (ruleId && fy && unitLookup.byRuleFy.has(`${ruleId}|${fy}`)) {
+        return unitLookup.byRuleFy.get(`${ruleId}|${fy}`);
+      }
+      if (ruleId && unitLookup.byRuleId.has(ruleId)) return unitLookup.byRuleId.get(ruleId);
+    }
+    // Safe fallback when unit metadata is unavailable: never misclassify rates/percentages/indices/counts
+    const desc = `${ruleId} ${String((auditRow && auditRow.rule_description) || '')}`;
+    if (/\b(rate|cess|surcharge|percent|pct|cii|index|count|days|months|years)\b/i.test(desc)) {
+      return '';
+    }
+    const rawStr = String((auditRow && auditRow.new_value) ?? '').trim();
+    if (
+      /^\d+$/.test(rawStr) &&
+      Number(rawStr) >= 10000 &&
+      /\b(exempt|exemption|limit|threshold|deduction|rebate|cap|paise|rupee|slab)\b/i.test(desc)
+    ) {
+      return 'PAISE';
+    }
+    return '';
+  }
+
+  function formatPaiseRuleInr(paiseInt) {
+    const sign = paiseInt < 0 ? '−' : '';
+    const abs = Math.abs(paiseInt);
+    const rupees = Math.floor(abs / 100);
+    const rem = abs % 100;
+    const formatted =
+      rem === 0
+        ? `${sign}₹${rupees.toLocaleString('en-IN')}`
+        : `${sign}₹${rupees.toLocaleString('en-IN')}.${String(rem).padStart(2, '0')}`;
+    return maskMoneyText(formatted);
+  }
+
+  function formatAuditRuleValue(auditRow, unitLookup) {
+    const rawStr = String((auditRow && auditRow.new_value) ?? '').trim();
+    if (!rawStr) {
+      return { display: '—', rawTitle: 'Raw value: —' };
+    }
+    const unit = resolveAuditRuleUnit(auditRow, unitLookup);
+    if (unit === 'PAISE' && /^-?\d+$/.test(rawStr)) {
+      const paise = Number(rawStr);
+      if (Number.isSafeInteger(paise)) {
+        return {
+          display: formatPaiseRuleInr(paise),
+          rawTitle: `Raw value: ${rawStr} paise`,
+        };
+      }
+    }
+    if (unit === 'PERCENTAGE' && /^-?\d+(?:\.\d+)?$/.test(rawStr)) {
+      return {
+        display: `${rawStr}%`,
+        rawTitle: `Raw value: ${rawStr} (${unit})`,
+      };
+    }
+    return {
+      display: rawStr,
+      rawTitle: unit ? `Raw value: ${rawStr} (${unit})` : `Raw value: ${rawStr}`,
+    };
+  }
+
+  function getAuditActionBadgeClass(action) {
+    const norm = String(action || '').trim().toUpperCase();
+    if (norm === 'COMMIT' || norm === 'APPROVE' || norm === 'APPROVED') return 'is-emerald';
+    if (norm === 'REJECT' || norm === 'REJECTED' || norm === 'ROLLBACK' || norm === 'ROLLED_BACK') {
+      return 'is-rose';
+    }
+    return 'is-slate';
+  }
+
+  function getProposalStatusMeta(status) {
+    const norm = String(status || '').trim().toUpperCase();
+    if (norm === 'COMMITTED' || norm === 'APPROVED') {
+      return { cls: 'is-emerald', label: norm === 'APPROVED' ? 'Approved' : 'Committed' };
+    }
+    if (norm === 'VALIDATION_FAILED' || norm === 'REJECTED' || norm === 'FAILED') {
+      return {
+        cls: 'is-rose',
+        label: norm === 'VALIDATION_FAILED' ? 'Validation Failed' : humanize(norm),
+      };
+    }
+    if (norm === 'PENDING' || norm === 'PENDING_APPROVAL') {
+      return { cls: 'is-amber', label: 'Pending' };
+    }
+    return { cls: 'is-slate', label: humanize(norm || 'Unknown') };
+  }
+
+  function renderTaxRules() {
+    if (!lastTaxRulesData) return;
+    const { status, proposals, audit } = lastTaxRulesData;
+    const activeRules = status && Array.isArray(status.active_rules) ? status.active_rules : [];
+    const list = proposals && Array.isArray(proposals.proposals) ? proposals.proposals : [];
+    const rows = audit && Array.isArray(audit.audit_log) ? audit.audit_log : [];
+
+    const countEl = document.getElementById('fp-rules-active-count');
+    if (countEl && status) {
+      countEl.textContent = `${status.active_rules_count || 0} Active Rules`;
+    }
+
+    const propsEl = document.getElementById('fp-rules-proposals');
+    if (propsEl) {
+      propsEl.innerHTML = list.length
+        ? list
+            .slice(0, 8)
+            .map((p) => {
+              const st = getProposalStatusMeta(p.status);
+              const ruleId = (p.payload || {}).rule_id || '';
+              return `
+            <div class="fp-list-item">
+              <div class="fp-list-item-head fp-proposal-head">
+                <span class="fp-proposal-title"><code class="fp-mono">${escapeHtml(p.proposal_id)}</code>${ruleId ? ` <span aria-hidden="true">·</span> <span>${escapeHtml(ruleId)}</span>` : ''}</span>
+                <span class="fp-badge ${st.cls}">${escapeHtml(st.label)}</span>
+              </div>
+              <div class="fp-list-item-body">${escapeHtml((p.payload || {}).description || '')}</div>
+            </div>`;
+            })
+            .join('')
+        : '<div class="fp-view-subtitle">No rule proposals recorded yet.</div>';
+    }
+
+    const auditEl = document.getElementById('fp-rules-audit');
+    if (auditEl) {
+      const unitLookup = buildRuleUnitLookup(activeRules, list);
+      auditEl.innerHTML = rows.length
+        ? `<div class="fp-table-wrap"><table class="fp-table fp-audit-table">
+              <thead><tr><th>Change ID</th><th>Action</th><th>Rule</th><th>New Value</th><th>Source</th><th>Checksum</th></tr></thead>
+              <tbody>${rows
+                .map((a) => {
+                  const actionCls = getAuditActionBadgeClass(a.action);
+                  const valInfo = formatAuditRuleValue(a, unitLookup);
+                  const fullChecksum = String(a.checksum || '');
+                  const shortChecksum =
+                    fullChecksum.length > 14 ? `${fullChecksum.slice(0, 14)}…` : fullChecksum;
+                  return `<tr><td class="fp-nowrap"><code class="fp-mono">${escapeHtml(a.change_id)}</code></td><td class="fp-nowrap"><span class="fp-badge ${actionCls}">${escapeHtml(humanize(a.action))}</span></td><td class="fp-audit-rule-cell">${escapeHtml(a.rule_id)}</td><td class="fp-audit-val-cell" title="${escapeHtml(valInfo.rawTitle)}">${escapeHtml(valInfo.display)}</td><td class="fp-audit-src-cell">${escapeHtml(a.source_authority)}</td><td class="fp-nowrap"><code class="fp-mono fp-checksum-pill" title="${escapeHtml(fullChecksum)}">${escapeHtml(shortChecksum)}</code></td></tr>`;
+                })
+                .join('')}</tbody>
+            </table></div>`
+        : '<div class="fp-view-subtitle">No audit entries available.</div>';
+    }
+  }
+
   async function loadTaxRulesView() {
     clearError('fp-rules-error');
     try {
-      const [status, proposals, audit] = await Promise.all([
+      const [statusOut, proposalsOut, auditOut] = await Promise.allSettled([
         fetchJson('/api/v1/internal/ca/tax-rules/status'),
         fetchJson('/api/v1/ca/rules/proposals'),
         fetchJson('/api/v1/ca/rules/audit-log?limit=50'),
       ]);
-      const countEl = document.getElementById('fp-rules-active-count');
-      if (countEl) countEl.textContent = `${status.active_rules_count || 0} Active Rules`;
 
-      const propsEl = document.getElementById('fp-rules-proposals');
-      if (propsEl) {
-        const list = Array.isArray(proposals.proposals) ? proposals.proposals : [];
-        propsEl.innerHTML = list.length
-          ? list
-              .slice(0, 8)
-              .map(
-                (p) => `
-            <div class="fp-list-item">
-              <div class="fp-list-item-head">
-                <span><code class="fp-mono">${escapeHtml(p.proposal_id)}</code> · ${escapeHtml((p.payload || {}).rule_id || '')}</span>
-                <span class="fp-badge ${escapeHtml(p.status)}">${escapeHtml(humanize(p.status))}</span>
-              </div>
-              <div class="fp-list-item-body">${escapeHtml((p.payload || {}).description || '')}</div>
-            </div>`
-              )
-              .join('')
-          : '<div class="fp-view-subtitle">No rule proposals recorded yet.</div>';
+      const status = statusOut.status === 'fulfilled' ? statusOut.value : null;
+      const proposals = proposalsOut.status === 'fulfilled' ? proposalsOut.value : null;
+      const audit = auditOut.status === 'fulfilled' ? auditOut.value : null;
+
+      if (!status && !proposals && !audit) {
+        const firstErr =
+          (proposalsOut.status === 'rejected' && proposalsOut.reason) ||
+          (auditOut.status === 'rejected' && auditOut.reason) ||
+          (statusOut.status === 'rejected' && statusOut.reason);
+        throw firstErr || new Error('Unable to load tax rules and audit trail.');
       }
 
-      const auditEl = document.getElementById('fp-rules-audit');
-      if (auditEl) {
-        const rows = Array.isArray(audit.audit_log) ? audit.audit_log : [];
-        auditEl.innerHTML = rows.length
-          ? `<div class="fp-table-wrap"><table class="fp-table">
-              <thead><tr><th>Change ID</th><th>Action</th><th>Rule</th><th>New Value</th><th>Source</th><th>Checksum</th></tr></thead>
-              <tbody>${rows
-                .map(
-                  (a) =>
-                    `<tr><td><code class="fp-mono">${escapeHtml(a.change_id)}</code></td><td><span class="fp-badge ${escapeHtml(a.action)}">${escapeHtml(humanize(a.action))}</span></td><td>${escapeHtml(a.rule_id)}</td><td>${escapeHtml(a.new_value)}</td><td>${escapeHtml(a.source_authority)}</td><td><code class="fp-mono">${escapeHtml(String(a.checksum || '').slice(0, 12))}</code></td></tr>`
-                )
-                .join('')}</tbody>
-            </table></div>`
-          : '<div class="fp-view-subtitle">No audit entries available.</div>';
+      lastTaxRulesData = { status, proposals, audit };
+      if (!status && proposals) {
+        const committedCount = (proposals.proposals || []).filter(
+          (p) => String(p.status || '').toUpperCase() === 'COMMITTED'
+        ).length;
+        const countEl = document.getElementById('fp-rules-active-count');
+        if (countEl) countEl.textContent = `${committedCount} Committed Rules`;
       }
+      renderTaxRules();
     } catch (err) {
       showError('fp-rules-error', err.message);
     }
@@ -780,32 +1030,53 @@
         entry.el.innerHTML = renderWidgetsMarkup(entry.widgets);
       }
     });
+    chatMessageBindings.forEach((entry) => {
+      if (entry && entry.el && entry.el.isConnected) {
+        entry.el.textContent = maskMoneyText(entry.rawText);
+      }
+    });
+  }
+
+  function renderAiSparkBadgeHtml() {
+    return `<span class="fp-msg-ai-spark" aria-hidden="true"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.75L14.45 9.55L21.25 12L14.45 14.45L12 21.25L9.55 14.45L2.75 12L9.55 9.55L12 2.75Z"></path></svg></span>`;
   }
 
   function appendChatMessage(role, text, meta) {
     const feed = document.getElementById('fp-chat-feed');
     if (!feed) return null;
     const shell = document.getElementById('fp-chat-shell');
+    const viewEl = document.getElementById('fp-view-assistant');
     if (shell) shell.classList.remove('is-empty');
+    if (viewEl) viewEl.classList.add('has-messages');
 
     const wrap = document.createElement('div');
     wrap.className = `fp-msg ${role === 'user' ? 'is-user' : 'is-ai'}`;
 
-    const metaHtml = meta ? `<div class="fp-msg-meta">${escapeHtml(meta)}</div>` : '';
-    wrap.innerHTML = `${metaHtml}<div class="fp-msg-bubble">${escapeHtml(text)}</div>`;
+    if (role === 'user') {
+      wrap.innerHTML = `<div class="fp-msg-bubble">${escapeHtml(text)}</div>`;
+    } else {
+      const metaHtml = meta
+        ? `<div class="fp-msg-ai-head">${renderAiSparkBadgeHtml()}<div class="fp-msg-meta">${escapeHtml(meta)}</div></div>`
+        : '';
+      wrap.innerHTML = `${metaHtml}<div class="fp-msg-bubble">${escapeHtml(text)}</div>`;
+    }
     feed.appendChild(wrap);
-    feed.scrollTop = feed.scrollHeight;
+    wrap.scrollIntoView({ behavior: 'smooth', block: 'end' });
     return wrap;
   }
 
   async function sendChatQuestion(rawQuestion) {
+    closeAiModePopover(false);
     const input = document.getElementById('fp-chat-input');
     const q = String(rawQuestion ?? (input ? input.value : '')).trim();
     if (!q) return;
-    if (input) input.value = '';
+    if (input) {
+      input.value = '';
+      syncAiComposerState();
+    }
 
     appendChatMessage('user', q);
-    const pending = appendChatMessage('ai', 'Thinking with verified FinPilot numbers…', 'FinPilot AI · Personal CA Bot');
+    const pending = appendChatMessage('ai', 'Reviewing your verified FinPilot numbers…', 'FinPilot AI');
 
     const payload = {
       question: q,
@@ -826,11 +1097,12 @@
         body: JSON.stringify(payload),
       });
 
+      const rawAnswer = data.answer || '';
       chatHistory.push({ role: 'user', content: q });
-      chatHistory.push({ role: 'assistant', content: data.answer || '' });
+      chatHistory.push({ role: 'assistant', content: rawAnswer });
 
       if (pending) {
-        const srcLabel = data.data_source === 'live_cfo' ? 'Live Data' : 'Sample Data';
+        const srcLabel = data.data_source === 'live_cfo' ? 'Live Ledger' : 'Sample Data';
         const metaText = `${srcLabel} · ${data.provider_used || 'deterministic'} · ${data.pii_redactions || 0} PII scrubbed`;
         const widgets = Array.isArray(data.widgets) ? data.widgets : [];
         const previewId = 'fp-prompt-' + Date.now() + '-' + Math.floor(Math.random() * 9999);
@@ -838,28 +1110,31 @@
           ? `<pre class="fp-prompt-preview" id="${escapeHtml(previewId)}">${escapeHtml(data.scrubbed_prompt_sent)}</pre>`
           : '';
         pending.innerHTML = `
-          <div class="fp-msg-meta">${escapeHtml(metaText)}</div>
-          <div class="fp-msg-bubble">${escapeHtml(data.answer || '')}</div>
+          <div class="fp-msg-ai-head">${renderAiSparkBadgeHtml()}<div class="fp-msg-meta">${escapeHtml(metaText)}</div></div>
+          <div class="fp-msg-bubble">${escapeHtml(maskMoneyText(rawAnswer))}</div>
           <div class="fp-msg-widgets"></div>
           <div class="fp-msg-actions">
-            <button type="button" class="fp-link-btn" data-fp-action="copy-text" data-copy-text="${escapeHtml(data.answer || '')}">Copy</button>
+            <button type="button" class="fp-link-btn" data-fp-action="copy-text" data-copy-text="${escapeHtml(rawAnswer)}">Copy</button>
             ${data.scrubbed_prompt_sent ? `<button type="button" class="fp-link-btn" data-fp-action="toggle-prompt" data-target-id="${escapeHtml(previewId)}">Inspect Zero-PII prompt</button>` : ''}
             <button type="button" class="fp-link-btn" data-fp-action="new-chat">New chat</button>
           </div>
           ${promptPreview}
         `;
+        const bubbleEl = pending.querySelector('.fp-msg-bubble');
+        if (bubbleEl) {
+          chatMessageBindings.push({ el: bubbleEl, rawText: rawAnswer });
+        }
         const widgetsEl = pending.querySelector('.fp-msg-widgets');
         if (widgetsEl && widgets.length > 0) {
           widgetsEl.innerHTML = renderWidgetsMarkup(widgets);
           chatWidgetBindings.push({ el: widgetsEl, widgets });
         }
+        pending.scrollIntoView({ behavior: 'smooth', block: 'end' });
       }
-      const feed = document.getElementById('fp-chat-feed');
-      if (feed) feed.scrollTop = feed.scrollHeight;
     } catch (err) {
       if (pending) {
         pending.innerHTML = `
-          <div class="fp-msg-meta">FinPilot AI · Error</div>
+          <div class="fp-msg-ai-head">${renderAiSparkBadgeHtml()}<div class="fp-msg-meta">FinPilot AI · Unavailable</div></div>
           <div class="fp-msg-bubble">${escapeHtml(err.message || 'Unable to reach FinPilot AI right now.')}</div>
         `;
       }
@@ -867,14 +1142,20 @@
   }
 
   function resetChat() {
+    closeAiModePopover(false);
     chatHistory = [];
     chatWidgetBindings = [];
+    chatMessageBindings = [];
     const feed = document.getElementById('fp-chat-feed');
     if (feed) {
       feed.querySelectorAll('.fp-msg').forEach((el) => el.remove());
     }
     const shell = document.getElementById('fp-chat-shell');
+    const viewEl = document.getElementById('fp-view-assistant');
     if (shell) shell.classList.add('is-empty');
+    if (viewEl) viewEl.classList.remove('has-messages');
+    syncAiGreeting();
+    syncAiComposerState();
   }
 
   // --- Dedicated Settings Page ---
@@ -902,6 +1183,22 @@
     }
   }
 
+  function syncSettingsSaveButtonState() {
+    const nameInput = document.getElementById('fp-settings-display-name');
+    const saveBtn = document.getElementById('fp-settings-save-name-btn');
+    if (!nameInput || !saveBtn) return;
+    const isDirty = nameInput.value.trim() !== savedDisplayNameSnapshot.trim();
+    saveBtn.classList.toggle('is-unchanged', !isDirty);
+  }
+
+  function setActiveSettingsRail(navKey) {
+    const rail = document.getElementById('fp-settings-rail');
+    if (!rail) return;
+    rail.querySelectorAll('.fp-settings-rail-btn').forEach((btn) => {
+      btn.classList.toggle('is-active', btn.getAttribute('data-fp-settings-nav') === navKey);
+    });
+  }
+
   function syncSettingsPageUI() {
     const nameInput = document.getElementById('fp-settings-display-name');
     const userObj =
@@ -918,7 +1215,11 @@
           // Ignore storage errors
         }
       }
-      if (resolvedName) nameInput.value = resolvedName;
+      savedDisplayNameSnapshot = resolvedName || '';
+      if (resolvedName && document.activeElement !== nameInput) {
+        nameInput.value = resolvedName;
+      }
+      syncSettingsSaveButtonState();
     }
     const theme = document.documentElement.getAttribute('data-theme') || 'light';
     const darkOpt = document.getElementById('fp-theme-opt-dark');
@@ -926,11 +1227,16 @@
     if (darkOpt) darkOpt.classList.toggle('is-selected', theme === 'dark');
     if (lightOpt) lightOpt.classList.toggle('is-selected', theme !== 'dark');
 
+    const maskedNow = isMasked();
     const privacyEl = document.getElementById('fp-settings-privacy-status');
     if (privacyEl) {
-      privacyEl.textContent = isMasked()
+      privacyEl.textContent = maskedNow
         ? 'Balances are currently hidden across FinPilot.'
         : 'Balances are currently visible across FinPilot.';
+    }
+    const privacySwitch = document.getElementById('fp-settings-privacy-switch');
+    if (privacySwitch) {
+      privacySwitch.checked = maskedNow;
     }
 
     try {
@@ -1555,6 +1861,20 @@
       const target = e.target instanceof Element ? e.target : null;
       if (!target) return;
 
+      if (isAiModePopoverOpen && !target.closest('#fp-ai-mode-wrap')) {
+        closeAiModePopover(false);
+      }
+
+      const settingsNavBtn = target.closest('[data-fp-settings-nav]');
+      if (settingsNavBtn) {
+        const key = settingsNavBtn.getAttribute('data-fp-settings-nav');
+        const targetId = settingsNavBtn.getAttribute('data-target-card');
+        if (key) setActiveSettingsRail(key);
+        const cardEl = targetId ? document.getElementById(targetId) : null;
+        if (cardEl) cardEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+
       const viewTrigger = target.closest('[data-fp-view]');
       if (viewTrigger) {
         e.preventDefault();
@@ -1601,7 +1921,16 @@
         if (nameEl && typeof window.onDisplayNameInput === 'function') {
           window.onDisplayNameInput(nameEl.value);
         }
+        savedDisplayNameSnapshot = nameEl ? nameEl.value.trim() : '';
+        syncSettingsSaveButtonState();
+        syncAiGreeting();
+        syncProfileAvatarUI();
         if (typeof window.showToast === 'function') window.showToast('Display name saved.');
+      } else if (action === 'toggle-ai-mode-popover') {
+        toggleAiModePopover();
+      } else if (action === 'ai-attach-scan') {
+        closeAiModePopover(false);
+        openUnifiedView('documents', 'Documents & Import', 'nav-documents');
       } else if (action === 'open-accounts') {
         if (typeof window.openAccountsModal === 'function') window.openAccountsModal();
       } else if (action === 'open-categories') {
@@ -1638,9 +1967,10 @@
       } else if (action === 'open-settings-tax') {
         if (typeof window.closeProfilePopover === 'function') window.closeProfilePopover();
         openUnifiedView('settings', 'Settings', 'nav-settings');
+        setActiveSettingsRail('tax');
         setTimeout(() => {
           const taxCard = document.getElementById('fp-settings-tax-card');
-          if (taxCard) taxCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (taxCard) taxCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
           const fySel = document.getElementById('fp-settings-default-fy');
           if (fySel) fySel.focus();
         }, 60);
@@ -1659,6 +1989,39 @@
       chatForm.addEventListener('submit', (e) => {
         e.preventDefault();
         sendChatQuestion();
+      });
+    }
+
+    const chatInput = document.getElementById('fp-chat-input');
+    if (chatInput) {
+      chatInput.addEventListener('input', syncAiComposerState);
+      chatInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' && !e.shiftKey) {
+          e.preventDefault();
+          sendChatQuestion();
+        }
+      });
+    }
+
+    const nameInput = document.getElementById('fp-settings-display-name');
+    if (nameInput) {
+      nameInput.addEventListener('input', syncSettingsSaveButtonState);
+      nameInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          const saveBtn = document.getElementById('fp-settings-save-name-btn');
+          if (saveBtn) saveBtn.click();
+        }
+      });
+    }
+
+    const privacySwitch = document.getElementById('fp-settings-privacy-switch');
+    if (privacySwitch) {
+      privacySwitch.addEventListener('change', () => {
+        if (typeof window.toggleCardBalances === 'function') {
+          window.toggleCardBalances();
+        }
+        syncSettingsPageUI();
       });
     }
 
@@ -1708,6 +2071,12 @@
     });
 
     document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isAiModePopoverOpen) {
+        e.preventDefault();
+        e.stopPropagation();
+        closeAiModePopover(true);
+        return;
+      }
       if (e.key === 'Escape' && isAvatarLightboxOpen()) {
         e.preventDefault();
         e.stopPropagation();
@@ -1752,6 +2121,8 @@
     applySavedTaxDefaults();
     syncSettingsPageUI();
     syncProfileAvatarUI();
+    syncAiGreeting();
+    syncAiComposerState();
     if (!document.body.classList.contains('portal-locked')) {
       refreshAiHealth();
     }
@@ -1780,6 +2151,7 @@
         balancesVisible = Boolean(window.getShowCardBalances());
       }
       if (lastTaxData) renderTaxPlanner();
+      if (lastTaxRulesData) renderTaxRules();
       rerenderChatWidgets();
       rerenderScanBanners();
       syncSettingsPageUI();
