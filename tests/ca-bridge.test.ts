@@ -2,7 +2,12 @@ import { describe, it, beforeEach, afterEach } from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { createApp } from '../src/app';
-import { validatePaiseFields, validatePaiseQueryParams } from '../src/services/ca-bridge.service';
+import {
+  IMAGE_EXTRACT_TIMEOUT_MS,
+  resolveBridgeRouteTimeoutMs,
+  validatePaiseFields,
+  validatePaiseQueryParams,
+} from '../src/services/ca-bridge.service';
 
 async function request(
   baseUrl: string,
@@ -84,6 +89,26 @@ describe('Personal CA & Tax Engine Express Bridge (Nidhish36 Integration)', () =
               old_regime: { total_tax_paise: 12_480_000 },
             })
           );
+          return;
+        }
+
+        if (req.url?.startsWith('/api/v1/ca/ingestion/extract-image') && req.method === 'POST') {
+          setTimeout(() => {
+            if (!res.writableEnded) {
+              res.writeHead(200, { 'Content-Type': 'application/json' });
+              res.end(
+                JSON.stringify({
+                  detected_doc_type: 'TRANSACTION',
+                  confidence: 'HIGH',
+                  provider_used: 'mock:vision',
+                  fields: { tx_type: 'EXPENSE', amount_rupees: 250 },
+                  fields_to_verify: [],
+                  warnings: [],
+                  summary: 'Mock coffee receipt ₹250',
+                })
+              );
+            }
+          }, 250);
           return;
         }
 
@@ -240,6 +265,36 @@ describe('Personal CA & Tax Engine Express Bridge (Nidhish36 Integration)', () =
     } finally {
       await new Promise<void>(resolve => offlineServer.close(() => resolve()));
       await new Promise<void>(resolve => slowServer.close(() => resolve()));
+    }
+  });
+
+  it('applies a 30s upstream timeout override for POST /api/v1/ca/ingestion/extract-image while keeping 10s default on other routes', async () => {
+    assert.equal(IMAGE_EXTRACT_TIMEOUT_MS, 30_000);
+    assert.equal(resolveBridgeRouteTimeoutMs('POST', '/api/v1/ca/ingestion/extract-image'), 30_000);
+    assert.equal(resolveBridgeRouteTimeoutMs('GET', '/api/v1/ca/health'), 10_000);
+    assert.equal(resolveBridgeRouteTimeoutMs('POST', '/api/v1/ca/compare-regimes'), 10_000);
+
+    const { app } = createApp({
+      caBridge: { caBaseUrl: mockCaUrl, timeoutMs: 100, imageExtractTimeoutMs: 2000 },
+    });
+    const srv = app.listen(0, '127.0.0.1');
+    await new Promise<void>(resolve => srv.once('listening', resolve));
+    const addr = srv.address();
+    if (!addr || typeof addr === 'string') throw new Error('Failed to bind bridge timeout test port');
+    const url = `http://127.0.0.1:${addr.port}`;
+
+    try {
+      const slowHealth = await request(url, 'GET', '/api/v1/ca/health?delay=true');
+      assert.equal(slowHealth.status, 503);
+
+      const visionRes = await request(url, 'POST', '/api/v1/ca/ingestion/extract-image', {
+        doc_type: 'TRANSACTION',
+        image_base64: 'iVBORw0KGgo=',
+      });
+      assert.equal(visionRes.status, 200);
+      assert.equal(visionRes.data.detected_doc_type, 'TRANSACTION');
+    } finally {
+      await new Promise<void>(resolve => srv.close(() => resolve()));
     }
   });
 });

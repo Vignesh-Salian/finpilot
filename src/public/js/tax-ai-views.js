@@ -35,6 +35,8 @@
   const ALLOWED_AVATAR_MIMES = new Set(['image/png', 'image/jpeg', 'image/webp']);
 
   const MAX_PDF_BYTES = 5 * 1024 * 1024;
+  const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
+  const ALLOWED_IMAGE_TYPES = new Set(['image/png', 'image/jpeg', 'image/webp']);
 
   let chatHistory = [];
   let chatWidgetBindings = [];
@@ -67,7 +69,7 @@
     const raw = String(text ?? '');
     if (!isMasked()) return raw;
     return raw.replace(
-      /[+\-\u2212]?\s*₹\s*[\d,]+(?:\.\d+)?(?:\s*(?:Cr|L|K|Lakh|Lakhs|Crore|Crores))?/gi,
+      /(?:[+\-\u2212]\s*)?₹\s*[\d,]+(?:\.\d+)?(?:\s*(?:Cr|L|K|Lakh|Lakhs|Crore|Crores))?/gi,
       '₹ ••••••'
     );
   }
@@ -1242,6 +1244,303 @@
   }
 
   // --- Delegated Click & Submit Handlers ---
+  // --- Smart Image Import (Extract -> Review & Edit -> User Confirms Save) ---
+  const latestScanBanners = new Map();
+
+  function isValidScanDataUrl(val) {
+    if (typeof val !== 'string') return false;
+    return /^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/i.test(val.trim());
+  }
+
+  function maskScanText(text) {
+    const raw = String(text ?? '');
+    if (!isMasked()) return raw;
+    let masked = maskMoneyText(raw);
+    masked = masked.replace(
+      /\b(?:Rs\.?|INR)\s*[\d,]+(?:\.\d+)?(?:\s*(?:Cr|L|K|Lakh|Lakhs|Crore|Crores))?/gi,
+      '₹ ••••••'
+    );
+    return masked;
+  }
+
+  function markAiFilled(el) {
+    if (!el) return;
+    el.classList.add('fp-ai-filled');
+    const clear = () => {
+      el.classList.remove('fp-ai-filled');
+      el.removeEventListener('input', clear);
+      el.removeEventListener('change', clear);
+    };
+    el.addEventListener('input', clear);
+    el.addEventListener('change', clear);
+  }
+
+  function setInputVal(id, value) {
+    if (value === null || value === undefined || value === '') return false;
+    const el = document.getElementById(id);
+    if (!el) return false;
+    el.value = String(value);
+    markAiFilled(el);
+    return true;
+  }
+
+  function selectMatchingCategory(hint) {
+    if (!hint) return;
+    const sel = document.getElementById('modal-tx-category');
+    if (!sel || !sel.options) return;
+    const h = String(hint).toLowerCase();
+    for (const opt of sel.options) {
+      const txt = String(opt.textContent || '').toLowerCase();
+      if (txt && (txt.includes(h) || h.includes(txt))) {
+        sel.value = opt.value;
+        markAiFilled(sel);
+        return;
+      }
+    }
+  }
+
+  function applyExtractedFields(docType, fields) {
+    if (!fields || typeof fields !== 'object') return 0;
+    let filledCount = 0;
+
+    if (docType === 'TRANSACTION') {
+      if (fields.tx_type) {
+        if (setInputVal('modal-tx-type', fields.tx_type)) filledCount++;
+        if (typeof window.onTxTypeChange === 'function') window.onTxTypeChange();
+      }
+      if (setInputVal('modal-tx-amount', fields.amount_rupees)) filledCount++;
+      if (setInputVal('modal-tx-date', fields.date)) filledCount++;
+      if (setInputVal('modal-tx-desc', fields.merchant_or_description)) filledCount++;
+      selectMatchingCategory(fields.category_hint);
+      if (typeof window.updateTxPreventiveNotice === 'function') window.updateTxPreventiveNotice();
+    } else if (docType === 'DEPOSIT') {
+      const dt = String(fields.deposit_type || 'FD').toUpperCase();
+      if (typeof window.selectDepositType === 'function') {
+        window.selectDepositType(dt === 'RD' ? 'RD' : 'FD');
+        filledCount++;
+      }
+      if (setInputVal('dep-name', fields.name)) filledCount++;
+      if (setInputVal('dep-institution', fields.institution)) filledCount++;
+      if (setInputVal('dep-amount', fields.amount_rupees)) filledCount++;
+      if (setInputVal('dep-rate', fields.interest_rate_percent)) filledCount++;
+      if (setInputVal('dep-start-date', fields.start_date)) filledCount++;
+      if (setInputVal('dep-tenure-months', fields.tenure_months)) filledCount++;
+      if (setInputVal('dep-maturity-date', fields.maturity_date)) filledCount++;
+      if (
+        fields.start_date &&
+        fields.tenure_months &&
+        !fields.maturity_date &&
+        typeof window.onDepositTenureOrStartChange === 'function'
+      ) {
+        window.onDepositTenureOrStartChange();
+      }
+      if (typeof window.updateDepositLivePreview === 'function') window.updateDepositLivePreview();
+    } else if (docType === 'LOAN') {
+      if (setInputVal('loan-name', fields.name)) filledCount++;
+      if (setInputVal('loan-institution', fields.institution)) filledCount++;
+      if (setInputVal('loan-type', fields.loan_type)) filledCount++;
+      if (setInputVal('loan-interest-type', fields.interest_type)) filledCount++;
+      if (setInputVal('loan-orig-principal', fields.original_principal_rupees)) filledCount++;
+      if (setInputVal('loan-outstanding', fields.outstanding_rupees)) filledCount++;
+      if (setInputVal('loan-rate', fields.interest_rate_percent)) filledCount++;
+      if (setInputVal('loan-orig-tenure', fields.original_tenure_months)) filledCount++;
+      if (setInputVal('loan-rem-tenure', fields.remaining_tenure_months)) filledCount++;
+      if (setInputVal('loan-emi', fields.emi_rupees)) filledCount++;
+      if (setInputVal('loan-start-date', fields.start_date)) filledCount++;
+      if (typeof window.updateLoanEmiLivePreview === 'function') window.updateLoanEmiLivePreview();
+    } else if (docType === 'FORM_16') {
+      if (setInputVal('fp-f16-pan', fields.employee_pan)) filledCount++;
+      if (setInputVal('fp-f16-tan', fields.employer_tan)) filledCount++;
+      if (setInputVal('fp-f16-gross', fields.gross_salary_rupees)) filledCount++;
+      if (setInputVal('fp-f16-ded', fields.total_deductions_rupees)) filledCount++;
+      if (setInputVal('fp-f16-taxable', fields.taxable_income_rupees)) filledCount++;
+      if (setInputVal('fp-f16-tds', fields.total_tds_deducted_rupees)) filledCount++;
+    }
+    return filledCount;
+  }
+
+  function renderScanBanner(docType) {
+    const state = latestScanBanners.get(docType);
+    const statusEl = document.getElementById('fp-scan-status-' + docType);
+    if (!statusEl) return;
+    if (!state) {
+      statusEl.innerHTML = '';
+      statusEl.classList.remove('is-visible');
+      return;
+    }
+
+    statusEl.classList.add('is-visible');
+    const safeThumb = state.thumbnail && isValidScanDataUrl(state.thumbnail)
+      ? `<img class="fp-scan-thumb" src="${escapeHtml(state.thumbnail)}" alt="Uploaded document preview" />`
+      : '';
+
+    if (state.kind === 'loading') {
+      statusEl.innerHTML = `
+        <div class="fp-scan-banner">
+          ${safeThumb}
+          <div class="fp-scan-banner-body">
+            <strong>Scanning image…</strong>
+            <div class="fp-view-subtitle">Extracting details for your review. Nothing is saved automatically.</div>
+          </div>
+        </div>`;
+      return;
+    }
+
+    if (state.kind === 'error') {
+      statusEl.innerHTML = `
+        <div class="fp-scan-banner">
+          <div class="fp-scan-banner-body" style="color:var(--pill-red-text);">${escapeHtml(maskScanText(state.errorMessage || 'Could not extract details from image.'))}</div>
+          <button type="button" class="fp-link-btn" data-fp-action="clear-scan" data-scan-type="${escapeHtml(docType)}">Dismiss</button>
+        </div>`;
+      return;
+    }
+
+    const warnings = Array.isArray(state.warnings) ? state.warnings : [];
+    const confClass = state.confidence === 'HIGH' ? 'accept' : state.confidence === 'LOW' ? 'HIGH' : 'MEDIUM';
+    const warnHtml = warnings.length
+      ? `<ul class="fp-scan-warnings">${warnings.map((w) => `<li>${escapeHtml(maskScanText(w))}</li>`).join('')}</ul>`
+      : '';
+    const verifyNote =
+      Array.isArray(state.fieldsToVerify) && state.fieldsToVerify.length > 0
+        ? `<div class="fp-view-subtitle">Please double-check: <strong>${escapeHtml(state.fieldsToVerify.map(humanize).join(', '))}</strong></div>`
+        : '';
+
+    statusEl.innerHTML = `
+      <div class="fp-scan-banner">
+        ${safeThumb}
+        <div class="fp-scan-banner-body">
+          <div>
+            <span class="fp-badge ${escapeHtml(confClass)}">${escapeHtml(state.confidence || 'MEDIUM')} Confidence</span>
+            <strong> Pre-filled ${state.filledCount} field${state.filledCount === 1 ? '' : 's'} — review &amp; edit below before saving.</strong>
+          </div>
+          <div class="fp-view-subtitle">${escapeHtml(maskScanText(state.summary || ''))}</div>
+          ${verifyNote}
+          ${warnHtml}
+        </div>
+        <button type="button" class="fp-link-btn" data-fp-action="clear-scan" data-scan-type="${escapeHtml(docType)}">Dismiss</button>
+      </div>`;
+  }
+
+  function rerenderScanBanners() {
+    for (const docType of latestScanBanners.keys()) {
+      renderScanBanner(docType);
+    }
+  }
+
+  function clearScanStatus(docType) {
+    if (!docType) return;
+    latestScanBanners.delete(docType);
+    const statusEl = document.getElementById('fp-scan-status-' + docType);
+    if (statusEl) {
+      statusEl.innerHTML = '';
+      statusEl.classList.remove('is-visible');
+    }
+    const strip = document.querySelector(`.fp-scan-strip[data-fp-scan-box="${docType}"]`);
+    const form = strip ? strip.closest('form') : null;
+    if (form) {
+      form.querySelectorAll('.fp-ai-filled').forEach((el) => el.classList.remove('fp-ai-filled'));
+    }
+    const input = document.querySelector(`.fp-scan-file-input[data-fp-scan-type="${docType}"]`);
+    if (input) input.value = '';
+  }
+
+  function clearModalScanStatuses() {
+    ['TRANSACTION', 'DEPOSIT', 'LOAN'].forEach((dt) => clearScanStatus(dt));
+  }
+
+  function handleImageScanFile(fileInput) {
+    const docType = fileInput.getAttribute('data-fp-scan-type') || 'AUTO';
+    const file = fileInput.files && fileInput.files[0];
+    if (!file) return;
+
+    const fileName = String(file.name || '').toLowerCase();
+    const mime = String(file.type || '').toLowerCase();
+    if (fileName.endsWith('.svg') || mime === 'image/svg+xml' || !ALLOWED_IMAGE_TYPES.has(mime)) {
+      latestScanBanners.set(docType, {
+        kind: 'error',
+        docType,
+        errorMessage: 'Please upload a PNG, JPEG, or WEBP image (SVG is not allowed).',
+      });
+      renderScanBanner(docType);
+      fileInput.value = '';
+      return;
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      latestScanBanners.set(docType, {
+        kind: 'error',
+        docType,
+        errorMessage: 'Image exceeds the 5 MB maximum upload limit.',
+      });
+      renderScanBanner(docType);
+      fileInput.value = '';
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = async () => {
+      const dataUrl = String(reader.result || '').trim();
+      if (!isValidScanDataUrl(dataUrl)) {
+        latestScanBanners.set(docType, {
+          kind: 'error',
+          docType,
+          errorMessage: 'Unsupported image format. Please upload a valid PNG, JPEG, or WEBP image.',
+        });
+        renderScanBanner(docType);
+        fileInput.value = '';
+        return;
+      }
+
+      const commaIdx = dataUrl.indexOf(',');
+      const b64 = commaIdx >= 0 ? dataUrl.slice(commaIdx + 1) : dataUrl;
+
+      latestScanBanners.set(docType, {
+        kind: 'loading',
+        docType,
+        thumbnail: dataUrl,
+      });
+      renderScanBanner(docType);
+
+      try {
+        const res = await fetchJson('/api/v1/ca/ingestion/extract-image', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ doc_type: docType, image_base64: b64 }),
+        });
+
+        const filledCount = applyExtractedFields(docType, res.fields);
+        latestScanBanners.set(docType, {
+          kind: 'result',
+          docType,
+          thumbnail: dataUrl,
+          filledCount,
+          confidence: res.confidence || 'MEDIUM',
+          summary: res.summary || '',
+          fieldsToVerify: Array.isArray(res.fields_to_verify) ? res.fields_to_verify : [],
+          warnings: Array.isArray(res.warnings) ? res.warnings : [],
+        });
+        renderScanBanner(docType);
+      } catch (err) {
+        latestScanBanners.set(docType, {
+          kind: 'error',
+          docType,
+          errorMessage: err.message || 'Could not extract details from image.',
+        });
+        renderScanBanner(docType);
+      } finally {
+        fileInput.value = '';
+      }
+    };
+    reader.onerror = () => {
+      latestScanBanners.set(docType, {
+        kind: 'error',
+        docType,
+        errorMessage: 'Could not read the selected image.',
+      });
+      renderScanBanner(docType);
+    };
+    reader.readAsDataURL(file);
+  }
+
   function bindEvents() {
     document.addEventListener('click', (e) => {
       const target = e.target instanceof Element ? e.target : null;
@@ -1301,6 +1600,8 @@
       } else if (action === 'toggle-privacy') {
         if (typeof window.toggleCardBalances === 'function') window.toggleCardBalances();
         syncSettingsPageUI();
+      } else if (action === 'clear-scan') {
+        clearScanStatus(actionBtn.getAttribute('data-scan-type') || '');
       } else if (action === 'lock-workspace') {
         if (typeof window.closeProfilePopover === 'function') window.closeProfilePopover();
         if (typeof window.lockWorkspace === 'function') window.lockWorkspace();
@@ -1390,6 +1691,13 @@
       });
     }
 
+    document.addEventListener('change', (e) => {
+      const target = e.target;
+      if (target instanceof HTMLInputElement && target.classList.contains('fp-scan-file-input')) {
+        handleImageScanFile(target);
+      }
+    });
+
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && isAvatarLightboxOpen()) {
         e.preventDefault();
@@ -1454,6 +1762,8 @@
     },
     syncProfileAvatar: syncProfileAvatarUI,
     clearAvatarError: () => setAvatarError(''),
+    clearScanStatus,
+    clearModalScanStatuses,
     onPrivacyChange: (visible) => {
       if (typeof visible === 'boolean') {
         balancesVisible = visible;
@@ -1462,6 +1772,7 @@
       }
       if (lastTaxData) renderTaxPlanner();
       rerenderChatWidgets();
+      rerenderScanBanners();
       syncSettingsPageUI();
     },
     onWorkspaceUnlocked: () => {
