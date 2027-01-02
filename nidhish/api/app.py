@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import base64
+from collections import deque
 from datetime import date, datetime, timezone
 import hashlib
 import json
@@ -9,6 +10,8 @@ import os
 from pathlib import Path
 import re
 import secrets
+import threading
+import time
 from typing import Any, Optional
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
@@ -25,6 +28,8 @@ from nidhish.api.schemas import (
     CopilotAskResponse,
     CopilotDossierResponse,
     HealthResponse,
+    ImageExtractRequest,
+    ImageExtractResponse,
     ItrPrefillResponse,
     LoansDepositsDeductionsResponse,
     LocalLlmStatusResponse,
@@ -57,7 +62,14 @@ from nidhish.copilot import (
     is_production_env,
     probe_local_llm,
 )
-from nidhish.ingestion import StatementParser, TaxDocumentVerifier
+from nidhish.ingestion import (
+    MAX_DECODED_IMAGE_BYTES,
+    ImageDocumentExtractor,
+    StatementParser,
+    TaxDocumentVerifier,
+    VisionUnavailableError,
+    detect_image_mime,
+)
 from nidhish.ingestion.statement_parser import PdfParserUnavailableError
 from nidhish.integrations import VigneshCFOClient
 from nidhish.rule_updater import ProposedRuleChange, RuleType, SourceAuthorityLevel, VersionedRuleStore
@@ -238,6 +250,24 @@ def create_app(
     savings_optimizer = SavingsOptimizer()
     stmt_parser = StatementParser()
     doc_verifier = TaxDocumentVerifier()
+    image_extractor = ImageDocumentExtractor()
+    image_extract_rate_limit = 10
+    image_extract_rate_window_seconds = 60.0
+    image_extract_rate_lock = threading.Lock()
+    image_extract_timestamps: deque[float] = deque()
+
+    def _enforce_image_extract_rate_limit() -> None:
+        now = time.monotonic()
+        cutoff = now - image_extract_rate_window_seconds
+        with image_extract_rate_lock:
+            while image_extract_timestamps and image_extract_timestamps[0] <= cutoff:
+                image_extract_timestamps.popleft()
+            if len(image_extract_timestamps) >= image_extract_rate_limit:
+                raise HTTPException(
+                    status_code=429,
+                    detail="Too many image scan requests. Please wait a minute and try again.",
+                )
+            image_extract_timestamps.append(now)
 
     def _compute_tax_bundle(
         financial_year: str = "FY 2026-27",
@@ -880,6 +910,42 @@ def create_app(
         doc = dict(req.payload)
         doc["doc_type"] = req.doc_type
         return doc_verifier.verify_form_16(doc).to_dict()
+
+    @app.post("/api/v1/ca/ingestion/extract-image", response_model=ImageExtractResponse)
+    def api_extract_image(req: ImageExtractRequest, request: Request) -> dict[str, Any]:
+        if is_production_env():
+            _require_internal_auth(request)
+        _enforce_image_extract_rate_limit()
+        try:
+            image_bytes = base64.b64decode(req.image_base64, validate=True)
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail="Invalid base64 image payload.") from exc
+        if len(image_bytes) > MAX_DECODED_IMAGE_BYTES:
+            raise HTTPException(status_code=413, detail="Decoded image exceeds the 5 MB maximum size limit.")
+        mime = detect_image_mime(image_bytes)
+        if not mime:
+            raise HTTPException(
+                status_code=400,
+                detail="Unsupported image format. Upload a PNG, JPEG, or WEBP image.",
+            )
+        try:
+            return image_extractor.extract(image_bytes, mime_type=mime, doc_type=req.doc_type).to_dict()
+        except VisionUnavailableError as exc:
+            raise HTTPException(
+                status_code=503,
+                detail="Vision extraction is not configured on this server.",
+            ) from exc
+        except ProhibitedCredentialError as exc:
+            raise HTTPException(
+                status_code=400,
+                detail="Sensitive credentials (PINs, OTPs, CVVs, or passwords) are strictly prohibited.",
+            ) from exc
+        except (ValueError, RuntimeError) as exc:
+            logger.warning("Image extraction error (%s)", type(exc).__name__)
+            raise HTTPException(
+                status_code=422,
+                detail="Could not extract structured fields from this image. Try a clearer image or enter details manually.",
+            ) from exc
 
     def _build_copilot_income_input(req: CopilotAskRequest) -> Optional[FiveHeadIncomeInput]:
         if (

@@ -4,6 +4,11 @@ export interface CaBridgeOptions {
   caBaseUrl?: string;
   timeoutMs?: number;
   /**
+   * Upstream timeout override for Vision extraction (`POST /api/v1/ca/ingestion/extract-image`).
+   * Defaults to 30_000 ms to exceed FastAPI's 25 s Vision LLM client timeout.
+   */
+  imageExtractTimeoutMs?: number;
+  /**
    * Optional service-to-service token forwarded as `X-FinPilot-Internal-Token`.
    * Defaults dynamically to `process.env.FINPILOT_INTERNAL_CFO_TOKEN`.
    */
@@ -12,7 +17,20 @@ export interface CaBridgeOptions {
 
 const DEFAULT_CA_BASE_URL = 'http://127.0.0.1:8000';
 const DEFAULT_TIMEOUT_MS = 10_000;
+export const IMAGE_EXTRACT_TIMEOUT_MS = 30_000;
 const MAX_PAISE_VALIDATION_DEPTH = 20;
+
+export function resolveBridgeRouteTimeoutMs(
+  method: string,
+  normalizedPath: string,
+  defaultTimeoutMs = DEFAULT_TIMEOUT_MS,
+  imageExtractTimeoutMs = IMAGE_EXTRACT_TIMEOUT_MS
+): number {
+  if (method.toUpperCase() === 'POST' && normalizedPath === '/api/v1/ca/ingestion/extract-image') {
+    return imageExtractTimeoutMs;
+  }
+  return defaultTimeoutMs;
+}
 
 export function resolveCaBaseUrl(explicit?: string): string {
   return (
@@ -46,6 +64,7 @@ const ALLOWED_CA_BRIDGE_ROUTES: ReadonlySet<string> = new Set([
   'POST /api/v1/ca/ingestion/parse-statement',
   'POST /api/v1/ca/ingestion/parse-pdf',
   'POST /api/v1/ca/ingestion/verify-tax-doc',
+  'POST /api/v1/ca/ingestion/extract-image',
   'POST /api/v1/ca/copilot/ask',
   'POST /api/v1/ca/copilot/stream',
   'GET /api/v1/ca/copilot/dossier',
@@ -336,6 +355,7 @@ export function createCaUiProxyHandler(options: CaBridgeOptions = {}): RequestHa
 export function createCaBridgeRouter(options: CaBridgeOptions = {}): Router {
   const router = Router();
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+  const imageExtractTimeoutMs = options.imageExtractTimeoutMs ?? IMAGE_EXTRACT_TIMEOUT_MS;
 
   router.all(/.*/, async (req: Request, res: Response) => {
     res.setHeader('X-Content-Type-Options', 'nosniff');
@@ -374,8 +394,9 @@ export function createCaBridgeRouter(options: CaBridgeOptions = {}): Router {
     const baseUrl = resolveCaBaseUrl(options.caBaseUrl);
     const internalToken = resolveInternalServiceToken(options.internalToken);
     const targetUrl = `${baseUrl}${req.originalUrl}`;
+    const routeTimeoutMs = resolveBridgeRouteTimeoutMs(method, normalizedPath, timeoutMs, imageExtractTimeoutMs);
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    const timer = setTimeout(() => controller.abort(), routeTimeoutMs);
     const isStreamRoute = method === 'POST' && normalizedPath === '/api/v1/ca/copilot/stream';
 
     try {
