@@ -148,6 +148,28 @@ class TestCopilot(unittest.TestCase):
                 self.assertEqual(os.environ["FINPILOT_TEST_EXPORT"], "exported")
                 self.assertEqual(os.environ["FINPILOT_TEST_EXISTING"], "already_set")
 
+    def test_load_env_merges_nidhish_and_root_env_precedence(self):
+        import nidhish.config as cfg_mod
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root_dir = Path(tmpdir)
+            pkg_dir = root_dir / "nidhish"
+            pkg_dir.mkdir()
+            fake_config_file = pkg_dir / "config.py"
+            fake_config_file.write_text("# stub", encoding="utf-8")
+            (pkg_dir / ".env").write_text("FINPILOT_MERGE_SHARED=from_nidhish\nFINPILOT_MERGE_ONLY_N=yes\n", encoding="utf-8")
+            (root_dir / ".env").write_text("FINPILOT_MERGE_SHARED=from_root\nFINPILOT_MERGE_ONLY_R=yes\n", encoding="utf-8")
+
+            with patch.object(cfg_mod, "__file__", str(fake_config_file)):
+                with patch.dict(os.environ, {}, clear=False):
+                    for k in ("FINPILOT_MERGE_SHARED", "FINPILOT_MERGE_ONLY_N", "FINPILOT_MERGE_ONLY_R"):
+                        os.environ.pop(k, None)
+                    loaded = cfg_mod.load_env()
+                    self.assertEqual(loaded, (pkg_dir / ".env").resolve())
+                    self.assertEqual(os.environ["FINPILOT_MERGE_SHARED"], "from_nidhish")
+                    self.assertEqual(os.environ["FINPILOT_MERGE_ONLY_N"], "yes")
+                    self.assertEqual(os.environ["FINPILOT_MERGE_ONLY_R"], "yes")
+
     def test_llm_router_config_strips_whitespace(self):
         with patch.dict(
             os.environ,

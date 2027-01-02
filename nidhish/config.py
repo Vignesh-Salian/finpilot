@@ -10,9 +10,13 @@ from typing import Optional
 def load_env(env_path: Optional[str | Path] = None) -> Optional[Path]:
     """Load key=value pairs from .env into os.environ without overwriting existing vars.
 
-    Precedence when env_path is omitted:
-      1. nidhish/.env
-      2. <repo_root>/.env
+    Precedence when env_path is omitted (highest to lowest):
+      1. Existing process environment variables
+      2. nidhish/.env
+      3. <repo_root>/.env
+
+    Both files are checked in precedence order so keys placed in root .env are
+    still discovered even when a partial nidhish/.env also exists.
     """
     candidates = (
         [Path(env_path)]
@@ -23,6 +27,7 @@ def load_env(env_path: Optional[str | Path] = None) -> Optional[Path]:
         ]
     )
 
+    first_loaded: Optional[Path] = None
     for candidate in candidates:
         try:
             if not candidate.is_file():
@@ -46,8 +51,9 @@ def load_env(env_path: Optional[str | Path] = None) -> Optional[Path]:
                     val = val[1:-1]
                 if key:
                     os.environ.setdefault(key, val)
-            return candidate
+            if first_loaded is None:
+                first_loaded = candidate
         except OSError:
             # Non-blocking: missing or unreadable .env must never crash startup
             continue
-    return None
+    return first_loaded

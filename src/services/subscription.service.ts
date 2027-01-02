@@ -1,5 +1,6 @@
 import {
   AccountShortfallSummary,
+  AccountType,
   CategoryType,
   PaymentCoverageStatus,
   Subscription,
@@ -536,6 +537,7 @@ export class SubscriptionService {
       const account = accountMap.get(accId);
       const currentBalancePaise = account ? account.balancePaise : 0;
       const accountName = account ? account.name : 'Unknown Account';
+      const isCreditCard = account?.type === AccountType.CREDIT_CARD;
       let runningBalancePaise = currentBalancePaise;
       let totalUpcomingPaise = 0;
       let earliestShortfallDate: string | null = null;
@@ -545,9 +547,13 @@ export class SubscriptionService {
         totalUpcomingPaise += occ.amountPaise;
         const balanceBeforePaise = runningBalancePaise;
         const balanceAfterPaise = balanceBeforePaise - occ.amountPaise;
-        const shortfallPaise = balanceAfterPaise < 0 ? Math.abs(balanceAfterPaise) : 0;
-        const coverageStatus: PaymentCoverageStatus =
-          balanceAfterPaise < 0 ? 'INSUFFICIENT_BALANCE' : 'COVERED';
+        // Credit card negative balances represent accrued card dues (liability), not a cash overdraft.
+        // Skip cash-balance shortfall warnings for credit cards unless a credit-limit check applies.
+        const isShort = !isCreditCard && balanceAfterPaise < 0;
+        const shortfallPaise = isShort ? Math.abs(balanceAfterPaise) : 0;
+        const coverageStatus: PaymentCoverageStatus = isShort
+          ? 'INSUFFICIENT_BALANCE'
+          : 'COVERED';
         const isUrgent = occ.daysUntilDue <= 3 && coverageStatus === 'INSUFFICIENT_BALANCE';
 
         runningBalancePaise = balanceAfterPaise;
@@ -573,7 +579,7 @@ export class SubscriptionService {
         });
       }
 
-      if (affectedPaymentCount > 0 && earliestShortfallDate) {
+      if (!isCreditCard && affectedPaymentCount > 0 && earliestShortfallDate) {
         const accountShortfallPaise = runningBalancePaise < 0 ? Math.abs(runningBalancePaise) : 0;
         accountShortfalls.push({
           accountId: accId,

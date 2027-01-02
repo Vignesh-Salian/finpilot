@@ -556,7 +556,7 @@ describe('Subscriptions & Upcoming Payments REST API (M4 Slice 3)', () => {
         })
       });
 
-      // Negative-balance Credit Card subscription due in 10 days (non-urgent, shortfall = 20000 + 30000 = 50000)
+      // Negative-balance Credit Card subscription due in 10 days (card dues != cash overdraft -> no shortfall)
       await fetch(`${baseUrl}/api/subscriptions`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -611,8 +611,8 @@ describe('Subscriptions & Upcoming Payments REST API (M4 Slice 3)', () => {
       const ccPay = body.payments.find((p: any) => p.name === 'CC Renewal');
       assert.strictEqual(ccPay.balanceBeforePaise, -20000);
       assert.strictEqual(ccPay.balanceAfterPaise, -50000);
-      assert.strictEqual(ccPay.shortfallPaise, 50000);
-      assert.strictEqual(ccPay.coverageStatus, 'INSUFFICIENT_BALANCE');
+      assert.strictEqual(ccPay.shortfallPaise, 0);
+      assert.strictEqual(ccPay.coverageStatus, 'COVERED');
       assert.strictEqual(ccPay.isUrgent, false);
 
       const canaraPay = body.payments.find((p: any) => p.name === 'Canara Covered');
@@ -620,9 +620,10 @@ describe('Subscriptions & Upcoming Payments REST API (M4 Slice 3)', () => {
       assert.strictEqual(canaraPay.shortfallPaise, 0);
       assert.strictEqual(canaraPay.balanceAfterPaise, 900000);
 
-      assert.strictEqual(body.summary.atRiskCount, 2);
+      assert.strictEqual(body.summary.atRiskCount, 1);
       assert.strictEqual(body.summary.urgentAtRiskCount, 1);
-      assert.strictEqual(body.summary.accountShortfalls.length, 2);
+      assert.strictEqual(body.summary.accountShortfalls.length, 1);
+      assert.ok(!body.summary.accountShortfalls.some((a: any) => a.accountId === ccAcc.id));
       assert.ok(!body.summary.accountShortfalls.some((a: any) => a.accountId === canaraAcc.id));
 
       // Out-of-window subscription has null coverage status on /api/subscriptions
@@ -775,6 +776,124 @@ describe('Subscriptions & Upcoming Payments REST API (M4 Slice 3)', () => {
       assert.strictEqual(accAfter.balancePaise, 20000);
       const txsAfter: any = await (await fetch(`${baseUrl}/api/transactions`)).json();
       assert.strictEqual(txsAfter.length, 0);
+    });
+
+    it('never triggers cash shortfall warnings for CREDIT_CARD accounts with negative balances while still flagging insufficient bank accounts', async () => {
+      const ccAcc: any = await (
+        await fetch(`${baseUrl}/api/accounts`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: 'Axis Magnus Credit Card',
+            type: 'CREDIT_CARD',
+            initialBalancePaise: 0
+          })
+        })
+      ).json();
+
+      // Record a ₹57,279 card expense so the credit card carries a negative balance (card dues owed)
+      const ccExpenseRes = await fetch(`${baseUrl}/api/transactions`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          accountId: ccAcc.id,
+          type: 'EXPENSE',
+          amountPaise: 5727900,
+          date: '2026-10-01',
+          description: 'Flight Booking on Magnus Card'
+        })
+      });
+      assert.strictEqual(ccExpenseRes.status, 201);
+
+      const lowBankAcc: any = await (
+        await fetch(`${baseUrl}/api/accounts`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: 'Low Cash Savings',
+            type: 'SAVINGS',
+            initialBalancePaise: 20000
+          })
+        })
+      ).json();
+
+      const ccSub1: any = await (
+        await fetch(`${baseUrl}/api/subscriptions`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: 'Netflix Premium 4K',
+            amountPaise: 64900,
+            frequency: 'MONTHLY',
+            startDate: '2026-10-03',
+            accountId: ccAcc.id
+          })
+        })
+      ).json();
+
+      const ccSub2: any = await (
+        await fetch(`${baseUrl}/api/subscriptions`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: 'Apple iCloud+ 2TB Storage',
+            amountPaise: 74900,
+            frequency: 'MONTHLY',
+            startDate: '2026-10-05',
+            accountId: ccAcc.id
+          })
+        })
+      ).json();
+
+      await fetch(`${baseUrl}/api/subscriptions`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: 'Airtel Xstream Fiber',
+          amountPaise: 117900,
+          frequency: 'MONTHLY',
+          startDate: '2026-10-03',
+          accountId: lowBankAcc.id
+        })
+      });
+
+      const body: any = await (
+        await fetch(`${baseUrl}/api/upcoming-payments?asOfDate=2026-10-01&windowDays=30`)
+      ).json();
+
+      // Credit card charges must NEVER report INSUFFICIENT_BALANCE or shortfallPaise > 0
+      const ccPayments = body.payments.filter((p: any) => p.accountId === ccAcc.id);
+      assert.strictEqual(ccPayments.length, 2);
+      for (const p of ccPayments) {
+        assert.strictEqual(p.coverageStatus, 'COVERED');
+        assert.strictEqual(p.shortfallPaise, 0);
+        assert.strictEqual(p.isUrgent, false);
+      }
+
+      // Bank account with ₹200 balance vs ₹1,179 bill MUST still trigger a genuine shortfall
+      const bankPay = body.payments.find((p: any) => p.accountId === lowBankAcc.id);
+      assert.ok(bankPay);
+      assert.strictEqual(bankPay.coverageStatus, 'INSUFFICIENT_BALANCE');
+      assert.strictEqual(bankPay.shortfallPaise, 97900);
+      assert.strictEqual(bankPay.isUrgent, true);
+
+      // Summary counts and accountShortfalls must contain ONLY the low-cash bank account
+      assert.strictEqual(body.summary.atRiskCount, 1);
+      assert.strictEqual(body.summary.urgentAtRiskCount, 1);
+      assert.strictEqual(body.summary.accountShortfalls.length, 1);
+      assert.strictEqual(body.summary.accountShortfalls[0].accountId, lowBankAcc.id);
+      assert.strictEqual(body.summary.accountShortfalls[0].shortfallPaise, 97900);
+
+      // Read models for credit-card subscriptions also show COVERED with 0 shortfall
+      const ccSubsList: any[] = await (
+        await fetch(`${baseUrl}/api/subscriptions?asOfDate=2026-10-01&accountId=${ccAcc.id}`)
+      ).json();
+      assert.strictEqual(ccSubsList.length, 2);
+      for (const sub of ccSubsList) {
+        assert.ok(sub.id === ccSub1.id || sub.id === ccSub2.id);
+        assert.strictEqual(sub.nextPaymentCoverageStatus, 'COVERED');
+        assert.strictEqual(sub.nextPaymentShortfallPaise, 0);
+      }
     });
   });
 });

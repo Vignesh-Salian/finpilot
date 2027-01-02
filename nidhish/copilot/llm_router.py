@@ -109,7 +109,16 @@ class LLMRouterConfig:
 
     @classmethod
     def from_env(cls) -> LLMRouterConfig:
-        provider = os.getenv("FINPILOT_LLM_PROVIDER", "deterministic").strip().lower()
+        raw_provider = os.getenv("FINPILOT_LLM_PROVIDER", "").strip().lower()
+        if raw_provider:
+            provider = raw_provider
+        elif os.getenv("GEMINI_API_KEY", "").strip():
+            provider = "gemini"
+        elif os.getenv("GROQ_API_KEY", "").strip():
+            provider = "groq"
+        else:
+            provider = "deterministic"
+
         if provider == "gemini":
             return cls(
                 provider="gemini",

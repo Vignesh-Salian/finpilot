@@ -6,6 +6,7 @@ from datetime import date
 import json
 import logging
 import math
+import os
 import re
 from typing import Any, Callable, Optional
 
@@ -349,7 +350,50 @@ class ImageDocumentExtractor:
         self._client_factory = client_factory
 
     def _resolve_config(self) -> LLMRouterConfig:
-        return self._explicit_config or LLMRouterConfig.from_env()
+        if self._explicit_config is not None:
+            return self._explicit_config
+
+        vision_provider = os.getenv("FINPILOT_VISION_PROVIDER", "").strip().lower()
+        if vision_provider == "gemini":
+            base = LLMRouterConfig(
+                provider="gemini",
+                model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip(),
+                base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
+                api_key=os.getenv("GEMINI_API_KEY", "").strip(),
+            )
+        elif vision_provider == "groq":
+            base = LLMRouterConfig(
+                provider="groq",
+                model=os.getenv("GROQ_VISION_MODEL", "").strip()
+                or os.getenv("GROQ_MODEL", "qwen/qwen3.8-27b").strip(),
+                base_url="https://api.groq.com/openai/v1",
+                api_key=os.getenv("GROQ_API_KEY", "").strip(),
+            )
+        elif vision_provider == "ollama":
+            base = LLMRouterConfig(
+                provider="ollama",
+                model=os.getenv("OLLAMA_VISION_MODEL", "").strip()
+                or os.getenv("OLLAMA_MODEL", "qwen2.5:7b").strip(),
+                base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434/v1").strip(),
+                api_key="ollama",
+            )
+        else:
+            base = LLMRouterConfig.from_env()
+
+        vision_model_override = (
+            os.getenv("FINPILOT_VISION_MODEL", "").strip()
+            or os.getenv("VISION_MODEL", "").strip()
+            or (os.getenv("GROQ_VISION_MODEL", "").strip() if base.provider == "groq" else "")
+            or (os.getenv("OLLAMA_VISION_MODEL", "").strip() if base.provider == "ollama" else "")
+        )
+        if vision_model_override and base.provider != "deterministic":
+            return LLMRouterConfig(
+                provider=base.provider,
+                model=vision_model_override,
+                base_url=base.base_url,
+                api_key=base.api_key,
+            )
+        return base
 
     def _create_client(self, config: LLMRouterConfig) -> Any:
         if self._client_factory is not None:
