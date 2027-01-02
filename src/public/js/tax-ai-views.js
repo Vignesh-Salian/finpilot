@@ -122,7 +122,9 @@
     const data = ct.includes('application/json') ? await resp.json() : {};
     if (!resp.ok) {
       const msg = data.detail || data.error || `Request failed (${resp.status})`;
-      throw new Error(msg);
+      const err = new Error(msg);
+      err.status = resp.status;
+      throw err;
     }
     return data;
   }
@@ -1520,10 +1522,17 @@
         });
         renderScanBanner(docType);
       } catch (err) {
+        const rawMsg = String((err && err.message) || '');
+        const friendlyMsg =
+          (err && err.status === 503) || /not configured on this server/i.test(rawMsg)
+            ? (rawMsg && !/not configured on this server/i.test(rawMsg)
+                ? rawMsg
+                : 'Smart image scan needs an AI vision provider configured on the server. You can enter the details manually below.')
+            : (rawMsg || 'Could not extract details from image.');
         latestScanBanners.set(docType, {
           kind: 'error',
           docType,
-          errorMessage: err.message || 'Could not extract details from image.',
+          errorMessage: friendlyMsg,
         });
         renderScanBanner(docType);
       } finally {

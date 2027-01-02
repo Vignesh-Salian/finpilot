@@ -931,9 +931,14 @@ def create_app(
         try:
             return image_extractor.extract(image_bytes, mime_type=mime, doc_type=req.doc_type).to_dict()
         except VisionUnavailableError as exc:
+            detail = (
+                "Smart image scan is currently unavailable. Please enter the details manually."
+                if is_production_env()
+                else "Smart image scan needs an AI vision provider (set GEMINI_API_KEY or GROQ_API_KEY in .env, or configure Ollama). You can enter the details manually below."
+            )
             raise HTTPException(
                 status_code=503,
-                detail="Vision extraction is not configured on this server.",
+                detail=detail,
             ) from exc
         except ProhibitedCredentialError as exc:
             raise HTTPException(

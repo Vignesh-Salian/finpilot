@@ -295,25 +295,21 @@
     }
 
     html::-webkit-scrollbar,
-    body::-webkit-scrollbar,
-    .sidebar::-webkit-scrollbar {
+    body::-webkit-scrollbar {
       width: 7px;
       height: 7px;
     }
     html::-webkit-scrollbar-track,
-    body::-webkit-scrollbar-track,
-    .sidebar::-webkit-scrollbar-track {
+    body::-webkit-scrollbar-track {
       background: var(--scrollbar-track);
     }
     html::-webkit-scrollbar-thumb,
-    body::-webkit-scrollbar-thumb,
-    .sidebar::-webkit-scrollbar-thumb {
+    body::-webkit-scrollbar-thumb {
       background: var(--scrollbar-thumb);
       border-radius: 999px;
     }
     html::-webkit-scrollbar-thumb:hover,
-    body::-webkit-scrollbar-thumb:hover,
-    .sidebar::-webkit-scrollbar-thumb:hover {
+    body::-webkit-scrollbar-thumb:hover {
       background: var(--scrollbar-thumb-hover);
     }
 
@@ -346,7 +342,7 @@
     }
 
     /* ==========================================================================
-       1. LEFT SIDEBAR (Compact SaaS Shell)
+       1. LEFT SIDEBAR (Private-Banking Precision Navigation Rail)
        ========================================================================== */
     .sidebar {
       width: var(--sidebar-width);
@@ -354,13 +350,12 @@
       border-right: 1px solid var(--border);
       display: flex;
       flex-direction: column;
-      padding: 12px 12px 10px 12px;
+      padding: 0;
       position: sticky;
       top: 0;
       height: 100vh;
-      overflow-y: auto;
-      scrollbar-width: thin;
-      scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+      height: 100dvh;
+      overflow: hidden;
       flex-shrink: 0;
       transition: background 0.2s ease, border-color 0.2s ease, width 0.2s ease;
     }
@@ -369,9 +364,13 @@
       display: flex;
       align-items: center;
       gap: 9px;
-      padding: 2px 10px 10px 10px;
-      margin-bottom: 5px;
-      border-bottom: 1px solid var(--border-subtle);
+      height: 52px;
+      min-height: 52px;
+      flex-shrink: 0;
+      padding: 0 16px;
+      margin: 0;
+      border-bottom: 1px solid var(--border);
+      box-sizing: border-box;
     }
     .brand-mark {
       width: 22px;
@@ -602,27 +601,58 @@
       flex-direction: column;
       flex: 1;
       min-height: 0;
+      padding: 6px 12px 16px 12px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      scrollbar-width: thin;
+      scrollbar-color: transparent transparent;
+    }
+    .sidebar-nav-root:hover {
+      scrollbar-color: var(--scrollbar-thumb) transparent;
+    }
+    .sidebar-nav-root::-webkit-scrollbar {
+      width: 4px;
+    }
+    .sidebar-nav-root::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .sidebar-nav-root::-webkit-scrollbar-thumb {
+      background: transparent;
+      border-radius: 999px;
+    }
+    .sidebar-nav-root:hover::-webkit-scrollbar-thumb {
+      background: var(--scrollbar-thumb);
+    }
+    .sidebar-nav-root::-webkit-scrollbar-thumb:hover {
+      background: var(--scrollbar-thumb-hover);
     }
     .nav-group {
       display: flex;
       flex-direction: column;
-      gap: 1px;
-      margin-bottom: 6px;
+      gap: 2px;
+      margin-bottom: 0;
+    }
+    .nav-group:first-child .nav-section-label {
+      margin-top: 6px;
+    }
+    .nav-group + .nav-group {
+      margin-top: 14px;
     }
     .nav-group-system {
-      margin-top: auto;
+      margin-top: 14px;
       margin-bottom: 0;
-      padding-top: 6px;
+      padding-top: 12px;
       border-top: 1px solid var(--border-subtle);
     }
     .nav-section-label {
-      font-size: 9.5px;
+      font-size: 10.5px;
       font-weight: 600;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--text-dim);
-      padding: 3px 10px 2px 10px;
-      line-height: 1.2;
+      color: #78726a;
+      padding: 0 13px;
+      margin-bottom: 5px;
+      line-height: 1.3;
       user-select: none;
     }
     .nav-item {
@@ -630,75 +660,101 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      padding: 4.5px 10px;
-      color: var(--text-muted);
-      font-size: 12.5px;
+      min-height: 34px;
+      height: auto;
+      padding: 6px 10px 6px 13px;
+      color: #4b4742;
+      font-size: 13px;
       font-weight: 500;
-      line-height: 1.3;
-      border-radius: 7px;
+      line-height: 1.4;
+      border-radius: 8px;
       border: 1px solid transparent;
       text-decoration: none;
       cursor: pointer;
-      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .nav-item > span:not(.nav-item-badge-ai) {
+      display: block;
+      min-width: 0;
+      flex: 1;
+      line-height: 1.4;
+      padding-block: 1px 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .nav-item-badge-ai {
+      margin-left: auto;
+      flex-shrink: 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 9.5px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      line-height: 1.1;
+      padding: 2.5px 5.5px;
+      border-radius: 5px;
+      color: #9a5828;
+      background: rgba(196, 138, 86, 0.14);
+      border: 1px solid rgba(196, 138, 86, 0.30);
     }
     .nav-item svg {
-      width: 15px;
-      height: 15px;
+      width: 16px;
+      height: 16px;
+      stroke-width: 1.75;
       flex-shrink: 0;
-      opacity: 0.82;
+      color: #6b655e;
+      opacity: 0.92;
       transition: opacity 0.15s ease, color 0.15s ease;
     }
-    .nav-item:hover {
-      background: var(--nav-hover-bg);
-      color: var(--text-bright);
+    .nav-item:hover:not(.active) {
+      background: rgba(17, 17, 19, 0.048);
+      color: #111113;
     }
-    .nav-item:hover svg {
+    .nav-item:hover:not(.active) svg {
+      color: #111113;
       opacity: 1;
     }
-    .nav-item.active {
-      background: var(--nav-active-bg);
-      color: var(--nav-active-text);
-      font-weight: 600;
-      border-color: transparent;
-      box-shadow: none;
+    .nav-item:focus-visible {
+      outline: 2px solid rgba(196, 138, 86, 0.85);
+      outline-offset: -1px;
     }
-    @media (max-height: 740px) {
-      .sidebar {
-        padding: 10px 12px 8px 12px;
-      }
-      .brand {
-        padding: 1px 10px 8px 10px;
-        margin-bottom: 4px;
-      }
-      .nav-group {
-        gap: 1px;
-        margin-bottom: 4px;
-      }
-      .nav-section-label {
-        padding: 2px 10px 1px 10px;
-        font-size: 9px;
-      }
-      .nav-item {
-        padding: 3.5px 10px;
-        font-size: 12px;
-      }
-      .nav-group-system {
-        padding-top: 5px;
-      }
+    .nav-item.active {
+      background: #efece6;
+      color: #111113;
+      font-weight: 600;
+      border-color: rgba(17, 17, 19, 0.09);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65);
     }
     .nav-item.active::before {
       content: '';
       position: absolute;
-      left: 0;
-      top: 5px;
-      bottom: 5px;
-      width: 2.5px;
-      border-radius: 0 3px 3px 0;
-      background: var(--signal-orange);
+      left: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 3px;
+      height: 16px;
+      border-radius: 999px;
+      background: #d9531e;
     }
     .nav-item.active svg {
-      color: var(--text-bright);
+      color: #c84a18;
       opacity: 1;
+    }
+    .nav-item.active .nav-item-badge-ai {
+      color: #b44214;
+      background: rgba(217, 83, 30, 0.12);
+      border-color: rgba(217, 83, 30, 0.28);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .sidebar,
+      .nav-item,
+      .nav-item svg,
+      .nav-item::before {
+        transition: none !important;
+      }
     }
 
     /* ==========================================================================
@@ -1265,6 +1321,109 @@
       flex-wrap: wrap;
     }
 
+    /* Compact Single-Row Net Worth / Portfolio Breakdown Strip (beneath 4 KPI cards) */
+    .wealth-summary-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      padding: 9px 16px;
+      margin-top: -4px;
+      margin-bottom: 16px;
+      border-radius: 14px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      box-shadow: var(--card-shadow);
+    }
+    .wealth-summary-strip[hidden] {
+      display: none !important;
+    }
+    [data-theme="dark"] .wealth-summary-strip {
+      background: rgba(21, 18, 16, 0.88);
+      border-color: rgba(255, 232, 210, 0.09);
+      box-shadow: inset 0 1px 0 rgba(255, 240, 225, 0.05);
+    }
+    .wealth-strip-eyebrow {
+      font-size: 10.5px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .wealth-strip-items {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      flex: 1;
+      min-width: 0;
+    }
+    .wealth-strip-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-subtle);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.2;
+      cursor: pointer;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+    }
+    .wealth-strip-chip:hover {
+      border-color: var(--border);
+      background: var(--nav-hover-bg);
+      color: var(--text-bright);
+    }
+    .wealth-strip-chip:focus-visible {
+      outline: 2px solid var(--signal-orange);
+      outline-offset: 1px;
+    }
+    [data-theme="dark"] .wealth-strip-chip {
+      background: rgba(255, 232, 210, 0.04);
+      border-color: rgba(255, 232, 210, 0.08);
+      color: #d8d1c9;
+    }
+    [data-theme="dark"] .wealth-strip-chip:hover {
+      background: rgba(255, 232, 210, 0.09);
+      border-color: rgba(255, 232, 210, 0.18);
+      color: #f5f2ee;
+    }
+    .wealth-strip-val {
+      font-weight: 700;
+      color: var(--text-bright);
+    }
+    .wealth-strip-val.is-asset {
+      color: var(--income);
+    }
+    .wealth-strip-val.is-debt {
+      color: var(--expense);
+    }
+    .wealth-strip-val.is-masked {
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+    .wealth-strip-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .wealth-strip-chip,
+      .wallet-card-add-ghost,
+      .tx-filter-clear-btn {
+        transition: none !important;
+      }
+    }
+
     /* Compact 3-Tile Quick-Action Row (+ Expense, + Income, Transfer) */
     .quick-actions-row {
       display: grid;
@@ -1350,6 +1509,7 @@
     .breakdowns-grid {
       display: grid;
       grid-template-columns: 1.25fr 1fr;
+      align-items: start;
       gap: 18px;
       margin-bottom: 24px;
     }
@@ -2600,6 +2760,189 @@
       margin-top: 2px;
     }
 
+    /* Matching ISO-aspect-ratio dashed ghost card filling trailing 3-col desktop slot */
+    .wallet-card-add-ghost {
+      position: relative;
+      aspect-ratio: 1.586 / 1;
+      width: 100%;
+      min-width: 0;
+      border-radius: 15px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-align: center;
+      background: transparent;
+      border: 1.5px dashed var(--border);
+      color: var(--text-muted);
+      font-family: inherit;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    }
+    .wallet-card-add-ghost:hover,
+    .wallet-card-add-ghost:focus-visible {
+      background: var(--surface-subtle);
+      border-color: var(--text-dim);
+      color: var(--text-bright);
+      outline: none;
+    }
+    .wallet-card-add-ghost:focus-visible {
+      outline: 2px solid var(--signal-orange);
+      outline-offset: 2px;
+    }
+    .wallet-card-add-ghost:hover .wallet-card-add-icon {
+      background: var(--pill-active-bg);
+      color: var(--pill-active-text);
+      border-color: transparent;
+    }
+    [data-theme="dark"] .wallet-card-add-ghost {
+      border-color: rgba(255, 232, 210, 0.13);
+      background: rgba(255, 232, 210, 0.015);
+    }
+    [data-theme="dark"] .wallet-card-add-ghost:hover,
+    [data-theme="dark"] .wallet-card-add-ghost:focus-visible {
+      border-color: rgba(214, 174, 136, 0.38);
+      background: rgba(255, 232, 210, 0.04);
+    }
+    @media (max-width: 1024px) and (min-width: 641px) {
+      .wallet-card-add-ghost[data-tablet-gap="false"] {
+        display: none !important;
+      }
+    }
+    @media (max-width: 640px) {
+      .wallet-card-add-ghost {
+        display: none !important;
+      }
+    }
+
+    /* Compact Editorial Transactions Search & Filter Toolbar */
+    .tx-filter-toolbar {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0 10px 0;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border-subtle);
+    }
+    [data-theme="dark"] .tx-filter-toolbar {
+      background: rgba(255, 232, 210, 0.025);
+      border-color: rgba(255, 232, 210, 0.08);
+    }
+    .tx-filter-search-wrap {
+      position: relative;
+      flex: 1 1 210px;
+      min-width: 0;
+    }
+    .tx-filter-search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-dim);
+      pointer-events: none;
+    }
+    .tx-filter-input {
+      width: 100%;
+      height: 34px;
+      padding: 0 11px 0 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: var(--text-bright);
+      font-family: inherit;
+      font-size: 12.5px;
+      box-sizing: border-box;
+    }
+    .tx-filter-input::placeholder {
+      color: var(--text-dim);
+    }
+    .tx-filter-input:focus,
+    .tx-filter-select:focus {
+      outline: none;
+      border-color: var(--border-focus);
+    }
+    .tx-filter-select {
+      height: 34px;
+      padding: 0 26px 0 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: var(--text-bright);
+      font-family: inherit;
+      font-size: 12.5px;
+      font-weight: 500;
+      max-width: 185px;
+      flex: 0 1 auto;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tx-filter-clear-btn {
+      height: 34px;
+      padding: 0 11px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+    .tx-filter-clear-btn:hover {
+      background: var(--nav-hover-bg);
+      color: var(--text-bright);
+      border-color: var(--text-dim);
+    }
+    .tx-filter-clear-btn[hidden] {
+      display: none !important;
+    }
+    .tx-filter-count {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      white-space: nowrap;
+      margin-left: auto;
+      font-variant-numeric: tabular-nums;
+    }
+    .tx-filter-count[hidden] {
+      display: none !important;
+    }
+    .tx-filter-empty {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 26px 14px;
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    @media (max-width: 640px) {
+      .tx-filter-toolbar {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+      .tx-filter-search-wrap,
+      .tx-filter-clear-btn {
+        grid-column: 1 / -1;
+      }
+      .tx-filter-select {
+        max-width: none;
+        width: 100%;
+      }
+    }
+
     /* Authentic Physical Card Face Typography & Layout */
     .wallet-card-top,
     .wallet-card-chip-row,
@@ -3051,6 +3394,11 @@
       font-size: 13px;
       font-weight: 600;
       color: var(--text-bright);
+      line-height: 1.3;
+    }
+    .sub-title-name {
+      min-width: 0;
+      overflow-wrap: anywhere;
     }
     .sub-meta-line {
       font-size: 11px;
@@ -5123,10 +5471,12 @@
 
     /* Responsive Breakpoints */
     @media (max-width: 1024px) {
-      .sidebar { width: 68px; padding: 14px 8px; }
-      .brand { justify-content: center; padding: 4px 0 12px 0; }
-      .brand-title, .nav-section-label, .nav-item span { display: none; }
-      .nav-item { justify-content: center; padding: 9px 0; }
+      .sidebar { width: 68px; padding: 0; }
+      .brand { justify-content: center; padding: 0; height: 52px; min-height: 52px; }
+      .sidebar-nav-root { padding: 8px 8px; }
+      .brand-title, .nav-section-label, .nav-item span, .nav-item-badge-ai { display: none; }
+      .nav-item { justify-content: center; padding: 0; height: 36px; }
+      .nav-item.active::before { left: 3px; height: 14px; }
       .main-sticky-bar-inner { padding: 0 20px; }
       .main-workspace-inner { padding: 20px 20px 36px 20px; }
       .summary-grid { grid-template-columns: repeat(2, 1fr); }
@@ -5184,19 +5534,51 @@
         #0b0908;
       border-right-color: rgba(255, 224, 196, 0.09);
     }
+    [data-theme="dark"] .brand {
+      border-bottom-color: rgba(255, 224, 196, 0.09);
+    }
+    [data-theme="dark"] .nav-section-label {
+      color: #7d756c;
+    }
+    [data-theme="dark"] .nav-item {
+      color: #b5aea6;
+    }
+    [data-theme="dark"] .nav-item svg {
+      color: #968d84;
+      opacity: 0.92;
+    }
+    [data-theme="dark"] .nav-item:hover:not(.active) {
+      background: rgba(255, 232, 210, 0.065);
+      color: #f5f2ee;
+    }
+    [data-theme="dark"] .nav-item:hover:not(.active) svg {
+      color: #ece4dc;
+      opacity: 1;
+    }
+    [data-theme="dark"] .nav-item-badge-ai {
+      color: #e2b992;
+      background: rgba(214, 174, 136, 0.12);
+      border-color: rgba(214, 174, 136, 0.26);
+    }
     [data-theme="dark"] .nav-item.active {
-      background: linear-gradient(90deg, rgba(242, 130, 56, 0.28), rgba(186, 82, 28, 0.09));
-      border-color: rgba(245, 142, 74, 0.38);
-      color: #ff9c5e;
-      box-shadow: inset 0 1px 0 rgba(255, 224, 196, 0.10);
+      background: linear-gradient(90deg, rgba(226, 148, 86, 0.17) 0%, rgba(196, 114, 58, 0.06) 100%);
+      border-color: rgba(226, 162, 112, 0.28);
+      color: #faf6f0;
+      box-shadow: inset 0 1px 0 rgba(255, 238, 222, 0.08);
     }
     [data-theme="dark"] .nav-item.active::before {
       width: 3px;
-      background: #f68c42;
-      box-shadow: 0 0 12px rgba(246, 140, 66, 0.72);
+      background: #f48c46;
+      box-shadow: 0 0 8px rgba(244, 140, 70, 0.55);
     }
     [data-theme="dark"] .nav-item.active svg {
-      color: #ff9c5e;
+      color: #f6a066;
+      opacity: 1;
+    }
+    [data-theme="dark"] .nav-item.active .nav-item-badge-ai {
+      color: #ffd3ad;
+      background: rgba(244, 140, 70, 0.18);
+      border-color: rgba(244, 140, 70, 0.36);
     }
 
     /* Top bar sleek dark-glass controls (neutral obsidian glass, never brown-orange) */
@@ -11017,11 +11399,10 @@
         display: flex !important;
         flex-direction: column !important;
         align-items: stretch !important;
-        padding: max(14px, env(safe-area-inset-top)) 14px max(24px, env(safe-area-inset-bottom)) 14px !important;
+        padding: 0 !important;
         border-right: 1px solid var(--border) !important;
         border-bottom: none !important;
-        overflow-y: auto !important;
-        overflow-x: hidden !important;
+        overflow: hidden !important;
         transform: translateX(-108%);
         transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
         box-shadow: 16px 0 42px rgba(0, 0, 0, 0.28);
@@ -11031,9 +11412,11 @@
       }
       .sidebar .brand {
         justify-content: space-between !important;
-        padding: 4px 4px 12px 6px !important;
-        margin-bottom: 8px !important;
-        border-bottom: 1px solid var(--border-subtle) !important;
+        height: auto !important;
+        min-height: 56px !important;
+        padding: max(10px, env(safe-area-inset-top)) 12px 10px 16px !important;
+        margin-bottom: 0 !important;
+        border-bottom: 1px solid var(--border) !important;
       }
       .sidebar .brand-left-wrap {
         display: inline-flex;
@@ -11047,29 +11430,47 @@
         flex-direction: column !important;
         align-items: stretch !important;
         gap: 0 !important;
+        padding: 10px 14px max(24px, env(safe-area-inset-bottom)) 14px !important;
+        overflow-y: auto !important;
+        overflow-x: hidden !important;
+        flex: 1 !important;
       }
       .sidebar .nav-group {
         flex-direction: column !important;
-        margin-bottom: 12px !important;
+        margin-bottom: 0 !important;
         gap: 2px !important;
       }
+      .sidebar .nav-group + .nav-group {
+        margin-top: 14px !important;
+      }
       .sidebar .nav-group-system {
-        margin-top: auto !important;
+        margin-top: 14px !important;
         margin-left: 0 !important;
-        padding-top: 10px !important;
+        padding-top: 12px !important;
         border-top: 1px solid var(--border-subtle) !important;
       }
       .sidebar .nav-section-label {
         display: block !important;
+        font-size: 10.5px !important;
+        margin-bottom: 5px !important;
       }
       .sidebar .nav-item {
         justify-content: flex-start !important;
-        min-height: 44px;
-        padding: 9px 12px !important;
-        font-size: 14px;
+        height: auto !important;
+        min-height: 44px !important;
+        padding: 9px 12px 9px 14px !important;
+        font-size: 14px !important;
+        line-height: 1.4 !important;
       }
-      .sidebar .nav-item span {
-        display: inline !important;
+      .sidebar .nav-item.active::before {
+        left: 4px !important;
+        height: 20px !important;
+      }
+      .sidebar .nav-item > span:not(.nav-item-badge-ai) {
+        display: block !important;
+      }
+      .sidebar .nav-item .nav-item-badge-ai {
+        display: inline-flex !important;
       }
       .mobile-sidebar-close-btn {
         display: inline-flex;
@@ -12728,7 +13129,7 @@
       <div class="nav-group">
         <div class="nav-section-label">Overview</div>
         <a class="nav-item active" id="nav-dashboard" title="Dashboard" onclick="scrollToDashboardSection('top', this, 'Dashboard')">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="3" width="7" height="9" rx="1.5"></rect>
             <rect x="14" y="3" width="7" height="5" rx="1.5"></rect>
             <rect x="14" y="12" width="7" height="9" rx="1.5"></rect>
@@ -12738,7 +13139,7 @@
         </a>
 
         <a class="nav-item" id="nav-accounts" title="Accounts" onclick="openAccountsModal()">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <rect x="2" y="5" width="20" height="14" rx="2"></rect>
             <line x1="2" y1="10" x2="22" y2="10"></line>
           </svg>
@@ -12746,7 +13147,7 @@
         </a>
 
         <a class="nav-item" id="nav-transactions" title="Transactions" onclick="scrollToDashboardSection('.transactions-card', this, 'Transactions')">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="17 1 21 5 17 9"></polyline>
             <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
             <polyline points="7 23 3 19 7 15"></polyline>
@@ -12756,7 +13157,7 @@
         </a>
 
         <a class="nav-item" id="nav-categories" title="Categories" onclick="openCategoriesModal()">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path>
             <line x1="7" y1="7" x2="7.01" y2="7"></line>
           </svg>
@@ -12767,7 +13168,7 @@
       <div class="nav-group">
         <div class="nav-section-label">Cash Flow</div>
         <a class="nav-item" id="nav-budgets" title="Budgets" onclick="scrollToDashboardSection('.budget-section', this, 'Budgets')">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path>
             <path d="M22 12A10 10 0 0 0 12 2v10z"></path>
           </svg>
@@ -12775,7 +13176,7 @@
         </a>
 
         <a class="nav-item" id="nav-subscriptions" title="Subscriptions" onclick="scrollToDashboardSection('.subscriptions-section', this, 'Subscriptions')">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
             <line x1="16" y1="2" x2="16" y2="6"></line>
             <line x1="8" y1="2" x2="8" y2="6"></line>
@@ -12788,7 +13189,7 @@
       <div class="nav-group">
         <div class="nav-section-label">Wealth</div>
         <a class="nav-item" id="nav-deposits" title="Deposits (FD/RD)" onclick="scrollToDashboardSection('.deposits-section', this, 'Deposits (FD/RD)')">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <line x1="3" y1="21" x2="21" y2="21"></line>
             <line x1="5" y1="17" x2="5" y2="10"></line>
             <line x1="9.5" y1="17" x2="9.5" y2="10"></line>
@@ -12800,7 +13201,7 @@
         </a>
 
         <a class="nav-item" id="nav-investments" title="Investments" onclick="scrollToDashboardSection('.investments-section', this, 'Investments')">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline>
             <polyline points="16 7 22 7 22 13"></polyline>
           </svg>
@@ -12808,7 +13209,7 @@
         </a>
 
         <a class="nav-item" id="nav-property" title="Real Estate" onclick="scrollToDashboardSection('.property-section', this, 'Real Estate & Plots')">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 10l9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V10z"></path>
             <polyline points="9 21 9 13 15 13 15 21"></polyline>
           </svg>
@@ -12816,7 +13217,7 @@
         </a>
 
         <a class="nav-item" id="nav-loans" title="Loans & EMI" onclick="scrollToDashboardSection('.loans-section', this, 'Loans & Debt')">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <rect x="3" y="4" width="18" height="16" rx="3"></rect>
             <line x1="15" y1="9" x2="9" y2="15"></line>
             <circle cx="9.5" cy="9.5" r="1"></circle>
@@ -12826,7 +13227,7 @@
         </a>
 
         <a class="nav-item" id="nav-net-worth" title="Net Worth" onclick="scrollToDashboardSection('.net-worth-section', this, 'Unified Net Worth')">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="12 2 2 7 12 12 22 7 12 2"></polygon>
             <polyline points="2 17 12 22 22 17"></polyline>
             <polyline points="2 12 12 17 22 12"></polyline>
@@ -12835,7 +13236,7 @@
         </a>
 
         <a class="nav-item" id="nav-goals-health" title="Goals &amp; Health" onclick="scrollToDashboardSection('.goals-health-section', this, 'Goals & Health')">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="10"></circle>
             <circle cx="12" cy="12" r="6"></circle>
             <circle cx="12" cy="12" r="2"></circle>
@@ -12848,7 +13249,7 @@
       <div class="nav-group">
         <div class="nav-section-label">Tax &amp; Planning</div>
         <a class="nav-item" id="nav-tax-planner" title="Tax Planner" data-fp-view="tax-planner" data-fp-label="Tax Planner">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
             <polyline points="14 2 14 8 20 8"></polyline>
             <line x1="9" y1="13" x2="15" y2="13"></line>
@@ -12858,7 +13259,7 @@
         </a>
 
         <a class="nav-item" id="nav-capital-gains" title="Capital Gains" data-fp-view="capital-gains" data-fp-label="Capital Gains">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
             <polyline points="17 6 23 6 23 12"></polyline>
           </svg>
@@ -12866,7 +13267,7 @@
         </a>
 
         <a class="nav-item" id="nav-documents" title="Documents &amp; Import" data-fp-view="documents" data-fp-label="Documents &amp; Import">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
             <polyline points="17 8 12 3 7 8"></polyline>
             <line x1="12" y1="3" x2="12" y2="15"></line>
@@ -12875,7 +13276,7 @@
         </a>
 
         <a class="nav-item" id="nav-tax-rules" title="Tax Rules &amp; Audit" data-fp-view="tax-rules" data-fp-label="Tax Rules &amp; Audit">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
           </svg>
           <span>Tax Rules</span>
@@ -12885,20 +13286,18 @@
       <div class="nav-group">
         <div class="nav-section-label">Assistant</div>
         <a class="nav-item" id="nav-assistant" title="FinPilot AI — Personal CA Bot" data-fp-view="assistant" data-fp-label="FinPilot AI">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
           </svg>
-          <span class="nav-item-text-stack">
-            <span>FinPilot AI</span>
-            <span class="nav-item-sub">Personal CA Bot</span>
-          </span>
+          <span>FinPilot AI</span>
+          <span class="nav-item-badge-ai" aria-hidden="true">AI</span>
         </a>
       </div>
 
       <div class="nav-group nav-group-system">
         <div class="nav-section-label">System</div>
         <a class="nav-item" id="nav-reports" title="Reports" onclick="scrollToDashboardSection('.reports-section', this, 'Reports')">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <line x1="18" y1="20" x2="18" y2="10"></line>
             <line x1="12" y1="20" x2="12" y2="4"></line>
             <line x1="6" y1="20" x2="6" y2="14"></line>
@@ -12907,7 +13306,7 @@
         </a>
 
         <a class="nav-item" id="nav-settings" title="Settings" data-fp-view="settings" data-fp-label="Settings">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"></circle>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
           </svg>
@@ -13155,6 +13554,9 @@
         </div>
       </div>
     </section>
+
+    <!-- 3.05. Single-Row Net Worth / Portfolio Breakdown Strip -->
+    <div class="wealth-summary-strip" id="dashboard-wealth-strip" aria-label="Net worth breakdown" hidden></div>
 
     <!-- 3.1. Compact 3-Tile Quick Actions (1-Click Transaction Entry) -->
     <div class="quick-actions-row" id="overview-quick-actions">
@@ -13885,6 +14287,30 @@
           <span>Recent Transactions</span>
         </div>
         <button class="btn-subtle" style="padding: 4px 12px; font-size: 11px;" onclick="openTxModal()">+ Record New</button>
+      </div>
+
+      <div class="tx-filter-toolbar" id="tx-filter-toolbar" role="search" aria-label="Filter recent transactions">
+        <div class="tx-filter-search-wrap">
+          <svg class="tx-filter-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="search" id="tx-filter-search" class="tx-filter-input" placeholder="Search merchant, description, or note…" aria-label="Search transactions" autocomplete="off">
+        </div>
+        <select id="tx-filter-type" class="tx-filter-select" aria-label="Filter by transaction type">
+          <option value="ALL">All types</option>
+          <option value="EXPENSE">Expense</option>
+          <option value="INCOME">Income</option>
+          <option value="TRANSFER">Transfer</option>
+        </select>
+        <select id="tx-filter-account" class="tx-filter-select" aria-label="Filter by account">
+          <option value="ALL">All accounts</option>
+        </select>
+        <select id="tx-filter-category" class="tx-filter-select" aria-label="Filter by category">
+          <option value="ALL">All categories</option>
+        </select>
+        <button type="button" id="tx-filter-clear-btn" class="tx-filter-clear-btn" data-action="clear-tx-filters" hidden>Clear filters</button>
+        <span id="tx-filter-count" class="tx-filter-count" hidden></span>
       </div>
 
       <div class="tx-list" id="transactions-list-container">
@@ -17056,8 +17482,10 @@
     const label = formatMonthLabel(currentMonth);
     const expTag = document.getElementById('expense-month-tag');
     const incTag = document.getElementById('income-month-tag');
+    const budgetTag = document.getElementById('budget-month-tag');
     if (expTag) expTag.textContent = label;
     if (incTag) incTag.textContent = label;
+    if (budgetTag) budgetTag.textContent = formatFullMonthDisplay(currentMonth);
     const repMonthEl = document.getElementById('rep-month-picker');
     if (repMonthEl) {
       repMonthEl.max = maxMonth;
@@ -17363,6 +17791,12 @@
     const activeDepVal = depositsSummary?.totalCurrentValuePaise || 0;
     const invCount = investmentPortfolio?.summary?.holdingsCount || 0;
     const invVal = investmentPortfolio?.summary?.totalCurrentValuePaise || 0;
+    const propCount = propertiesSummary?.ownedCount || 0;
+    const propVal = propertiesSummary?.totalCurrentValuePaise || 0;
+    const activeLoanCount = loansSummary?.activeCount || 0;
+    const activeLoanDebt = loansSummary?.totalOutstandingPrincipalPaise || 0;
+
+    // Keep the black Total Balance card compact & height-matched with the other 3 KPI cards
     const subSegments = [`${accounts.length} account${accounts.length === 1 ? '' : 's'}`];
     const creditCardsWithBalance = (accounts || []).filter(a => isCreditCardAccount(a) && (a.balancePaise || 0) !== 0);
     const totalCreditDuePaise = (accounts || [])
@@ -17372,30 +17806,10 @@
       if (!showCardBalances) {
         subSegments.push('net of card dues');
       } else if (totalCreditDuePaise > 0) {
-        subSegments.push(`net of ${formatPaise(totalCreditDuePaise)} card dues`);
+        subSegments.push(`net of ${formatPaise(totalCreditDuePaise).replace('.00', '')} card dues`);
       } else {
         subSegments.push('includes card credit');
       }
-    }
-    if (activeDepCount > 0) {
-      const depWord = activeDepCount === 1 ? 'deposit' : 'deposits';
-      subSegments.push(showCardBalances ? `+${formatPaise(activeDepVal)} in ${activeDepCount} ${depWord}` : `${activeDepCount} active ${depWord}`);
-    }
-    if (invCount > 0) {
-      const hWord = invCount === 1 ? 'holding' : 'holdings';
-      subSegments.push(showCardBalances ? `+${formatPaise(invVal)} in ${invCount} ${hWord}` : `${invCount} ${hWord}`);
-    }
-    const propCount = propertiesSummary?.ownedCount || 0;
-    const propVal = propertiesSummary?.totalCurrentValuePaise || 0;
-    if (propCount > 0) {
-      const pWord = propCount === 1 ? 'property' : 'properties';
-      subSegments.push(showCardBalances ? `+${formatPaise(propVal)} in ${propCount} ${pWord}` : `${propCount} ${pWord}`);
-    }
-    const activeLoanCount = loansSummary?.activeCount || 0;
-    const activeLoanDebt = loansSummary?.totalOutstandingPrincipalPaise || 0;
-    if (activeLoanCount > 0) {
-      const lWord = activeLoanCount === 1 ? 'loan' : 'loans';
-      subSegments.push(showCardBalances ? `−${formatPaise(activeLoanDebt)} across ${activeLoanCount} ${lWord}` : `${activeLoanCount} active ${lWord}`);
     }
     const accCountEl = document.getElementById('card-accounts-count');
     if (accCountEl) {
@@ -17405,6 +17819,67 @@
           .join('')}</span>`;
       } else {
         accCountEl.textContent = 'Cash & bank accounts';
+      }
+    }
+
+    // Render sleek single-row Net Worth / Portfolio breakdown strip beneath the 4 KPI cards
+    const wealthStripEl = document.getElementById('dashboard-wealth-strip');
+    if (wealthStripEl) {
+      const formatWholeInr = (paise) => `₹${Math.round(Math.abs(Number(paise || 0)) / 100).toLocaleString('en-IN')}`;
+      const chips = [];
+      if (activeDepCount > 0) {
+        const depWord = activeDepCount === 1 ? 'deposit' : 'deposits';
+        chips.push({
+          navId: 'nav-deposits',
+          val: showCardBalances ? `+${formatWholeInr(activeDepVal)}` : '₹ ••••••',
+          valCls: showCardBalances ? 'is-asset' : 'is-masked',
+          meta: `${activeDepCount} ${depWord}`
+        });
+      }
+      if (invCount > 0) {
+        const hWord = invCount === 1 ? 'holding' : 'holdings';
+        chips.push({
+          navId: 'nav-investments',
+          val: showCardBalances ? `+${formatWholeInr(invVal)}` : '₹ ••••••',
+          valCls: showCardBalances ? 'is-asset' : 'is-masked',
+          meta: `${invCount} ${hWord}`
+        });
+      }
+      if (propCount > 0) {
+        const pWord = propCount === 1 ? 'property' : 'properties';
+        chips.push({
+          navId: 'nav-property',
+          val: showCardBalances ? `+${formatWholeInr(propVal)}` : '₹ ••••••',
+          valCls: showCardBalances ? 'is-asset' : 'is-masked',
+          meta: `${propCount} ${pWord}`
+        });
+      }
+      if (activeLoanCount > 0) {
+        const lWord = activeLoanCount === 1 ? 'loan' : 'loans';
+        chips.push({
+          navId: 'nav-loans',
+          val: showCardBalances ? `−${formatWholeInr(activeLoanDebt)}` : '₹ ••••••',
+          valCls: showCardBalances ? 'is-debt' : 'is-masked',
+          meta: `${activeLoanCount} ${lWord}`
+        });
+      }
+
+      if (chips.length > 0) {
+        wealthStripEl.hidden = false;
+        wealthStripEl.innerHTML = `
+          <span class="wealth-strip-eyebrow">Net Worth Mix</span>
+          <div class="wealth-strip-items">
+            ${chips.map(ch => `
+              <button type="button" class="wealth-strip-chip" data-action="jump-wealth-section" data-target-nav="${escapeHtml(ch.navId)}">
+                <span class="wealth-strip-val ${ch.valCls}">${escapeHtml(ch.val)}</span>
+                <span class="wealth-strip-meta">${escapeHtml(ch.meta)}</span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+      } else {
+        wealthStripEl.hidden = true;
+        wealthStripEl.innerHTML = '';
       }
     }
 
@@ -17891,6 +18366,23 @@
     });
   }
 
+  // Derive accurate wallet subtitle (strictly "Cash on hand" only for physical cash wallets)
+  function getWalletSubtitle(account, bank) {
+    const rawName = String(account?.name || '').trim();
+    const bankName = String(bank?.canonicalName || '').trim();
+    const combined = `${rawName} ${bankName}`;
+    if (/\bupi\b/i.test(combined)) {
+      return 'UPI wallet';
+    }
+    if (
+      /\b(paytm|phonepe|gpay|google\s*pay|amazon\s*pay|bhim|mobikwik|freecharge|cred\s*pay|airtel\s*payments?|jio\s*payments?|fampay|slice|digital|online|e-?wallet|lite)\b/i.test(combined) ||
+      (bank && !/\bcash\b/i.test(rawName))
+    ) {
+      return 'Digital wallet';
+    }
+    return 'Cash on hand';
+  }
+
   // 2. Render Accounts Grid (Physical Apple Wallet / CRED cards + Leather Cash Sleeve + Link New tile)
   function renderAccounts(syncDrawer = true) {
     const container = document.getElementById('accounts-grid-container');
@@ -17938,6 +18430,7 @@
 
       // CASH_WALLET renders as a stitched matte dark-emerald leather sleeve (NO EMV chip, NO NFC, NO •••• digits)
       if (theme.isWallet) {
+        const walletSubtitle = getWalletSubtitle(a, bank);
         return `
           <div class="wallet-card is-cash-wallet ${isSelected ? 'is-selected' : ''}"
                role="button"
@@ -17962,7 +18455,7 @@
             <div class="wallet-card-bottom">
               <div style="min-width: 0;">
                 <div class="wallet-leather-title" title="${escapeHtml(a.name)}">${escapeHtml(a.name)}</div>
-                <div class="wallet-leather-sub">Cash on hand</div>
+                <div class="wallet-leather-sub">${escapeHtml(walletSubtitle)}</div>
               </div>
               ${bottomRightHtml}
             </div>
@@ -18055,6 +18548,23 @@
         const assetSubtotalPaise = assetAccounts.reduce((sum, a) => sum + (a.balancePaise || 0), 0);
         const assetSubText = showCardBalances ? formatPaise(assetSubtotalPaise) : '₹ ••••••';
         const assetSubClass = showCardBalances ? '' : 'is-masked';
+        const hasDesktopTrailingGap = assetAccounts.length % 3 !== 0;
+        const hasTabletTrailingGap = assetAccounts.length % 2 !== 0;
+        const trailingGhostCardHtml = hasDesktopTrailingGap
+          ? `
+              <button type="button"
+                      class="wallet-card-add-ghost"
+                      data-action="open-accounts-modal"
+                      data-tablet-gap="${hasTabletTrailingGap ? 'true' : 'false'}"
+                      aria-label="Add a new account or wallet">
+                <span class="wallet-card-add-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                </span>
+                <span class="wallet-card-add-title">+ Add Account</span>
+                <span class="wallet-card-add-sub">Link bank, card, or wallet</span>
+              </button>
+            `
+          : '';
         subSectionsHtml.push(`
           <div class="accounts-subsection" data-accounts-subsection="bank-and-cash">
             <div class="accounts-subsection-header">
@@ -18066,6 +18576,7 @@
             </div>
             <div class="accounts-grid">
               ${assetAccounts.map((a, idx) => renderAccountCardHtml(a, `asset_${idx}`)).join('')}
+              ${trailingGhostCardHtml}
             </div>
           </div>
         `);
@@ -18147,7 +18658,7 @@
           : `<span class="wallet-card-logo-chip chip-generic" style="width:32px;height:32px;border-radius:8px;">${GENERIC_CARD_BANK_SVG}</span>`);
 
     const metaLine = theme.isWallet
-      ? `CASH ON HAND • ${acc.currency || 'INR'}`
+      ? `${getWalletSubtitle(acc, bank).toUpperCase()} • ${acc.currency || 'INR'}`
       : `${(bank ? bank.canonicalName : 'UNLINKED BANK').toUpperCase()} • ${tierText} • ${acc.currency || 'INR'}`;
 
     const headerEl = document.getElementById('account-detail-header');
@@ -18584,7 +19095,7 @@
     }
     const monthTag = document.getElementById('budget-month-tag');
     if (monthTag) {
-      monthTag.textContent = currentMonth;
+      monthTag.textContent = formatFullMonthDisplay(currentMonth);
     }
 
     if (!list || list.length === 0) {
@@ -19334,16 +19845,105 @@
     `;
   }
 
-  // 5. Render Recent Transactions List (with Edit & Void/Delete controls)
+  // Client-side search & filter state for Recent Transactions
+  const txFilterState = {
+    search: '',
+    type: 'ALL',
+    accountId: 'ALL',
+    categoryId: 'ALL'
+  };
+
+  function hasActiveTxFilters() {
+    return (
+      txFilterState.search.trim().length > 0 ||
+      txFilterState.type !== 'ALL' ||
+      txFilterState.accountId !== 'ALL' ||
+      txFilterState.categoryId !== 'ALL'
+    );
+  }
+
+  function syncTxFilterOptions() {
+    const accSel = document.getElementById('tx-filter-account');
+    if (accSel) {
+      const prev = txFilterState.accountId;
+      const validIds = new Set((accounts || []).map(a => a.id));
+      if (prev !== 'ALL' && !validIds.has(prev)) txFilterState.accountId = 'ALL';
+      accSel.innerHTML =
+        '<option value="ALL">All accounts</option>' +
+        (accounts || [])
+          .map(a => `<option value="${escapeHtml(a.id)}">${escapeHtml(a.name)}</option>`)
+          .join('');
+      accSel.value = txFilterState.accountId;
+    }
+
+    const catSel = document.getElementById('tx-filter-category');
+    if (catSel) {
+      const prev = txFilterState.categoryId;
+      const validIds = new Set((categories || []).map(c => c.id));
+      if (prev !== 'ALL' && !validIds.has(prev)) txFilterState.categoryId = 'ALL';
+      catSel.innerHTML =
+        '<option value="ALL">All categories</option>' +
+        (categories || [])
+          .map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`)
+          .join('');
+      catSel.value = txFilterState.categoryId;
+    }
+  }
+
+  function clearTxFilters() {
+    txFilterState.search = '';
+    txFilterState.type = 'ALL';
+    txFilterState.accountId = 'ALL';
+    txFilterState.categoryId = 'ALL';
+    const searchEl = document.getElementById('tx-filter-search');
+    const typeEl = document.getElementById('tx-filter-type');
+    const accEl = document.getElementById('tx-filter-account');
+    const catEl = document.getElementById('tx-filter-category');
+    if (searchEl) searchEl.value = '';
+    if (typeEl) typeEl.value = 'ALL';
+    if (accEl) accEl.value = 'ALL';
+    if (catEl) catEl.value = 'ALL';
+    renderRecentTransactions();
+  }
+
+  // Delegated listeners for Recent Transactions search & filter controls
+  document.addEventListener('input', (event) => {
+    if (event.target && event.target.id === 'tx-filter-search') {
+      txFilterState.search = String(event.target.value || '');
+      renderRecentTransactions();
+    }
+  });
+  document.addEventListener('change', (event) => {
+    const id = event.target && event.target.id;
+    if (id === 'tx-filter-type') {
+      txFilterState.type = event.target.value || 'ALL';
+      renderRecentTransactions();
+    } else if (id === 'tx-filter-account') {
+      txFilterState.accountId = event.target.value || 'ALL';
+      renderRecentTransactions();
+    } else if (id === 'tx-filter-category') {
+      txFilterState.categoryId = event.target.value || 'ALL';
+      renderRecentTransactions();
+    }
+  });
+
+  // 5. Render Recent Transactions List (with Search/Filters + Edit & Void/Delete controls)
   function renderRecentTransactions() {
     const container = document.getElementById('transactions-list-container');
+    syncTxFilterOptions();
     const { startDate, endDate } = getMonthDateRange(currentMonth);
 
     const monthlyTxs = transactions
       .filter(t => t.date >= startDate && t.date <= endDate)
       .sort((a, b) => b.date.localeCompare(a.date));
 
+    const clearBtn = document.getElementById('tx-filter-clear-btn');
+    const countEl = document.getElementById('tx-filter-count');
+    const filtersActive = hasActiveTxFilters();
+    if (clearBtn) clearBtn.hidden = !filtersActive;
+
     if (monthlyTxs.length === 0) {
+      if (countEl) countEl.hidden = true;
       container.innerHTML = '<div style="font-size: 12px; color: var(--text-muted); padding: 12px 0;">No transactions recorded for this month yet. Click "Record Transaction" above.</div>';
       return;
     }
@@ -19353,7 +19953,59 @@
     const merchantMap = new Map(merchants.map(m => [m.id, m]));
     const bankMap = new Map((banks || []).map(b => [b.id, b]));
 
-    const displayTxs = isTransactionsExpanded ? monthlyTxs : monthlyTxs.slice(0, 5);
+    const needle = txFilterState.search.trim().toLowerCase();
+    const filteredTxs = monthlyTxs.filter(t => {
+      if (txFilterState.type !== 'ALL' && t.type !== txFilterState.type) return false;
+      if (
+        txFilterState.accountId !== 'ALL' &&
+        t.accountId !== txFilterState.accountId &&
+        t.toAccountId !== txFilterState.accountId
+      ) {
+        return false;
+      }
+      if (txFilterState.categoryId !== 'ALL' && t.categoryId !== txFilterState.categoryId) return false;
+      if (needle) {
+        const merchant = t.merchantId ? merchantMap.get(t.merchantId) : null;
+        const acc = accObjMap.get(t.accountId);
+        const toAcc = t.toAccountId ? accObjMap.get(t.toAccountId) : null;
+        const catName = t.categoryId ? (catMap.get(t.categoryId) || '') : '';
+        const haystack = [
+          t.description,
+          t.notes,
+          t.merchantName,
+          merchant ? merchant.canonicalName : '',
+          catName,
+          acc ? acc.name : '',
+          toAcc ? toAcc.name : ''
+        ]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase();
+        if (!haystack.includes(needle)) return false;
+      }
+      return true;
+    });
+
+    if (countEl) {
+      if (filtersActive) {
+        countEl.textContent = `${filteredTxs.length} of ${monthlyTxs.length}`;
+        countEl.hidden = false;
+      } else {
+        countEl.hidden = true;
+      }
+    }
+
+    if (filteredTxs.length === 0) {
+      container.innerHTML = `
+        <div class="tx-filter-empty">
+          <span>No transactions match your filters</span>
+          <button type="button" class="tx-filter-clear-btn" data-action="clear-tx-filters">Clear filters</button>
+        </div>
+      `;
+      return;
+    }
+
+    const displayTxs = (isTransactionsExpanded || filtersActive) ? filteredTxs : filteredTxs.slice(0, 5);
 
     const listHtml = displayTxs.map(t => {
       const catName = t.categoryId ? (catMap.get(t.categoryId) || 'General') : 'Uncategorized';
@@ -19454,7 +20106,7 @@
     }).join('');
 
     let footerHtml = '';
-    if (monthlyTxs.length > 5) {
+    if (!filtersActive && filteredTxs.length > 5) {
       footerHtml = `
         <div class="tx-view-more-row">
           <button class="btn-tx-view-more" onclick="toggleTransactionsExpand()">
@@ -20590,11 +21242,15 @@
             ${badgeHtml}
             <div class="sub-info">
               <div class="sub-title-line">
-                <span>${escapeHtml(p.name)}</span>
-                <span class="sub-freq-badge">${escapeHtml(formatSubFrequency(p.frequency))}</span>
+                <span class="sub-title-name">${escapeHtml(p.name)}</span>
               </div>
               <div class="sub-meta-stack">
-                <div class="sub-meta-next"><span style="white-space: nowrap;">${escapeHtml(p.dueDate)}</span>${resumedChipHtml}</div>
+                <div class="sub-meta-next">
+                  <span style="white-space: nowrap;">${escapeHtml(p.dueDate)}</span>
+                  <span class="sub-meta-sep" aria-hidden="true">•</span>
+                  <span class="sub-freq-badge">${escapeHtml(formatSubFrequency(p.frequency))}</span>
+                  ${resumedChipHtml}
+                </div>
                 ${upcomingContextMetaHtml ? `<div class="sub-meta-context">${upcomingContextMetaHtml}</div>` : ''}
               </div>
               ${shortfallRowExtraHtml}
@@ -20668,6 +21324,18 @@
 
     const id = actionEl.dataset.id || '';
     switch (action) {
+      case 'open-accounts-modal':
+        openAccountsModal();
+        return;
+      case 'clear-tx-filters':
+        clearTxFilters();
+        return;
+      case 'jump-wealth-section': {
+        const navId = actionEl.dataset.targetNav;
+        const navEl = navId ? document.getElementById(navId) : null;
+        if (navEl) navEl.click();
+        return;
+      }
       case 'unlink-account-bank':
         if (actionEl.dataset.mode) unlinkAccountBank(actionEl.dataset.mode);
         return;
@@ -20982,13 +21650,17 @@
             ${badgeHtml}
             <div class="sub-info">
               <div class="sub-title-line">
-                <span>${escapeHtml(s.name)}</span>
+                <span class="sub-title-name">${escapeHtml(s.name)}</span>
                 <span class="sub-status-badge ${statusClass}">${escapeHtml(s.status)}</span>
                 ${shortBalancePillHtml}
-                <span class="sub-freq-badge">${escapeHtml(formatSubFrequency(s.frequency))}</span>
               </div>
               <div class="sub-meta-stack">
-                <div class="sub-meta-next"><span style="white-space: nowrap;">${escapeHtml(nextText)}</span>${resumeHintHtml}</div>
+                <div class="sub-meta-next">
+                  <span style="white-space: nowrap;">${escapeHtml(nextText)}</span>
+                  <span class="sub-meta-sep" aria-hidden="true">•</span>
+                  <span class="sub-freq-badge">${escapeHtml(formatSubFrequency(s.frequency))}</span>
+                  ${resumeHintHtml}
+                </div>
                 ${contextMetaHtml ? `<div class="sub-meta-context">${contextMetaHtml}</div>` : ''}
               </div>
             </div>

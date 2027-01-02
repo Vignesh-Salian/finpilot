@@ -242,6 +242,78 @@ class TestImageExtractor(unittest.TestCase):
                 json={"doc_type": "TRANSACTION", "image_base64": png_b64},
             )
             self.assertEqual(r_authed.status_code, 503)
+            self.assertNotIn("GEMINI_API_KEY", r_authed.json()["detail"])
+            self.assertIn("unavailable", r_authed.json()["detail"].lower())
+
+    def test_auto_detect_provider_and_vision_model_override(self):
+        # Unset FINPILOT_LLM_PROVIDER + GEMINI_API_KEY set -> auto-detects gemini
+        with patch.dict(
+            "os.environ",
+            {
+                "FINPILOT_LLM_PROVIDER": "",
+                "GEMINI_API_KEY": "fake-gemini-key",
+                "GROQ_API_KEY": "",
+                "FINPILOT_VISION_MODEL": "",
+                "VISION_MODEL": "",
+            },
+            clear=False,
+        ):
+            cfg = ImageDocumentExtractor()._resolve_config()
+            self.assertEqual(cfg.provider, "gemini")
+            self.assertEqual(cfg.api_key, "fake-gemini-key")
+
+        # Unset FINPILOT_LLM_PROVIDER + GROQ_API_KEY set + GROQ_VISION_MODEL override
+        with patch.dict(
+            "os.environ",
+            {
+                "FINPILOT_LLM_PROVIDER": "",
+                "GEMINI_API_KEY": "",
+                "GROQ_API_KEY": "fake-groq-key",
+                "GROQ_MODEL": "llama-3.3-70b-versatile",
+                "GROQ_VISION_MODEL": "meta-llama/llama-4-scout-17b-16e-instruct",
+                "FINPILOT_VISION_MODEL": "",
+                "VISION_MODEL": "",
+            },
+            clear=False,
+        ):
+            cfg = ImageDocumentExtractor()._resolve_config()
+            self.assertEqual(cfg.provider, "groq")
+            self.assertEqual(cfg.model, "meta-llama/llama-4-scout-17b-16e-instruct")
+            self.assertEqual(cfg.api_key, "fake-groq-key")
+
+        # Explicit FINPILOT_LLM_PROVIDER=deterministic still disables vision even if a key is present
+        with patch.dict(
+            "os.environ",
+            {
+                "FINPILOT_LLM_PROVIDER": "deterministic",
+                "GEMINI_API_KEY": "fake-gemini-key",
+                "FINPILOT_VISION_PROVIDER": "",
+            },
+            clear=False,
+        ):
+            cfg = ImageDocumentExtractor()._resolve_config()
+            self.assertEqual(cfg.provider, "deterministic")
+
+    def test_dev_503_message_is_helpful(self):
+        client = TestClient(create_app(db_path=":memory:"))
+        png_b64 = base64.b64encode(_make_png()).decode("ascii")
+        with patch.dict(
+            "os.environ",
+            {
+                "FINPILOT_ENV": "development",
+                "NODE_ENV": "development",
+                "FINPILOT_LLM_PROVIDER": "deterministic",
+                "GEMINI_API_KEY": "",
+                "GROQ_API_KEY": "",
+            },
+            clear=False,
+        ):
+            r503 = client.post(
+                "/api/v1/ca/ingestion/extract-image",
+                json={"doc_type": "TRANSACTION", "image_base64": png_b64},
+            )
+            self.assertEqual(r503.status_code, 503)
+            self.assertIn("manually", r503.json()["detail"].lower())
 
 
 if __name__ == "__main__":

@@ -749,23 +749,6 @@
   cursor: default;
 }
 
-/* --- Subtle Sidebar Subtitle (e.g. "Personal CA Bot") --- */
-.nav-item-text-stack {
-  display: flex;
-  flex-direction: column;
-  line-height: 1.2;
-  min-width: 0;
-}
-.nav-item-sub {
-  font-size: 10px;
-  font-weight: 500;
-  color: var(--text-dim);
-  letter-spacing: 0.01em;
-}
-.nav-item.active .nav-item-sub {
-  color: var(--text-muted);
-}
-
 /* --- Focused Single-View Router --- */
 body[data-active-view] .main-workspace-inner > * {
   display: none !important;
@@ -790,6 +773,9 @@ body[data-active-view="dashboard"] .main-workspace-inner > .quick-actions-row {
 }
 body[data-active-view="dashboard"] .main-workspace-inner > .breakdowns-grid {
   display: grid !important;
+}
+body[data-active-view="dashboard"] .main-workspace-inner > .wealth-summary-strip:not([hidden]) {
+  display: flex !important;
 }
 body[data-active-view="dashboard"] .main-workspace-inner > .urgent-shortfall-strip.is-visible {
   display: flex !important;
@@ -1710,7 +1696,10 @@ body[data-active-view="settings"] .main-workspace-inner > #fp-view-settings {
   .fp-theme-option,
   .pp-action-btn,
   .pp-remove-btn,
-  .fp-lightbox-btn {
+  .fp-lightbox-btn,
+  .tx-filter-input,
+  .tx-filter-select,
+  .tx-filter-clear-btn {
     min-height: 44px;
   }
   .fp-lightbox-close {
@@ -1758,7 +1747,9 @@ body[data-active-view="settings"] .main-workspace-inner > #fp-view-settings {
   .fp-field select,
   .fp-select,
   .fp-chat-composer input,
-  .fp-settings-input {
+  .fp-settings-input,
+  .tx-filter-input,
+  .tx-filter-select {
     font-size: 16px;
   }
 }
