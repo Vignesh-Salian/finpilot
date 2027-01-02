@@ -14271,11 +14271,11 @@
           <div class="ca-form-grid">
             <div class="ca-field">
               <label for="ca-gross-income">Gross Annual Income (₹)</label>
-              <input type="text" id="ca-gross-income" inputmode="numeric" placeholder="e.g. 1800000" data-default-rupees="1800000" oninput="onCaInputUserEdit(this)" />
+              <input type="text" id="ca-gross-income" inputmode="numeric" placeholder="From ledger or manual" oninput="onCaInputUserEdit(this)" />
             </div>
             <div class="ca-field">
               <label for="ca-old-deductions">Old Regime Deductions (₹)</label>
-              <input type="text" id="ca-old-deductions" inputmode="numeric" placeholder="80C + 80D + HRA" data-default-rupees="175000" oninput="onCaInputUserEdit(this)" />
+              <input type="text" id="ca-old-deductions" inputmode="numeric" placeholder="80C + 80D + HRA (optional)" oninput="onCaInputUserEdit(this)" />
             </div>
           </div>
           <div class="ca-form-footer">
@@ -14484,11 +14484,11 @@
 
       <div class="fp-card">
         <div class="fp-input-row">
-          <div class="fp-field"><label for="fp-tp-salary">Annual Gross Salary (₹)</label><input type="text" id="fp-tp-salary" inputmode="numeric" value="0" /></div>
-          <div class="fp-field"><label for="fp-tp-80c">Other 80C (₹)</label><input type="text" id="fp-tp-80c" inputmode="numeric" value="0" /></div>
-          <div class="fp-field"><label for="fp-tp-80d">Health 80D (₹)</label><input type="text" id="fp-tp-80d" inputmode="numeric" value="0" /></div>
-          <div class="fp-field"><label for="fp-tp-nps">NPS 80CCD(1B) (₹)</label><input type="text" id="fp-tp-nps" inputmode="numeric" value="0" /></div>
-          <div class="fp-field"><label for="fp-tp-tds">TDS Paid — Form 16 (₹)</label><input type="text" id="fp-tp-tds" inputmode="numeric" value="0" /></div>
+          <div class="fp-field"><label for="fp-tp-salary">Annual Gross Salary (₹)</label><input type="text" id="fp-tp-salary" inputmode="numeric" placeholder="From ledger or manual" /></div>
+          <div class="fp-field"><label for="fp-tp-80c">Other 80C (₹)</label><input type="text" id="fp-tp-80c" inputmode="numeric" placeholder="0 (max 1,50,000)" /></div>
+          <div class="fp-field"><label for="fp-tp-80d">Health 80D (₹)</label><input type="text" id="fp-tp-80d" inputmode="numeric" placeholder="0" /></div>
+          <div class="fp-field"><label for="fp-tp-nps">NPS 80CCD(1B) (₹)</label><input type="text" id="fp-tp-nps" inputmode="numeric" placeholder="0 (max 50,000)" /></div>
+          <div class="fp-field"><label for="fp-tp-tds">TDS Paid — Form 16 (₹)</label><input type="text" id="fp-tp-tds" inputmode="numeric" placeholder="0" /></div>
           <div class="fp-btn-row">
             <button type="button" class="fp-btn fp-btn-secondary" data-fp-action="load-sample">Load Sample</button>
             <button type="button" class="fp-btn fp-btn-accent" data-fp-action="recalc-tax">Recalculate</button>
@@ -14573,12 +14573,12 @@
                 <option value="COMMERCIAL">Commercial Property</option>
               </select>
             </div>
-            <div class="fp-field"><label for="fp-re-buy-date">Purchase Date</label><input type="date" id="fp-re-buy-date" value="2022-01-15" /></div>
-            <div class="fp-field"><label for="fp-re-sell-date">Expected Sale Date</label><input type="date" id="fp-re-sell-date" value="2026-09-10" /></div>
-            <div class="fp-field"><label for="fp-re-cost">Cost Basis (₹)</label><input type="text" id="fp-re-cost" inputmode="numeric" value="1500000" /></div>
-            <div class="fp-field"><label for="fp-re-proceeds">Sale Proceeds (₹)</label><input type="text" id="fp-re-proceeds" inputmode="numeric" value="2100000" /></div>
-            <div class="fp-field"><label for="fp-re-54">Sec 54 Reinvestment (₹)</label><input type="text" id="fp-re-54" inputmode="numeric" value="0" /></div>
-            <div class="fp-field"><label for="fp-re-54ec">Sec 54EC Bonds (₹, max ₹50L)</label><input type="text" id="fp-re-54ec" inputmode="numeric" value="600000" /></div>
+            <div class="fp-field"><label for="fp-re-buy-date">Purchase Date</label><input type="date" id="fp-re-buy-date" /></div>
+            <div class="fp-field"><label for="fp-re-sell-date">Expected Sale Date</label><input type="date" id="fp-re-sell-date" /></div>
+            <div class="fp-field"><label for="fp-re-cost">Cost Basis (₹)</label><input type="text" id="fp-re-cost" inputmode="numeric" placeholder="Enter cost basis" /></div>
+            <div class="fp-field"><label for="fp-re-proceeds">Sale Proceeds (₹)</label><input type="text" id="fp-re-proceeds" inputmode="numeric" placeholder="Enter sale proceeds" /></div>
+            <div class="fp-field"><label for="fp-re-54">Sec 54 Reinvestment (₹)</label><input type="text" id="fp-re-54" inputmode="numeric" placeholder="0 (optional)" /></div>
+            <div class="fp-field"><label for="fp-re-54ec">Sec 54EC Bonds (₹, max ₹50L)</label><input type="text" id="fp-re-54ec" inputmode="numeric" placeholder="0 (optional)" /></div>
           </div>
           <div class="fp-btn-row" style="margin-top:14px;">
             <button type="button" class="fp-btn fp-btn-accent" data-fp-action="sim-re">Simulate Property Tax</button>
@@ -14589,8 +14589,8 @@
         <div class="fp-card">
           <h3 class="fp-card-title">Equity / Mutual Fund STCG &amp; LTCG</h3>
           <div class="fp-form-grid">
-            <div class="fp-field"><label for="fp-eq-stcg">Short-Term Gain — Sec 111A (₹)</label><input type="text" id="fp-eq-stcg" inputmode="numeric" value="45000" /></div>
-            <div class="fp-field"><label for="fp-eq-ltcg">Long-Term Gain — Sec 112A (₹)</label><input type="text" id="fp-eq-ltcg" inputmode="numeric" value="180000" /></div>
+            <div class="fp-field"><label for="fp-eq-stcg">Short-Term Gain — Sec 111A (₹)</label><input type="text" id="fp-eq-stcg" inputmode="numeric" placeholder="Enter STCG amount" /></div>
+            <div class="fp-field"><label for="fp-eq-ltcg">Long-Term Gain — Sec 112A (₹)</label><input type="text" id="fp-eq-ltcg" inputmode="numeric" placeholder="Enter LTCG amount" /></div>
           </div>
           <div class="fp-btn-row" style="margin-top:14px;">
             <button type="button" class="fp-btn fp-btn-accent" data-fp-action="sim-eq">Simulate Equity Tax</button>
@@ -14632,10 +14632,10 @@
           <div class="fp-form-grid">
             <div class="fp-field"><label for="fp-f16-pan">Employee PAN</label><input type="text" id="fp-f16-pan" placeholder="ABCDE1234F" maxlength="10" /></div>
             <div class="fp-field"><label for="fp-f16-tan">Employer TAN</label><input type="text" id="fp-f16-tan" placeholder="BLRA12345B" maxlength="10" /></div>
-            <div class="fp-field"><label for="fp-f16-gross">Gross Salary (₹)</label><input type="text" id="fp-f16-gross" inputmode="numeric" value="1500000" /></div>
-            <div class="fp-field"><label for="fp-f16-ded">Total Deductions (₹)</label><input type="text" id="fp-f16-ded" inputmode="numeric" value="75000" /></div>
-            <div class="fp-field"><label for="fp-f16-taxable">Taxable Income (₹)</label><input type="text" id="fp-f16-taxable" inputmode="numeric" value="1425000" /></div>
-            <div class="fp-field"><label for="fp-f16-tds">Total TDS Deducted (₹)</label><input type="text" id="fp-f16-tds" inputmode="numeric" value="97500" /></div>
+            <div class="fp-field"><label for="fp-f16-gross">Gross Salary (₹)</label><input type="text" id="fp-f16-gross" inputmode="numeric" placeholder="From Form 16" /></div>
+            <div class="fp-field"><label for="fp-f16-ded">Total Deductions (₹)</label><input type="text" id="fp-f16-ded" inputmode="numeric" placeholder="From Form 16" /></div>
+            <div class="fp-field"><label for="fp-f16-taxable">Taxable Income (₹)</label><input type="text" id="fp-f16-taxable" inputmode="numeric" placeholder="From Form 16" /></div>
+            <div class="fp-field"><label for="fp-f16-tds">Total TDS Deducted (₹)</label><input type="text" id="fp-f16-tds" inputmode="numeric" placeholder="From Form 16" /></div>
           </div>
           <div class="fp-btn-row" style="margin-top:14px;">
             <button type="button" class="fp-btn fp-btn-accent" data-fp-action="verify-f16">Verify Form 16</button>
@@ -14819,23 +14819,15 @@
       </div>
     </section>
 
-    <!-- 12. Dedicated Full Settings Page (Architectural 2-Column Control Room) -->
+    <!-- 12. Dedicated Settings Page (Clean Single-Column 4-Card Layout) -->
     <section class="fp-view" id="fp-view-settings" aria-label="Settings">
-      <div class="fp-view-header">
-        <div>
-          <h2 class="fp-view-title">Settings</h2>
-          <p class="fp-view-subtitle">Workspace profile, visual theme, balance privacy, statutory tax defaults, and session controls.</p>
+      <div class="fp-settings-single-col">
+        <div class="fp-view-header">
+          <div>
+            <h2 class="fp-view-title">Settings</h2>
+            <p class="fp-view-subtitle">Manage your profile, appearance, tax defaults, and session.</p>
+          </div>
         </div>
-      </div>
-
-      <div class="fp-settings-layout">
-        <nav class="fp-settings-rail" id="fp-settings-rail" aria-label="Settings sections">
-          <button type="button" class="fp-settings-rail-btn is-active" data-fp-settings-nav="profile" data-target-card="fp-settings-profile-card">Profile &amp; Workspace</button>
-          <button type="button" class="fp-settings-rail-btn" data-fp-settings-nav="appearance" data-target-card="fp-settings-appearance-card">Appearance &amp; Privacy</button>
-          <button type="button" class="fp-settings-rail-btn" data-fp-settings-nav="tax" data-target-card="fp-settings-tax-card">Tax &amp; FY Defaults</button>
-          <button type="button" class="fp-settings-rail-btn" data-fp-settings-nav="connections" data-target-card="fp-settings-connections-card">AI &amp; Connections</button>
-          <button type="button" class="fp-settings-rail-btn" data-fp-settings-nav="security" data-target-card="fp-settings-security-card">Session &amp; Security</button>
-        </nav>
 
         <div class="fp-settings-stack">
           <!-- 1. Profile & Workspace -->
@@ -14875,16 +14867,6 @@
               <div class="fp-settings-control fp-btn-row">
                 <input type="text" id="fp-settings-display-name" class="fp-settings-input" maxlength="40" placeholder="Enter your name" aria-label="Display Name" />
                 <button type="button" class="fp-btn fp-btn-obsidian is-unchanged" id="fp-settings-save-name-btn" data-fp-action="save-display-name">Save</button>
-              </div>
-            </div>
-            <div class="fp-settings-row">
-              <div class="fp-settings-meta">
-                <div class="fp-settings-label">Accounts &amp; Categories</div>
-                <div class="fp-settings-desc">Manage linked bank accounts, wallets, credit cards, and custom categories.</div>
-              </div>
-              <div class="fp-settings-control fp-btn-row">
-                <button type="button" class="fp-btn fp-btn-hairline" data-fp-action="open-accounts">Manage Accounts</button>
-                <button type="button" class="fp-btn fp-btn-hairline" data-fp-action="open-categories">Manage Categories</button>
               </div>
             </div>
           </div>
@@ -14974,48 +14956,7 @@
             </div>
           </div>
 
-          <!-- 4. AI & Connections -->
-          <div class="fp-card fp-settings-card" id="fp-settings-connections-card">
-            <h3 class="fp-card-title">AI &amp; Connections</h3>
-            <div class="fp-settings-row">
-              <div class="fp-settings-meta">
-                <div class="fp-settings-label">AI Engine</div>
-                <div class="fp-settings-desc">Configured server-side via environment variables; API keys stay out of the browser.</div>
-              </div>
-              <div class="fp-settings-control">
-                <span class="fp-status-inline" id="fp-settings-ai-status"><span class="fp-status-dot" aria-hidden="true"></span><span class="fp-status-text">Checking…</span></span>
-              </div>
-            </div>
-            <div class="fp-settings-row">
-              <div class="fp-settings-meta">
-                <div class="fp-settings-label">Ledger &amp; Tax Proxy</div>
-                <div class="fp-settings-desc">Single-origin bridge linking your ledger, wealth portfolio, and statutory tax engine.</div>
-              </div>
-              <div class="fp-settings-control">
-                <span class="fp-status-inline" id="fp-settings-data-status"><span class="fp-status-dot" aria-hidden="true"></span><span class="fp-status-text">Checking…</span></span>
-              </div>
-            </div>
-            <div class="fp-settings-row">
-              <div class="fp-settings-meta">
-                <div class="fp-settings-label">Privacy Guard</div>
-                <div class="fp-settings-desc">PAN, Aadhaar, account numbers, and personal names are scrubbed before leaving FinPilot.</div>
-              </div>
-              <div class="fp-settings-control">
-                <span class="fp-status-inline is-live"><span class="fp-status-dot" aria-hidden="true"></span><span class="fp-status-text">Zero-PII Active</span></span>
-              </div>
-            </div>
-            <div class="fp-settings-row">
-              <div class="fp-settings-meta">
-                <div class="fp-settings-label">Advanced AI &amp; Diagnostics</div>
-                <div class="fp-settings-desc">Configure local Ollama / LM Studio, MCP Server, or inspect the Zero-PII Dossier.</div>
-              </div>
-              <div class="fp-settings-control">
-                <a href="/ca" target="_blank" rel="noopener" class="fp-btn fp-btn-hairline" id="fp-settings-ca-console-link">Open Advanced CA Console ↗</a>
-              </div>
-            </div>
-          </div>
-
-          <!-- 5. Session & Security -->
+          <!-- 4. Session & Security -->
           <div class="fp-card fp-settings-card" id="fp-settings-security-card">
             <h3 class="fp-card-title">Session &amp; Security</h3>
             <div class="fp-settings-row">
@@ -16391,11 +16332,11 @@
       <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px;">
         <div class="form-group" style="margin-bottom: 8px;">
           <label for="sim-lump-sum">One-Time Lump Sum (₹)</label>
-          <input type="number" id="sim-lump-sum" step="100" min="0" placeholder="e.g. 200000" value="200000">
+          <input type="number" id="sim-lump-sum" step="100" min="0" placeholder="e.g. 200000">
         </div>
         <div class="form-group" style="margin-bottom: 8px;">
           <label for="sim-extra-monthly">Extra Monthly Payment (₹)</label>
-          <input type="number" id="sim-extra-monthly" step="100" min="0" placeholder="e.g. 5000" value="5000">
+          <input type="number" id="sim-extra-monthly" step="100" min="0" placeholder="e.g. 5000">
         </div>
         <div class="form-group" style="margin-bottom: 8px;">
           <label for="sim-index-rate">Index Return (% p.a.)</label>
@@ -16405,7 +16346,7 @@
       <button type="submit" class="form-submit-btn" style="margin-top: 2px;">Run 3-Way Comparison</button>
     </form>
     <div id="loan-prepay-results" style="margin-top: 12px;">
-      <div style="font-size: 12px; color: var(--text-muted); padding: 12px 0;">Calculating scenarios...</div>
+      <div style="font-size: 12px; color: var(--text-muted); padding: 12px 0;">Enter a one-time lump sum or extra monthly prepayment above and run the comparison.</div>
     </div>
   </div>
 </div>
@@ -25089,6 +25030,11 @@
     const extraMonthlyPaise = Math.max(0, Math.round(parseFloat(document.getElementById('sim-extra-monthly').value || '0') * 100));
     const expectedIndexReturnBps = Math.max(0, Math.round(parseFloat(document.getElementById('sim-index-rate').value || '12') * 100));
 
+    if (lumpSumPaise === 0 && extraMonthlyPaise === 0) {
+      resultsEl.innerHTML = `<div style="font-size: 12px; color: var(--text-muted); padding: 12px 0;">Enter a one-time lump sum or extra monthly prepayment above and click <strong>Run 3-Way Comparison</strong>.</div>`;
+      return;
+    }
+
     try {
       const res = await fetch(`/api/loans/${loanId}/simulate-prepayment`, {
         method: 'POST',
@@ -29233,22 +29179,53 @@
     inputEl.dataset.userEdited = 'true';
   }
 
+  function computeLedgerAnnualSalaryPaise(fyStr) {
+    if (!Array.isArray(transactions) || transactions.length === 0) return 0;
+    const match = /^FY\s+(\d{4})-(\d{2})$/i.exec(String(fyStr || '').trim());
+    let startIso = null;
+    let endIso = null;
+    if (match) {
+      const startYear = Number(match[1]);
+      startIso = `${startYear}-04-01`;
+      endIso = `${startYear + 1}-03-31`;
+    }
+    let totalPaise = 0;
+    for (const tx of transactions) {
+      if (!tx || tx.type !== 'INCOME') continue;
+      const amt = Math.trunc(Number(tx.amountPaise || 0));
+      if (!Number.isFinite(amt) || amt <= 0) continue;
+      const dt = String(tx.transactionDate || tx.date || '').slice(0, 10);
+      if (startIso && endIso && dt && (dt < startIso || dt > endIso)) continue;
+      totalPaise += amt;
+    }
+    return totalPaise;
+  }
+  window.getLedgerFyIncomePaise = computeLedgerAnnualSalaryPaise;
+
   function syncCaMoneyInputsForPrivacy() {
-    const ids = ['ca-gross-income', 'ca-old-deductions'];
-    ids.forEach(id => {
-      const el = document.getElementById(id);
-      if (!el || el.dataset.userEdited === 'true') return;
-      const defVal = el.dataset.defaultRupees || '';
-      if (!showCardBalances) {
-        el.value = '';
-        el.placeholder = 'Hidden (type to override)';
-        el.dataset.hiddenMoney = 'true';
+    const ledgerIncomePaise = computeLedgerAnnualSalaryPaise(getCaSelectedFy());
+    const ledgerRupeesStr = ledgerIncomePaise > 0 ? String(Math.round(ledgerIncomePaise / 100)) : '';
+
+    const grossEl = document.getElementById('ca-gross-income');
+    if (grossEl && grossEl.dataset.userEdited !== 'true') {
+      grossEl.dataset.ledgerRupees = ledgerRupeesStr;
+      if (!showCardBalances && ledgerRupeesStr) {
+        grossEl.value = '';
+        grossEl.placeholder = 'Hidden (type to override)';
+        grossEl.dataset.hiddenMoney = 'true';
       } else {
-        el.value = defVal;
-        el.placeholder = id === 'ca-gross-income' ? 'e.g. 1800000' : '80C + 80D + HRA';
-        delete el.dataset.hiddenMoney;
+        grossEl.value = ledgerRupeesStr;
+        grossEl.placeholder = 'From ledger or manual';
+        delete grossEl.dataset.hiddenMoney;
       }
-    });
+    }
+
+    const dedEl = document.getElementById('ca-old-deductions');
+    if (dedEl && dedEl.dataset.userEdited !== 'true') {
+      dedEl.value = '';
+      dedEl.placeholder = '80C + 80D + HRA (optional)';
+      delete dedEl.dataset.hiddenMoney;
+    }
   }
 
   function getCaSelectedFy() {
@@ -29260,10 +29237,16 @@
     const el = document.getElementById(inputId);
     if (!el) return 0;
     const raw = (el.value || '').replace(/,/g, '').trim();
-    const effectiveStr = raw !== '' ? raw : (el.dataset.defaultRupees || '0');
-    const num = Number(effectiveStr);
-    if (!Number.isFinite(num) || num < 0) return null;
-    return Math.round(num * 100);
+    if (raw !== '') {
+      const num = Number(raw);
+      if (!Number.isFinite(num) || num < 0) return null;
+      return Math.round(num * 100);
+    }
+    if (el.dataset.hiddenMoney === 'true' && el.dataset.ledgerRupees) {
+      const num = Number(el.dataset.ledgerRupees);
+      if (Number.isFinite(num) && num >= 0) return Math.round(num * 100);
+    }
+    return 0;
   }
 
   function switchCaRightTab(tab) {
@@ -29329,17 +29312,29 @@
     const provEl = document.getElementById('ca-kpi-provision');
     const provSub = document.getElementById('ca-kpi-provision-sub');
 
+    const enteredGrossPaise = parseCaRupeeInputToPaise('ca-gross-income') ?? 0;
     if (caTaxSummaryData) {
       const rec = String(caTaxSummaryData.recommended_regime || 'NEW').toUpperCase();
       const chosenTax = rec === 'OLD'
-        ? (caTaxSummaryData.old_regime?.total_tax_paise ?? caTaxSummaryData.recommended_tax_paise)
-        : (caTaxSummaryData.new_regime?.total_tax_paise ?? caTaxSummaryData.recommended_tax_paise);
-      if (regEl) regEl.textContent = rec + ' REGIME';
-      if (regSub) regSub.textContent = (caTaxSummaryData.financial_year || getCaSelectedFy()) + ' • Statutory optimal';
+        ? (caTaxSummaryData.old_regime?.total_tax_paise ?? caTaxSummaryData.recommended_tax_paise ?? 0)
+        : (caTaxSummaryData.new_regime?.total_tax_paise ?? caTaxSummaryData.recommended_tax_paise ?? 0);
+      const heads = caTaxSummaryData.income_heads_paise || {};
+      const totalHeadsPaise = Object.values(heads).reduce((s, v) => s + (Number.isFinite(Number(v)) ? Number(v) : 0), 0);
+      const hasIncomeData = enteredGrossPaise > 0
+        || totalHeadsPaise > 0
+        || Number(caTaxSummaryData.new_regime?.gross_income_paise || 0) > 0
+        || Number(caTaxSummaryData.old_regime?.gross_income_paise || 0) > 0
+        || Number(chosenTax || 0) > 0;
+      if (regEl) regEl.textContent = hasIncomeData ? (rec + ' REGIME') : '—';
+      if (regSub) regSub.textContent = hasIncomeData
+        ? ((caTaxSummaryData.financial_year || getCaSelectedFy()) + ' • Statutory optimal')
+        : 'Record income or enter annual salary below';
       if (liabEl) liabEl.textContent = caFormatMoney(chosenTax);
-      if (liabSub) liabSub.textContent = 'Includes surcharge & 4% H&E cess';
+      if (liabSub) liabSub.textContent = hasIncomeData
+        ? 'Includes surcharge & 4% H&E cess'
+        : 'No taxable income recorded yet';
       if (savEl) savEl.textContent = caFormatMoney(caTaxSummaryData.tax_savings_paise ?? 0);
-      if (savSub) savSub.textContent = 'Saved vs. alternate regime';
+      if (savSub) savSub.textContent = hasIncomeData ? 'Saved vs. alternate regime' : 'Old vs. New regime delta';
       const tdsCred = caTaxSummaryData.tds_reconciliation?.verified_tds_credit_paise || 0;
       if (provEl) provEl.textContent = caFormatMoney(caTaxSummaryData.accrued_tax_provision_paise ?? 0);
       if (provSub) {
@@ -29366,13 +29361,24 @@
     const cmpOld = document.getElementById('ca-cmp-old');
     const cmpWin = document.getElementById('ca-cmp-winner');
     if (caCompareResultData) {
-      if (cmpNew) cmpNew.textContent = caFormatMoney(caCompareResultData.new_regime?.total_tax_paise);
-      if (cmpOld) cmpOld.textContent = caFormatMoney(caCompareResultData.old_regime?.total_tax_paise);
+      const cmpNewTax = caCompareResultData.new_regime?.total_tax_paise ?? 0;
+      const cmpOldTax = caCompareResultData.old_regime?.total_tax_paise ?? 0;
+      const cmpHasIncome = enteredGrossPaise > 0
+        || Number(caCompareResultData.new_regime?.gross_income_paise || 0) > 0
+        || Number(caCompareResultData.old_regime?.gross_income_paise || 0) > 0
+        || Number(cmpNewTax) > 0
+        || Number(cmpOldTax) > 0;
+      if (cmpNew) cmpNew.textContent = caFormatMoney(cmpNewTax);
+      if (cmpOld) cmpOld.textContent = caFormatMoney(cmpOldTax);
       if (cmpWin) {
-        const rec = caEscapeHtml(caCompareResultData.recommended_regime || 'NEW');
-        const cite = caEscapeHtml(caCompareResultData.source_citation || caCompareResultData.financial_year || '');
-        const saveTxt = caFormatMoney(caCompareResultData.tax_savings_paise ?? 0);
-        cmpWin.innerHTML = '<span><strong>Recommended: ' + rec + '</strong> · Saves ' + caEscapeHtml(saveTxt) + '</span><span>' + cite + '</span>';
+        if (!cmpHasIncome) {
+          cmpWin.innerHTML = '<span>Enter gross annual income or record salary transactions to compare regimes.</span>';
+        } else {
+          const rec = caEscapeHtml(caCompareResultData.recommended_regime || 'NEW');
+          const cite = caEscapeHtml(caCompareResultData.source_citation || caCompareResultData.financial_year || '');
+          const saveTxt = caFormatMoney(caCompareResultData.tax_savings_paise ?? 0);
+          cmpWin.innerHTML = '<span><strong>Recommended: ' + rec + '</strong> · Saves ' + caEscapeHtml(saveTxt) + '</span><span>' + cite + '</span>';
+        }
       }
     } else {
       if (cmpNew) cmpNew.textContent = showCardBalances ? '—' : '₹ ••••••';
@@ -29445,11 +29451,12 @@
   async function loadTaxCaData(force = false) {
     if (!hasEnteredWorkspace && !force) return;
     if (caFetchInFlight && !force) return caFetchInFlight;
+    syncCaMoneyInputsForPrivacy();
     const fy = encodeURIComponent(getCaSelectedFy());
     const grossPaise = parseCaRupeeInputToPaise('ca-gross-income') ?? 0;
     const dedPaise = parseCaRupeeInputToPaise('ca-old-deductions') ?? 0;
-    const salaryQs = grossPaise > 0 ? '&salary_gross_paise=' + grossPaise : '';
-    const dedQs = dedPaise > 0 ? '&deduction_80c_other_paise=' + Math.min(dedPaise, 15000000) : '';
+    const salaryQs = '&salary_gross_paise=' + grossPaise;
+    const dedQs = '&deduction_80c_other_paise=' + Math.min(dedPaise, 15000000);
     const run = (async () => {
       try {
         const [summaryOut, planOut, alertsOut] = await Promise.allSettled([
@@ -29560,9 +29567,10 @@
   window.refreshUnifiedNetWorth = refreshUnifiedNetWorth;
 
   async function syncCaTaxProvisionToNetWorth() {
+    syncCaMoneyInputsForPrivacy();
     const fy = encodeURIComponent(getCaSelectedFy());
     const grossPaise = parseCaRupeeInputToPaise('ca-gross-income') ?? 0;
-    const salaryQs = grossPaise > 0 ? '&salary_gross_paise=' + grossPaise : '';
+    const salaryQs = '&salary_gross_paise=' + grossPaise;
     const btn = document.getElementById('ca-sync-provision-btn');
     if (btn) btn.disabled = true;
     try {
