@@ -898,6 +898,8 @@ export interface NetWorthTrajectoryMetrics {
   growthSinceLastSnapshotBps: number | null;
   growthSinceLastMonthPaise: number | null;
   wealthVelocityPaisePerMonth: number | null;
+  velocityWindowSpanDays: number | null;
+  velocityWindowDeltaPaise: number | null;
 }
 
 export interface UnifiedNetWorthReport extends NetWorthSummary {

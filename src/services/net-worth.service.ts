@@ -318,7 +318,9 @@ export class NetWorthService {
         growthSinceLastSnapshotPaise: null,
         growthSinceLastSnapshotBps: null,
         growthSinceLastMonthPaise: null,
-        wealthVelocityPaisePerMonth: null
+        wealthVelocityPaisePerMonth: null,
+        velocityWindowSpanDays: null,
+        velocityWindowDeltaPaise: null
       };
     }
 
@@ -355,14 +357,21 @@ export class NetWorthService {
       ? liveNetWorthPaise - priorMonthAnchor.netWorthPaise
       : null;
 
-    // Rolling 3-month (up to 4 latest snapshots) annualized-per-month wealth velocity
+    // Rolling 3-month (up to 4 latest snapshots) annualized-per-month wealth velocity.
+    // Guard: never extrapolate a monthly velocity when snapshot span is < 30 days.
     let wealthVelocityPaisePerMonth: number | null = null;
+    let velocityWindowSpanDays: number | null = snapshots.length === 1 ? 0 : null;
+    let velocityWindowDeltaPaise: number | null = null;
     if (snapshots.length >= 2) {
       const windowSnaps = snapshots.slice(-4);
       const first = windowSnaps[0];
       const last = windowSnaps[windowSnaps.length - 1];
       const spanDays = diffDays(first.snapshotDate, last.snapshotDate);
+      velocityWindowSpanDays = spanDays;
       if (spanDays >= 1) {
+        velocityWindowDeltaPaise = last.netWorthPaise - first.netWorthPaise;
+      }
+      if (spanDays >= 30) {
         wealthVelocityPaisePerMonth = Math.round(
           ((last.netWorthPaise - first.netWorthPaise) * 30.4375) / spanDays
         );
@@ -376,7 +385,9 @@ export class NetWorthService {
       growthSinceLastSnapshotPaise,
       growthSinceLastSnapshotBps,
       growthSinceLastMonthPaise,
-      wealthVelocityPaisePerMonth
+      wealthVelocityPaisePerMonth,
+      velocityWindowSpanDays,
+      velocityWindowDeltaPaise
     };
   }
 }

@@ -3888,13 +3888,14 @@
       overflow-wrap: anywhere;
     }
     .metric-pct-sub {
-      display: block;
+      display: inline;
       font-family: monospace;
-      font-size: 10.5px;
+      font-size: 0.88em;
       font-weight: 600;
       line-height: 1.25;
-      margin-top: 2px;
+      margin-left: 5px;
       opacity: 0.92;
+      white-space: nowrap;
     }
     .metric-meta-sub {
       display: block;
@@ -4039,6 +4040,11 @@
     @media (max-width: 560px) {
       .deposit-metrics-grid {
         grid-template-columns: minmax(0, 1fr);
+      }
+      .metric-pct-sub {
+        display: inline-block;
+        margin-left: 4px;
+        margin-top: 1px;
       }
     }
     .deposit-metric-cell {
@@ -4200,6 +4206,33 @@
       justify-content: center;
       flex-shrink: 0;
     }
+    .prop-type-icon-badge svg {
+      display: block;
+      flex-shrink: 0;
+    }
+    .bank-avatar-fallback {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      color: var(--text-bright);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+    [data-theme="dark"] .bank-avatar-fallback {
+      background: rgba(255, 240, 224, 0.08);
+      border-color: rgba(255, 228, 204, 0.16);
+      color: #f5f2ee;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.28);
+    }
     .inv-class-pill {
       font-size: 9.5px;
       font-weight: 700;
@@ -4333,21 +4366,24 @@
       color: var(--text-bright);
     }
     .prop-imp-del-btn {
-      width: 24px !important;
-      height: 24px !important;
-      color: var(--pill-red-text) !important;
-      background: var(--pill-red-bg) !important;
-      border: 1px solid var(--over-budget-border) !important;
+      width: 24px;
+      height: 24px;
+      padding: 0;
+      color: var(--text-muted);
+      background: var(--action-btn-bg);
+      border: 1px solid var(--border);
       border-radius: 6px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
-    .prop-imp-del-btn:hover {
-      background: var(--expense) !important;
-      border-color: var(--expense) !important;
-      color: #ffffff !important;
+    .prop-imp-del-btn:hover,
+    .prop-imp-del-btn:focus-visible {
+      background: var(--pill-red-bg);
+      border-color: var(--over-budget-border);
+      color: var(--pill-red-text);
     }
 
     /* ==========================================================================
@@ -5328,7 +5364,8 @@
       position: absolute;
       pointer-events: none;
       z-index: 20;
-      min-width: 220px;
+      min-width: 236px;
+      max-width: 296px;
       background: var(--obsidian);
       color: #f4f4f5;
       border: 1px solid var(--obsidian-border);
@@ -5344,6 +5381,23 @@
     .nw-chart-tooltip.is-visible {
       opacity: 1;
       visibility: visible;
+    }
+    .nw-tooltip-header {
+      margin-bottom: 6px;
+    }
+    .nw-tooltip-date {
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+    .nw-tooltip-note {
+      margin-top: 2px;
+      font-size: 10.5px;
+      font-weight: 500;
+      color: #a1a1aa;
+      line-height: 1.35;
+      white-space: normal;
+      overflow-wrap: break-word;
     }
     .nw-tooltip-row {
       display: flex;
@@ -9794,8 +9848,13 @@
     }
     .goals-health-section .gh-health-grid {
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 12px;
+    }
+    @media (min-width: 1120px) and (max-width: 1520px) {
+      .goals-health-section .gh-health-grid > .gh-metric-card:last-child {
+        grid-column: 1 / -1;
+      }
     }
     .goals-health-section .gh-metric-card {
       background: #FFFFFF;
@@ -9814,15 +9873,19 @@
     }
     .goals-health-section .gh-metric-top {
       display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
-      gap: 8px;
+      flex-wrap: wrap;
+      gap: 6px 8px;
+      min-width: 0;
     }
     .goals-health-section .gh-metric-label {
       font-size: 11.5px;
       font-weight: 600;
       color: var(--text-muted);
-      line-height: 1.25;
+      line-height: 1.3;
+      min-width: 0;
+      overflow-wrap: break-word;
     }
     .goals-health-section .gh-status-pill {
       display: inline-flex;
@@ -9877,9 +9940,10 @@
     .goals-health-section .gh-metric-sub {
       font-size: 11px;
       color: var(--text-muted);
-      line-height: 1.38;
+      line-height: 1.42;
+      margin-top: 3px;
       font-variant-numeric: tabular-nums;
-      word-break: break-word;
+      overflow-wrap: break-word;
     }
     .goals-health-section .gh-divider {
       height: 1px;
@@ -10745,16 +10809,8 @@
     }
     @media (max-width: 860px) {
       .goals-health-section .gh-wishlist-grid { grid-template-columns: 1fr; }
-    }
-    @media (max-width: 1180px) {
-      .goals-health-section .gh-health-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    }
-    @media (max-width: 860px) {
       .goals-health-section .gh-goals-grid { grid-template-columns: 1fr; }
       .goals-health-section .gh-goals-summary-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
-    @media (max-width: 720px) {
-      .goals-health-section .gh-health-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
     @media (max-width: 520px) {
       .goals-health-section .gh-health-grid,
@@ -10770,7 +10826,13 @@
       scroll-margin-top: 72px;
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 16px;
+    }
+    .reports-section #rep-content-slot {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
     }
     .reports-section .rep-header-row {
       display: flex;
@@ -10811,6 +10873,32 @@
       color: var(--text-dim);
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
+    }
+    .reports-section .rep-month-capsule {
+      z-index: 48;
+      padding: 3px 4px;
+      border-radius: 11px;
+      font-size: 12px;
+    }
+    .reports-section .rep-month-capsule .month-display-btn {
+      font-size: 12px;
+      padding: 2px 6px 2px 3px;
+      gap: 6px;
+    }
+    .reports-section .rep-month-capsule .month-cal-badge {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+    }
+    .reports-section .rep-month-capsule .month-nav-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+    }
+    .reports-section .rep-month-capsule .month-picker-popover {
+      left: 0;
+      right: auto;
+      transform-origin: top left;
     }
     .reports-section .rep-month-input {
       height: 30px;
@@ -10879,6 +10967,8 @@
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 12px;
+      align-items: stretch;
+      margin: 0;
     }
     .reports-section .rep-kpi-card {
       background: #FFFFFF;
@@ -10887,8 +10977,11 @@
       padding: 14px 16px;
       display: flex;
       flex-direction: column;
+      justify-content: space-between;
       gap: 6px;
       min-width: 0;
+      height: auto;
+      min-height: 0;
     }
     .reports-section .rep-kpi-card.is-focal {
       background: #141416;
@@ -10933,6 +11026,8 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 14px;
+      align-items: start;
+      margin: 0;
     }
     .reports-section .rep-panel {
       background: var(--surface-subtle);
@@ -11112,9 +11207,6 @@
     }
     @media (max-width: 860px) {
       .reports-section .rep-detail-grid { grid-template-columns: 1fr; }
-    }
-    @media (max-width: 520px) {
-      .reports-section .rep-kpi-grid { grid-template-columns: 1fr; }
     }
 
     /* ========================================================================
@@ -11674,11 +11766,8 @@
 
       /* Goals & Financial Health (< 900px) */
       .goals-health-section .gh-health-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
         gap: 10px;
-      }
-      .goals-health-section .gh-health-grid > .gh-metric-card:last-child:nth-child(odd) {
-        grid-column: 1 / -1;
       }
       .goals-health-section .gh-goals-summary-strip {
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
@@ -11758,6 +11847,18 @@
         justify-content: space-between;
         gap: 10px;
         width: 100%;
+      }
+      .reports-section .rep-month-capsule {
+        min-height: 44px;
+        padding: 4px 6px;
+      }
+      .reports-section .rep-month-capsule .month-display-btn {
+        min-height: 36px;
+        font-size: 13px;
+      }
+      .reports-section .rep-month-capsule .month-nav-btn {
+        width: 34px;
+        height: 34px;
       }
       .reports-section .rep-month-input {
         width: auto;
@@ -13285,11 +13386,11 @@
 
       <div class="nav-group">
         <div class="nav-section-label">Assistant</div>
-        <a class="nav-item" id="nav-assistant" title="FinPilot AI — Personal CA Bot" data-fp-view="assistant" data-fp-label="FinPilot AI">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+        <a class="nav-item nav-item-ai-plate" id="nav-assistant" title="FinPilot AI — Personal CA Bot" data-fp-view="assistant" data-fp-label="FinPilot AI">
+          <svg class="nav-ai-spark" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2.75L14.45 9.55L21.25 12L14.45 14.45L12 21.25L9.55 14.45L2.75 12L9.55 9.55L12 2.75Z"></path>
           </svg>
-          <span>FinPilot AI</span>
+          <span class="nav-ai-label">FinPilot AI</span>
           <span class="nav-item-badge-ai" aria-hidden="true">AI</span>
         </a>
       </div>
@@ -13750,30 +13851,30 @@
       <div class="deposits-kpi-grid">
         <div class="deposit-kpi-tile">
           <div class="deposit-kpi-label">Total Invested</div>
-          <div class="deposit-kpi-value" id="dep-kpi-invested">₹ 0.00</div>
+          <div class="deposit-kpi-value" id="dep-kpi-invested">₹0.00</div>
         </div>
         <div class="deposit-kpi-tile">
           <div class="deposit-kpi-label">Accrued Interest</div>
-          <div class="deposit-kpi-value is-interest" id="dep-kpi-accrued">+ ₹ 0.00</div>
+          <div class="deposit-kpi-value is-interest" id="dep-kpi-accrued">+₹0.00</div>
         </div>
         <div class="deposit-kpi-tile">
           <div class="deposit-kpi-label">Current Value</div>
-          <div class="deposit-kpi-value" id="dep-kpi-current">₹ 0.00</div>
+          <div class="deposit-kpi-value" id="dep-kpi-current">₹0.00</div>
         </div>
         <div class="deposit-kpi-tile">
           <div class="deposit-kpi-label">Projected Maturity</div>
-          <div class="deposit-kpi-value" id="dep-kpi-maturity">₹ 0.00</div>
+          <div class="deposit-kpi-value" id="dep-kpi-maturity">₹0.00</div>
         </div>
       </div>
 
       <div class="deposits-maturity-banner" id="deposits-maturity-banner" role="status"></div>
 
       <div class="sub-filter-tabs" id="deposit-filter-tabs">
-        <button type="button" class="sub-filter-tab active" data-filter="ALL" onclick="setDepositFilter('ALL')">All</button>
-        <button type="button" class="sub-filter-tab" data-filter="FD" onclick="setDepositFilter('FD')">Fixed Deposits (FD)</button>
-        <button type="button" class="sub-filter-tab" data-filter="RD" onclick="setDepositFilter('RD')">Recurring Deposits (RD)</button>
-        <button type="button" class="sub-filter-tab" data-filter="ACTIVE" onclick="setDepositFilter('ACTIVE')">Active</button>
-        <button type="button" class="sub-filter-tab" data-filter="CLOSED" onclick="setDepositFilter('CLOSED')">Matured / Closed</button>
+        <button type="button" class="sub-filter-tab active" data-filter="ALL" onclick="setDepositFilter('ALL')">All (0)</button>
+        <button type="button" class="sub-filter-tab" data-filter="FD" onclick="setDepositFilter('FD')">Fixed Deposits (FD) (0)</button>
+        <button type="button" class="sub-filter-tab" data-filter="RD" onclick="setDepositFilter('RD')">Recurring Deposits (RD) (0)</button>
+        <button type="button" class="sub-filter-tab" data-filter="ACTIVE" onclick="setDepositFilter('ACTIVE')">Active (0)</button>
+        <button type="button" class="sub-filter-tab" data-filter="CLOSED" onclick="setDepositFilter('CLOSED')">Matured / Closed (0)</button>
       </div>
 
       <div class="deposits-list" id="deposits-list-container">
@@ -13827,9 +13928,9 @@
       </div>
 
       <div class="sub-filter-tabs" id="inv-view-tabs">
-        <button type="button" class="sub-filter-tab active" data-view="HOLDINGS" onclick="setInvestmentView('HOLDINGS')">Holdings</button>
-        <button type="button" class="sub-filter-tab" data-view="IPOS" onclick="setInvestmentView('IPOS')" id="inv-tab-ipos">IPO Tracker</button>
-        <button type="button" class="sub-filter-tab" data-view="TRADES" onclick="setInvestmentView('TRADES')">Trade Log</button>
+        <button type="button" class="sub-filter-tab active" data-view="HOLDINGS" onclick="setInvestmentView('HOLDINGS')" id="inv-tab-holdings">Holdings (0)</button>
+        <button type="button" class="sub-filter-tab" data-view="IPOS" onclick="setInvestmentView('IPOS')" id="inv-tab-ipos">IPO Tracker (0)</button>
+        <button type="button" class="sub-filter-tab" data-view="TRADES" onclick="setInvestmentView('TRADES')" id="inv-tab-trades">Trade Log (0)</button>
       </div>
 
       <div class="deposits-list" id="investments-list-container">
@@ -13871,7 +13972,7 @@
         <div class="deposit-kpi-tile">
           <div class="deposit-kpi-label">Projected Annual Rent</div>
           <div class="deposit-kpi-value" id="prop-kpi-rental">₹ ••••••</div>
-          <div class="form-field-hint" style="margin-top: 2px;">Gross, owned properties</div>
+          <div class="form-field-hint" style="margin-top: 2px;">Gross · owned properties</div>
         </div>
       </div>
 
@@ -13995,7 +14096,7 @@
         <div class="deposit-kpi-tile">
           <div class="deposit-kpi-label">Debt-to-Asset Ratio</div>
           <div class="deposit-kpi-value" id="nw-kpi-debt-ratio">0.0%</div>
-          <div class="form-field-hint" id="nw-kpi-liquid-sub" style="margin-top: 2px;">Excl. tax provision • Liquid: 0.0%</div>
+          <div class="form-field-hint" id="nw-kpi-liquid-sub" style="margin-top: 2px;" title="Bank accounts &amp; cash as a share of Gross Assets (Goals &amp; Health Liquid Ratio includes FDs ÷ Net Worth)">Excl. tax provision • Cash-to-Assets: 0.0%</div>
         </div>
       </div>
 
@@ -14057,9 +14158,6 @@
       <div class="gh-header-row">
         <div class="gh-title-group">
           <div class="card-title"><span>Goals &amp; Financial Health</span></div>
-          <span class="gh-tbd-pill" id="gh-composite-tbd-pill" title="Composite 1–100 health score is intentionally TBD until empirical multi-asset weighting models are validated. All 5 underlying ratios are computed deterministically.">
-            Composite Score: TBD
-          </span>
         </div>
         <div class="gh-header-actions">
           <button type="button" class="btn-nw-primary" id="gh-add-goal-btn" onclick="openGoalModal()">+ Add Goal</button>
@@ -14068,7 +14166,7 @@
 
       <div class="gh-subhead">
         <span>Deterministic Financial Health Ratios</span>
-        <span id="gh-health-month-label" style="font-weight: 600; letter-spacing: 0.02em; text-transform: none;"></span>
+        <span id="gh-health-month-label" style="font-weight: 600; letter-spacing: 0.02em; text-transform: none; white-space: nowrap; flex-shrink: 0;"></span>
       </div>
       <div class="gh-health-grid" id="gh-health-grid"></div>
 
@@ -14100,7 +14198,7 @@
 
       <div class="sub-derived-note">
         <span>Goals never double-allocate an asset past 100% • Read-only health ratios never mutate ledger balances</span>
-        <span>Composite 1–100 score intentionally TBD per architecture blueprint</span>
+        <span>All 5 ratios computed deterministically from your live ledger &amp; balance sheet</span>
       </div>
     </section>
 
@@ -14249,7 +14347,50 @@
         </div>
         <div class="rep-controls-row">
           <div class="rep-controls-period">
-            <input type="month" id="rep-month-picker" class="rep-month-input" aria-label="Reports Period Month" title="Select reporting month (syncs dashboard &amp; CSV export)" onchange="onReportMonthChange(this.value)">
+            <div class="month-picker-pill rep-month-capsule" id="rep-month-capsule" title="Select reporting month (syncs dashboard &amp; CSV export)">
+              <div class="month-display-wrap">
+                <button type="button" class="month-display-btn" id="rep-month-display-btn" data-rep-mp-action="toggle" aria-label="Choose Reports Period Month" aria-haspopup="dialog" aria-expanded="false" aria-controls="rep-month-picker-popover">
+                  <span class="month-cal-badge" aria-hidden="true">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                      <rect x="3" y="4" width="18" height="18" rx="3"></rect>
+                      <line x1="16" y1="2" x2="16" y2="6"></line>
+                      <line x1="8" y1="2" x2="8" y2="6"></line>
+                      <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                  </span>
+                  <span id="rep-month-display-label">January 2027</span>
+                  <svg class="month-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                  </svg>
+                </button>
+                <input type="month" id="rep-month-picker" class="month-native-sync-input" tabindex="-1" aria-hidden="true" onchange="onReportMonthChange(this.value)">
+              </div>
+              <span class="month-capsule-divider" aria-hidden="true"></span>
+              <div class="month-steppers">
+                <button type="button" id="rep-month-prev-btn" class="month-nav-btn" data-rep-mp-action="prev-month" aria-label="Previous Report Month" title="Previous Month">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                </button>
+                <button type="button" id="rep-month-next-btn" class="month-nav-btn" data-rep-mp-action="next-month" aria-label="Next Report Month" title="Next Month">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                </button>
+              </div>
+              <div class="month-picker-popover" id="rep-month-picker-popover" role="dialog" aria-label="Select reporting month" aria-hidden="true">
+                <div class="mp-header">
+                  <button type="button" class="mp-year-btn" id="rep-mp-prev-year-btn" data-rep-mp-action="prev-year" aria-label="Previous Year" title="Previous Year">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+                  </button>
+                  <span class="mp-year-label" id="rep-mp-year-label">2027</span>
+                  <button type="button" class="mp-year-btn" id="rep-mp-next-year-btn" data-rep-mp-action="next-year" aria-label="Next Year" title="Next Year">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                  </button>
+                </div>
+                <div class="mp-grid" id="rep-mp-month-grid"></div>
+                <div class="mp-footer">
+                  <span class="mp-legend" id="rep-mp-activity-legend"><span class="mp-tx-dot" aria-hidden="true"></span>Has activity</span>
+                  <button type="button" class="mp-jump-btn" id="rep-mp-jump-current-btn" data-rep-mp-action="jump-current">Current month</button>
+                </div>
+              </div>
+            </div>
             <span class="rep-period-caption" id="rep-period-caption">FY —</span>
           </div>
           <div class="rep-controls-actions">
@@ -14556,207 +14697,335 @@
     </section>
 
     <!-- 11. Unified FinPilot AI (Personal CA Bot) View -->
-    <section class="fp-view" id="fp-view-assistant" aria-label="FinPilot AI">
-      <div class="fp-view-header">
-        <div>
-          <div class="fp-view-title-row">
-            <h2 class="fp-view-title">FinPilot AI</h2>
-            <span class="fp-pill is-ai">Personal CA Bot</span>
-            <span class="fp-pill" id="fp-ai-provider-pill">Checking AI…</span>
-          </div>
-          <p class="fp-view-subtitle">Answers grounded in your exact FinPilot numbers. Personal identifiers are scrubbed before reaching any AI model.</p>
+    <section class="fp-view fp-ai-workspace" id="fp-view-assistant" aria-label="FinPilot AI">
+      <div class="fp-ai-topbar">
+        <div class="fp-ai-topbar-left">
+          <span class="fp-ai-topbar-brand">FinPilot AI</span>
         </div>
-        <div class="fp-view-actions">
-          <button type="button" class="fp-btn fp-btn-secondary" data-fp-action="new-chat">New Chat</button>
+        <div class="fp-ai-topbar-actions">
+          <button type="button" class="fp-ai-new-chat-btn" data-fp-action="new-chat">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>New Chat</span>
+          </button>
         </div>
       </div>
 
       <div class="fp-chat-shell is-empty" id="fp-chat-shell">
         <div class="fp-chat-feed" id="fp-chat-feed"></div>
+
         <div class="fp-chat-hero" id="fp-chat-hero">
-          <h3>Ask your Personal CA Bot</h3>
-          <p>Ask about net worth, Old vs. New tax regime, plot sales &amp; Sec 54EC bonds, loan prepayment vs. FDs, or spending leaks. Never enter UPI PINs, OTPs, CVVs, or passwords.</p>
+          <div class="fp-ai-hero-emblem" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 2.75L14.45 9.55L21.25 12L14.45 14.45L12 21.25L9.55 14.45L2.75 12L9.55 9.55L12 2.75Z"></path>
+            </svg>
+          </div>
+          <h2 class="fp-ai-greeting" id="fp-ai-greeting">Good morning</h2>
+          <p class="fp-ai-hero-sub">Private wealth, tax regimes, loans &amp; cash flow — grounded in your live ledger.</p>
         </div>
-        <form class="fp-chat-composer" id="fp-chat-form">
-          <input type="text" id="fp-chat-input" placeholder="Ask FinPilot AI about your money, taxes, loans, or goals…" autocomplete="off" />
-          <span class="fp-pill" id="fp-ai-composer-chip">Zero-PII</span>
-          <button type="submit" class="fp-btn fp-btn-accent">Send</button>
-        </form>
-        <div class="fp-prompt-chips" id="fp-chat-suggestions">
-          <button type="button" class="fp-chip" data-fp-prompt="Where is all my money?">Where is all my money?</button>
-          <button type="button" class="fp-chip" data-fp-prompt="Which tax regime is better for me, old or new?">Old vs. New tax regime?</button>
-          <button type="button" class="fp-chip" data-fp-prompt="Where can I save money this year?">Where can I save money?</button>
-          <button type="button" class="fp-chip" data-fp-prompt="Should I prepay my high-interest loan or keep my FD?">Prepay loan vs. keep FD?</button>
-          <button type="button" class="fp-chip" data-fp-prompt="How much capital gains tax if I sell my plot for 21L and save via 54EC?">Plot sale &amp; Sec 54EC?</button>
-          <button type="button" class="fp-chip" data-fp-prompt="What are my biggest spending leaks and subscriptions?">Biggest spending leaks?</button>
+
+        <div class="fp-composer-dock">
+          <form class="fp-chat-composer" id="fp-chat-form">
+            <textarea id="fp-chat-input" rows="1" placeholder="Ask about your wealth, tax regime, loans, or cash flow…" autocomplete="off" aria-label="Message FinPilot AI"></textarea>
+            <div class="fp-composer-toolbar">
+              <div class="fp-composer-tools-left">
+                <button type="button" class="fp-composer-icon-btn" id="fp-ai-attach-btn" data-fp-action="ai-attach-scan" title="Scan a document or import image" aria-label="Scan a document or import image">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="12" y1="5" x2="12" y2="19"></line>
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                  </svg>
+                </button>
+
+                <span class="fp-composer-shield" id="fp-ai-composer-chip" title="PAN, Aadhaar, account numbers, and names are scrubbed before leaving FinPilot.">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                  </svg>
+                  <span>Zero-PII</span>
+                </span>
+
+                <div class="fp-ai-mode-wrap" id="fp-ai-mode-wrap">
+                  <button type="button" class="fp-ai-mode-trigger" id="fp-ai-mode-trigger" data-fp-action="toggle-ai-mode-popover" aria-haspopup="dialog" aria-expanded="false" aria-controls="fp-ai-mode-popover">
+                    <span class="fp-ai-mode-dot" id="fp-ai-mode-dot" aria-hidden="true"></span>
+                    <span id="fp-ai-provider-pill">Local · Deterministic</span>
+                    <svg class="fp-ai-mode-caret" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                  </button>
+                  <div class="fp-ai-mode-popover" id="fp-ai-mode-popover" role="dialog" aria-label="AI Engine Status" aria-hidden="true">
+                    <div class="fp-ai-mode-pop-head">Engine &amp; Ledger Status</div>
+                    <div class="fp-ai-mode-pop-row">
+                      <span>Reasoning Engine</span>
+                      <strong id="fp-ai-popover-engine">Local · Deterministic</strong>
+                    </div>
+                    <div class="fp-ai-mode-pop-row">
+                      <span>Ledger Bridge</span>
+                      <strong id="fp-ai-popover-ledger">Checking…</strong>
+                    </div>
+                    <p class="fp-ai-mode-pop-hint">Runs locally with deterministic statutory math. Configure Ollama, LM Studio, or an API key server-side for open-ended chat.</p>
+                    <a href="/ca" target="_blank" rel="noopener" class="fp-ai-console-link" id="fp-ai-advanced-console-link">Open Advanced CA Console ↗</a>
+                  </div>
+                </div>
+              </div>
+
+              <div class="fp-composer-tools-right">
+                <button type="submit" class="fp-composer-send-btn" id="fp-chat-send-btn" aria-label="Send message" title="Send message" disabled>
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="12" y1="19" x2="12" y2="5"></line>
+                    <polyline points="5 12 12 5 19 12"></polyline>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </form>
+
+          <div class="fp-prompt-chips" id="fp-chat-suggestions">
+            <button type="button" class="fp-chip" data-fp-prompt="Where is all my money?">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"></path>
+                <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"></path>
+                <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"></path>
+              </svg>
+              <span>Where is my money?</span>
+            </button>
+            <button type="button" class="fp-chip" data-fp-prompt="Which tax regime is better for me, old or new?">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="12" y1="3" x2="12" y2="21"></line>
+                <path d="M5 7h14"></path>
+                <path d="M5 7l-2 7h4l-2-7Z"></path>
+                <path d="M19 7l-2 7h4l-2-7Z"></path>
+              </svg>
+              <span>Old vs. New regime</span>
+            </button>
+            <button type="button" class="fp-chip" data-fp-prompt="What are my biggest spending leaks and subscriptions?">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+              </svg>
+              <span>Biggest leaks</span>
+            </button>
+            <button type="button" class="fp-chip" data-fp-prompt="Should I prepay my high-interest loan or keep my FD?">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="19" y1="5" x2="5" y2="19"></line>
+                <circle cx="6.5" cy="6.5" r="2.5"></circle>
+                <circle cx="17.5" cy="17.5" r="2.5"></circle>
+              </svg>
+              <span>Prepay vs. FD</span>
+            </button>
+          </div>
+
+          <p class="fp-disclaimer">Grounded in your local ledger · Educational estimates only</p>
         </div>
       </div>
-
-      <p class="fp-disclaimer">FinPilot AI (Personal CA Bot) provides educational explanations and deterministic estimates for discussion with a licensed Chartered Accountant. <a href="/ca" target="_blank" rel="noopener" class="fp-link-btn" id="fp-ai-advanced-console-link">Local Ollama / MCP Console ↗</a></p>
     </section>
 
-    <!-- 12. Dedicated Full Settings Page -->
+    <!-- 12. Dedicated Full Settings Page (Architectural 2-Column Control Room) -->
     <section class="fp-view" id="fp-view-settings" aria-label="Settings">
       <div class="fp-view-header">
         <div>
           <h2 class="fp-view-title">Settings</h2>
-          <p class="fp-view-subtitle">Manage your FinPilot profile, appearance, balance privacy, tax defaults, and session.</p>
+          <p class="fp-view-subtitle">Workspace profile, visual theme, balance privacy, statutory tax defaults, and session controls.</p>
         </div>
       </div>
 
-      <div class="fp-settings-stack">
-        <!-- Profile & Workspace -->
-        <div class="fp-card" id="fp-settings-profile-card">
-          <h3 class="fp-card-title">Profile &amp; Workspace</h3>
-          <input type="file" id="fp-avatar-file-input" class="sr-only-file-input" accept="image/png,image/jpeg,image/webp" tabindex="-1" aria-hidden="true" />
-          <div class="fp-settings-portrait-row">
-            <div class="fp-settings-portrait-frame" id="settings-avatar-shell" data-fp-action="open-avatar-lightbox">
-              <div class="fp-settings-portrait-inner">
-                <img class="avatar-photo-img" id="settings-avatar-img" alt="Profile photo" hidden />
-                <span class="avatar-initials-text" id="settings-user-initials">V</span>
-              </div>
-            </div>
-            <div class="fp-settings-portrait-body">
-              <div class="fp-settings-portrait-name" id="settings-user-name">Vignesh</div>
-              <div class="fp-settings-portrait-sub">Personal CFO Workspace</div>
-              <div class="fp-settings-portrait-actions">
-                <button type="button" class="pp-action-btn" id="settings-avatar-upload-btn" data-fp-action="trigger-avatar-upload">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
-                    <polyline points="17 8 12 3 7 8"></polyline>
-                    <line x1="12" y1="3" x2="12" y2="15"></line>
-                  </svg>
-                  <span id="settings-avatar-upload-label">Add photo</span>
-                </button>
-                <button type="button" class="pp-remove-btn" id="settings-avatar-remove-btn" data-fp-action="remove-avatar" hidden>Remove</button>
-              </div>
-              <div class="fp-settings-portrait-caption">PNG, JPG, WebP &middot; max 2 MB &middot; cropped locally</div>
-              <div class="pp-avatar-error" id="settings-avatar-error" role="alert" aria-live="polite" hidden></div>
-            </div>
-          </div>
-          <div class="fp-settings-row">
-            <div class="fp-settings-meta">
-              <div class="fp-settings-label">Display Name</div>
-              <div class="fp-settings-desc">Shown in your dashboard greeting and top-right avatar badge. Saved locally in your browser.</div>
-            </div>
-            <div class="fp-settings-control fp-btn-row">
-              <input type="text" id="fp-settings-display-name" class="fp-settings-input" maxlength="40" placeholder="Enter your name" />
-              <button type="button" class="fp-btn fp-btn-accent" data-fp-action="save-display-name">Save Name</button>
-            </div>
-          </div>
-          <div class="fp-settings-row">
-            <div class="fp-settings-meta">
-              <div class="fp-settings-label">Accounts &amp; Categories</div>
-              <div class="fp-settings-desc">Configure linked bank accounts, wallets, credit cards, and spending categories.</div>
-            </div>
-            <div class="fp-settings-control fp-btn-row">
-              <button type="button" class="fp-btn fp-btn-secondary" data-fp-action="open-accounts">Manage Accounts</button>
-              <button type="button" class="fp-btn fp-btn-secondary" data-fp-action="open-categories">Manage Categories</button>
-            </div>
-          </div>
-        </div>
+      <div class="fp-settings-layout">
+        <nav class="fp-settings-rail" id="fp-settings-rail" aria-label="Settings sections">
+          <button type="button" class="fp-settings-rail-btn is-active" data-fp-settings-nav="profile" data-target-card="fp-settings-profile-card">Profile &amp; Workspace</button>
+          <button type="button" class="fp-settings-rail-btn" data-fp-settings-nav="appearance" data-target-card="fp-settings-appearance-card">Appearance &amp; Privacy</button>
+          <button type="button" class="fp-settings-rail-btn" data-fp-settings-nav="tax" data-target-card="fp-settings-tax-card">Tax &amp; FY Defaults</button>
+          <button type="button" class="fp-settings-rail-btn" data-fp-settings-nav="connections" data-target-card="fp-settings-connections-card">AI &amp; Connections</button>
+          <button type="button" class="fp-settings-rail-btn" data-fp-settings-nav="security" data-target-card="fp-settings-security-card">Session &amp; Security</button>
+        </nav>
 
-        <!-- Appearance & Privacy -->
-        <div class="fp-card">
-          <h3 class="fp-card-title">Appearance &amp; Privacy</h3>
-          <div class="fp-theme-grid">
-            <button type="button" class="fp-theme-option" id="fp-theme-opt-dark" data-fp-theme="dark">
-              <span class="fp-theme-option-title">🌙 Dark Mode</span>
-              <span class="fp-theme-option-desc">Warm obsidian dark canvas with high-contrast accents.</span>
-            </button>
-            <button type="button" class="fp-theme-option" id="fp-theme-opt-light" data-fp-theme="light">
-              <span class="fp-theme-option-title">☀️ Light Mode</span>
-              <span class="fp-theme-option-desc">Editorial light canvas with crisp zinc borders.</span>
-            </button>
-          </div>
-          <div class="fp-settings-row" style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border-subtle);">
-            <div class="fp-settings-meta">
-              <div class="fp-settings-label">Balance Privacy</div>
-              <div class="fp-settings-desc" id="fp-settings-privacy-status">Balances are currently hidden across FinPilot.</div>
-            </div>
-            <div class="fp-settings-control">
-              <button type="button" class="fp-btn fp-btn-secondary" data-fp-action="toggle-privacy">Toggle Balance Masking</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Tax & Planning Defaults -->
-        <div class="fp-card" id="fp-settings-tax-card">
-          <h3 class="fp-card-title">Tax &amp; Planning Defaults</h3>
-          <div class="fp-settings-row">
-            <div class="fp-settings-meta">
-              <div class="fp-settings-label">Default Financial Year</div>
-              <div class="fp-settings-desc">Applied across Dashboard Tax Overview, Tax Planner, and Capital Gains simulations.</div>
-            </div>
-            <div class="fp-settings-control">
-              <select id="fp-settings-default-fy" class="fp-select">
-                <option value="FY 2026-27">FY 2026-27 (Tax Year 2026-27)</option>
-                <option value="FY 2025-26">FY 2025-26 (AY 2026-27)</option>
-                <option value="FY 2024-25">FY 2024-25 (AY 2025-26)</option>
-              </select>
-            </div>
-          </div>
-          <div class="fp-settings-row">
-            <div class="fp-settings-meta">
-              <div class="fp-settings-label">Salaried Standard Deduction</div>
-              <div class="fp-settings-desc">Include statutory standard deduction by default when comparing Old vs. New regimes.</div>
-            </div>
-            <div class="fp-settings-control">
-              <label class="fp-settings-toggle">
-                <input type="checkbox" id="fp-settings-salaried" checked />
-                <span>Salaried taxpayer</span>
-              </label>
-            </div>
-          </div>
-        </div>
-
-        <!-- AI & Service Status (Read-Only) -->
-        <div class="fp-card">
-          <h3 class="fp-card-title">AI &amp; Service Status</h3>
-          <div class="fp-list">
-            <div class="fp-list-item">
-              <div class="fp-list-item-head">
-                <span>AI Engine</span>
-                <span class="fp-pill" id="fp-settings-ai-status">Checking…</span>
+        <div class="fp-settings-stack">
+          <!-- 1. Profile & Workspace -->
+          <div class="fp-card fp-settings-card" id="fp-settings-profile-card">
+            <h3 class="fp-card-title">Profile &amp; Workspace</h3>
+            <input type="file" id="fp-avatar-file-input" class="sr-only-file-input" accept="image/png,image/jpeg,image/webp" tabindex="-1" aria-hidden="true" />
+            <div class="fp-settings-portrait-row">
+              <div class="fp-settings-portrait-frame" id="settings-avatar-shell" data-fp-action="open-avatar-lightbox">
+                <div class="fp-settings-portrait-inner">
+                  <img class="avatar-photo-img" id="settings-avatar-img" alt="Profile photo" hidden />
+                  <span class="avatar-initials-text" id="settings-user-initials">V</span>
+                </div>
               </div>
-              <div class="fp-list-item-body">Configured server-side via environment variables. API keys are never exposed in the browser.</div>
-            </div>
-            <div class="fp-list-item">
-              <div class="fp-list-item-head">
-                <span>Data Connection</span>
-                <span class="fp-pill" id="fp-settings-data-status">Checking…</span>
+              <div class="fp-settings-portrait-body">
+                <div class="fp-settings-portrait-name" id="settings-user-name">Vignesh</div>
+                <div class="fp-settings-portrait-sub">Personal CFO Workspace</div>
+                <div class="fp-settings-portrait-actions">
+                  <button type="button" class="pp-action-btn" id="settings-avatar-upload-btn" data-fp-action="trigger-avatar-upload">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                      <polyline points="17 8 12 3 7 8"></polyline>
+                      <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    <span id="settings-avatar-upload-label">Add photo</span>
+                  </button>
+                  <button type="button" class="pp-remove-btn" id="settings-avatar-remove-btn" data-fp-action="remove-avatar" hidden>Remove</button>
+                </div>
+                <div class="fp-settings-portrait-caption">PNG, JPG, WebP &middot; max 2 MB &middot; cropped locally</div>
+                <div class="pp-avatar-error" id="settings-avatar-error" role="alert" aria-live="polite" hidden></div>
               </div>
-              <div class="fp-list-item-body">Single-origin proxy connects your ledger, wealth, and statutory tax engine with constant-time internal auth.</div>
             </div>
-            <div class="fp-list-item">
-              <div class="fp-list-item-head">
-                <span>Privacy Protection</span>
-                <span class="fp-pill is-live">Zero-PII Active</span>
-              </div>
-              <div class="fp-list-item-body">PAN, Aadhaar, account numbers, and personal names are scrubbed before any prompt reaches an AI model.</div>
-            </div>
-            <div class="fp-settings-row" style="margin-top:8px;padding-top:14px;border-top:1px solid var(--border-subtle);">
+            <div class="fp-settings-row">
               <div class="fp-settings-meta">
-                <div class="fp-settings-label">Advanced AI &amp; Diagnostics Console</div>
-                <div class="fp-settings-desc">Configure local Ollama / LM Studio, MCP Server, or inspect the full Zero-PII Dossier.</div>
+                <div class="fp-settings-label">Display Name</div>
+                <div class="fp-settings-desc">Shown in your greeting and top-right avatar. Saved locally in your browser.</div>
+              </div>
+              <div class="fp-settings-control fp-btn-row">
+                <input type="text" id="fp-settings-display-name" class="fp-settings-input" maxlength="40" placeholder="Enter your name" aria-label="Display Name" />
+                <button type="button" class="fp-btn fp-btn-obsidian is-unchanged" id="fp-settings-save-name-btn" data-fp-action="save-display-name">Save</button>
+              </div>
+            </div>
+            <div class="fp-settings-row">
+              <div class="fp-settings-meta">
+                <div class="fp-settings-label">Accounts &amp; Categories</div>
+                <div class="fp-settings-desc">Manage linked bank accounts, wallets, credit cards, and custom categories.</div>
+              </div>
+              <div class="fp-settings-control fp-btn-row">
+                <button type="button" class="fp-btn fp-btn-hairline" data-fp-action="open-accounts">Manage Accounts</button>
+                <button type="button" class="fp-btn fp-btn-hairline" data-fp-action="open-categories">Manage Categories</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. Appearance & Privacy -->
+          <div class="fp-card fp-settings-card" id="fp-settings-appearance-card">
+            <h3 class="fp-card-title">Appearance &amp; Privacy</h3>
+            <div class="fp-theme-grid">
+              <button type="button" class="fp-theme-option" id="fp-theme-opt-light" data-fp-theme="light">
+                <div class="fp-theme-option-head">
+                  <span class="fp-theme-icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="12" cy="12" r="4.5"></circle>
+                      <line x1="12" y1="2" x2="12" y2="4.5"></line>
+                      <line x1="12" y1="19.5" x2="12" y2="22"></line>
+                      <line x1="4.93" y1="4.93" x2="6.7" y2="6.7"></line>
+                      <line x1="17.3" y1="17.3" x2="19.07" y2="19.07"></line>
+                      <line x1="2" y1="12" x2="4.5" y2="12"></line>
+                      <line x1="19.5" y1="12" x2="22" y2="12"></line>
+                      <line x1="4.93" y1="19.07" x2="6.7" y2="17.3"></line>
+                      <line x1="17.3" y1="6.7" x2="19.07" y2="4.93"></line>
+                    </svg>
+                  </span>
+                  <span class="fp-theme-option-title">Editorial Light</span>
+                  <span class="fp-theme-check" aria-hidden="true">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  </span>
+                </div>
+                <span class="fp-theme-option-desc">Warm alabaster canvas with crisp hairline zinc borders.</span>
+              </button>
+              <button type="button" class="fp-theme-option" id="fp-theme-opt-dark" data-fp-theme="dark">
+                <div class="fp-theme-option-head">
+                  <span class="fp-theme-icon" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                  </span>
+                  <span class="fp-theme-option-title">Warm Obsidian</span>
+                  <span class="fp-theme-check" aria-hidden="true">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                  </span>
+                </div>
+                <span class="fp-theme-option-desc">Deep obsidian dark surfaces with refined bronze highlights.</span>
+              </button>
+            </div>
+            <div class="fp-settings-row fp-settings-row-top-divider">
+              <div class="fp-settings-meta">
+                <div class="fp-settings-label">Hide balances across workspace</div>
+                <div class="fp-settings-desc" id="fp-settings-privacy-status">Balances are currently hidden across FinPilot.</div>
               </div>
               <div class="fp-settings-control">
-                <a href="/ca" target="_blank" rel="noopener" class="fp-btn fp-btn-secondary" id="fp-settings-ca-console-link">Open Advanced Console ↗</a>
+                <label class="fp-switch" aria-label="Hide balances across workspace">
+                  <input type="checkbox" id="fp-settings-privacy-switch" class="fp-switch-input" role="switch" />
+                  <span class="fp-switch-track"><span class="fp-switch-thumb"></span></span>
+                </label>
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- Session & Security -->
-        <div class="fp-card">
-          <h3 class="fp-card-title">Session &amp; Security</h3>
-          <div class="fp-settings-row">
-            <div class="fp-settings-meta">
-              <div class="fp-settings-label">Lock Workspace</div>
-              <div class="fp-settings-desc">Return to the sign-in screen and lock this browser session.</div>
+          <!-- 3. Tax & FY Defaults -->
+          <div class="fp-card fp-settings-card" id="fp-settings-tax-card">
+            <h3 class="fp-card-title">Tax &amp; FY Defaults</h3>
+            <div class="fp-settings-row">
+              <div class="fp-settings-meta">
+                <div class="fp-settings-label">Default Financial Year</div>
+                <div class="fp-settings-desc">Applied across Dashboard Tax Overview, Tax Planner, and Capital Gains simulations.</div>
+              </div>
+              <div class="fp-settings-control">
+                <select id="fp-settings-default-fy" class="fp-select" aria-label="Default Financial Year">
+                  <option value="FY 2026-27">FY 2026–27 (Tax Year 2026–27)</option>
+                  <option value="FY 2025-26">FY 2025–26 (AY 2026–27)</option>
+                  <option value="FY 2024-25">FY 2024–25 (AY 2025–26)</option>
+                </select>
+              </div>
             </div>
-            <div class="fp-settings-control">
-              <button type="button" class="fp-btn fp-btn-danger" data-fp-action="lock-workspace">Lock / Sign out</button>
+            <div class="fp-settings-row">
+              <div class="fp-settings-meta">
+                <div class="fp-settings-label">Salaried Standard Deduction</div>
+                <div class="fp-settings-desc">Include statutory standard deduction by default when comparing Old vs. New regimes.</div>
+              </div>
+              <div class="fp-settings-control">
+                <label class="fp-switch" aria-label="Salaried Standard Deduction">
+                  <input type="checkbox" id="fp-settings-salaried" class="fp-switch-input" role="switch" checked />
+                  <span class="fp-switch-track"><span class="fp-switch-thumb"></span></span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <!-- 4. AI & Connections -->
+          <div class="fp-card fp-settings-card" id="fp-settings-connections-card">
+            <h3 class="fp-card-title">AI &amp; Connections</h3>
+            <div class="fp-settings-row">
+              <div class="fp-settings-meta">
+                <div class="fp-settings-label">AI Engine</div>
+                <div class="fp-settings-desc">Configured server-side via environment variables; API keys stay out of the browser.</div>
+              </div>
+              <div class="fp-settings-control">
+                <span class="fp-status-inline" id="fp-settings-ai-status"><span class="fp-status-dot" aria-hidden="true"></span><span class="fp-status-text">Checking…</span></span>
+              </div>
+            </div>
+            <div class="fp-settings-row">
+              <div class="fp-settings-meta">
+                <div class="fp-settings-label">Ledger &amp; Tax Proxy</div>
+                <div class="fp-settings-desc">Single-origin bridge linking your ledger, wealth portfolio, and statutory tax engine.</div>
+              </div>
+              <div class="fp-settings-control">
+                <span class="fp-status-inline" id="fp-settings-data-status"><span class="fp-status-dot" aria-hidden="true"></span><span class="fp-status-text">Checking…</span></span>
+              </div>
+            </div>
+            <div class="fp-settings-row">
+              <div class="fp-settings-meta">
+                <div class="fp-settings-label">Privacy Guard</div>
+                <div class="fp-settings-desc">PAN, Aadhaar, account numbers, and personal names are scrubbed before leaving FinPilot.</div>
+              </div>
+              <div class="fp-settings-control">
+                <span class="fp-status-inline is-live"><span class="fp-status-dot" aria-hidden="true"></span><span class="fp-status-text">Zero-PII Active</span></span>
+              </div>
+            </div>
+            <div class="fp-settings-row">
+              <div class="fp-settings-meta">
+                <div class="fp-settings-label">Advanced AI &amp; Diagnostics</div>
+                <div class="fp-settings-desc">Configure local Ollama / LM Studio, MCP Server, or inspect the Zero-PII Dossier.</div>
+              </div>
+              <div class="fp-settings-control">
+                <a href="/ca" target="_blank" rel="noopener" class="fp-btn fp-btn-hairline" id="fp-settings-ca-console-link">Open Advanced CA Console ↗</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. Session & Security -->
+          <div class="fp-card fp-settings-card" id="fp-settings-security-card">
+            <h3 class="fp-card-title">Session &amp; Security</h3>
+            <div class="fp-settings-row">
+              <div class="fp-settings-meta">
+                <div class="fp-settings-label">Lock Workspace</div>
+                <div class="fp-settings-desc">Local browser session · Return to the sign-in vault and lock this workspace immediately.</div>
+              </div>
+              <div class="fp-settings-control">
+                <button type="button" class="fp-btn fp-btn-rust-hairline" data-fp-action="lock-workspace">Lock / Sign out</button>
+              </div>
             </div>
           </div>
         </div>
@@ -16780,6 +17049,25 @@
     return `${isNegative ? '−' : ''}₹${rupees.toLocaleString('en-IN')}.${remainder.toString().padStart(2, '0')}`;
   }
 
+  // Largest-remainder (Hamilton) rounding so non-negative shares sum cleanly to `totalUnits`
+  // (e.g., totalUnits = 100 -> integer % summing to 100%; totalUnits = 1000 -> tenths summing to 100.0%).
+  function allocateRoundedShares(rawValues, totalUnits = 100) {
+    const nums = rawValues.map(v => Math.max(0, Number(v) || 0));
+    const sum = nums.reduce((acc, v) => acc + v, 0);
+    if (sum <= 0) return nums.map(() => 0);
+    const exact = nums.map(v => (v * totalUnits) / sum);
+    const floors = exact.map(v => Math.floor(v));
+    let remainder = totalUnits - floors.reduce((acc, v) => acc + v, 0);
+    const order = exact
+      .map((v, idx) => ({ idx, frac: v - floors[idx], raw: nums[idx] }))
+      .sort((a, b) => (b.frac - a.frac) || (b.raw - a.raw) || (a.idx - b.idx));
+    for (let i = 0; i < order.length && remainder > 0; i++) {
+      floors[order[i].idx] += 1;
+      remainder -= 1;
+    }
+    return floors;
+  }
+
   // Format integer paise into editorial INR HTML with muted grey .00 decimals
   function formatPaiseEditorialHtml(paise, opts = {}) {
     if (!showCardBalances) return '₹ ••••••';
@@ -17452,8 +17740,146 @@
     });
   }
 
+  let isRepMonthPickerOpen = false;
+  let repMonthPickerViewYear = parseInt(currentMonth.slice(0, 4), 10);
+
+  function renderReportsMonthPickerGrid() {
+    const yearLabel = document.getElementById('rep-mp-year-label');
+    const nextYearBtn = document.getElementById('rep-mp-next-year-btn');
+    const gridEl = document.getElementById('rep-mp-month-grid');
+    const jumpBtn = document.getElementById('rep-mp-jump-current-btn');
+    const legendEl = document.getElementById('rep-mp-activity-legend');
+    if (!gridEl) return;
+
+    const maxMonth = getLocalCurrentMonth();
+    const maxYear = parseInt(maxMonth.slice(0, 4), 10);
+    if (!Number.isFinite(repMonthPickerViewYear) || repMonthPickerViewYear > maxYear) {
+      repMonthPickerViewYear = maxYear;
+    }
+
+    if (yearLabel) yearLabel.textContent = String(repMonthPickerViewYear);
+    if (nextYearBtn) nextYearBtn.disabled = repMonthPickerViewYear >= maxYear;
+    if (jumpBtn) jumpBtn.disabled = currentMonth === maxMonth;
+
+    const txMonths = getRecordedTransactionMonthsSet();
+    if (legendEl) {
+      legendEl.style.visibility = txMonths.size > 0 ? 'visible' : 'hidden';
+    }
+
+    gridEl.innerHTML = MP_SHORT_MONTHS.map((label, idx) => {
+      const mNum = String(idx + 1).padStart(2, '0');
+      const ym = `${repMonthPickerViewYear}-${mNum}`;
+      const isFuture = ym > maxMonth;
+      const isSelected = ym === currentMonth;
+      const isCurrentCal = ym === maxMonth;
+      const hasTx = !isFuture && txMonths.has(ym);
+      const classes = ['mp-month-cell'];
+      if (isSelected) classes.push('is-selected');
+      if (isCurrentCal) classes.push('is-current-cal');
+      const dotHtml = hasTx
+        ? '<span class="mp-tx-dot" aria-hidden="true"></span>'
+        : '<span class="mp-tx-dot-spacer" aria-hidden="true"></span>';
+      const ariaLabel = `${label} ${repMonthPickerViewYear}${hasTx ? ' (has transactions)' : ''}`;
+      return `<button type="button" class="${classes.join(' ')}" data-rep-mp-month="${ym}" aria-label="${escapeHtml(ariaLabel)}" aria-pressed="${isSelected ? 'true' : 'false'}"${isFuture ? ' disabled' : ''}><span>${label}</span>${dotHtml}</button>`;
+    }).join('');
+  }
+
+  function openReportsMonthPickerPopover() {
+    const popover = document.getElementById('rep-month-picker-popover');
+    const trigger = document.getElementById('rep-month-display-btn');
+    if (!popover || !trigger) return;
+    repMonthPickerViewYear = parseInt((currentMonth || getLocalCurrentMonth()).slice(0, 4), 10);
+    renderReportsMonthPickerGrid();
+    isRepMonthPickerOpen = true;
+    popover.classList.add('is-open');
+    popover.setAttribute('aria-hidden', 'false');
+    trigger.setAttribute('aria-expanded', 'true');
+  }
+
+  function closeReportsMonthPickerPopover(returnFocus = false) {
+    const popover = document.getElementById('rep-month-picker-popover');
+    const trigger = document.getElementById('rep-month-display-btn');
+    if (!popover || !trigger) return;
+    if (!isRepMonthPickerOpen && !popover.classList.contains('is-open')) return;
+    isRepMonthPickerOpen = false;
+    popover.classList.remove('is-open');
+    popover.setAttribute('aria-hidden', 'true');
+    trigger.setAttribute('aria-expanded', 'false');
+    if (returnFocus) trigger.focus();
+  }
+
+  function initReportsMonthPicker() {
+    const capsule = document.getElementById('rep-month-capsule');
+    if (!capsule || capsule.dataset.mpBound === 'true') return;
+    capsule.dataset.mpBound = 'true';
+
+    capsule.addEventListener('click', (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      if (!target) return;
+
+      const monthBtn = target.closest('[data-rep-mp-month]');
+      if (monthBtn && !monthBtn.disabled) {
+        const ym = monthBtn.getAttribute('data-rep-mp-month');
+        if (ym && /^\d{4}-\d{2}$/.test(ym)) {
+          closeReportsMonthPickerPopover(false);
+          onReportMonthChange(ym);
+        }
+        return;
+      }
+
+      const actionBtn = target.closest('[data-rep-mp-action]');
+      if (!actionBtn || actionBtn.disabled) return;
+      const action = actionBtn.getAttribute('data-rep-mp-action');
+      if (action === 'toggle') {
+        if (isRepMonthPickerOpen) closeReportsMonthPickerPopover(false);
+        else openReportsMonthPickerPopover();
+      } else if (action === 'prev-month') {
+        closeReportsMonthPickerPopover(false);
+        shiftMonth(-1);
+      } else if (action === 'next-month') {
+        closeReportsMonthPickerPopover(false);
+        shiftMonth(1);
+      } else if (action === 'prev-year') {
+        repMonthPickerViewYear -= 1;
+        renderReportsMonthPickerGrid();
+      } else if (action === 'next-year') {
+        const maxYear = parseInt(getLocalCurrentMonth().slice(0, 4), 10);
+        if (repMonthPickerViewYear < maxYear) {
+          repMonthPickerViewYear += 1;
+          renderReportsMonthPickerGrid();
+        }
+      } else if (action === 'jump-current') {
+        closeReportsMonthPickerPopover(false);
+        onReportMonthChange(getLocalCurrentMonth());
+      }
+    });
+
+    document.addEventListener('click', (event) => {
+      if (!isRepMonthPickerOpen) return;
+      const target = event.target instanceof Node ? event.target : null;
+      if (target && !capsule.contains(target)) {
+        closeReportsMonthPickerPopover(false);
+      }
+    });
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && isRepMonthPickerOpen) {
+        event.preventDefault();
+        closeReportsMonthPickerPopover(true);
+      }
+    });
+  }
+
+  function formatReportHumanDate(isoDate) {
+    if (!isoDate || !/^\d{4}-\d{2}-\d{2}$/.test(isoDate)) return String(isoDate || '');
+    const [y, m, d] = isoDate.split('-').map(n => parseInt(n, 10));
+    const dt = new Date(y, m - 1, d);
+    return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+  }
+
   function updateMonthPickerBounds() {
     initDashboardMonthPicker();
+    initReportsMonthPicker();
     const maxMonth = getLocalCurrentMonth();
     const inputEl = getDashboardMonthInput();
     const capsuleEl = document.getElementById('dashboard-month-capsule');
@@ -17491,6 +17917,21 @@
       repMonthEl.max = maxMonth;
       repMonthEl.value = currentMonth;
       repMonthEl.setAttribute('value', currentMonth);
+    }
+    const repCapsuleEl = document.getElementById('rep-month-capsule');
+    if (repCapsuleEl) {
+      repCapsuleEl.setAttribute('data-month', currentMonth);
+    }
+    const repDisplayEl = document.getElementById('rep-month-display-label');
+    if (repDisplayEl) {
+      repDisplayEl.textContent = formatFullMonthDisplay(currentMonth);
+    }
+    const repNextBtn = document.getElementById('rep-month-next-btn');
+    if (repNextBtn) {
+      repNextBtn.disabled = currentMonth >= maxMonth;
+    }
+    if (isRepMonthPickerOpen) {
+      renderReportsMonthPickerGrid();
     }
   }
 
@@ -22317,7 +22758,10 @@
     if (countBadge) countBadge.textContent = `${s.activeCount || 0} Active`;
 
     const maskAmt = (paise) => (showCardBalances ? formatPaise(paise) : '₹ ••••••');
-    const maskGain = (paise) => (showCardBalances ? `+ ${formatPaise(paise)}` : '₹ ••••••');
+    const maskGain = (paise) => {
+      if (!showCardBalances) return '₹ ••••••';
+      return paise >= 0 ? `+${formatPaise(paise)}` : formatPaise(paise);
+    };
 
     document.getElementById('dep-kpi-invested').textContent = maskAmt(s.totalInvestedPaise || 0);
     const depAccruedEl = document.getElementById('dep-kpi-accrued');
@@ -22349,6 +22793,18 @@
     }
 
     const allList = Array.isArray(deposits) ? deposits : [];
+    const depTabLabels = {
+      ALL: `All (${allList.length})`,
+      FD: `Fixed Deposits (FD) (${allList.filter(d => d.type === 'FD').length})`,
+      RD: `Recurring Deposits (RD) (${allList.filter(d => d.type === 'RD').length})`,
+      ACTIVE: `Active (${allList.filter(d => d.status === 'ACTIVE').length})`,
+      CLOSED: `Matured / Closed (${allList.filter(d => d.status !== 'ACTIVE').length})`
+    };
+    document.querySelectorAll('#deposit-filter-tabs .sub-filter-tab').forEach(btn => {
+      const lbl = depTabLabels[btn.dataset.filter];
+      if (lbl) btn.textContent = lbl;
+      btn.classList.toggle('active', btn.dataset.filter === depositFilter);
+    });
     const filtered = allList.filter(d => {
       if (depositFilter === 'ALL') return true;
       if (depositFilter === 'FD' || depositFilter === 'RD') return d.type === depositFilter;
@@ -22920,6 +23376,27 @@
     return num > 0 ? `+${val}%` : `${val}%`;
   }
 
+  function formatInvestmentBadgeLabel(inst) {
+    const rawSym = String(inst?.symbol || '').trim();
+    const rawName = String(inst?.name || '').trim();
+    const combined = `${rawSym} ${rawName}`;
+    if (/\bppf\b/i.test(combined)) return 'PPF';
+    if (/\bepf\b/i.test(combined)) return 'EPF';
+    if (/\bnps\b/i.test(combined)) return 'NPS';
+    const cls = inst?.assetClass || '';
+    if (cls === 'MUTUAL_FUND') return 'MF';
+    if (cls === 'ETF') return 'ETF';
+    if (cls === 'SGB') return 'SGB';
+    if (cls === 'GOV_BOND' || cls === 'CORP_BOND') return 'BOND';
+    if (cls === 'GOLD_DIGITAL' || cls === 'GOLD_PHYSICAL') return 'GOLD';
+    const cleaned = rawSym.replace(/[^A-Za-z0-9]/g, '').toUpperCase();
+    if (!cleaned) return 'INV';
+    if (cleaned.length <= 4) return cleaned;
+    const strippedBank = cleaned.replace(/BANK$/, '');
+    if (strippedBank.length >= 2 && strippedBank.length <= 4) return strippedBank;
+    return cleaned.slice(0, 4);
+  }
+
   function renderInvestments() {
     const container = document.getElementById('investments-list-container');
     if (!container) return;
@@ -22950,9 +23427,17 @@
       }
     }
 
+    const holdingsTab = document.getElementById('inv-tab-holdings');
+    if (holdingsTab) {
+      holdingsTab.textContent = `Holdings (${holdings.length})`;
+    }
     const ipoTab = document.getElementById('inv-tab-ipos');
     if (ipoTab) {
-      ipoTab.textContent = ipos.length > 0 ? `IPO Tracker (${ipos.length})` : 'IPO Tracker';
+      ipoTab.textContent = `IPO Tracker (${ipos.length})`;
+    }
+    const tradesTab = document.getElementById('inv-tab-trades');
+    if (tradesTab) {
+      tradesTab.textContent = `Trade Log (${trades.length})`;
     }
 
     const maskAmt = (paise) => (showCardBalances ? formatPaise(paise) : '₹ ••••••');
@@ -23001,14 +23486,20 @@
     const totalPortVal = Number(summary.totalCurrentValuePaise || 0);
     if (allocStrip && allocBar && allocLegend) {
       if (allocation.length > 0 && totalPortVal > 0) {
-        allocBar.innerHTML = allocation.map(a => {
-          const pctNum = Number.isFinite(a.allocationPercentBps) ? (a.allocationPercentBps / 100) : 0;
+        const rawWeights = allocation.map(a => {
+          const val = Number(a.currentValuePaise);
+          if (Number.isFinite(val) && val > 0) return val;
+          return Number.isFinite(a.allocationPercentBps) ? Math.max(0, a.allocationPercentBps) : 0;
+        });
+        const roundedTenths = allocateRoundedShares(rawWeights, 1000);
+        allocBar.innerHTML = allocation.map((a, idx) => {
+          const pctNum = roundedTenths[idx] / 10;
           const pct = Math.max(2, pctNum);
           const color = INV_ALLOC_COLORS[a.assetClass] || '#10b981';
           return `<div style="width: ${pct}%; background: ${color};" title="${escapeHtml(a.label)}: ${pctNum.toFixed(1)}%"></div>`;
         }).join('');
-        allocLegend.innerHTML = allocation.map(a => {
-          const pctNum = Number.isFinite(a.allocationPercentBps) ? (a.allocationPercentBps / 100) : 0;
+        allocLegend.innerHTML = allocation.map((a, idx) => {
+          const pctNum = roundedTenths[idx] / 10;
           const color = INV_ALLOC_COLORS[a.assetClass] || '#10b981';
           return `<span class="inv-alloc-item"><span class="inv-alloc-dot" style="background: ${color};"></span>${escapeHtml(a.label)} <strong>${pctNum.toFixed(1)}%</strong></span>`;
         }).join('');
@@ -23028,7 +23519,7 @@
       }
       container.innerHTML = holdings.map(h => {
         const inst = h.instrument;
-        const symShort = escapeHtml((inst.symbol || 'INV').slice(0, 4));
+        const symShort = escapeHtml(formatInvestmentBadgeLabel(inst));
         const classLabel = INV_CLASS_SHORT[inst.assetClass] || inst.assetClass;
         const priceLabel = inst.assetClass === 'MUTUAL_FUND' ? 'NAV' : 'CMP';
         const isUnpricedOpen = h.totalQuantity > 0 && !h.hasMarketPrice;
@@ -23073,13 +23564,13 @@
                 </div>
               </div>
               <div class="row-actions" style="flex-shrink: 0;">
-                <button type="button" class="btn-action-icon" title="Update CMP / NAV" aria-label="Update CMP / NAV" data-action="open-inv-price" data-id="${escapeHtml(inst.id)}">
+                <button type="button" class="btn-action-icon" title="Update market price (${priceLabel})" aria-label="Update ${escapeHtml(inst.name)} market price (${priceLabel})" data-action="open-inv-price" data-id="${escapeHtml(inst.id)}">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline><polyline points="17 6 23 6 23 12"></polyline></svg>
                 </button>
-                <button type="button" class="btn-action-icon" title="Buy More" aria-label="Buy More" data-action="open-inv-trade" data-id="${escapeHtml(inst.id)}" data-side="BUY">
+                <button type="button" class="btn-action-icon" title="Buy more units" aria-label="Buy more units of ${escapeHtml(inst.name)}" data-action="open-inv-trade" data-id="${escapeHtml(inst.id)}" data-side="BUY">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
                 </button>
-                ${h.totalQuantity > 0 ? `<button type="button" class="btn-action-icon" title="Record Sell" aria-label="Record Sell" data-action="open-inv-trade" data-id="${escapeHtml(inst.id)}" data-side="SELL"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"></line></svg></button>` : ''}
+                ${h.totalQuantity > 0 ? `<button type="button" class="btn-action-icon" title="Record sell trade" aria-label="Record sell trade for ${escapeHtml(inst.name)}" data-action="open-inv-trade" data-id="${escapeHtml(inst.id)}" data-side="SELL"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="5" y1="12" x2="19" y2="12"></line></svg></button>` : ''}
               </div>
             </div>
             <div class="deposit-metrics-grid">
@@ -23487,6 +23978,23 @@
     renderProperties();
   }
 
+  function getPropertyTypeIconSvg(type) {
+    if (type === 'LAND_PLOT' || type === 'AGRICULTURAL_LAND') {
+      // Land parcel / plot survey grid icon
+      return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 7 9 4 15 7 21 4 21 17 15 20 9 17 3 20 3 7"></polygon><line x1="9" y1="4" x2="9" y2="17"></line><line x1="15" y1="7" x2="15" y2="20"></line></svg>`;
+    }
+    if (type === 'RESIDENTIAL_VILLA') {
+      // Pitched-roof house / villa icon
+      return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"></path><path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5"></path><path d="M9.5 21v-6h5v6"></path></svg>`;
+    }
+    if (type === 'COMMERCIAL_OFFICE' || type === 'COMMERCIAL_RETAIL' || type === 'REIT') {
+      // Commercial tower / REIT icon
+      return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="10" height="18" rx="1"></rect><path d="M14 9h5a1 1 0 0 1 1 1v11h-6"></path><path d="M8 7h2M8 11h2M8 15h2M17 13h1M17 17h1"></path></svg>`;
+    }
+    // Apartment / residential building icon
+    return `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1.5"></rect><path d="M9 21v-4h6v4"></path><path d="M8 7h2M14 7h2M8 11h2M14 11h2"></path></svg>`;
+  }
+
   function renderProperties() {
     const container = document.getElementById('properties-list-container');
     if (!container) return;
@@ -23615,7 +24123,7 @@
       const statusCls = isSold
         ? 'sub-status-cancelled'
         : (p.status === 'OWNED_RENTED_OUT' ? 'sub-status-active' : 'sub-status-paused');
-      const badgeText = (p.type === 'LAND_PLOT' || p.type === 'AGRICULTURAL_LAND') ? 'PLOT' : (p.type === 'REIT' ? 'REIT' : 'PROP');
+      const propIconSvg = getPropertyTypeIconSvg(p.type);
       const unappPillHtml = (!isSold && !p.hasMarketValuation)
         ? '<span class="inv-stale-pill">Unappraised (At Book Value)</span>'
         : ((!isSold && p.isValuationStale) ? '<span class="inv-stale-pill">Valuation &gt; 1yr old</span>' : '');
@@ -23695,7 +24203,7 @@
         <div class="deposit-card-row ${isSold ? 'is-closed' : ''}">
           <div class="deposit-card-top">
             <div class="deposit-card-identity">
-              <span class="inv-symbol-badge">${badgeText}</span>
+              <span class="inv-symbol-badge prop-type-icon-badge" aria-hidden="true" title="${escapeHtml(typeShort)}">${propIconSvg}</span>
               <div class="deposit-card-meta">
                 <div class="deposit-card-title-row">
                   <span>${escapeHtml(p.name)}</span>
@@ -24906,9 +25414,9 @@
     }
 
     tip.innerHTML = `
-      <div style="font-weight: 700; color: #ffffff; margin-bottom: 5px; display: flex; justify-content: space-between; gap: 10px;">
-        <span>${escapeHtml(s.snapshotDate)}</span>
-        ${s.note ? `<span style="color: #a1a1aa; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 130px;">${escapeHtml(s.note)}</span>` : ''}
+      <div class="nw-tooltip-header">
+        <div class="nw-tooltip-date">${escapeHtml(s.snapshotDate)}</div>
+        ${s.note ? `<div class="nw-tooltip-note">${escapeHtml(s.note)}</div>` : ''}
       </div>
       <div class="nw-tooltip-row"><span class="nw-tooltip-lbl">Net Worth</span><span class="nw-tooltip-val">${maskVal(s.netWorthPaise)}</span></div>
       ${deltaHtml}
@@ -24918,15 +25426,17 @@
     `;
 
     const wrapRect = wrap.getBoundingClientRect();
+    const tipW = tip.offsetWidth || 268;
+    const tipH = tip.offsetHeight || 156;
     const xPct = pt.x / pt.svgW;
     const yPct = pt.y / pt.svgH;
     // Place tooltip opposite the hovered node horizontally so it never blocks the active dot or crosshair
     const pxX = xPct * wrapRect.width;
-    const preferLeft = pxX > wrapRect.width * 0.58;
+    const preferLeft = pxX > wrapRect.width * 0.56;
     const leftPx = preferLeft
-      ? Math.max(12, pxX - 236)
-      : Math.min(Math.max(12, pxX + 16), Math.max(12, wrapRect.width - 232));
-    const topPx = Math.min(Math.max(8, yPct * wrapRect.height - 28), Math.max(8, wrapRect.height - 148));
+      ? Math.max(12, pxX - tipW - 14)
+      : Math.min(Math.max(12, pxX + 16), Math.max(12, wrapRect.width - tipW - 12));
+    const topPx = Math.min(Math.max(8, yPct * wrapRect.height - 28), Math.max(8, wrapRect.height - tipH - 8));
     tip.style.left = `${leftPx}px`;
     tip.style.top = `${topPx}px`;
     tip.style.transform = 'none';
@@ -24968,16 +25478,50 @@
 
     const velPill = document.getElementById('nw-velocity-pill');
     if (velPill) {
-      if (traj.wealthVelocityPaisePerMonth === null || traj.wealthVelocityPaisePerMonth === undefined) {
+      if (snaps.length < 2) {
         velPill.className = 'nw-metric-pill';
-        velPill.textContent = 'Velocity: —';
-      } else if (!showCardBalances) {
-        velPill.className = 'nw-metric-pill';
-        velPill.textContent = 'Velocity: ₹ ••••••';
+        velPill.textContent = 'Velocity: Need ≥ 2 snapshots';
+        velPill.title = 'Capture at least 2 snapshots spaced ≥ 30 days apart for monthly wealth velocity.';
       } else {
-        const v = traj.wealthVelocityPaisePerMonth;
-        velPill.className = `nw-metric-pill ${v > 0 ? 'is-pos' : (v < 0 ? 'is-neg' : '')}`;
-        velPill.textContent = `Velocity: ${v > 0 ? '+' : ''}${formatPaise(v)} per mo avg`;
+        const winSnaps = snaps.slice(-4);
+        const firstWin = winSnaps[0];
+        const lastWin = winSnaps[winSnaps.length - 1];
+        const computedSpanDays = (firstWin && lastWin)
+          ? Math.round((new Date(`${lastWin.snapshotDate}T00:00:00Z`).getTime() - new Date(`${firstWin.snapshotDate}T00:00:00Z`).getTime()) / 86400000)
+          : 0;
+        const spanDays = Number.isInteger(traj.velocityWindowSpanDays)
+          ? traj.velocityWindowSpanDays
+          : computedSpanDays;
+        const periodDelta = Number.isInteger(traj.velocityWindowDeltaPaise)
+          ? traj.velocityWindowDeltaPaise
+          : ((firstWin && lastWin) ? (lastWin.netWorthPaise - firstWin.netWorthPaise) : null);
+
+        if (spanDays >= 30 && traj.wealthVelocityPaisePerMonth !== null && traj.wealthVelocityPaisePerMonth !== undefined) {
+          if (!showCardBalances) {
+            velPill.className = 'nw-metric-pill';
+            velPill.textContent = 'Velocity: ₹ •••••• per mo avg';
+            velPill.title = `Rolling monthly velocity over ${spanDays}d window.`;
+          } else {
+            const v = traj.wealthVelocityPaisePerMonth;
+            velPill.className = `nw-metric-pill ${v > 0 ? 'is-pos' : (v < 0 ? 'is-neg' : '')}`;
+            velPill.textContent = `Velocity: ${v > 0 ? '+' : ''}${formatPaise(v)} per mo avg`;
+            velPill.title = `Rolling monthly average across ${spanDays} days (${firstWin.snapshotDate} → ${lastWin.snapshotDate}).`;
+          }
+        } else if (spanDays >= 1 && periodDelta !== null) {
+          if (!showCardBalances) {
+            velPill.className = 'nw-metric-pill';
+            velPill.textContent = `Velocity: ₹ •••••• over ${spanDays}d · Span < 30d`;
+            velPill.title = `Actual change over ${spanDays}d — monthly average unlocks at ≥ 30d span.`;
+          } else {
+            velPill.className = `nw-metric-pill ${periodDelta > 0 ? 'is-pos' : (periodDelta < 0 ? 'is-neg' : '')}`;
+            velPill.textContent = `Velocity: ${periodDelta > 0 ? '+' : ''}${formatPaise(periodDelta)} over ${spanDays}d · Span < 30d`;
+            velPill.title = `Actual period delta over ${spanDays} day${spanDays === 1 ? '' : 's'}. Monthly average requires ≥ 30 days between checkpoints.`;
+          }
+        } else {
+          velPill.className = 'nw-metric-pill';
+          velPill.textContent = 'Velocity: — (Span < 30d)';
+          velPill.title = 'Capture checkpoints spaced ≥ 30 days apart for monthly wealth velocity.';
+        }
       }
     }
 
@@ -25022,7 +25566,10 @@
 
     if (taxKpi) taxKpi.textContent = maskVal(nw.accruedTaxProvisionPaise);
     if (ratioKpi) ratioKpi.textContent = `${((nw.debtToAssetRatioBps || 0) / 100).toFixed(1)}%`;
-    if (liquidSub) liquidSub.textContent = `Excl. tax provision • Liquid: ${((nw.liquidRatioBps || 0) / 100).toFixed(1)}%`;
+    if (liquidSub) {
+      liquidSub.textContent = `Excl. tax provision • Cash-to-Assets: ${((nw.liquidRatioBps || 0) / 100).toFixed(1)}%`;
+      liquidSub.title = 'Bank accounts & cash as a share of Gross Assets (Goals & Health Liquid Ratio includes FDs ÷ Net Worth)';
+    }
 
     const assetsMatrixTotal = document.getElementById('nw-assets-matrix-total');
     const liabMatrixTotal = document.getElementById('nw-liabilities-matrix-total');
@@ -25211,21 +25758,21 @@
           ? Math.round(chartEl.clientWidth)
           : 700;
         const W = measuredW;
-        const H = 266;
+        const H = 272;
         const padLeft = 18;
-        const padRight = 90; // Right-aligned stock-style Y-axis gutter with crisp clearance
+        const padRight = 94; // Right-aligned stock-style Y-axis gutter with crisp clearance
         const mainTop = 14;
-        const mainBottom = 186;
+        const mainBottom = 184;
         const mainH = mainBottom - mainTop;
-        const deltaTop = 198;
-        const deltaBottom = 242;
-        const deltaMidY = (deltaTop + deltaBottom) / 2; // 220
-        const deltaHalfH = (deltaBottom - deltaTop) / 2 - 4; // 18px max bar excursion
+        const deltaTop = 204;
+        const deltaBottom = 246;
+        const deltaMidY = (deltaTop + deltaBottom) / 2; // 225
+        const deltaHalfH = (deltaBottom - deltaTop) / 2 - 4; // 17px max bar excursion
         const plotRight = W - padRight;
         const dataLeft = padLeft + 6;
-        const dataRight = plotRight - 8; // Keeps rightmost ringed dot & Δ bar well clear of right labels
+        const dataRight = plotRight - 10; // Keeps rightmost ringed dot & Δ bar well clear of right labels
         const plotW = Math.max(120, dataRight - dataLeft);
-        const labelX = plotRight + 14;
+        const labelX = plotRight + 16;
 
         const vals = snaps.map(s => s.netWorthPaise);
         const minV = Math.min(...vals);
@@ -25288,9 +25835,21 @@
         }
 
         // Dotted starting-baseline ("open/reference") line at first checkpoint in window
+        // Place "Base" on the clear vertical side away from the starting line segment & dot
+        const firstGoesUp = coords.length >= 2 ? coords[1].y <= baseY : true;
+        let baseLblX = dataLeft + 10;
+        let baseLblAnchor = 'start';
+        let baseLblY = firstGoesUp ? (baseY + 13) : (baseY - 6);
+        if (baseLblY > mainBottom - 2) {
+          baseLblX = plotRight - 4;
+          baseLblAnchor = 'end';
+          baseLblY = Math.max(mainTop + 10, baseY - 6);
+        } else if (baseLblY < mainTop + 10) {
+          baseLblY = Math.min(mainBottom - 2, baseY + 13);
+        }
         const baselineLineHtml = `
           <line x1="${padLeft}" y1="${baseY}" x2="${plotRight}" y2="${baseY}" stroke="var(--text-dim)" stroke-width="1" stroke-dasharray="2.5 3.5" opacity="0.72"/>
-          <text x="${padLeft + 2}" y="${Math.max(mainTop + 9, baseY - 5)}" text-anchor="start" font-size="9.5" font-weight="600" fill="var(--text-dim)" opacity="0.82">Base</text>
+          <text x="${baseLblX}" y="${baseLblY}" text-anchor="${baseLblAnchor}" font-size="9.5" font-weight="600" fill="var(--text-dim)" opacity="0.86">Base</text>
         `;
 
         // Split-baseline stroke & soft area wash (emerald above baseY, coral-red below baseY; neutral slate when Hidden)
@@ -25307,7 +25866,7 @@
         const maxAbsDelta = Math.max(1, ...coords.map(c => Math.abs(c.deltaPaise || 0)));
         const deltaTrackHtml = `
           <line x1="${padLeft}" y1="${deltaMidY}" x2="${plotRight}" y2="${deltaMidY}" stroke="${gridStroke}" stroke-width="1" opacity="${dark ? '1' : '0.85'}"/>
-          <text x="${labelX}" y="${deltaMidY - 4}" text-anchor="start" font-size="10" font-weight="600" fill="var(--text-dim)">Δ step</text>
+          <text x="${labelX}" y="${deltaMidY + 3.5}" text-anchor="start" font-size="10" font-weight="600" fill="var(--text-dim)">Δ step</text>
           ${coords.map((c, idx) => {
             if (idx === 0 || c.deltaPaise === null) {
               return `<rect x="${Number((c.x - 4).toFixed(1))}" y="${deltaMidY - 1.5}" width="8" height="3" rx="1.5" fill="var(--text-dim)" opacity="0.45"/>`;
@@ -25661,13 +26220,21 @@
       const ia = hr.investmentAllocation;
 
       const runwayVal = rw.months !== null ? `${rw.months.toFixed(2)} mo` : '—';
+      const runwayBasisLabel = rw.usedCustomOverride
+        ? 'custom baseline'
+        : (rw.usedTotalExpensesFallback ? 'all expenses' : 'essential spend');
+      const runwaySubTitle = rw.usedCustomOverride
+        ? 'Divisor uses your configured monthly essential expense override.'
+        : (rw.usedTotalExpensesFallback
+            ? 'No essential expense categories found this month — using total monthly expenses as fallback.'
+            : 'Essential spend counts Rent/Housing, Groceries, Utilities/Bills, Healthcare, Insurance, Transport & Education (excludes discretionary shopping/dining).');
       const runwaySub = showCardBalances
-        ? `Pool ${formatPaise(rw.emergencyLiquidPoolPaise)} ÷ ${formatPaise(rw.monthlyEssentialExpensesPaise)}/mo${rw.usedTotalExpensesFallback ? ' (all expenses)' : ''}`
-        : `Liquid cash + FDs + liquid MFs ÷ essential spend`;
+        ? `Pool ${formatPaise(rw.emergencyLiquidPoolPaise)} ÷ ${formatPaise(rw.monthlyEssentialExpensesPaise)}/mo (${runwayBasisLabel})`
+        : `Liquid cash + FDs + liquid MFs ÷ monthly ${runwayBasisLabel}`;
 
       const srVal = sr.rateBps !== null ? formatGhBpsPct(sr.rateBps) : '—';
       const srSub = showCardBalances
-        ? `Saved ${formatPaise(sr.monthlySavingsPaise)} on ${formatPaise(sr.monthlyIncomePaise)} inflow`
+        ? `Saved ${formatPaise(sr.monthlySavingsPaise)} of ${formatPaise(sr.monthlyIncomePaise)} income`
         : `Operating savings ÷ monthly income (transfers excluded)`;
 
       const dtiVal = dti.ratioBps !== null ? formatGhBpsPct(dti.ratioBps) : (dti.monthlyDebtEmisPaise > 0 ? 'No Income' : '—');
@@ -25684,17 +26251,20 @@
         ? formatGhBpsPct(ia.investedToTotalAssetsBps)
         : '—';
       const b = ia.breakdown;
-      const fmtMixShare = (bps) => (bps < 50 ? '<1%' : `${Math.round(bps / 100)}%`);
-      const mixParts = [];
-      if (b.realEstateShareBps > 0) mixParts.push(`Real Estate ${fmtMixShare(b.realEstateShareBps)}`);
+      const mixBuckets = [];
+      if (b.realEstateShareBps > 0) mixBuckets.push({ label: 'Real Estate', bps: b.realEstateShareBps });
       if (b.equitiesShareBps + b.mutualFundsEtfsShareBps > 0) {
-        mixParts.push(`Equity/MF ${fmtMixShare(b.equitiesShareBps + b.mutualFundsEtfsShareBps)}`);
+        mixBuckets.push({ label: 'Equity/MF', bps: b.equitiesShareBps + b.mutualFundsEtfsShareBps });
       }
-      if (b.depositsShareBps > 0) mixParts.push(`Deposits ${fmtMixShare(b.depositsShareBps)}`);
+      if (b.depositsShareBps > 0) mixBuckets.push({ label: 'Deposits', bps: b.depositsShareBps });
       if (b.goldShareBps + b.bondsSgbShareBps > 0) {
-        mixParts.push(`Gold/Bonds ${fmtMixShare(b.goldShareBps + b.bondsSgbShareBps)}`);
+        mixBuckets.push({ label: 'Gold/Bonds', bps: b.goldShareBps + b.bondsSgbShareBps });
       }
-      if (b.liquidCashShareBps > 0) mixParts.push(`Cash ${fmtMixShare(b.liquidCashShareBps)}`);
+      if (b.liquidCashShareBps > 0) mixBuckets.push({ label: 'Cash', bps: b.liquidCashShareBps });
+      const mixRounded = allocateRoundedShares(mixBuckets.map(item => item.bps), 100);
+      const mixParts = mixBuckets.map((item, idx) => (
+        mixRounded[idx] === 0 ? `${item.label} <1%` : `${item.label} ${mixRounded[idx]}%`
+      ));
       const iaSub = mixParts.length > 0 ? mixParts.join(' · ') : 'Equities, MFs, Bonds, Gold & Property ÷ Gross Assets';
 
       healthGrid.innerHTML = `
@@ -25706,7 +26276,7 @@
           <div class="gh-metric-val">${escapeHtml(runwayVal)}</div>
           <div>
             <div class="gh-metric-bench">Target: ${escapeHtml(rw.benchmarkLabel)}</div>
-            <div class="gh-metric-sub">${escapeHtml(runwaySub)}</div>
+            <div class="gh-metric-sub" title="${escapeHtml(runwaySubTitle)}">${escapeHtml(runwaySub)}</div>
           </div>
         </div>
         <div class="gh-metric-card">
@@ -25756,7 +26326,7 @@
       `;
     }
 
-    // 2. Render Goals Portfolio Summary Strip (Active Plans — WISHLIST & PAUSED excluded from SIP & Gap pressure)
+    // 2. Render Goals Portfolio Summary Strip (In-Progress Active Plans — Achieved, Paused & Wishlist tracked cleanly & separately)
     const gs = goalsSummary || {
       totalCount: 0, activeCount: 0, wishlistCount: 0, pausedCount: 0, overdueCount: 0,
       achievedCount: 0, onTrackCount: 0, inProgressCount: 0, offTrackCount: 0,
@@ -25765,40 +26335,58 @@
       overallProgressBps: 0, totalMonthlyRequiredPaise: 0, activeRequiredMonthlySipPaise: 0,
       totalPlannedMonthlyPaise: 0, wishlistTargetPaise: 0, wishlistAllocatedPaise: 0
     };
-    const activeTarget = gs.activeTargetPaise !== undefined ? gs.activeTargetPaise : gs.totalTargetPaise;
-    const activeAllocated = gs.activeAllocatedPaise !== undefined ? gs.activeAllocatedPaise : gs.totalAllocatedPaise;
-    const activeGap = gs.activeRemainingGapPaise !== undefined ? gs.activeRemainingGapPaise : gs.totalRemainingPaise;
-    const activeSip = gs.activeRequiredMonthlySipPaise !== undefined ? gs.activeRequiredMonthlySipPaise : gs.totalMonthlyRequiredPaise;
+    const nonWishlistGoals = goalsList.filter(g => (g.lifecycleState || 'ACTIVE') !== 'WISHLIST');
+    const activeLifecycleGoals = goalsList.filter(g => (g.lifecycleState || 'ACTIVE') === 'ACTIVE');
+    const achievedGoals = activeLifecycleGoals.filter(g => (g.displayStatus || g.status) === 'ACHIEVED');
+    const inProgressGoals = activeLifecycleGoals.filter(g => (g.displayStatus || g.status) !== 'ACHIEVED');
+    const wishlistGoals = goalsList.filter(g => (g.lifecycleState || 'ACTIVE') === 'WISHLIST');
+
+    const inProgressCount = inProgressGoals.length;
+    const achievedCount = achievedGoals.length;
+    const overdueCount = inProgressGoals.filter(g => g.isOverdue || (g.displayStatus || g.status) === 'OVERDUE').length;
+    const pausedCount = nonWishlistGoals.filter(g => (g.lifecycleState || 'ACTIVE') === 'PAUSED').length;
+    const wishlistCount = wishlistGoals.length;
+
+    const activeTarget = inProgressGoals.reduce((acc, g) => acc + (g.targetAmountPaise || 0), 0);
+    const activeAllocated = inProgressGoals.reduce(
+      (acc, g) => acc + Math.min(g.targetAmountPaise || 0, g.currentAllocatedPaise || 0),
+      0
+    );
+    const activeGap = inProgressGoals.reduce((acc, g) => acc + (g.remainingAmountPaise || 0), 0);
+    const activeProgressBps = activeTarget > 0
+      ? Math.min(10000, Math.round((activeAllocated * 10000) / activeTarget))
+      : (achievedCount > 0 ? 10000 : 0);
+    const activeSip = gs.activeRequiredMonthlySipPaise !== undefined
+      ? gs.activeRequiredMonthlySipPaise
+      : gs.totalMonthlyRequiredPaise;
+
     const excludedParts = [];
-    if ((gs.wishlistCount || 0) > 0) excludedParts.push(`${gs.wishlistCount} wishlist`);
-    if ((gs.pausedCount || 0) > 0) excludedParts.push(`${gs.pausedCount} paused`);
-    const excludedNote = excludedParts.length > 0 ? `${excludedParts.join(' · ')} excluded` : `${gs.essentialCount || 0} essential goal${(gs.essentialCount || 0) === 1 ? '' : 's'}`;
+    if (achievedCount > 0) excludedParts.push(`${achievedCount} achieved`);
+    if (wishlistCount > 0) excludedParts.push(`${wishlistCount} wishlist`);
+    if (pausedCount > 0) excludedParts.push(`${pausedCount} paused`);
+    const excludedNote = excludedParts.length > 0
+      ? `${excludedParts.join(' · ')} excluded`
+      : `${inProgressGoals.filter(g => g.priority === 'ESSENTIAL').length} essential goal${inProgressGoals.filter(g => g.priority === 'ESSENTIAL').length === 1 ? '' : 's'}`;
 
     if (countNote) {
-      const total = gs.totalCount || 0;
-      const active = gs.activeCount || 0;
-      const overdue = gs.overdueCount || 0;
-      const achieved = gs.achievedCount || 0;
-      const paused = gs.pausedCount || 0;
-      const wishlist = gs.wishlistCount || 0;
-      const activeDetails = [];
-      if (overdue > 0) activeDetails.push(`${overdue} overdue`);
-      if (achieved > 0) activeDetails.push(`${achieved} achieved`);
-      const activeSegment = activeDetails.length > 0
-        ? `${active} active (${activeDetails.join(', ')})`
-        : `${active} active`;
-      countNote.textContent = `${total} total · ${activeSegment} · ${paused} paused · ${wishlist} wishlist`;
+      const total = goalsList.length;
+      const activeSegment = overdueCount > 0
+        ? `${inProgressCount} active (${overdueCount} overdue)`
+        : `${inProgressCount} active`;
+      countNote.textContent = `${total} total · ${activeSegment} · ${achievedCount} achieved · ${pausedCount} paused · ${wishlistCount} wishlist`;
     }
+    const targetSubParts = [`${inProgressCount} active plan${inProgressCount === 1 ? '' : 's'}`];
+    if (achievedCount > 0) targetSubParts.push(`${achievedCount} achieved`);
     summaryStrip.innerHTML = `
       <div class="gh-kpi-tile">
         <div class="gh-kpi-lbl">Active Goal Target</div>
         <div class="gh-kpi-num">${maskGhMoney(activeTarget)}</div>
-        <div class="gh-kpi-note">${gs.activeCount || 0} active plan${(gs.activeCount || 0) === 1 ? '' : 's'}</div>
+        <div class="gh-kpi-note">${escapeHtml(targetSubParts.join(' · '))}</div>
       </div>
       <div class="gh-kpi-tile">
         <div class="gh-kpi-lbl">Allocated Corpus</div>
         <div class="gh-kpi-num">${maskGhMoney(activeAllocated)}</div>
-        <div class="gh-kpi-note">${formatGhBpsPct(gs.overallProgressBps)} funded overall</div>
+        <div class="gh-kpi-note">${inProgressCount > 0 ? `${formatGhBpsPct(activeProgressBps)} funded on active plans` : (achievedCount > 0 ? 'All active targets funded' : '0.0% funded overall')}</div>
       </div>
       <div class="gh-kpi-tile">
         <div class="gh-kpi-lbl">Remaining Gap</div>
@@ -25809,8 +26397,8 @@
         <div class="gh-kpi-lbl">Required Monthly SIP</div>
         <div class="gh-kpi-num">${maskGhMoney(activeSip)}</div>
         <div class="gh-kpi-note">${
-          (gs.overdueCount || 0) > 0
-            ? `${gs.overdueCount} overdue excluded · re-plan timeline`
+          overdueCount > 0
+            ? `${overdueCount} overdue excluded · re-plan timeline`
             : (showCardBalances ? `Planned: ${formatPaise(gs.totalPlannedMonthlyPaise)}/mo` : 'Active monthly SIP target')
         }</div>
       </div>
@@ -25846,19 +26434,15 @@
       }
     }
 
-    // 3. Separate Active/Paused Plans vs. Calm Wishlist / Someday Subsection
-    const nonWishlistGoals = goalsList.filter(g => (g.lifecycleState || 'ACTIVE') !== 'WISHLIST');
-    const activeOnlyGoals = goalsList.filter(g => (g.lifecycleState || 'ACTIVE') === 'ACTIVE');
-    const wishlistGoals = goalsList.filter(g => (g.lifecycleState || 'ACTIVE') === 'WISHLIST');
-
+    // 3. Filter Counts (Active excludes Achieved so tabs & KPI strip match 1:1)
     const filterCounts = {
-      ALL: activeOnlyGoals.length,
-      ESSENTIAL: activeOnlyGoals.filter(g => g.priority === 'ESSENTIAL').length,
-      ON_TRACK: activeOnlyGoals.filter(g => (g.displayStatus || g.status) === 'ON_TRACK').length,
-      OFF_TRACK: activeOnlyGoals.filter(g => (g.displayStatus || g.status) === 'OFF_TRACK').length,
-      OVERDUE: activeOnlyGoals.filter(g => g.isOverdue || (g.displayStatus || g.status) === 'OVERDUE').length,
-      PAUSED: nonWishlistGoals.filter(g => (g.lifecycleState || 'ACTIVE') === 'PAUSED').length,
-      ACHIEVED: activeOnlyGoals.filter(g => (g.displayStatus || g.status) === 'ACHIEVED').length
+      ALL: inProgressCount,
+      ESSENTIAL: inProgressGoals.filter(g => g.priority === 'ESSENTIAL').length,
+      ON_TRACK: inProgressGoals.filter(g => (g.displayStatus || g.status) === 'ON_TRACK').length,
+      OFF_TRACK: inProgressGoals.filter(g => (g.displayStatus || g.status) === 'OFF_TRACK').length,
+      OVERDUE: overdueCount,
+      PAUSED: pausedCount,
+      ACHIEVED: achievedCount
     };
     const filterLabels = {
       ALL: 'Active',
@@ -25879,25 +26463,28 @@
       });
     }
 
-    // 4. Filter & Render Active / Paused Goal Cards
+    // 4. Filter & Render Active / Paused / Achieved Goal Cards
     const filtered = nonWishlistGoals.filter(g => {
       const lc = g.lifecycleState || 'ACTIVE';
       const ds = g.displayStatus || g.status;
       if (goalFilter === 'PAUSED') return lc === 'PAUSED';
       if (lc !== 'ACTIVE') return false;
+      if (goalFilter === 'ACHIEVED') return ds === 'ACHIEVED';
+      if (ds === 'ACHIEVED') return false;
       if (goalFilter === 'ESSENTIAL') return g.priority === 'ESSENTIAL';
       if (goalFilter === 'ON_TRACK') return ds === 'ON_TRACK';
       if (goalFilter === 'OFF_TRACK') return ds === 'OFF_TRACK';
       if (goalFilter === 'OVERDUE') return Boolean(g.isOverdue || ds === 'OVERDUE');
-      if (goalFilter === 'ACHIEVED') return ds === 'ACHIEVED';
       return true;
     });
 
     if (filtered.length === 0) {
       const emptyMap = {
-        ALL: wishlistGoals.length > 0
-          ? 'No active plans right now — move a goal from Wishlist / Someday below or click "+ Add Goal" to start an active milestone.'
-          : 'No financial goals added yet. Click "+ Add Goal" to track your Emergency Fund, House Down Payment, Retirement, or custom milestones.',
+        ALL: achievedCount > 0
+          ? `All planned goals are achieved! Open the Achieved (${achievedCount}) tab to view completed milestones, or click "+ Add Goal".`
+          : (wishlistGoals.length > 0
+              ? 'No active plans right now — move a goal from Wishlist / Someday below or click "+ Add Goal" to start an active milestone.'
+              : 'No financial goals added yet. Click "+ Add Goal" to track your Emergency Fund, House Down Payment, Retirement, or custom milestones.'),
         ESSENTIAL: 'No Essential-priority active goals yet. Tag critical goals like Emergency Fund or Education as Essential.',
         ON_TRACK: 'No active goals are currently On Track. Set a Planned Monthly SIP that meets or exceeds the Required Monthly SIP.',
         OFF_TRACK: 'No Off Track goals right now.',
@@ -26629,6 +27216,14 @@
       repMonthEl.max = getLocalCurrentMonth();
       repMonthEl.value = currentMonth;
     }
+    const repDisplayEl = document.getElementById('rep-month-display-label');
+    if (repDisplayEl) {
+      repDisplayEl.textContent = formatFullMonthDisplay(currentMonth);
+    }
+    const repNextBtn = document.getElementById('rep-month-next-btn');
+    if (repNextBtn) {
+      repNextBtn.disabled = currentMonth >= getLocalCurrentMonth();
+    }
     updateReportExportButtonMeta();
     if (!rep) {
       if (caption) caption.textContent = 'FY —';
@@ -26640,12 +27235,14 @@
       caption.textContent = `${rep.financialYear}`;
     }
 
+    const humanReportMonth = formatFullMonthDisplay(rep.month || currentMonth);
+
     if (activeReportTab === 'cash-flow') {
       const cf = rep.cashFlowStatement;
       const srText = cf.savingsRateBps !== null ? formatGhBpsPct(cf.savingsRateBps) : '—';
       const inflowSub = cf.transactionCount > 0
-        ? `${cf.incomeCategories.length} income source${cf.incomeCategories.length === 1 ? '' : 's'} · ${cf.startDate} to ${cf.endDate}`
-        : `No transactions recorded in ${rep.month}`;
+        ? `${cf.incomeCategories.length} income source${cf.incomeCategories.length === 1 ? '' : 's'} · ${humanReportMonth}`
+        : `No transactions recorded in ${humanReportMonth}`;
       const outflowSub = showCardBalances
         ? `Essential ${formatPaise(cf.essentialOutflowsPaise)} · Discretionary ${formatPaise(cf.discretionaryOutflowsPaise)}`
         : `${cf.expenseCategories.length} expense categor${cf.expenseCategories.length === 1 ? 'y' : 'ies'}`;
@@ -26666,7 +27263,7 @@
               <span class="rep-row-val ${showCardBalances ? 'is-positive' : ''}">${maskGhMoney(c.amountPaise)}</span>
             </div>
           `).join('')
-        : `<div class="rep-empty">No operating inflows recorded for ${escapeHtml(rep.month)}.</div>`;
+        : `<div class="rep-empty">No operating inflows recorded for ${escapeHtml(humanReportMonth)}.</div>`;
 
       const expRowsHtml = cf.expenseCategories.length > 0
         ? cf.expenseCategories.map(c => `
@@ -26678,7 +27275,7 @@
               <span class="rep-row-val">${maskGhMoney(c.amountPaise)}</span>
             </div>
           `).join('')
-        : `<div class="rep-empty">No operating outflows recorded for ${escapeHtml(rep.month)}.</div>`;
+        : `<div class="rep-empty">No operating outflows recorded for ${escapeHtml(humanReportMonth)}.</div>`;
 
       slot.innerHTML = `
         <div class="rep-kpi-grid">
@@ -26851,6 +27448,7 @@
     const sol = nws.solvency;
     const gc = nws.goalsCommitment;
 
+    const humanAsOfDate = formatReportHumanDate(nws.asOfDate);
     const assetRowsHtml = nws.assetBreakdown.length > 0
       ? nws.assetBreakdown.map(a => `
           <div class="rep-row">
@@ -26861,7 +27459,7 @@
             <span class="rep-row-val">${maskGhMoney(a.amountPaise)}</span>
           </div>
         `).join('')
-      : `<div class="rep-empty">No asset balances recorded as of ${escapeHtml(nws.asOfDate)}.</div>`;
+      : `<div class="rep-empty">No asset balances recorded as of ${escapeHtml(humanAsOfDate)}.</div>`;
 
     const liabRowsHtml = nws.liabilityBreakdown.length > 0
       ? nws.liabilityBreakdown.map(l => `
@@ -26873,7 +27471,7 @@
             <span class="rep-row-val">${maskGhMoney(l.amountPaise)}</span>
           </div>
         `).join('')
-      : `<div class="rep-empty">Zero active debt liabilities recorded as of ${escapeHtml(nws.asOfDate)}.</div>`;
+      : `<div class="rep-empty">Zero active debt liabilities recorded as of ${escapeHtml(humanAsOfDate)}.</div>`;
 
     const activeGoalDetails = [];
     if (gc.overdueCount > 0) activeGoalDetails.push(`${gc.overdueCount} overdue`);
@@ -26900,7 +27498,7 @@
         <div class="rep-kpi-card is-focal">
           <div class="rep-kpi-lbl">Solvent Net Worth</div>
           <div class="rep-kpi-val">${maskGhMoney(sol.netWorthPaise)}</div>
-          <div class="rep-kpi-sub">As of ${escapeHtml(nws.asOfDate)} · Assets − Obligations</div>
+          <div class="rep-kpi-sub">As of ${escapeHtml(humanAsOfDate)} · Assets − Obligations</div>
         </div>
       </div>
       <div class="rep-detail-grid">
@@ -28963,10 +29561,12 @@
 
   async function syncCaTaxProvisionToNetWorth() {
     const fy = encodeURIComponent(getCaSelectedFy());
+    const grossPaise = parseCaRupeeInputToPaise('ca-gross-income') ?? 0;
+    const salaryQs = grossPaise > 0 ? '&salary_gross_paise=' + grossPaise : '';
     const btn = document.getElementById('ca-sync-provision-btn');
     if (btn) btn.disabled = true;
     try {
-      const res = await fetch('/api/v1/internal/ca/tax-summary?financial_year=' + fy + '&sync_to_cfo=true');
+      const res = await fetch('/api/v1/internal/ca/tax-summary?financial_year=' + fy + salaryQs + '&sync_to_cfo=true');
       const parsed = await safeParseJsonResponse(res);
       if (!parsed.ok) {
         showToast(parsed.data?.error || parsed.error || 'Tax provision sync failed', true);

@@ -390,4 +390,81 @@ describe('Unified Net Worth Engine (Milestone 9 / Step 10)', () => {
     const del404 = await request(baseUrl, 'DELETE', '/api/net-worth/snapshots/nws_999');
     assert.equal(del404.status, 404);
   });
+
+  it('guards wealth velocity against short-span extrapolation (< 30 days) and handles 0/1/30+ day spans cleanly', async () => {
+    const accounts = (await request(baseUrl, 'GET', '/api/accounts')).data;
+    const hdfc = accounts.find((a: any) => a.name === 'HDFC Savings');
+    const cats = (await request(baseUrl, 'GET', '/api/categories')).data;
+    const incCat = cats.find((c: any) => c.type === 'INCOME');
+
+    // 0 snapshots
+    const emptyHist = await request(baseUrl, 'GET', '/api/net-worth/snapshots?asOfDate=2027-01-02');
+    assert.equal(emptyHist.status, 200);
+    assert.equal(emptyHist.data.trajectory.wealthVelocityPaisePerMonth, null);
+    assert.equal(emptyHist.data.trajectory.velocityWindowSpanDays, null);
+    assert.equal(emptyHist.data.trajectory.velocityWindowDeltaPaise, null);
+
+    // 1 snapshot (2026-12-31)
+    await request(baseUrl, 'POST', '/api/transactions', {
+      accountId: hdfc.id,
+      categoryId: incCat.id,
+      type: 'INCOME',
+      amountPaise: 10_000_000,
+      date: '2026-12-31',
+      description: 'Year-end balance'
+    });
+    const snap1 = await request(baseUrl, 'POST', '/api/net-worth/snapshots', {
+      snapshotDate: '2026-12-31',
+      note: 'Dec 31 baseline'
+    });
+    assert.equal(snap1.status, 201);
+
+    const oneHist = await request(baseUrl, 'GET', '/api/net-worth/snapshots?asOfDate=2027-01-02');
+    assert.equal(oneHist.data.trajectory.wealthVelocityPaisePerMonth, null);
+    assert.equal(oneHist.data.trajectory.velocityWindowSpanDays, 0);
+    assert.equal(oneHist.data.trajectory.velocityWindowDeltaPaise, null);
+
+    // 2 snapshots, 2 days apart (+₹46,220.51 = +4,622,051 paise) -> MUST NOT extrapolate monthly average
+    await request(baseUrl, 'POST', '/api/transactions', {
+      accountId: hdfc.id,
+      categoryId: incCat.id,
+      type: 'INCOME',
+      amountPaise: 4_622_051,
+      date: '2027-01-02',
+      description: 'Two-day inflow'
+    });
+    const snap2 = await request(baseUrl, 'POST', '/api/net-worth/snapshots', {
+      snapshotDate: '2027-01-02',
+      note: 'Jan 2 live snapshot'
+    });
+    assert.equal(snap2.status, 201);
+
+    const shortHist = await request(baseUrl, 'GET', '/api/net-worth/snapshots?asOfDate=2027-01-02');
+    assert.equal(shortHist.data.trajectory.wealthVelocityPaisePerMonth, null);
+    assert.equal(shortHist.data.trajectory.velocityWindowSpanDays, 2);
+    assert.equal(shortHist.data.trajectory.velocityWindowDeltaPaise, 4_622_051);
+
+    // 3rd snapshot >= 30 days after first (2027-01-30 -> 30 days after 2026-12-31) -> computes monthly avg
+    await request(baseUrl, 'POST', '/api/transactions', {
+      accountId: hdfc.id,
+      categoryId: incCat.id,
+      type: 'INCOME',
+      amountPaise: 1_377_949, // total delta over 30d = ₹60,000.00 (6,000,000 paise)
+      date: '2027-01-30',
+      description: 'Jan month-end inflow'
+    });
+    const snap3 = await request(baseUrl, 'POST', '/api/net-worth/snapshots', {
+      snapshotDate: '2027-01-30',
+      note: 'Jan 30 checkpoint'
+    });
+    assert.equal(snap3.status, 201);
+
+    const longHist = await request(baseUrl, 'GET', '/api/net-worth/snapshots?asOfDate=2027-01-30');
+    assert.equal(longHist.data.trajectory.velocityWindowSpanDays, 30);
+    assert.equal(longHist.data.trajectory.velocityWindowDeltaPaise, 6_000_000);
+    assert.equal(
+      longHist.data.trajectory.wealthVelocityPaisePerMonth,
+      Math.round((6_000_000 * 30.4375) / 30)
+    );
+  });
 });
