@@ -287,17 +287,20 @@ describe('Track A2 — Internal CFO Auth, Token Forwarding & Single-Origin /ca R
     assert.equal(offlineUi.rawText.includes('nidhish.run_server'), false);
   });
 
-  it('uses same-origin /ca links, production-safe copy in index.html, and documents required placeholders in .env.example', () => {
+  it('uses unified in-app tax views, production-safe copy in index.html, and documents required placeholders in .env.example', () => {
     const html = fs.readFileSync(path.resolve(__dirname, '../src/public/index.html'), 'utf8');
-    assert.ok(html.includes('id="ca-cockpit-link" href="/ca"'));
-    assert.ok(html.includes('id="ca-footer-full-link" href="/ca"'));
+    assert.ok(html.includes('id="ca-cockpit-link"'));
+    assert.ok(html.includes('id="fp-view-tax-planner"'));
+    assert.ok(html.includes('id="fp-view-assistant"'));
+    assert.ok(html.includes('href="/ca"'));
+    assert.ok(html.includes('id="fp-settings-ca-console-link"'));
     assert.equal(html.includes('http://127.0.0.1:8000'), false);
     assert.equal(html.includes('python -m nidhish.run_server'), false);
     assert.equal(html.includes("Start Nidhish's FastAPI service"), false);
     assert.equal(html.includes('(:8000 offline)'), false);
     assert.equal(html.includes('Start Personal CA Engine (:8000) to compute'), false);
     assert.equal(html.includes('Powered by Nidhish Personal CA Engine'), false);
-    assert.ok(html.includes('Tax &amp; CA Engine is waking up or temporarily unavailable.'));
+    assert.ok(html.includes('Tax Engine is waking up or temporarily unavailable.'));
 
     const envExample = fs.readFileSync(path.resolve(__dirname, '../.env.example'), 'utf8');
     for (const key of [

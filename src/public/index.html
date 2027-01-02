@@ -24,6 +24,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tax-ai-views.css">
   <!-- Instant Theme Bootstrapping to prevent Flash of Unstyled Content (FOUC) -->
   <script>
     (function() {
@@ -11558,7 +11559,7 @@
     }
   </style>
 </head>
-<body class="portal-locked">
+<body class="portal-locked" data-active-view="dashboard">
 
 <!-- Permanent Always-Active SVG Machined-Metal Gradients & Clip Sprite (Light + Dark + Card + Engraved) -->
 <svg class="fp-svg-defs-sprite" width="0" height="0" aria-hidden="true" focusable="false">
@@ -11881,7 +11882,7 @@
               <div class="vault-auth-body">
                 <div class="vault-auth-heading-block">
                   <div class="vault-auth-title">Access your <span class="vault-auth-title-muted">vault.</span></div>
-                  <div class="vault-auth-subtitle" id="vault-auth-subtitle">Sign in to your Personal CFO workspace</div>
+                  <div class="vault-auth-subtitle" id="vault-auth-subtitle">Sign in to your FinPilot workspace</div>
                 </div>
 
                 <div class="portal-auth-tabs" role="tablist" aria-label="Authentication mode">
@@ -12738,14 +12739,55 @@
           <span>Goals &amp; Health</span>
         </a>
 
-        <a class="nav-item" id="nav-tax-ca" title="Tax &amp; Personal CA" onclick="scrollToDashboardSection('.tax-ca-section', this, 'Tax & Personal CA')">
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-section-label">Tax &amp; Planning</div>
+        <a class="nav-item" id="nav-tax-planner" title="Tax Planner" data-fp-view="tax-planner" data-fp-label="Tax Planner">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
             <polyline points="14 2 14 8 20 8"></polyline>
             <line x1="9" y1="13" x2="15" y2="13"></line>
             <line x1="9" y1="17" x2="13" y2="17"></line>
           </svg>
-          <span>Tax &amp; CA</span>
+          <span>Tax Planner</span>
+        </a>
+
+        <a class="nav-item" id="nav-capital-gains" title="Capital Gains" data-fp-view="capital-gains" data-fp-label="Capital Gains">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+            <polyline points="17 6 23 6 23 12"></polyline>
+          </svg>
+          <span>Capital Gains</span>
+        </a>
+
+        <a class="nav-item" id="nav-documents" title="Documents &amp; Import" data-fp-view="documents" data-fp-label="Documents &amp; Import">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="17 8 12 3 7 8"></polyline>
+            <line x1="12" y1="3" x2="12" y2="15"></line>
+          </svg>
+          <span>Documents &amp; Import</span>
+        </a>
+
+        <a class="nav-item" id="nav-tax-rules" title="Tax Rules &amp; Audit" data-fp-view="tax-rules" data-fp-label="Tax Rules &amp; Audit">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+          </svg>
+          <span>Tax Rules</span>
+        </a>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-section-label">Assistant</div>
+        <a class="nav-item" id="nav-assistant" title="FinPilot AI — Personal CA Bot" data-fp-view="assistant" data-fp-label="FinPilot AI">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+          </svg>
+          <span class="nav-item-text-stack">
+            <span>FinPilot AI</span>
+            <span class="nav-item-sub">Personal CA Bot</span>
+          </span>
         </a>
       </div>
 
@@ -12760,7 +12802,7 @@
           <span>Reports</span>
         </a>
 
-        <a class="nav-item" id="nav-settings" title="Settings" onclick="openSettingsModal()">
+        <a class="nav-item" id="nav-settings" title="Settings" data-fp-view="settings" data-fp-label="Settings">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="3"></circle>
             <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
@@ -12793,6 +12835,12 @@
           </div>
         </div>
         <div class="sticky-bar-right">
+          <button type="button" class="header-ask-ai-btn" id="header-ask-ai-btn" data-fp-view="assistant" data-fp-label="FinPilot AI" title="Open FinPilot AI (Personal CA Bot)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+            </svg>
+            <span>Ask AI</span>
+          </button>
           <!-- Monochrome Theme Switcher -->
           <div class="theme-toggle-pill" id="header-theme-toggle" onclick="toggleTheme()" title="Toggle Theme (Light / Dark)" role="button" tabindex="0" aria-label="Toggle Light or Dark Theme">
             <div class="theme-toggle-btn btn-sun" id="header-sun-btn">
@@ -12831,9 +12879,9 @@
             <div class="profile-popover" id="header-profile-popover" role="menu" aria-label="Account actions">
               <div class="profile-popover-header">
                 <div class="profile-popover-name" id="popover-user-name">Vignesh</div>
-                <div class="profile-popover-sub">Personal CFO Preview</div>
+                <div class="profile-popover-sub">Local Workspace</div>
               </div>
-              <button type="button" class="profile-popover-item" role="menuitem" onclick="closeProfilePopover(); openSettingsModal(true);">
+              <button type="button" class="profile-popover-item" role="menuitem" data-fp-view="settings" data-fp-label="Settings" onclick="closeProfilePopover();">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
                 <span>Profile &amp; Preferences</span>
               </button>
@@ -13435,7 +13483,7 @@
 
       <div class="sub-derived-note">
         <span>Zero double-counting • Transfers &amp; asset purchases are net-worth neutral • Read-only balance sheet synthesis</span>
-        <span>External tax provision only (computed by FinPilot Tax &amp; CA Engine)</span>
+        <span>External tax provision only (computed by FinPilot Tax Engine)</span>
       </div>
     </section>
 
@@ -13491,14 +13539,14 @@
       </div>
     </section>
 
-    <!-- 5b. FinPilot Tax & CA Engine Bridge -->
+    <!-- 5b. Compact Tax Overview Card (expands to native Tax Planner view in-app) -->
     <section class="tax-ca-section glass-card" id="tax-ca-section">
       <div class="ca-header-row">
         <div class="ca-title-wrap">
-          <div class="card-title"><span>FinPilot Tax &amp; CA Engine</span></div>
+          <div class="card-title"><span>Tax Overview</span></div>
           <span class="ca-status-pill" id="ca-status-badge">
             <span class="ca-status-dot"></span>
-            <span id="ca-status-text">Checking Tax &amp; CA Engine…</span>
+            <span id="ca-status-text">Checking Tax Engine…</span>
           </span>
         </div>
         <div class="ca-controls-row">
@@ -13514,14 +13562,14 @@
             </svg>
           </button>
           <button type="button" class="ca-cta-btn" id="ca-sync-provision-btn" onclick="syncCaTaxProvisionToNetWorth()" disabled>Sync Tax Provision</button>
-          <a class="ca-cockpit-link" id="ca-cockpit-link" href="/ca" target="_blank" rel="noopener" title="Opens Gains Simulator, AI Copilot &amp; detailed tax breakdown" onclick="return onOpenFullCaClick(event)">Open Full CA ↗</a>
+          <button type="button" class="ca-cockpit-link" id="ca-cockpit-link" data-fp-view="tax-planner" data-fp-label="Tax Planner" title="Open full Tax Planner inside FinPilot">Open Tax Planner →</button>
           <span class="ca-cockpit-offline-hint" id="ca-cockpit-offline-hint">(Temporarily unavailable)</span>
         </div>
       </div>
 
       <div class="ca-offline-banner" id="ca-offline-banner" role="status">
         <div id="ca-offline-banner-text">
-          <strong>Tax &amp; CA Engine is waking up or temporarily unavailable.</strong> Core CFO features remain active.
+          <strong>Tax Engine is waking up or temporarily unavailable.</strong> Core FinPilot features remain active.
         </div>
         <button type="button" class="btn-subtle" id="ca-retry-btn" style="padding: 5px 10px; font-size: 11.5px;" onclick="retryTaxCaConnection()">Retry Connection</button>
       </div>
@@ -13591,11 +13639,11 @@
 
         <div class="ca-panel">
           <div class="ca-panel-head">
-            <div class="ca-panel-title">CA Intelligence &amp; Savings</div>
+            <div class="ca-panel-title">Tax Intelligence &amp; Savings</div>
             <div class="ca-seg-tabs" role="tablist">
               <button type="button" class="ca-seg-tab is-active" data-ca-tab="savings" onclick="switchCaRightTab('savings')">6-Pillar Plan</button>
               <button type="button" class="ca-seg-tab" data-ca-tab="alerts" onclick="switchCaRightTab('alerts')">Alerts</button>
-              <button type="button" class="ca-seg-tab" data-ca-tab="copilot" onclick="switchCaRightTab('copilot')">Ask CA</button>
+              <button type="button" class="ca-seg-tab" data-ca-tab="copilot" onclick="switchCaRightTab('copilot')">Ask AI</button>
             </div>
           </div>
 
@@ -13616,14 +13664,14 @@
           </div>
           <div class="ca-panel-footer-link">
             <span>Need Capital Gains simulation or AI Q&amp;A?</span>
-            <a id="ca-footer-full-link" href="/ca" target="_blank" rel="noopener" title="Opens Gains Simulator, AI Copilot &amp; detailed tax breakdown" onclick="return onOpenFullCaClick(event)">Open Full CA ↗</a>
+            <button type="button" class="ca-cockpit-link" id="ca-footer-full-link" data-fp-view="tax-planner" data-fp-label="Tax Planner">Open Tax Planner →</button>
           </div>
         </div>
       </div>
 
       <div class="sub-derived-note">
-        <span>FinPilot Tax &amp; CA Engine (read-only CFO telemetry bridge • integer paise)</span>
-        <span>Informational &amp; educational tax guidance only — does not constitute certified CA or legal advice</span>
+        <span>FinPilot Tax Engine (read-only integer-paise telemetry)</span>
+        <span>Informational &amp; educational tax guidance only — does not constitute certified Chartered Accountant or legal advice</span>
       </div>
     </section>
 
@@ -13663,7 +13711,7 @@
 
       <div class="sub-derived-note">
         <span>Read-only synthesis across Ledger, Subscriptions, Deposits, Investments, Real Estate, Loans &amp; Goals • Zero balance mutation</span>
-        <span>Pre-tax factual statements only • Statutory tax calculation handled by FinPilot Tax &amp; CA Engine</span>
+        <span>Pre-tax factual statements only • Statutory tax calculation handled by FinPilot Tax Engine</span>
       </div>
     </section>
 
@@ -13678,6 +13726,412 @@
 
       <div class="tx-list" id="transactions-list-container">
         <div style="font-size: 12px; color: var(--text-muted); padding: 12px 0;">Loading transactions...</div>
+      </div>
+    </section>
+
+    <!-- 7. Unified Tax Planner View -->
+    <section class="fp-view" id="fp-view-tax-planner" aria-label="Tax Planner">
+      <div class="fp-view-header">
+        <div>
+          <div class="fp-view-title-row">
+            <h2 class="fp-view-title">Tax Planner</h2>
+            <span class="fp-pill" id="fp-tp-engine-pill"><span class="fp-pill-dot"></span><span class="fp-pill-text">Checking Engine…</span></span>
+          </div>
+          <p class="fp-view-subtitle">5-head statutory tax engine, regime break-even comparison, advance tax schedule, and Act 1961→2025 crosswalk.</p>
+        </div>
+        <div class="fp-view-actions">
+          <select class="fp-select" id="fp-tp-fy" aria-label="Financial Year">
+            <option value="FY 2026-27" selected>FY 2026-27 (Tax Year 2026-27)</option>
+            <option value="FY 2025-26">FY 2025-26 (AY 2026-27)</option>
+            <option value="FY 2024-25">FY 2024-25 (AY 2025-26)</option>
+          </select>
+          <button type="button" class="fp-btn fp-btn-accent" data-fp-action="sync-provision">Sync Provision to Net Worth</button>
+          <button type="button" class="fp-btn fp-btn-secondary" data-fp-action="export-itr">Export ITR Pre-fill JSON</button>
+        </div>
+      </div>
+
+      <div class="fp-error-banner" id="fp-tp-error" role="alert"></div>
+
+      <div class="fp-card">
+        <div class="fp-input-row">
+          <div class="fp-field"><label for="fp-tp-salary">Annual Gross Salary (₹)</label><input type="text" id="fp-tp-salary" inputmode="numeric" value="0" /></div>
+          <div class="fp-field"><label for="fp-tp-80c">Other 80C (₹)</label><input type="text" id="fp-tp-80c" inputmode="numeric" value="0" /></div>
+          <div class="fp-field"><label for="fp-tp-80d">Health 80D (₹)</label><input type="text" id="fp-tp-80d" inputmode="numeric" value="0" /></div>
+          <div class="fp-field"><label for="fp-tp-nps">NPS 80CCD(1B) (₹)</label><input type="text" id="fp-tp-nps" inputmode="numeric" value="0" /></div>
+          <div class="fp-field"><label for="fp-tp-tds">TDS Paid — Form 16 (₹)</label><input type="text" id="fp-tp-tds" inputmode="numeric" value="0" /></div>
+          <div class="fp-btn-row">
+            <button type="button" class="fp-btn fp-btn-secondary" data-fp-action="load-sample">Load Sample</button>
+            <button type="button" class="fp-btn fp-btn-accent" data-fp-action="recalc-tax">Recalculate</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="fp-kpi-grid">
+        <div class="fp-kpi">
+          <div class="fp-kpi-label">Recommended Regime</div>
+          <div class="fp-kpi-value" id="fp-tp-kpi-regime">—</div>
+          <div class="fp-kpi-sub" id="fp-tp-kpi-regime-sub">Optimal statutory choice</div>
+        </div>
+        <div class="fp-kpi is-focal">
+          <div class="fp-kpi-label">Net Tax Payable</div>
+          <div class="fp-kpi-value" id="fp-tp-kpi-payable">₹0</div>
+          <div class="fp-kpi-sub" id="fp-tp-kpi-payable-sub">After verified TDS credits</div>
+        </div>
+        <div class="fp-kpi">
+          <div class="fp-kpi-label">Break-Even Deductions</div>
+          <div class="fp-kpi-value" id="fp-tp-kpi-breakeven">₹0</div>
+          <div class="fp-kpi-sub" id="fp-tp-kpi-breakeven-sub">Needed for Old Regime parity</div>
+        </div>
+        <div class="fp-kpi">
+          <div class="fp-kpi-label">TDS Reconciliation</div>
+          <div class="fp-kpi-value" id="fp-tp-kpi-tds">—</div>
+          <div class="fp-kpi-sub" id="fp-tp-kpi-tds-sub">Form 16 / 26AS status</div>
+        </div>
+      </div>
+
+      <div class="fp-grid-2">
+        <div class="fp-card">
+          <h3 class="fp-card-title">Old vs. New Regime Comparison</h3>
+          <div id="fp-tp-comparison"><div class="fp-view-subtitle">Loading regime comparison…</div></div>
+        </div>
+        <div class="fp-card">
+          <h3 class="fp-card-title">5 Income Heads Breakdown</h3>
+          <div id="fp-tp-heads"><div class="fp-view-subtitle">Loading income heads…</div></div>
+        </div>
+      </div>
+
+      <div class="fp-grid-2">
+        <div class="fp-card">
+          <h3 class="fp-card-title">6-Pillar Savings &amp; Alerts</h3>
+          <div class="fp-list" id="fp-tp-alerts"><div class="fp-view-subtitle">Loading recommendations…</div></div>
+        </div>
+        <div class="fp-card">
+          <h3 class="fp-card-title">Quarterly Advance Tax Schedule</h3>
+          <div id="fp-tp-schedule"><div class="fp-view-subtitle">Loading advance tax schedule…</div></div>
+        </div>
+      </div>
+
+      <div class="fp-card" style="margin-top:16px;">
+        <h3 class="fp-card-title">Income-Tax Act 1961 → Income-Tax Act 2025 Section Crosswalk</h3>
+        <div id="fp-tp-crosswalk"><div class="fp-view-subtitle">Loading statutory section mapping…</div></div>
+      </div>
+
+      <p class="fp-disclaimer">FinPilot provides tax calculations and estimates for educational planning and discussion with a licensed Chartered Accountant. It is not certified legal or tax filing advice.</p>
+    </section>
+
+    <!-- 8. Unified Capital Gains Simulator View -->
+    <section class="fp-view" id="fp-view-capital-gains" aria-label="Capital Gains">
+      <div class="fp-view-header">
+        <div>
+          <h2 class="fp-view-title">Capital Gains Simulator</h2>
+          <p class="fp-view-subtitle">Estimate Real Estate (Sec 54 / 54EC / 194-IA) and Equity / Mutual Fund (Sec 111A / 112A) taxes before selling.</p>
+        </div>
+      </div>
+
+      <div class="fp-error-banner" id="fp-cg-error" role="alert"></div>
+
+      <div class="fp-grid-2">
+        <div class="fp-card">
+          <h3 class="fp-card-title">Real Estate Sale &amp; Sec 54 / 54EC</h3>
+          <div class="fp-form-grid">
+            <div class="fp-field">
+              <label for="fp-re-type">Property Type</label>
+              <select id="fp-re-type">
+                <option value="LAND_PLOT">Land / Plot</option>
+                <option value="RESIDENTIAL_APARTMENT">Residential Apartment</option>
+                <option value="RESIDENTIAL_HOUSE">Independent House</option>
+                <option value="COMMERCIAL">Commercial Property</option>
+              </select>
+            </div>
+            <div class="fp-field"><label for="fp-re-buy-date">Purchase Date</label><input type="date" id="fp-re-buy-date" value="2022-01-15" /></div>
+            <div class="fp-field"><label for="fp-re-sell-date">Expected Sale Date</label><input type="date" id="fp-re-sell-date" value="2026-09-10" /></div>
+            <div class="fp-field"><label for="fp-re-cost">Cost Basis (₹)</label><input type="text" id="fp-re-cost" inputmode="numeric" value="1500000" /></div>
+            <div class="fp-field"><label for="fp-re-proceeds">Sale Proceeds (₹)</label><input type="text" id="fp-re-proceeds" inputmode="numeric" value="2100000" /></div>
+            <div class="fp-field"><label for="fp-re-54">Sec 54 Reinvestment (₹)</label><input type="text" id="fp-re-54" inputmode="numeric" value="0" /></div>
+            <div class="fp-field"><label for="fp-re-54ec">Sec 54EC Bonds (₹, max ₹50L)</label><input type="text" id="fp-re-54ec" inputmode="numeric" value="600000" /></div>
+          </div>
+          <div class="fp-btn-row" style="margin-top:14px;">
+            <button type="button" class="fp-btn fp-btn-accent" data-fp-action="sim-re">Simulate Property Tax</button>
+          </div>
+          <div class="fp-result-box" id="fp-re-out">Enter details and simulate to view exemptions and optimal tax payable.</div>
+        </div>
+
+        <div class="fp-card">
+          <h3 class="fp-card-title">Equity / Mutual Fund STCG &amp; LTCG</h3>
+          <div class="fp-form-grid">
+            <div class="fp-field"><label for="fp-eq-stcg">Short-Term Gain — Sec 111A (₹)</label><input type="text" id="fp-eq-stcg" inputmode="numeric" value="45000" /></div>
+            <div class="fp-field"><label for="fp-eq-ltcg">Long-Term Gain — Sec 112A (₹)</label><input type="text" id="fp-eq-ltcg" inputmode="numeric" value="180000" /></div>
+          </div>
+          <div class="fp-btn-row" style="margin-top:14px;">
+            <button type="button" class="fp-btn fp-btn-accent" data-fp-action="sim-eq">Simulate Equity Tax</button>
+          </div>
+          <div class="fp-result-box" id="fp-eq-out">STCG @ 20% and LTCG @ 12.5% above the ₹1,25,000 annual exemption threshold.</div>
+        </div>
+      </div>
+
+      <p class="fp-disclaimer">Simulations are for educational planning and discussion with a Chartered Accountant.</p>
+    </section>
+
+    <!-- 9. Unified Documents & Statement Import View -->
+    <section class="fp-view" id="fp-view-documents" aria-label="Documents and Import">
+      <div class="fp-view-header">
+        <div>
+          <h2 class="fp-view-title">Documents &amp; Import</h2>
+          <p class="fp-view-subtitle">Verify Form 16 arithmetic invariants and parse CSV or PDF bank statements (up to 5 MB).</p>
+        </div>
+      </div>
+
+      <div class="fp-error-banner" id="fp-doc-error" role="alert"></div>
+
+      <div class="fp-grid-2">
+        <div class="fp-card">
+          <h3 class="fp-card-title">Form 16 Arithmetic Verifier</h3>
+          <div class="fp-form-grid">
+            <div class="fp-field"><label for="fp-f16-pan">Employee PAN</label><input type="text" id="fp-f16-pan" placeholder="ABCDE1234F" maxlength="10" /></div>
+            <div class="fp-field"><label for="fp-f16-tan">Employer TAN</label><input type="text" id="fp-f16-tan" placeholder="BLRA12345B" maxlength="10" /></div>
+            <div class="fp-field"><label for="fp-f16-gross">Gross Salary (₹)</label><input type="text" id="fp-f16-gross" inputmode="numeric" value="1500000" /></div>
+            <div class="fp-field"><label for="fp-f16-ded">Total Deductions (₹)</label><input type="text" id="fp-f16-ded" inputmode="numeric" value="75000" /></div>
+            <div class="fp-field"><label for="fp-f16-taxable">Taxable Income (₹)</label><input type="text" id="fp-f16-taxable" inputmode="numeric" value="1425000" /></div>
+            <div class="fp-field"><label for="fp-f16-tds">Total TDS Deducted (₹)</label><input type="text" id="fp-f16-tds" inputmode="numeric" value="97500" /></div>
+          </div>
+          <div class="fp-btn-row" style="margin-top:14px;">
+            <button type="button" class="fp-btn fp-btn-accent" data-fp-action="verify-f16">Verify Form 16</button>
+          </div>
+          <div class="fp-result-box" id="fp-f16-out">Submit Form 16 values to run deterministic invariant checks.</div>
+        </div>
+
+        <div class="fp-card">
+          <h3 class="fp-card-title">CSV / PDF Bank Statement Parser</h3>
+          <div class="fp-field" style="margin-bottom:12px;">
+            <label for="fp-pdf-input">Upload PDF Statement (max 5 MB)</label>
+            <div class="fp-file-row">
+              <input type="file" id="fp-pdf-input" accept=".pdf,application/pdf" />
+              <button type="button" class="fp-btn fp-btn-secondary" data-fp-action="parse-pdf">Parse PDF</button>
+            </div>
+          </div>
+          <div class="fp-field">
+            <label for="fp-csv-input">Or Paste CSV Rows</label>
+            <textarea id="fp-csv-input" rows="5" placeholder="Date,Narration,Debit,Credit,Balance&#10;2026-09-01,SALARY NEFT,,100000.00,100000.00"></textarea>
+          </div>
+          <div class="fp-btn-row" style="margin-top:12px;">
+            <button type="button" class="fp-btn fp-btn-accent" data-fp-action="parse-csv">Parse CSV</button>
+          </div>
+          <div class="fp-result-box" id="fp-stmt-out">Parsed transactions and duplicate counts will appear here.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 10. Unified Tax Rules & Audit Trail View -->
+    <section class="fp-view" id="fp-view-tax-rules" aria-label="Tax Rules and Audit">
+      <div class="fp-view-header">
+        <div>
+          <div class="fp-view-title-row">
+            <h2 class="fp-view-title">Tax Rules &amp; Audit Trail</h2>
+            <span class="fp-pill is-live" id="fp-rules-active-count">0 Active Rules</span>
+          </div>
+          <p class="fp-view-subtitle">Versioned statutory rules sourced exclusively from official government gazettes with immutable SHA-256 audit history.</p>
+        </div>
+        <div class="fp-view-actions">
+          <button type="button" class="fp-btn fp-btn-secondary" data-fp-action="refresh-rules">Refresh Audit Log</button>
+        </div>
+      </div>
+
+      <div class="fp-error-banner" id="fp-rules-error" role="alert"></div>
+
+      <div class="fp-notice" style="margin-top:0;margin-bottom:16px;">
+        Read-only governance view. Statutory rule proposals, approvals, and rollbacks require authenticated internal service credentials and are blocked from public browser routes.
+      </div>
+
+      <div class="fp-card">
+        <h3 class="fp-card-title">Pending &amp; Recent Rule Proposals</h3>
+        <div class="fp-list" id="fp-rules-proposals"><div class="fp-view-subtitle">Loading rule proposals…</div></div>
+      </div>
+
+      <div class="fp-card" style="margin-top:16px;">
+        <h3 class="fp-card-title">Immutable SHA-256 Rule Change Audit Trail</h3>
+        <div id="fp-rules-audit"><div class="fp-view-subtitle">Loading audit entries…</div></div>
+      </div>
+    </section>
+
+    <!-- 11. Unified FinPilot AI (Personal CA Bot) View -->
+    <section class="fp-view" id="fp-view-assistant" aria-label="FinPilot AI">
+      <div class="fp-view-header">
+        <div>
+          <div class="fp-view-title-row">
+            <h2 class="fp-view-title">FinPilot AI</h2>
+            <span class="fp-pill is-ai">Personal CA Bot</span>
+            <span class="fp-pill" id="fp-ai-provider-pill">Checking AI…</span>
+          </div>
+          <p class="fp-view-subtitle">Answers grounded in your exact FinPilot numbers. Personal identifiers are scrubbed before reaching any AI model.</p>
+        </div>
+        <div class="fp-view-actions">
+          <button type="button" class="fp-btn fp-btn-secondary" data-fp-action="new-chat">New Chat</button>
+        </div>
+      </div>
+
+      <div class="fp-chat-shell is-empty" id="fp-chat-shell">
+        <div class="fp-chat-feed" id="fp-chat-feed"></div>
+        <div class="fp-chat-hero" id="fp-chat-hero">
+          <h3>Ask your Personal CA Bot</h3>
+          <p>Ask about net worth, Old vs. New tax regime, plot sales &amp; Sec 54EC bonds, loan prepayment vs. FDs, or spending leaks. Never enter UPI PINs, OTPs, CVVs, or passwords.</p>
+        </div>
+        <form class="fp-chat-composer" id="fp-chat-form">
+          <input type="text" id="fp-chat-input" placeholder="Ask FinPilot AI about your money, taxes, loans, or goals…" autocomplete="off" />
+          <span class="fp-pill" id="fp-ai-composer-chip">Zero-PII</span>
+          <button type="submit" class="fp-btn fp-btn-accent">Send</button>
+        </form>
+        <div class="fp-prompt-chips" id="fp-chat-suggestions">
+          <button type="button" class="fp-chip" data-fp-prompt="Where is all my money?">Where is all my money?</button>
+          <button type="button" class="fp-chip" data-fp-prompt="Which tax regime is better for me, old or new?">Old vs. New tax regime?</button>
+          <button type="button" class="fp-chip" data-fp-prompt="Where can I save money this year?">Where can I save money?</button>
+          <button type="button" class="fp-chip" data-fp-prompt="Should I prepay my high-interest loan or keep my FD?">Prepay loan vs. keep FD?</button>
+          <button type="button" class="fp-chip" data-fp-prompt="How much capital gains tax if I sell my plot for 21L and save via 54EC?">Plot sale &amp; Sec 54EC?</button>
+          <button type="button" class="fp-chip" data-fp-prompt="What are my biggest spending leaks and subscriptions?">Biggest spending leaks?</button>
+        </div>
+      </div>
+
+      <p class="fp-disclaimer">FinPilot AI (Personal CA Bot) provides educational explanations and deterministic estimates for discussion with a licensed Chartered Accountant. <a href="/ca" target="_blank" rel="noopener" class="fp-link-btn" id="fp-ai-advanced-console-link">Local Ollama / MCP Console ↗</a></p>
+    </section>
+
+    <!-- 12. Dedicated Full Settings Page -->
+    <section class="fp-view" id="fp-view-settings" aria-label="Settings">
+      <div class="fp-view-header">
+        <div>
+          <h2 class="fp-view-title">Settings</h2>
+          <p class="fp-view-subtitle">Manage your FinPilot profile, appearance, balance privacy, tax defaults, and session.</p>
+        </div>
+      </div>
+
+      <div class="fp-settings-stack">
+        <!-- Profile & Workspace -->
+        <div class="fp-card">
+          <h3 class="fp-card-title">Profile &amp; Workspace</h3>
+          <div class="fp-settings-row">
+            <div class="fp-settings-meta">
+              <div class="fp-settings-label">Display Name</div>
+              <div class="fp-settings-desc">Shown in your dashboard greeting and top-right avatar badge. Saved locally in your browser.</div>
+            </div>
+            <div class="fp-settings-control fp-btn-row">
+              <input type="text" id="fp-settings-display-name" class="fp-settings-input" maxlength="40" placeholder="Enter your name" />
+              <button type="button" class="fp-btn fp-btn-accent" data-fp-action="save-display-name">Save Name</button>
+            </div>
+          </div>
+          <div class="fp-settings-row">
+            <div class="fp-settings-meta">
+              <div class="fp-settings-label">Accounts &amp; Categories</div>
+              <div class="fp-settings-desc">Configure linked bank accounts, wallets, credit cards, and spending categories.</div>
+            </div>
+            <div class="fp-settings-control fp-btn-row">
+              <button type="button" class="fp-btn fp-btn-secondary" data-fp-action="open-accounts">Manage Accounts</button>
+              <button type="button" class="fp-btn fp-btn-secondary" data-fp-action="open-categories">Manage Categories</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Appearance & Privacy -->
+        <div class="fp-card">
+          <h3 class="fp-card-title">Appearance &amp; Privacy</h3>
+          <div class="fp-theme-grid">
+            <button type="button" class="fp-theme-option" id="fp-theme-opt-dark" data-fp-theme="dark">
+              <span class="fp-theme-option-title">🌙 Dark Mode</span>
+              <span class="fp-theme-option-desc">Warm obsidian dark canvas with high-contrast accents.</span>
+            </button>
+            <button type="button" class="fp-theme-option" id="fp-theme-opt-light" data-fp-theme="light">
+              <span class="fp-theme-option-title">☀️ Light Mode</span>
+              <span class="fp-theme-option-desc">Editorial light canvas with crisp zinc borders.</span>
+            </button>
+          </div>
+          <div class="fp-settings-row" style="margin-top:16px;padding-top:16px;border-top:1px solid var(--border-subtle);">
+            <div class="fp-settings-meta">
+              <div class="fp-settings-label">Balance Privacy</div>
+              <div class="fp-settings-desc" id="fp-settings-privacy-status">Balances are currently hidden across FinPilot.</div>
+            </div>
+            <div class="fp-settings-control">
+              <button type="button" class="fp-btn fp-btn-secondary" data-fp-action="toggle-privacy">Toggle Balance Masking</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tax & Planning Defaults -->
+        <div class="fp-card">
+          <h3 class="fp-card-title">Tax &amp; Planning Defaults</h3>
+          <div class="fp-settings-row">
+            <div class="fp-settings-meta">
+              <div class="fp-settings-label">Default Financial Year</div>
+              <div class="fp-settings-desc">Applied across Dashboard Tax Overview, Tax Planner, and Capital Gains simulations.</div>
+            </div>
+            <div class="fp-settings-control">
+              <select id="fp-settings-default-fy" class="fp-select">
+                <option value="FY 2026-27">FY 2026-27 (Tax Year 2026-27)</option>
+                <option value="FY 2025-26">FY 2025-26 (AY 2026-27)</option>
+                <option value="FY 2024-25">FY 2024-25 (AY 2025-26)</option>
+              </select>
+            </div>
+          </div>
+          <div class="fp-settings-row">
+            <div class="fp-settings-meta">
+              <div class="fp-settings-label">Salaried Standard Deduction</div>
+              <div class="fp-settings-desc">Include statutory standard deduction by default when comparing Old vs. New regimes.</div>
+            </div>
+            <div class="fp-settings-control">
+              <label class="fp-settings-toggle">
+                <input type="checkbox" id="fp-settings-salaried" checked />
+                <span>Salaried taxpayer</span>
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- AI & Service Status (Read-Only) -->
+        <div class="fp-card">
+          <h3 class="fp-card-title">AI &amp; Service Status</h3>
+          <div class="fp-list">
+            <div class="fp-list-item">
+              <div class="fp-list-item-head">
+                <span>AI Engine</span>
+                <span class="fp-pill" id="fp-settings-ai-status">Checking…</span>
+              </div>
+              <div class="fp-list-item-body">Configured server-side via environment variables. API keys are never exposed in the browser.</div>
+            </div>
+            <div class="fp-list-item">
+              <div class="fp-list-item-head">
+                <span>Data Connection</span>
+                <span class="fp-pill" id="fp-settings-data-status">Checking…</span>
+              </div>
+              <div class="fp-list-item-body">Single-origin proxy connects your ledger, wealth, and statutory tax engine with constant-time internal auth.</div>
+            </div>
+            <div class="fp-list-item">
+              <div class="fp-list-item-head">
+                <span>Privacy Protection</span>
+                <span class="fp-pill is-live">Zero-PII Active</span>
+              </div>
+              <div class="fp-list-item-body">PAN, Aadhaar, account numbers, and personal names are scrubbed before any prompt reaches an AI model.</div>
+            </div>
+            <div class="fp-settings-row" style="margin-top:8px;padding-top:14px;border-top:1px solid var(--border-subtle);">
+              <div class="fp-settings-meta">
+                <div class="fp-settings-label">Advanced AI &amp; Diagnostics Console</div>
+                <div class="fp-settings-desc">Configure local Ollama / LM Studio, MCP Server, or inspect the full Zero-PII Dossier.</div>
+              </div>
+              <div class="fp-settings-control">
+                <a href="/ca" target="_blank" rel="noopener" class="fp-btn fp-btn-secondary" id="fp-settings-ca-console-link">Open Advanced Console ↗</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Session & Security -->
+        <div class="fp-card">
+          <h3 class="fp-card-title">Session &amp; Security</h3>
+          <div class="fp-settings-row">
+            <div class="fp-settings-meta">
+              <div class="fp-settings-label">Lock Workspace</div>
+              <div class="fp-settings-desc">Return to the sign-in screen and lock this browser session.</div>
+            </div>
+            <div class="fp-settings-control">
+              <button type="button" class="fp-btn fp-btn-danger" data-fp-action="lock-workspace">Lock / Sign out</button>
+            </div>
+          </div>
+        </div>
       </div>
     </section>
     </div>
@@ -15088,7 +15542,7 @@
       <div class="form-group">
         <label for="nw-tax-amount">Estimated Unpaid Tax Provision (₹)</label>
         <input type="number" id="nw-tax-amount" step="0.01" min="0" placeholder="0.00">
-        <div class="form-field-hint">Supplied by FinPilot Tax &amp; CA Engine. Deducted from Unified Net Worth without altering bank balances.</div>
+        <div class="form-field-hint">Supplied by FinPilot Tax Engine. Deducted from Unified Net Worth without altering bank balances.</div>
       </div>
       <div class="modal-btn-row">
         <button type="button" class="btn-cancel" onclick="closeModals()">Cancel</button>
@@ -15379,6 +15833,7 @@
     }
   }
   let showCardBalances = loadPrivacySessionState();
+  window.getShowCardBalances = () => showCardBalances;
   let lastCashFlowSummary = null;
   let selectedAccountId = null;
   let activeAccountDetailId = null;
@@ -15437,6 +15892,7 @@
     role: 'USER',
     email: null
   };
+  window.getFinPilotCurrentUser = () => currentUser;
 
   function getTimeOfDayGreeting(dateObj = new Date()) {
     const hour = dateObj.getHours();
@@ -15496,6 +15952,9 @@
       displayName: trimmed || null
     };
     updatePersonalGreeting();
+    if (window.FinPilotUnified && typeof window.FinPilotUnified.syncSettings === 'function') {
+      window.FinPilotUnified.syncSettings();
+    }
   }
 
   async function loadCurrentUser() {
@@ -15525,6 +15984,9 @@
 
     currentUser = profile;
     updatePersonalGreeting();
+    if (window.FinPilotUnified && typeof window.FinPilotUnified.syncSettings === 'function') {
+      window.FinPilotUnified.syncSettings();
+    }
   }
 
   function initProfileGreeting() {
@@ -15577,6 +16039,19 @@
   }
 
   function openSettingsModal(focusName = false) {
+    if (typeof window.openUnifiedView === 'function') {
+      window.openUnifiedView('settings', 'Settings', 'nav-settings');
+      if (focusName) {
+        setTimeout(() => {
+          const input = document.getElementById('fp-settings-display-name');
+          if (input) {
+            input.focus();
+            input.select();
+          }
+        }, 40);
+      }
+      return;
+    }
     const current = document.documentElement.getAttribute('data-theme') || 'light';
     const darkOpt = document.getElementById('opt-theme-dark');
     const lightOpt = document.getElementById('opt-theme-light');
@@ -16842,6 +17317,9 @@
       btn.setAttribute('aria-label', title);
       btn.innerHTML = iconAndLabel;
     });
+    if (window.FinPilotUnified && typeof window.FinPilotUnified.onPrivacyChange === 'function') {
+      window.FinPilotUnified.onPrivacyChange(showCardBalances);
+    }
   }
 
   function toggleCardBalances() {
@@ -16863,6 +17341,9 @@
     renderGoalsAndHealth();
     renderFinancialReports();
     renderTaxCaSection();
+    if (window.FinPilotUnified && typeof window.FinPilotUnified.onPrivacyChange === 'function') {
+      window.FinPilotUnified.onPrivacyChange(showCardBalances);
+    }
     renderRecentTransactions();
     if (activePrepaySimLoanId) {
       const prepayEl = document.getElementById('loan-prepay-modal');
@@ -25415,15 +25896,29 @@
     }
   }
 
+  const UNIFIED_SELECTOR_MAP = {
+    'top': ['dashboard', 'Dashboard', 'nav-dashboard'],
+    '.transactions-card': ['transactions', 'Transactions', 'nav-transactions'],
+    '.budget-section': ['budgets', 'Budgets', 'nav-budgets'],
+    '.subscriptions-section': ['subscriptions', 'Subscriptions', 'nav-subscriptions'],
+    '.deposits-section': ['deposits', 'Deposits (FD/RD)', 'nav-deposits'],
+    '.investments-section': ['investments', 'Investments', 'nav-investments'],
+    '.property-section': ['property', 'Real Estate & Plots', 'nav-property'],
+    '.loans-section': ['loans', 'Loans & EMI', 'nav-loans'],
+    '.net-worth-section': ['net-worth', 'Net Worth', 'nav-net-worth'],
+    '.goals-health-section': ['goals-health', 'Goals & Health', 'nav-goals-health'],
+    '.reports-section': ['reports', 'Reports', 'nav-reports'],
+    '.tax-ca-section': ['tax-planner', 'Tax Planner', 'nav-tax-planner']
+  };
+
   function scrollToDashboardSection(selector, navEl, label) {
-    scrollSpyLockUntil = Date.now() + 550;
-    setActiveNavItem(navEl, label);
-    if (selector === '.tax-ca-section') {
-      document.body.classList.add('tax-ca-isolated');
-      window.scrollTo({ top: 0, behavior: 'instant' });
-      loadTaxCaData(true);
+    const mapped = UNIFIED_SELECTOR_MAP[selector];
+    if (mapped && typeof window.openUnifiedView === 'function') {
+      window.openUnifiedView(mapped[0], label || mapped[1], (navEl && navEl.id) || mapped[2]);
       return;
     }
+    scrollSpyLockUntil = Date.now() + 550;
+    setActiveNavItem(navEl, label);
     document.body.classList.remove('tax-ca-isolated');
     if (selector === 'top') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -25436,6 +25931,8 @@
   }
 
   function initStickyBreadcrumbScrollSpy() {
+    // Focused single-view navigation handles active sidebar state & breadcrumb directly.
+    return;
     const sections = [
       { sel: '.accounts-section', navId: 'nav-dashboard', label: 'Accounts & Wallets' },
       { sel: '.budget-section', navId: 'nav-budgets', label: 'Budgets' },
@@ -25617,8 +26114,8 @@
     }
     if (subtitleEl) {
       subtitleEl.textContent = isSignup
-        ? 'Create your local Personal CFO profile'
-        : 'Sign in to your Personal CFO workspace';
+        ? 'Create your local FinPilot profile'
+        : 'Sign in to your FinPilot workspace';
     }
     if (pwEl) {
       pwEl.setAttribute('autocomplete', isSignup ? 'new-password' : 'current-password');
@@ -26289,6 +26786,9 @@
       }
       updateCardBalancesToggleUI();
       loadDashboardData();
+      if (window.FinPilotUnified && typeof window.FinPilotUnified.onWorkspaceUnlocked === 'function') {
+        window.FinPilotUnified.onWorkspaceUnlocked();
+      }
     };
 
     const instant = !!options.instant || prefersReducedMotion();
@@ -26990,7 +27490,7 @@
         banner.classList.add('is-visible');
         banner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
-      showToast('Tax & CA Engine is waking up or temporarily unavailable. Core CFO features remain active.', true);
+      showToast('Tax Engine is waking up or temporarily unavailable. Core FinPilot features remain active.', true);
       return false;
     }
     return true;
@@ -27092,13 +27592,13 @@
       badge.classList.toggle('is-live', caBridgeOnline && !caBridgeRetrying);
       badge.classList.toggle('is-offline', caBridgeChecked && !caBridgeOnline && !caBridgeRetrying);
       if (caBridgeRetrying) {
-        statusText.textContent = 'Waking Tax & CA Engine…';
+        statusText.textContent = 'Waking Tax Engine…';
       } else if (caBridgeOnline) {
         statusText.textContent = caTaxSummaryData?.data_source === 'live_cfo'
-          ? 'Live Tax & CA Engine'
-          : 'FinPilot Tax & CA Engine';
+          ? 'Live Data'
+          : 'Sample Data';
       } else {
-        statusText.textContent = caBridgeChecked ? 'Temporarily Unavailable' : 'Checking Tax & CA Engine…';
+        statusText.textContent = caBridgeChecked ? 'Temporarily Unavailable' : 'Checking Tax Engine…';
       }
     }
     if (offlineBanner) {
@@ -27106,8 +27606,8 @@
     }
     if (offlineBannerText) {
       offlineBannerText.innerHTML = caBridgeRetrying
-        ? '<strong>Waking FinPilot Tax &amp; CA Engine…</strong> Checking service availability. Core CFO features remain active.'
-        : '<strong>Tax &amp; CA Engine is waking up or temporarily unavailable.</strong> Core CFO features remain active.';
+        ? '<strong>Waking Tax Engine…</strong> Checking service availability. Core FinPilot features remain active.'
+        : '<strong>Tax Engine is waking up or temporarily unavailable.</strong> Core FinPilot features remain active.';
     }
     if (retryBtn) {
       retryBtn.disabled = caBridgeRetrying;
@@ -27151,8 +27651,8 @@
     } else {
       if (regEl) regEl.textContent = '—';
       if (regSub) regSub.textContent = caBridgeRetrying
-        ? 'Waking Tax & CA Engine…'
-        : (caBridgeChecked ? 'Tax & CA Engine temporarily unavailable' : 'Awaiting statutory computation');
+        ? 'Waking Tax Engine…'
+        : (caBridgeChecked ? 'Tax Engine temporarily unavailable' : 'Awaiting statutory computation');
       if (liabEl) liabEl.textContent = showCardBalances ? '—' : '₹ ••••••';
       if (savEl) savEl.textContent = showCardBalances ? '—' : '₹ ••••••';
       if (provEl) provEl.textContent = showCardBalances ? '—' : '₹ ••••••';
@@ -27184,7 +27684,7 @@
         ? caSavingsPlanData.recommendations
         : (Array.isArray(caSavingsPlanData?.actions) ? caSavingsPlanData.actions : []);
       if (!caBridgeOnline) {
-        savingsEl.innerHTML = '<div class="ca-item-desc">Tax &amp; CA Engine is waking up or temporarily unavailable.</div>';
+        savingsEl.innerHTML = '<div class="ca-item-desc">Tax Engine is waking up or temporarily unavailable.</div>';
       } else if (recs.length === 0) {
         savingsEl.innerHTML = '<div class="ca-item-desc">No additional savings optimizations detected for the current profile.</div>';
       } else {
@@ -27209,9 +27709,9 @@
     const alertsEl = document.getElementById('ca-tab-alerts');
     if (alertsEl) {
       if (!caBridgeOnline) {
-        alertsEl.innerHTML = '<div class="ca-item-desc">Tax &amp; CA Engine is waking up or temporarily unavailable.</div>';
+        alertsEl.innerHTML = '<div class="ca-item-desc">Tax Engine is waking up or temporarily unavailable.</div>';
       } else if (!Array.isArray(caAlertsData) || caAlertsData.length === 0) {
-        alertsEl.innerHTML = '<div class="ca-item-desc">No active proactive CA alerts right now.</div>';
+        alertsEl.innerHTML = '<div class="ca-item-desc">No active proactive tax alerts right now.</div>';
       } else {
         alertsEl.innerHTML = caAlertsData.slice(0, 6).map(al => {
           const sev = caEscapeHtml(caHumanizeLabel(al.severity || al.category || 'INFO'));
@@ -27336,11 +27836,25 @@
       renderTaxCaSection();
       loadTaxCaData(true);
     } catch (err) {
-      showToast('Tax & CA Engine is temporarily unavailable. Please retry shortly.', true);
+      showToast('Tax Engine is temporarily unavailable. Please retry shortly.', true);
     } finally {
       if (btn) btn.disabled = !caBridgeOnline || caBridgeRetrying;
     }
   }
+
+  async function refreshUnifiedNetWorth() {
+    try {
+      const nwRes = await fetch('/api/net-worth');
+      const parsedNw = await safeParseJsonResponse(nwRes);
+      if (parsedNw.ok && parsedNw.data) {
+        unifiedNetWorthReport = parsedNw.data;
+        renderUnifiedNetWorth();
+      }
+    } catch {
+      // Non-fatal: Net Worth card retains its previous state if refresh fails
+    }
+  }
+  window.refreshUnifiedNetWorth = refreshUnifiedNetWorth;
 
   async function syncCaTaxProvisionToNetWorth() {
     const fy = encodeURIComponent(getCaSelectedFy());
@@ -27355,12 +27869,7 @@
       }
       caTaxSummaryData = parsed.data;
       renderTaxCaSection();
-      const nwRes = await fetch('/api/net-worth');
-      const parsedNw = await safeParseJsonResponse(nwRes);
-      if (parsedNw.ok && parsedNw.data) {
-        unifiedNetWorthReport = parsedNw.data;
-        renderUnifiedNetWorth();
-      }
+      await refreshUnifiedNetWorth();
       showToast('Synced accrued tax provision to Unified Net Worth.');
     } catch (err) {
       showToast('Failed to sync tax provision.', true);
@@ -27376,7 +27885,7 @@
     const btn = document.getElementById('ca-copilot-ask-btn');
     const replyEl = document.getElementById('ca-copilot-reply');
     if (btn) btn.disabled = true;
-    if (replyEl) replyEl.textContent = 'Analyzing with Zero-PII Personal CA Copilot…';
+    if (replyEl) replyEl.textContent = 'Analyzing with FinPilot AI (Personal CA Bot)…';
     try {
       const res = await fetch('/api/v1/ca/copilot/ask', {
         method: 'POST',
@@ -27396,7 +27905,7 @@
       caCopilotLastReply = parsed.data;
       renderTaxCaSection();
     } catch (err) {
-      if (replyEl) replyEl.textContent = 'Tax & CA Engine is temporarily unavailable. Please retry shortly.';
+      if (replyEl) replyEl.textContent = 'Tax Engine is temporarily unavailable. Please retry shortly.';
     } finally {
       if (btn) btn.disabled = false;
     }
@@ -27515,5 +28024,6 @@
   initAuthPortalBoot();
 </script>
 
+<script src="/js/tax-ai-views.js" defer></script>
 </body>
 </html>

@@ -9,6 +9,7 @@
   "scripts": {
     "test": "tsx --test tests/**/*.test.ts",
     "start": "tsx src/server.ts",
+    "start:all": "node scripts/start-finpilot.mjs",
     "build": "tsc"
   },
   "repository": {
