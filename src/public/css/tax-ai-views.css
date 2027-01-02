@@ -1413,11 +1413,37 @@ body[data-active-view="settings"] .main-workspace-inner > #fp-view-settings {
   font-size: 12px;
 }
 
-/* --- Classic Claude / Gemini-Inspired FinPilot AI Workspace --- */
+/* --- Classic Claude / Gemini-Inspired FinPilot AI Workspace + Warm Ambient Glow --- */
 .fp-ai-workspace {
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
   padding-bottom: 12px;
+}
+.fp-ai-workspace::before {
+  content: '';
+  position: absolute;
+  inset: -8px 0 0 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 64% 48% at 50% 42%, rgba(222, 184, 132, 0.24) 0%, rgba(222, 184, 132, 0.11) 36%, rgba(222, 184, 132, 0) 70%),
+    radial-gradient(ellipse 52% 40% at 44% 52%, rgba(218, 162, 120, 0.16) 0%, rgba(218, 162, 120, 0.06) 40%, rgba(218, 162, 120, 0) 72%),
+    radial-gradient(ellipse 46% 36% at 58% 48%, rgba(196, 138, 118, 0.10) 0%, rgba(196, 138, 118, 0.04) 42%, rgba(196, 138, 118, 0) 72%);
+  opacity: 1;
+  transition: opacity 0.35s ease;
+}
+[data-theme="dark"] .fp-ai-workspace::before {
+  background:
+    radial-gradient(ellipse 62% 46% at 50% 42%, rgba(196, 148, 102, 0.14) 0%, rgba(148, 104, 72, 0.06) 42%, rgba(10, 8, 7, 0) 72%),
+    radial-gradient(ellipse 44% 34% at 56% 50%, rgba(148, 104, 72, 0.06) 0%, rgba(10, 8, 7, 0) 68%);
+}
+.fp-ai-workspace.has-messages::before {
+  opacity: 0.30;
+}
+[data-theme="dark"] .fp-ai-workspace.has-messages::before {
+  opacity: 0.35;
 }
 body[data-active-view="assistant"] .main-workspace-inner > #fp-view-assistant {
   display: flex !important;
@@ -1426,6 +1452,8 @@ body[data-active-view="assistant"] .main-workspace-inner > #fp-view-assistant {
   min-height: calc(100dvh - 96px);
 }
 .fp-ai-topbar {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1478,6 +1506,8 @@ body[data-active-view="assistant"] .main-workspace-inner > #fp-view-assistant {
 }
 
 .fp-chat-shell {
+  position: relative;
+  z-index: 1;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -1510,6 +1540,7 @@ body[data-active-view="assistant"] .main-workspace-inner > #fp-view-assistant {
   align-items: center;
 }
 .fp-ai-hero-emblem {
+  position: relative;
   width: 42px;
   height: 42px;
   border-radius: 13px;
@@ -1518,18 +1549,20 @@ body[data-active-view="assistant"] .main-workspace-inner > #fp-view-assistant {
   justify-content: center;
   margin-bottom: 18px;
   background: linear-gradient(180deg, #1b1714 0%, #100e0c 100%);
-  border: 1px solid rgba(196, 150, 112, 0.50);
+  border: 1px solid rgba(196, 150, 112, 0.54);
   color: #d6ae88;
   box-shadow:
-    inset 0 1px 0 rgba(255, 240, 224, 0.14),
-    0 6px 20px rgba(16, 14, 12, 0.14);
+    inset 0 1px 0 rgba(255, 240, 224, 0.16),
+    0 6px 20px rgba(16, 14, 12, 0.14),
+    0 0 28px rgba(214, 166, 118, 0.30);
 }
 [data-theme="dark"] .fp-ai-hero-emblem {
   background: linear-gradient(180deg, #221c17 0%, #14110f 100%);
-  border-color: rgba(214, 174, 136, 0.48);
+  border-color: rgba(214, 174, 136, 0.50);
   box-shadow:
     inset 0 1px 0 rgba(255, 240, 224, 0.14),
-    0 10px 28px rgba(0, 0, 0, 0.50);
+    0 10px 28px rgba(0, 0, 0, 0.50),
+    0 0 32px rgba(196, 148, 102, 0.20);
 }
 .fp-ai-greeting {
   margin: 0 0 10px;
@@ -1586,32 +1619,61 @@ body[data-active-view="assistant"] .main-workspace-inner > #fp-view-assistant {
   margin: 0 auto;
   padding: 14px 14px 10px 18px;
   border-radius: 20px;
-  border: 1px solid rgba(17, 17, 19, 0.11);
-  background: #ffffff;
+  border: 1px solid rgba(182, 142, 104, 0.26);
+  background: rgba(255, 254, 252, 0.97);
   box-shadow:
-    0 12px 34px rgba(17, 17, 19, 0.06),
-    0 2px 6px rgba(17, 17, 19, 0.04);
-  transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    inset 0 1px 0 rgba(255, 248, 238, 0.95),
+    0 14px 38px rgba(178, 132, 92, 0.11),
+    0 6px 18px rgba(17, 17, 19, 0.05),
+    0 1px 3px rgba(17, 17, 19, 0.04);
+  transition: border-color 0.18s ease, box-shadow 0.22s ease, transform 0.18s ease;
 }
 .fp-chat-composer:focus-within {
-  border-color: rgba(160, 135, 112, 0.65);
+  border-color: rgba(182, 138, 98, 0.64);
+  transform: translateY(-1px);
   box-shadow:
-    0 14px 38px rgba(17, 17, 19, 0.09),
-    0 0 0 3px rgba(196, 150, 112, 0.14);
+    inset 0 1px 0 rgba(255, 248, 238, 0.98),
+    0 18px 46px rgba(186, 138, 94, 0.16),
+    0 6px 20px rgba(17, 17, 19, 0.07),
+    0 0 0 3px rgba(204, 158, 114, 0.16);
+}
+.fp-ai-workspace.has-messages .fp-chat-composer {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 248, 238, 0.92),
+    0 10px 26px rgba(17, 17, 19, 0.06),
+    0 2px 6px rgba(17, 17, 19, 0.04);
 }
 [data-theme="dark"] .fp-chat-composer {
-  background: linear-gradient(180deg, rgba(28, 22, 19, 0.94) 0%, rgba(18, 14, 12, 0.97) 100%);
-  border-color: rgba(255, 228, 204, 0.14);
+  background: linear-gradient(180deg, rgba(30, 24, 20, 0.95) 0%, rgba(18, 14, 12, 0.98) 100%);
+  border-color: rgba(214, 174, 136, 0.22);
   box-shadow:
-    inset 0 1px 0 rgba(255, 240, 224, 0.09),
-    0 18px 44px rgba(0, 0, 0, 0.48);
+    inset 0 1px 0 rgba(255, 238, 220, 0.12),
+    0 18px 48px rgba(0, 0, 0, 0.52),
+    0 0 36px rgba(196, 148, 102, 0.08);
 }
 [data-theme="dark"] .fp-chat-composer:focus-within {
   border-color: rgba(214, 174, 136, 0.56);
+  transform: translateY(-1px);
   box-shadow:
-    inset 0 1px 0 rgba(255, 240, 224, 0.12),
-    0 18px 46px rgba(0, 0, 0, 0.56),
+    inset 0 1px 0 rgba(255, 238, 220, 0.15),
+    0 20px 52px rgba(0, 0, 0, 0.58),
+    0 0 42px rgba(196, 148, 102, 0.13),
     0 0 0 3px rgba(214, 174, 136, 0.12);
+}
+[data-theme="dark"] .fp-ai-workspace.has-messages .fp-chat-composer {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 238, 220, 0.09),
+    0 14px 36px rgba(0, 0, 0, 0.48);
+}
+@media (prefers-reduced-motion: reduce) {
+  .fp-ai-workspace::before,
+  .fp-chat-composer {
+    transition: none;
+  }
+  .fp-chat-composer:focus-within,
+  [data-theme="dark"] .fp-chat-composer:focus-within {
+    transform: none;
+  }
 }
 .fp-chat-composer textarea {
   width: 100%;
@@ -2063,77 +2125,22 @@ body[data-active-view="assistant"] .main-workspace-inner > #fp-view-assistant {
 }
 .fp-prompt-preview.is-open { display: block; }
 
-/* --- Two-Column Professional Settings Control Room --- */
-.fp-settings-layout {
-  display: grid;
-  grid-template-columns: 206px minmax(0, 1fr);
-  gap: 28px;
-  align-items: start;
-  max-width: 1040px;
-}
-.fp-settings-rail {
-  position: sticky;
-  top: 76px;
+/* --- Clean Single-Column 4-Card Settings Page --- */
+.fp-settings-single-col {
+  width: 100%;
+  max-width: 740px;
+  margin: 0 auto;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 16px;
 }
-.fp-settings-rail-btn {
-  position: relative;
-  display: flex;
-  align-items: center;
-  width: 100%;
-  text-align: left;
-  padding: 9px 12px 9px 14px;
-  border-radius: 9px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--text-muted);
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.35;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+.fp-settings-single-col .fp-view-header {
+  margin-bottom: 4px;
 }
-.fp-settings-rail-btn:hover {
-  background: rgba(17, 17, 19, 0.045);
-  color: var(--text-bright);
-}
-.fp-settings-rail-btn.is-active {
-  background: rgba(160, 135, 112, 0.12);
-  border-color: rgba(160, 135, 112, 0.22);
-  color: var(--text-bright);
-  font-weight: 600;
-}
-.fp-settings-rail-btn.is-active::before {
-  content: '';
-  position: absolute;
-  left: 4px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 2.5px;
-  height: 16px;
-  border-radius: 999px;
-  background: #b5865a;
-}
-[data-theme="dark"] .fp-settings-rail-btn:hover {
-  background: rgba(255, 228, 204, 0.06);
-}
-[data-theme="dark"] .fp-settings-rail-btn.is-active {
-  background: rgba(214, 174, 136, 0.11);
-  border-color: rgba(214, 174, 136, 0.24);
-  color: #faf6f0;
-}
-[data-theme="dark"] .fp-settings-rail-btn.is-active::before {
-  background: #d6ae88;
-}
-
 .fp-settings-stack {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
   min-width: 0;
 }
 .fp-settings-stack .fp-card + .fp-card {
@@ -2142,7 +2149,11 @@ body[data-active-view="assistant"] .main-workspace-inner > #fp-view-assistant {
 .fp-settings-card {
   scroll-margin-top: 78px;
   padding: 22px 24px;
+  border: 1px solid var(--border);
   box-shadow: none;
+}
+[data-theme="dark"] .fp-settings-card {
+  border-color: rgba(255, 228, 204, 0.12);
 }
 .fp-settings-row {
   display: flex;
@@ -2423,38 +2434,6 @@ body[data-active-view="assistant"] .main-workspace-inner > #fp-view-assistant {
   line-height: 1.4;
 }
 
-/* Inline Subtle Status Indicators (AI & Connections) */
-.fp-status-inline {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--text-bright);
-  padding: 5px 11px;
-  border-radius: 999px;
-  border: 1px solid var(--border);
-  background: var(--surface-subtle);
-  white-space: nowrap;
-}
-.fp-status-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 999px;
-  background: #b5865a;
-  flex-shrink: 0;
-}
-.fp-status-inline.is-live .fp-status-dot {
-  background: var(--income, #16a34a);
-}
-.fp-status-inline.is-warn .fp-status-dot {
-  background: #d97706;
-}
-[data-theme="dark"] .fp-status-inline {
-  background: rgba(255, 228, 204, 0.05);
-  border-color: rgba(255, 228, 204, 0.14);
-}
-
 .fp-btn-danger {
   background: var(--pill-red-bg);
   color: var(--pill-red-text);
@@ -2555,36 +2534,6 @@ body[data-active-view="assistant"] .main-workspace-inner > #fp-view-assistant {
 /* --- Responsive --- */
 @media (max-width: 1100px) {
   .fp-input-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-}
-@media (max-width: 960px) {
-  .fp-settings-layout {
-    grid-template-columns: 1fr;
-    gap: 14px;
-  }
-  .fp-settings-rail {
-    position: static;
-    flex-direction: row;
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    gap: 6px;
-    padding: 2px 0 4px;
-  }
-  .fp-settings-rail::-webkit-scrollbar {
-    display: none;
-  }
-  .fp-settings-rail-btn {
-    width: auto;
-    flex: 0 0 auto;
-    min-height: 44px;
-    padding: 0 14px;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-  }
-  .fp-settings-rail-btn.is-active::before {
-    display: none;
-  }
 }
 @media (max-width: 900px) {
   .fp-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }

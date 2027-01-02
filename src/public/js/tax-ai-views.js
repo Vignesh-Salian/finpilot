@@ -133,17 +133,6 @@
     return data;
   }
 
-  function setInlineStatus(el, text, toneClass) {
-    if (!el) return;
-    el.className = `fp-status-inline${toneClass ? ' ' + toneClass : ''}`;
-    const textSpan = el.querySelector('.fp-status-text');
-    if (textSpan) {
-      textSpan.textContent = text;
-    } else {
-      el.textContent = text;
-    }
-  }
-
   function syncAiGreeting() {
     const el = document.getElementById('fp-ai-greeting');
     if (!el) return;
@@ -251,11 +240,6 @@
         const txt = enginePill.querySelector('.fp-pill-text');
         if (txt) txt.textContent = live ? 'Live Data Connected' : 'Sample Data Mode';
       }
-      const dataStatus = document.getElementById('fp-settings-data-status');
-      if (dataStatus) {
-        const live = h.cfo_bridge_status === 'live_cfo';
-        setInlineStatus(dataStatus, live ? 'Ledger Connected' : 'Sample Data Mode', live ? 'is-live' : 'is-warn');
-      }
     } catch {
       backendAiState = {
         provider: 'deterministic',
@@ -269,22 +253,8 @@
         const txt = enginePill.querySelector('.fp-pill-text');
         if (txt) txt.textContent = 'Tax Engine Offline';
       }
-      const dataStatus = document.getElementById('fp-settings-data-status');
-      if (dataStatus) {
-        setInlineStatus(dataStatus, 'Engine Offline', 'is-warn');
-      }
     }
     updateAiProviderBadge();
-    const aiStatus = document.getElementById('fp-settings-ai-status');
-    if (aiStatus) {
-      if (backendAiState.active) {
-        const pretty =
-          backendAiState.provider.charAt(0).toUpperCase() + backendAiState.provider.slice(1);
-        setInlineStatus(aiStatus, `${pretty}${backendAiState.model ? ' (' + backendAiState.model + ')' : ''}`, 'is-live');
-      } else {
-        setInlineStatus(aiStatus, 'Deterministic Mode', 'is-warn');
-      }
-    }
   }
 
   // --- Focused Single-View Router ---
@@ -334,13 +304,20 @@
       setAvatarError('');
       syncSettingsPageUI();
       syncProfileAvatarUI();
-      refreshAiHealth();
     } else if (resolvedView === 'dashboard' && typeof window.loadTaxCaData === 'function') {
       window.loadTaxCaData(false);
     }
   }
 
   // --- Tax Planner ---
+  function syncTaxPlannerLedgerSalary() {
+    const salEl = document.getElementById('fp-tp-salary');
+    if (!salEl || salEl.dataset.userEdited === 'true') return;
+    if (typeof window.getLedgerFyIncomePaise !== 'function') return;
+    const ledgerPaise = Number(window.getLedgerFyIncomePaise(getSelectedFy()) || 0);
+    salEl.value = ledgerPaise > 0 ? String(Math.round(ledgerPaise / 100)) : '';
+  }
+
   function buildTaxRequestPayload(syncToCfo = false) {
     return {
       financial_year: getSelectedFy(),
@@ -365,11 +342,22 @@
     const kpiTdsSub = document.getElementById('fp-tp-kpi-tds-sub');
 
     if (lastTaxData) {
-      if (kpiRegime) kpiRegime.textContent = lastTaxData.recommended_regime || '—';
+      const headsObj = lastTaxData.income_heads_paise || lastTaxData.income_heads || {};
+      const totalHeadsPaise = Object.values(headsObj).reduce(
+        (sum, v) => sum + (Number.isFinite(Number(v)) ? Number(v) : 0),
+        0
+      );
+      const newTax = Number((lastTaxData.new_regime || {}).total_tax_paise || 0);
+      const oldTax = Number((lastTaxData.old_regime || {}).total_tax_paise || 0);
+      const hasIncome = totalHeadsPaise > 0 || newTax > 0 || oldTax > 0;
+
+      if (kpiRegime) kpiRegime.textContent = hasIncome ? (lastTaxData.recommended_regime || '—') : '—';
       if (kpiRegimeSub) {
-        kpiRegimeSub.textContent = `Saves ${formatInr(lastTaxData.tax_savings_paise)} vs. alternate regime`;
+        kpiRegimeSub.textContent = hasIncome
+          ? `Saves ${formatInr(lastTaxData.tax_savings_paise)} vs. alternate regime`
+          : 'Enter annual salary or click Load Sample';
       }
-      if (kpiPayable) kpiPayable.textContent = formatInr(lastTaxData.net_tax_payable_paise);
+      if (kpiPayable) kpiPayable.textContent = formatInr(lastTaxData.net_tax_payable_paise || 0);
       const tdsRec = lastTaxData.tds_reconciliation || {};
       if (kpiPayableSub) {
         kpiPayableSub.textContent = `After ${formatInr(tdsRec.verified_tds_credit_paise || 0)} TDS credit`;
@@ -377,24 +365,33 @@
       if (kpiBreakeven) kpiBreakeven.textContent = formatInr(lastTaxData.breakeven_deductions_paise || 0);
       if (kpiBreakevenSub) kpiBreakevenSub.textContent = 'Deductions for Old Regime parity';
       const hasMismatch = Array.isArray(tdsRec.mismatches) && tdsRec.mismatches.length > 0;
-      if (kpiTds) kpiTds.textContent = tdsRec.status ? humanize(tdsRec.status) : (hasMismatch ? 'Mismatch Flagged' : 'Reconciled');
+      const verifiedTds = Number(tdsRec.verified_tds_credit_paise || 0);
+      if (kpiTds) {
+        if (!hasIncome && verifiedTds === 0 && !hasMismatch) {
+          kpiTds.textContent = 'No TDS Yet';
+        } else {
+          kpiTds.textContent = tdsRec.status ? humanize(tdsRec.status) : (hasMismatch ? 'Mismatch Flagged' : 'Reconciled');
+        }
+      }
       if (kpiTdsSub) kpiTdsSub.textContent = lastTaxData.tax_year_label || lastTaxData.financial_year || '';
 
-      const newTax = Number((lastTaxData.new_regime || {}).total_tax_paise || 0);
-      const oldTax = Number((lastTaxData.old_regime || {}).total_tax_paise || 0);
       const maxTax = Math.max(1, newTax, oldTax);
       const cmpEl = document.getElementById('fp-tp-comparison');
       if (cmpEl) {
         cmpEl.innerHTML = `
           <div class="fp-bar-row">
             <div class="fp-bar-head"><span>New Regime</span><strong>${escapeHtml(formatInr(newTax))}</strong></div>
-            <div class="fp-bar-track"><div class="fp-bar-fill ${lastTaxData.recommended_regime === 'NEW' ? '' : 'is-muted'}" style="width:${Math.round((newTax / maxTax) * 100)}%"></div></div>
+            <div class="fp-bar-track"><div class="fp-bar-fill ${hasIncome && lastTaxData.recommended_regime === 'NEW' ? '' : 'is-muted'}" style="width:${Math.round((newTax / maxTax) * 100)}%"></div></div>
           </div>
           <div class="fp-bar-row">
             <div class="fp-bar-head"><span>Old Regime</span><strong>${escapeHtml(formatInr(oldTax))}</strong></div>
-            <div class="fp-bar-track"><div class="fp-bar-fill ${lastTaxData.recommended_regime === 'OLD' ? '' : 'is-muted'}" style="width:${Math.round((oldTax / maxTax) * 100)}%"></div></div>
+            <div class="fp-bar-track"><div class="fp-bar-fill ${hasIncome && lastTaxData.recommended_regime === 'OLD' ? '' : 'is-muted'}" style="width:${Math.round((oldTax / maxTax) * 100)}%"></div></div>
           </div>
-          <div class="fp-view-subtitle" style="margin-top:10px;">Source: ${escapeHtml(lastTaxData.source_citation || 'Income Tax Department of India')}</div>
+          <div class="fp-view-subtitle" style="margin-top:10px;">${
+            hasIncome
+              ? `Source: ${escapeHtml(lastTaxData.source_citation || 'Income Tax Department of India')}`
+              : 'Enter your annual salary above (or click Load Sample) to compare Old vs. New regimes.'
+          }</div>
         `;
       }
 
@@ -490,6 +487,7 @@
 
   async function loadTaxPlanner(syncToCfo = false) {
     clearError('fp-tp-error');
+    syncTaxPlannerLedgerSalary();
     const body = buildTaxRequestPayload(syncToCfo);
     const qs = new URLSearchParams({
       financial_year: body.financial_year,
@@ -554,7 +552,10 @@
     };
     Object.entries(map).forEach(([id, val]) => {
       const el = document.getElementById(id);
-      if (el) el.value = val;
+      if (el) {
+        el.value = val;
+        el.dataset.userEdited = 'true';
+      }
     });
     loadTaxPlanner(false);
   }
@@ -601,6 +602,10 @@
       sec_54_reinvestment_paise: rupeesInputToPaise('fp-re-54'),
       sec_54ec_bond_paise: rupeesInputToPaise('fp-re-54ec'),
     };
+    if (!payload.purchase_date || !payload.sale_date) {
+      showError('fp-cg-error', 'Enter both Purchase Date and Expected Sale Date to simulate property capital gains.');
+      return;
+    }
     try {
       const d = await fetchJson('/api/v1/internal/ca/simulate-impact', {
         method: 'POST',
@@ -663,6 +668,17 @@
       taxable_income_paise: rupeesInputToPaise('fp-f16-taxable'),
       total_tds_deducted_paise: rupeesInputToPaise('fp-f16-tds'),
     };
+    if (
+      !payload.employee_pan &&
+      !payload.employer_tan &&
+      payload.gross_salary_paise === 0 &&
+      payload.total_deductions_paise === 0 &&
+      payload.taxable_income_paise === 0 &&
+      payload.total_tds_deducted_paise === 0
+    ) {
+      showError('fp-doc-error', 'Enter Form 16 values or upload a Form 16 image above to verify.');
+      return;
+    }
     try {
       const d = await fetchJson('/api/v1/ca/ingestion/verify-tax-doc', {
         method: 'POST',
@@ -1189,14 +1205,6 @@
     if (!nameInput || !saveBtn) return;
     const isDirty = nameInput.value.trim() !== savedDisplayNameSnapshot.trim();
     saveBtn.classList.toggle('is-unchanged', !isDirty);
-  }
-
-  function setActiveSettingsRail(navKey) {
-    const rail = document.getElementById('fp-settings-rail');
-    if (!rail) return;
-    rail.querySelectorAll('.fp-settings-rail-btn').forEach((btn) => {
-      btn.classList.toggle('is-active', btn.getAttribute('data-fp-settings-nav') === navKey);
-    });
   }
 
   function syncSettingsPageUI() {
@@ -1865,16 +1873,6 @@
         closeAiModePopover(false);
       }
 
-      const settingsNavBtn = target.closest('[data-fp-settings-nav]');
-      if (settingsNavBtn) {
-        const key = settingsNavBtn.getAttribute('data-fp-settings-nav');
-        const targetId = settingsNavBtn.getAttribute('data-target-card');
-        if (key) setActiveSettingsRail(key);
-        const cardEl = targetId ? document.getElementById(targetId) : null;
-        if (cardEl) cardEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        return;
-      }
-
       const viewTrigger = target.closest('[data-fp-view]');
       if (viewTrigger) {
         e.preventDefault();
@@ -1931,10 +1929,6 @@
       } else if (action === 'ai-attach-scan') {
         closeAiModePopover(false);
         openUnifiedView('documents', 'Documents & Import', 'nav-documents');
-      } else if (action === 'open-accounts') {
-        if (typeof window.openAccountsModal === 'function') window.openAccountsModal();
-      } else if (action === 'open-categories') {
-        if (typeof window.openCategoriesModal === 'function') window.openCategoriesModal();
       } else if (action === 'toggle-privacy') {
         if (typeof window.toggleCardBalances === 'function') window.toggleCardBalances();
         syncSettingsPageUI();
@@ -1967,7 +1961,6 @@
       } else if (action === 'open-settings-tax') {
         if (typeof window.closeProfilePopover === 'function') window.closeProfilePopover();
         openUnifiedView('settings', 'Settings', 'nav-settings');
-        setActiveSettingsRail('tax');
         setTimeout(() => {
           const taxCard = document.getElementById('fp-settings-tax-card');
           if (taxCard) taxCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -2028,6 +2021,13 @@
     const fySelect = document.getElementById('fp-tp-fy');
     if (fySelect) {
       fySelect.addEventListener('change', () => loadTaxPlanner(false));
+    }
+
+    const tpSalaryInput = document.getElementById('fp-tp-salary');
+    if (tpSalaryInput) {
+      tpSalaryInput.addEventListener('input', () => {
+        tpSalaryInput.dataset.userEdited = 'true';
+      });
     }
 
     const settingsFy = document.getElementById('fp-settings-default-fy');
