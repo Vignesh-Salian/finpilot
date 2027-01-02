@@ -1266,6 +1266,24 @@
       .sticky-breadcrumb { display: none; }
       .gem-provider-chip { display: none; }
     }
+    @media (max-width: 480px) {
+      html, body { overflow-x: clip; }
+      .main-content { min-width: 0; max-width: 100vw; overflow-x: clip; }
+      input, select, textarea { font-size: 16px; }
+      .sidebar { padding: 12px; gap: 10px; }
+      .nav-group { display: flex; flex-wrap: wrap; gap: 6px; }
+      .nav-section-label { width: 100%; margin-bottom: 2px; }
+      .nav-item { flex: 1 1 calc(50% - 6px); padding: 8px 10px; font-size: 12.5px; }
+      .main-sticky-bar-inner { height: auto; min-height: 48px; padding: 8px 12px; flex-wrap: wrap; gap: 6px; }
+      .sticky-bar-right { width: 100%; justify-content: flex-start; flex-wrap: wrap; gap: 6px; }
+      .workspace { padding: 14px 12px 32px; }
+      .grid-4, .grid-2, .cockpit-input-row, .form-grid, .validator-form-grid { grid-template-columns: 1fr; }
+      .card { padding: 14px; overflow-x: auto; }
+      .kpi-value { font-size: 20px; }
+      .page-header { flex-direction: column; align-items: flex-start; gap: 10px; }
+      .modal-card { padding: 16px; max-height: 92vh; }
+      table { display: block; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+    }
   </style>
 </head>
 <body>
@@ -1311,12 +1329,11 @@
 
     <div class="nav-group nav-group-bottom">
       <div class="nav-section-label">Connected Workspace</div>
-      <a class="workspace-switcher-chip" href="http://localhost:3000" target="_blank" rel="noopener">
+      <a class="workspace-switcher-chip" id="cfo-workspace-link" href="/?app=1">
         <span class="workspace-switcher-left">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
           <span>Personal CFO</span>
         </span>
-        <span class="workspace-port-tag">:3000</span>
       </a>
     </div>
   </aside>
@@ -1877,6 +1894,7 @@
 
     let chatHistory = [];
     let latestDossierText = '';
+    let backendLlmState = { provider: 'deterministic', active: false, model: '' };
     const getLocalAiConfig = () => {
       try { return JSON.parse(localStorage.getItem('finpilot-local-ai') || '{}'); } catch { return {}; }
     };
@@ -1889,6 +1907,12 @@
         pill.title = 'Connected to ' + (cfg.model || 'Ollama') + ' on ' + cfg.url;
         pill.classList.add('live');
         if (chip) chip.textContent = (cfg.model || 'Ollama') + ' · Zero-PII';
+      } else if (backendLlmState.active) {
+        const pretty = backendLlmState.provider.charAt(0).toUpperCase() + backendLlmState.provider.slice(1);
+        pill.textContent = 'AI: ' + pretty;
+        pill.title = 'Connected to ' + pretty + ' (' + backendLlmState.model + ') via server .env';
+        pill.classList.add('live');
+        if (chip) chip.textContent = pretty + ' · Zero-PII';
       } else {
         pill.textContent = 'Connect AI';
         pill.title = 'Connect Your AI (Zero API Keys) — Local Ollama, MCP Server, or Copy Zero-PII Prompt';
@@ -2065,8 +2089,13 @@
 
     async function loadHealth() {
       try {
-        const h = await fetch('/health').then(r => r.json());
+        const h = await fetch('/api/v1/ca/health').then(r => r.json());
         syncBridgeBadge(h.cfo_bridge_status);
+        backendLlmState = {
+          provider: h.llm_provider || 'deterministic',
+          active: Boolean(h.llm_active),
+          model: h.llm_model || '',
+        };
       } catch {}
       updateAiPill();
     }
@@ -2121,6 +2150,8 @@
       };
     }
 
+    const CA_TAX_BASE = window.location.port === '8000' ? '/api/v1/ca' : '/api/v1/internal/ca';
+
     async function loadCockpit() {
       hideApiError();
       const body = cockpitBody();
@@ -2133,10 +2164,10 @@
         + '&form_16_tds_paise=' + body.form_16_tds_paise;
       try {
         const [ts, al, adv, rs, sp] = await Promise.all([
-          caFetchJson('/api/v1/internal/ca/tax-summary', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)}),
+          caFetchJson(CA_TAX_BASE + '/tax-summary', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)}),
           caFetchJson('/api/v1/ca/proactive-alerts?' + qs),
           caFetchJson('/api/v1/ca/advance-tax-schedule?' + qs),
-          caFetchJson('/api/v1/internal/ca/tax-rules/status?financial_year=' + encodeURIComponent(fy)),
+          caFetchJson(CA_TAX_BASE + '/tax-rules/status?financial_year=' + encodeURIComponent(fy)),
           caFetchJson('/api/v1/ca/savings-plan?' + qs),
         ]);
         if (ts.data_source) syncBridgeBadge(ts.data_source);
@@ -2395,7 +2426,7 @@
           sec_54_reinvestment_paise: Number(document.getElementById('sim-54').value) * 100,
           sec_54ec_bond_paise: Number(document.getElementById('sim-54ec').value) * 100,
         };
-        const d = await caFetchJson('/api/v1/internal/ca/simulate-impact', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)});
+        const d = await caFetchJson(CA_TAX_BASE + '/simulate-impact', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(payload)});
         document.getElementById('sim-prop-out').innerHTML = `<div class="part7">
           <div><b>Method</b>${escapeHtml(humanizeEnum(d.recommended_method))}</div>
           <div><b>Optimal Tax</b>${moneySpan(d.optimal_tax_paise)}</div>
@@ -2413,7 +2444,7 @@
     async function runEquitySim() {
       hideApiError();
       try {
-        const d = await caFetchJson('/api/v1/internal/ca/simulate-impact', {
+        const d = await caFetchJson(CA_TAX_BASE + '/simulate-impact', {
           method:'POST', headers:{'Content-Type':'application/json'},
           body: JSON.stringify({
             scenario_type:'EQUITY_TRADE',
@@ -2542,7 +2573,7 @@
     async function approveProposal(pid) {
       hideApiError();
       try {
-        await caFetchJson('/api/v1/ca/rules/' + encodeURIComponent(pid) + '/approve', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({approved_by:'UI-Reviewer'})});
+        await caFetchJson('/api/v1/ca/rules/' + encodeURIComponent(pid) + '/approve', {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({})});
         loadRules();
       } catch (err) {
         showApiError('Rule approval failed: ' + (err?.message || 'API error'));
@@ -2576,6 +2607,10 @@
       if (pid) approveProposal(pid);
     });
 
+    if (window.location.port === '8000') {
+      const cfoLink = document.getElementById('cfo-workspace-link');
+      if (cfoLink) cfoLink.href = `${window.location.protocol}//${window.location.hostname}:3000/?app=1`;
+    }
     loadHealth();
     loadCockpit();
   </script>

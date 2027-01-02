@@ -1,13 +1,34 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import logging
 import os
 from typing import Any, Optional
 from urllib.parse import urlparse
 
 import httpx
 
+logger = logging.getLogger(__name__)
+
 _LOOPBACK_HOSTS = frozenset({"localhost", "127.0.0.1", "::1", "[::1]"})
+ALLOWED_LOCAL_LLM_PORTS: frozenset[int] = frozenset({11434, 1234})
+
+
+def is_production_env() -> bool:
+    """Return True when running in production mode."""
+    finpilot_env = os.getenv("FINPILOT_ENV", "development").strip().lower()
+    node_env = os.getenv("NODE_ENV", "").strip().lower()
+    return finpilot_env in ("prod", "production") or node_env == "production"
+
+
+def is_local_llm_override_allowed() -> bool:
+    """Disable per-request local LLM overrides in production or when explicitly turned off."""
+    if is_production_env():
+        return False
+    raw = os.getenv("FINPILOT_ALLOW_LOCAL_LLM_OVERRIDE", "").strip().lower()
+    if raw in ("0", "false", "no", "off"):
+        return False
+    return True
 
 
 def is_loopback_url(url: str) -> bool:
@@ -22,8 +43,27 @@ def is_loopback_url(url: str) -> bool:
     return host in _LOOPBACK_HOSTS
 
 
+def is_allowed_local_llm_url(url: str) -> bool:
+    """Allow loopback hosts ONLY on explicitly allowlisted local AI ports (11434, 1234)."""
+    if not is_loopback_url(url):
+        return False
+    try:
+        parsed = urlparse(url.strip())
+        port = parsed.port
+    except ValueError:
+        return False
+    return port in ALLOWED_LOCAL_LLM_PORTS
+
+
 def probe_local_llm(base_url: str = "http://localhost:11434/v1", timeout: float = 1.0) -> dict[str, Any]:
     """Check if local Ollama / LM Studio is running on localhost (Zero API keys)."""
+    if not is_local_llm_override_allowed():
+        return {
+            "reachable": False,
+            "base_url": "",
+            "models": [],
+            "error": "Local AI probing is disabled in production.",
+        }
     cleaned = base_url.strip().rstrip("/")
     if not is_loopback_url(cleaned):
         return {
@@ -31,6 +71,13 @@ def probe_local_llm(base_url: str = "http://localhost:11434/v1", timeout: float 
             "base_url": cleaned,
             "models": [],
             "error": "Only loopback URLs (localhost / 127.0.0.1) are permitted for local AI.",
+        }
+    if not is_allowed_local_llm_url(cleaned):
+        return {
+            "reachable": False,
+            "base_url": cleaned,
+            "models": [],
+            "error": "Local AI endpoint is not reachable on localhost.",
         }
     models_url = cleaned if cleaned.endswith("/models") else f"{cleaned}/models"
     try:
@@ -66,22 +113,22 @@ class LLMRouterConfig:
         if provider == "gemini":
             return cls(
                 provider="gemini",
-                model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash"),
-                base_url="https://generativelanguage.googleapis.com/v1beta/openai/",
-                api_key=os.getenv("GEMINI_API_KEY", ""),
+                model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip(),
+                base_url="https://generativelanguage.googleapis.com/v1beta/openai/".strip(),
+                api_key=os.getenv("GEMINI_API_KEY", "").strip(),
             )
         if provider == "groq":
             return cls(
                 provider="groq",
-                model=os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile"),
-                base_url="https://api.groq.com/openai/v1",
-                api_key=os.getenv("GROQ_API_KEY", ""),
+                model=os.getenv("GROQ_MODEL", "qwen/qwen3.8-27b").strip(),
+                base_url="https://api.groq.com/openai/v1".strip(),
+                api_key=os.getenv("GROQ_API_KEY", "").strip(),
             )
         if provider == "ollama":
             return cls(
                 provider="ollama",
-                model=os.getenv("OLLAMA_MODEL", "qwen2.5:7b"),
-                base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434/v1"),
+                model=os.getenv("OLLAMA_MODEL", "qwen2.5:7b").strip(),
+                base_url=os.getenv("OLLAMA_BASE_URL", "http://localhost:11434/v1").strip(),
                 api_key="ollama",
             )
         return cls(provider="deterministic", model="deterministic-rule-synthesizer", base_url="", api_key="")
@@ -110,8 +157,12 @@ class FreeLLMRouter:
     ) -> tuple[str, str]:
         """Run multi-turn chat against loopback local AI (preferred) or env config; fall back cleanly."""
         if local_llm_url:
-            if not is_loopback_url(local_llm_url):
-                raise ValueError("local_llm_url must be a loopback address (localhost / 127.0.0.1).")
+            if not is_local_llm_override_allowed():
+                raise ValueError("Per-request local_llm_url override is disabled in production.")
+            if not is_allowed_local_llm_url(local_llm_url):
+                raise ValueError(
+                    "local_llm_url must target localhost on an allowlisted local AI port (11434 or 1234)."
+                )
             base_url = local_llm_url.strip().rstrip("/")
             model = (local_llm_model or os.getenv("OLLAMA_MODEL", "qwen2.5:7b")).strip()
             api_key = "local-no-key"
@@ -136,8 +187,11 @@ class FreeLLMRouter:
             content = completion.choices[0].message.content
             if content and content.strip():
                 return content.strip(), label
-        except Exception:
-            pass
+        except Exception as exc:
+            sanitized = str(exc)
+            if api_key and len(api_key) >= 4:
+                sanitized = sanitized.replace(api_key, "[REDACTED]")
+            logger.warning("LLM provider %s failed (%s): %s", label, type(exc).__name__, sanitized)
         return fallback_text, "deterministic_fallback"
 
     def synthesize(self, system_prompt: str, scrubbed_user_prompt: str, fallback_text: str) -> tuple[str, str]:

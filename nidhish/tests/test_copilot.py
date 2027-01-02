@@ -1,6 +1,14 @@
+import os
+from pathlib import Path
+import tempfile
 import unittest
+from unittest.mock import patch
 
-from nidhish.copilot import PersonalCACopilot, ProactiveAlertEngine
+from fastapi.testclient import TestClient
+
+from nidhish.api import create_app
+from nidhish.config import load_env
+from nidhish.copilot import FreeLLMRouter, LLMRouterConfig, PersonalCACopilot, ProactiveAlertEngine
 from nidhish.integrations.cfo_client import build_demo_bundle
 from nidhish.security import ProhibitedCredentialError
 from nidhish.tax_engine.rules import rupees
@@ -106,6 +114,94 @@ class TestCopilot(unittest.TestCase):
         for prompt, expected_cat in expected:
             res = self.copilot.ask(prompt, bundle=self.bundle)
             self.assertEqual(res.question_category, expected_cat, msg=f"prompt={prompt!r}")
+
+    def test_load_env_respects_existing_vars_and_quotes(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            env_file = Path(tmpdir) / ".env"
+            env_file.write_text(
+                "\n".join(
+                    [
+                        "# comment line",
+                        "",
+                        "FINPILOT_TEST_UNQUOTED = hello ",
+                        'FINPILOT_TEST_DQUOTED="world value"',
+                        "FINPILOT_TEST_SQUOTED='single value'",
+                        "export FINPILOT_TEST_EXPORT=exported",
+                        "FINPILOT_TEST_EXISTING=from_file",
+                    ]
+                ),
+                encoding="utf-8",
+            )
+            with patch.dict(os.environ, {"FINPILOT_TEST_EXISTING": "already_set"}, clear=False):
+                for k in (
+                    "FINPILOT_TEST_UNQUOTED",
+                    "FINPILOT_TEST_DQUOTED",
+                    "FINPILOT_TEST_SQUOTED",
+                    "FINPILOT_TEST_EXPORT",
+                ):
+                    os.environ.pop(k, None)
+                loaded = load_env(env_file)
+                self.assertEqual(loaded, env_file)
+                self.assertEqual(os.environ["FINPILOT_TEST_UNQUOTED"], "hello")
+                self.assertEqual(os.environ["FINPILOT_TEST_DQUOTED"], "world value")
+                self.assertEqual(os.environ["FINPILOT_TEST_SQUOTED"], "single value")
+                self.assertEqual(os.environ["FINPILOT_TEST_EXPORT"], "exported")
+                self.assertEqual(os.environ["FINPILOT_TEST_EXISTING"], "already_set")
+
+    def test_llm_router_config_strips_whitespace(self):
+        with patch.dict(
+            os.environ,
+            {
+                "FINPILOT_LLM_PROVIDER": "  groq  ",
+                "GROQ_API_KEY": "  gsk_secret_whitespace_12345  ",
+                "GROQ_MODEL": "  llama-3.3-70b-versatile  ",
+            },
+            clear=False,
+        ):
+            cfg = LLMRouterConfig.from_env()
+            self.assertEqual(cfg.provider, "groq")
+            self.assertEqual(cfg.api_key, "gsk_secret_whitespace_12345")
+            self.assertEqual(cfg.model, "llama-3.3-70b-versatile")
+
+    def test_llm_router_logs_sanitized_warning_on_fallback(self):
+        secret = "gsk_super_secret_token_987654"
+        cfg = LLMRouterConfig(
+            provider="groq",
+            model="llama-3.3-70b-versatile",
+            base_url="https://api.groq.com/openai/v1",
+            api_key=secret,
+        )
+        router = FreeLLMRouter(config=cfg)
+        with patch("openai.OpenAI", side_effect=RuntimeError(f"auth failed for {secret}")):
+            with self.assertLogs("nidhish.copilot.llm_router", level="WARNING") as cm:
+                text, label = router.synthesize_chat(
+                    messages=[{"role": "user", "content": "hi"}],
+                    fallback_text="safe fallback",
+                )
+        self.assertEqual(text, "safe fallback")
+        self.assertEqual(label, "deterministic_fallback")
+        joined_logs = "\n".join(cm.output)
+        self.assertNotIn(secret, joined_logs)
+        self.assertIn("[REDACTED]", joined_logs)
+        self.assertIn("RuntimeError", joined_logs)
+
+    def test_where_is_all_my_money_routes_to_net_worth(self):
+        res_nw = self.copilot.ask("where is all my money", bundle=self.bundle)
+        self.assertEqual(res_nw.question_category, "BALANCE_SHEET_AND_NET_WORTH")
+        self.assertTrue(any(w["type"] == "metric_grid" for w in res_nw.widgets))
+
+        res_save = self.copilot.ask("Where can I save money this year?", bundle=self.bundle)
+        self.assertEqual(res_save.question_category, "SAVINGS_OPTIMIZER_6_PILLARS")
+
+    def test_health_exposes_llm_active_and_model(self):
+        client = TestClient(create_app(db_path=":memory:"))
+        resp = client.get("/health")
+        self.assertEqual(resp.status_code, 200)
+        data = resp.json()
+        self.assertIn("llm_active", data)
+        self.assertIn("llm_model", data)
+        self.assertIsInstance(data["llm_active"], bool)
+        self.assertIsInstance(data["llm_model"], str)
 
 
 if __name__ == "__main__":

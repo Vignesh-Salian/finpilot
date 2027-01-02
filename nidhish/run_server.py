@@ -3,8 +3,10 @@
 import os
 import uvicorn
 
+from nidhish.config import load_env
 from nidhish.api import create_app
 
+load_env()
 app = create_app(db_path=os.getenv("FINPILOT_RULES_DB_PATH", "nidhish/data/tax_rules.db"))
 
 
